@@ -16,6 +16,8 @@
 
 Regra: **referências antigas NÃO se duplicam.** O que já existe no Space & Time é referenciado por caminho; referências NOVAS ficam em `reference/` deste projeto. Cópia só do que for efetivamente usado, e somente copiar (nunca mover), registrando a origem.
 
+**Referências de terceiros = inspiração de TÉCNICA, não de visual (CANON, usuário, 2026-12-03):** vídeos e imagens de outras empresas/criadores servem para entender o mecanismo (gatilho → verbo de reação → elemento) e reproduzi-lo em **qualquer outro mundo ou história**. Não copiamos a estética, os assets, as cores nem a composição deles: toda técnica é implementada com elementos nossos, neutros e trocáveis por tema (paleta, formas, ambiente). Fontes de terceiros ficam só locais, fora do Git.
+
 ## Regras do ciclo (herdadas do Space & Time)
 1. **Tudo é script:** cada elemento é um script Python numerado em `scripts/blender/` (ou `scripts/unreal/`), com um `build_*.py` que reconstrói a cena do zero. Nunca deixe alterações só no `.blend`.
 2. **Do grosso ao fino:** blockout antes de detalhe; um elemento por vez.

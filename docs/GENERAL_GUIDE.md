@@ -41,6 +41,7 @@ Registrar sempre categoria, status e data. Experimento aprovado: documentar a ap
 | 2026-12-02 | Um projeto conhece o outro (`PROJETOS_IRMAOS.md` nos dois lados), cada um com sua competência; edição do projeto antigo limitada à documentação de ligação. | CANON | Aprovado | PROJETOS_IRMAOS.md |
 | 2026-12-02 | Repositório `dvitoriano01/Visualizer_2027` (privado) criado pelo usuário; push só com "sim". | CANON | Aprovado | CLAUDE.md |
 | 2026-12-02 | Templates iniciais (Holograma, Cubo, Lattice) continuam no Space & Time até o usuário pedir migração. | PRODUCTION | Proposto pelo agente, a confirmar | TEMPLATES_CATALOGO.md |
+| 2026-12-03 | Cópias/inspirações de vídeos de terceiros são apenas ideias de técnica, para reproduzir em qualquer outro mundo/história; sem copiar visual, assets ou paleta; implementação agnóstica de tema. | CANON | Aprovado (usuário) | CLAUDE.md, TECNICAS_PROCEDURAIS.md |
 | 2026-12-02 | O laboratório terá projeto **Unreal PRÓPRIO** (não usa o do Space & Time); local e versão a definir antes de criar. | CANON | Aprovado (usuário) | MASTER_BRIEF §4 |
 | 2026-12-02 | ZENTRAW está paralisado (projeto complexo); o usuário enviará a documentação quando precisarmos entrar nessa parte. Nada é lido antes. | CANON | Aprovado (usuário) | PROJETOS_IRMAOS.md |
 | 2026-12-02 | Push: mesma regra do Space & Time, liberado com autorização do usuário ou por agendamento dele. Regras de permissão do Claude Code só o usuário altera. | CANON | Aprovado (usuário) | CLAUDE.md |

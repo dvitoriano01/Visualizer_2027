@@ -29,6 +29,7 @@ Guarda só o que muda raramente: protocolo, visão, decisões CANON, arquitetura
 - **Templates iniciais** (Holograma, Cubo, Lattice) permanecem em `C:\Projetos\SpaceAndTime` até o usuário pedir migração; evoluções e templates novos nascem aqui. (2026-12-02)
 - **Padrão de forma "Ico"** (herdado do handoff de 2026-12-02): gaiola metálica + camada emissiva fina + interior + núcleo + anel; HUD em todos os templates; saídas 16:9 e 9:16; texturas procedurais (Megascans só via documentação).
 - **Grade ciano densa SÓ para hologramas.** Busto projetado ABANDONADO.
+- **Inspiração ≠ cópia (2026-12-03):** referências de terceiros ensinam técnica; reproduzimos o mecanismo em qualquer mundo/história, com assets e estética próprios e temáveis.
 - **Unreal PRÓPRIO** para o laboratório (2026-12-02); caminho/versão a definir. **ZENTRAW paralisado**: documentação virá do usuário quando for a hora.
 - **Documentos de ligação entre projetos** (`PROJETOS_IRMAOS.md`) existem nos dois lados, cada um com sua competência.
 

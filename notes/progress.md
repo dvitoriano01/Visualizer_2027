@@ -4,3 +4,24 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 
 ## 2026-12-02
 - Projeto criado. Nenhuma iteração de cena ainda.
+
+## 2026-12-03 — E6 (núcleo esférico + anel segmentado + solo), fonte `score` 128 BPM
+**iter01** — `renders/iterations/E6_iter01.png` (frames 12, 15, 19, 23, 29, 33; 34% de 1080×1920).
+- Funcionou: anel abre a partir do snare (15→19→23), com onda de atraso por segmento e deslocamento para a câmera; fecha/contrai no kick (29, 33); esfera cresce e a borda acende no kick; luz quente banha o solo e a cor complementar (teal) aparece no ambiente.
+- Diferenças a corrigir: (1) **proporção/posição:** esfera pequena (~15% da largura) e no horizonte; alvo: ~26–30% da largura, a ~36% do topo; (2) **composição:** metade superior vazia; (3) **primeiro plano:** rocha grande tapa o quadro (rochas perto da câmera); (4) **solo:** emenda vertical (faces facetadas, sem smooth); (5) **impacto do snare:** deslocamento "para a câmera" ainda lê como lateral porque a câmera está longe; aproximar a câmera. (6) sem glow (bloom) na borda.
+- (Aplicado em iter02, ver abaixo.) Mudanças: câmera em (0, −4.4, 0.7) mirando z=0.6; rochas só a ≥ 5 m e fora do cone da câmera, menores; solo suave; tentar glare no compositor (T-12) com fallback.
+
+**iter02** — `renders/iterations/E6_iter02.png` (mesmos frames). Glow no compositor funcionou ("glow OK").
+- Melhorou: esfera ~27% da largura; primeiro plano limpo; snare lê como abertura rumo à câmera (frames 19/23), kick contrai (29/33) com esfera maior e luz no solo.
+- Diferenças: (1) **glow com barras verticais** (tipo de glare padrão/streaks; `glare_type='FOG_GLOW'` não aplicou); (2) **solo liso** com blob elíptico de reflexo; faltam textura e rugosidade de terreno; (3) **anel quase de perfil** (inclinação 26°) cortado pela linha do horizonte; (4) **cauda do snare invade o kick** (frame 29: segmentos de lado, "gravetos"): decaimento 0,88 longo para 14 frames entre batidas.
+- Mudanças: glare 'BLOOM' (fallback FOG_GLOW) e impressão do tipo aplicado; solo: rugosidade 0,7, ruído maior com bump forte, malha mais densa e relevo maior; inclinação do anel 45°; `SDEC` 0,84.
+
+**iter03** — `renders/iterations/E6_iter03.png`. Glow Bloom aplicado (sem barras); solo com relevo; anel a 45°.
+- Funcionou: anel inclinado legível; snare varre os segmentos em onda e para o alto/câmera (15→19→23); kick contrai o anel e a esfera cresce com glow forte (29/33); luz quente domina o solo, ambiente frio no fundo; "gravetos" sumiram com SDEC 0,84.
+- Diferença: **textura do solo esticada** (estrias tipo madeira, triângulos visíveis) — ruído usava coordenadas Generated.
+- Mudança: ruído e bump por coordenada Object; gerar vídeo curto (`render_video.py`) para conferir movimento.
+
+**iter04** — `renders/iterations/E6_iter04.png` + `E6_iter04.mp4` (90 frames, 540×960, 3 s, sem áudio; render 29 s).
+- Solo com relevo rochoso legível; anel inclinado; snare abre em onda (segmentos mais distantes no tempo, até 10 frames de atraso) rumo à câmera; kick contrai o anel e a esfera cresce com glow; luz quente domina o solo, ambiente frio ao fundo.
+- Observação de ajuste fino (não bloqueante): o último bucket da onda do snare ainda está ~50% aberto quando o kick seguinte bate (frame 29); reduzir `BUCKET_DELAY` ou encurtar `SDEC` deixa o contraste snare×kick mais nítido. Fonte `audio` (onsets reais do Space & Time) roda sem erro, heurística não validada ouvindo.
+- Status E6: mecânica validada com a partitura sintética; pendente: sincronia ouvida com áudio (trilha de clique ou música), 9:16 já é o formato.

@@ -12,6 +12,7 @@ Estado temporário detalhado fica no handoff mais recente; aqui só o resumo par
 
 ## Próximos passos
 1. **Missão 01 (análise feita em 2026-12-02):** T-01..T-08 registradas em `TECNICAS_PROCEDURAIS.md` a partir de `reference/Videos Tutoriais/` (Vizibeat 001 e 002). Próximo: experimentos E1–E5 (ver handoff) após autorizações pedidas ao usuário (verificar recursos da Unreal 5.8.4, conectar Blender, habilitar addons).
+1b. **Vídeo 003 (2026-12-03):** estudo T-09..T-13 registrado (esfera + anel segmentado, verbos de reação). Experimento E6 proposto.
 2. Definir com o usuário: local e versão do **projeto Unreal próprio** do laboratório (decidido: próprio), autorização para ferramentas de vídeo/áudio. ZENTRAW: paralisado, aguardando a documentação do usuário.
 2b. Push do commit `e363e11` ainda pendente (bloqueado pelo classificador de permissões em 2026-12-02).
 3. Pendências herdadas dos templates (handoff de 02/12 do Space & Time): validar movimento, saída 9:16, legendas HUD reais, simbiose e variantes, texturização PBR procedural do túnel Ico.

@@ -14,6 +14,8 @@ Fonte: `tpl_common/00_setup.py` (Space & Time). Um JSON de análise (`audio_env.
 | `beat` | pulso rítmico | derivado de `beats` |
 | `travel` | integral da energia | deslocamento acumulado |
 
+**Canais PROPOSTOS (EXPERIMENT, vídeo 003):** `kick` (onset do grave, envelope com ataque instantâneo e queda curta) e `snare` (onset em médio-agudo, envelope próprio). Necessários para reações distintas (ver T-10 em `TECNICAS_PROCEDURAIS.md`). Ainda não existem nos JSON atuais; requerem detecção de onset por banda.
+
 Regras: (1) trocar o áudio = regenerar o JSON, nunca editar a cena; (2) cada efeito escolhe o canal do seu papel; (3) integrais (giro, viagem) evitam saltos quando a energia muda; (4) tudo calibrado por percentil, não por valor absoluto.
 Pendente: documentar a lista completa e as faixas reais de cada canal a partir de `assets/audio/*.json` do Space & Time.
 

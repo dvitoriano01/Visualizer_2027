@@ -50,3 +50,49 @@ Ideia central dos dois vídeos: **a animação é gerada por dados (áudio ou pa
 
 ### T-08 — "Nenhum keyframe": tudo parametrizado
 - Princípio já canônico no nosso projeto (tudo é script, nada só no arquivo). Reforça: cena = dados (áudio ou partitura) + regras (drivers/materiais); trocar os dados troca a animação.
+
+## Vídeo 003 (Vizibeat, 2026-12-03): esfera brilhante + anel segmentado
+**Fonte:** `reference/Videos Tutoriais/Video_003_Vizibeat/` (18 prints de tela de celular, 1290×2796, vídeo vertical 9:16; cronômetro regressivo 0:11 → 0:05...). **Analisados 6 de 18** (IMG_4518, 4521, 4524, 4528, 4531, 4535); os demais não foram abertos para poupar custo. **Sem transcrição e sem áudio:** a divisão kick/snare vem da **descrição do usuário**, não foi verificada no som. Status: EXPERIMENT.
+
+**O que o usuário descreveu (CANON da observação):** a esfera reage ao **grave** com **shake e escala maior**; sua **luz vermelha ilumina o solo**; em volta há um **anel de vários segmentos** que reage muito ao **snare, abrindo em direção à câmera**, e ao **kick de forma mais fechada e diferenciada**. "Efeito simples, muito bem produzido e sincronizado."
+
+**O que se vê nos quadros**
+- **Esfera:** corpo escuro com **aro de borda emissivo** laranja-vermelho fino (rim/fresnel); no quadro 0:05 aparece **cheia de luz** (rosa/salmão) e maior; no 0:08 a luz vermelha **toma a cena inteira**.
+- **Luz e cor:** ambiente **verde-azulado frio** (solo de rocha molhada, gotas com brilho especular) contra a luz da esfera **vermelha**: cores complementares. No pico do grave o solo vira todo vermelho (0:08, 0:07), depois volta ao teal (0:05).
+- **Anel:** peças **metálicas claras e modulares** (blocos com frestas/encaixes), em anel inclinado em volta da esfera. **Fechado e compacto** em repouso (0:11, 0:05, com trechos vermelhos emissivos entre as peças). **Aberto/disperso** no snare: no 0:08 três blocos enormes em primeiro plano, perspectiva forçada rumo à câmera; no 0:09 e 0:07 peças e **escombros em explosão radial**, com fagulhas laranja.
+- **Câmera:** baixa, olhando para a esfera, grande-angular, **motion blur radial/zoom** forte nos picos (0:09, 0:05), raios de luz volumétricos (god rays) saindo da esfera.
+- **Solo:** terreno de rocha/escombros com **partículas** e detritos soltos acompanhando as batidas.
+
+### T-09 — Esfera reativa ao grave: escala + shake + luz que ilumina o ambiente
+- Escala por envelope do grave (ataque instantâneo, queda curta) + shake de posição/rotação com ruído de amplitude também ligada ao grave; **a mesma energia** pilota a luz vermelha (point/area/spot) que banha o solo e o `Emission` da borda.
+- Blender: empty `AUDIO_BANDS` (`bass_s`/`energy`) → drivers em `scale`, `location` (ruído com seed por frame), luz e shader. Unreal: MPC (`AUDIO_Bass`) → material (WPO/emissivo) + luz com parâmetro. **Fácil, alta confiança.**
+
+### T-10 — Anel segmentado com DUAS reações distintas (snare abre, kick fecha)
+- Mesmo anel, dois comportamentos: **snare** = abrir os segmentos para fora e em direção à câmera, com atraso/offset por segmento, ease-out e retorno; **kick** = contração curta (raio menor, segmentos mais juntos, pequeno recuo). Cada reação tem `attack`, `release`, `amount`, `direction` e `seed`.
+- Exige canais separados `kick` e `snare` (onsets por banda). **Hoje o contrato só tem `bass_s/mid_s/high_s/energy/beat`:** acrescentar `kick` e `snare` (ver `PARAMETROS_ANIMACAO.md`).
+- Blender: N segmentos instanciados (poucas peças-base), pivô no centro, deslocamento radial + eixo da câmera por driver. Unreal: HISM/instâncias com WPO por dado customizado ou transformação por curvas pré-calculadas. **Fácil/média.** Já temos base: aros do Space & Time (`RING_Spin_*`, blocos fragmentados).
+
+### T-11 — Luz complementar e inversão de cor por batida
+- Ambiente frio (teal) + fonte quente (vermelho); no pico a luz quente domina o ambiente. Parâmetros: `ambient_color`, `hot_color`, `flip_amount`, `flip_decay`. Blender: world/luzes por driver. Unreal: MPC → post-process/luzes. **Fácil.**
+
+### T-12 — Camada de pós: motion blur radial/zoom e god rays nos picos
+- Reforça o impacto (0:09, 0:05). Blender: efeito no compositor ou por câmera (dolly + blur), verificar suporte no EEVEE Next/compositor do Blender 5; alternativa: render em passes e blur radial na pós. Unreal: post-process material com blur radial por parâmetro e light shafts. **Média; risco de custo de render.**
+
+### T-13 — Biblioteca de "verbos de reação" (decisão de design, a validar)
+O vídeo 3 mostra que poucos verbos bem sincronizados valem mais que muitos efeitos. Proposta para o gerador: cada elemento tem um conjunto de verbos, e cada verbo é ligado a um **gatilho** (kick, snare, hat, grave contínuo, melodia/nota, partitura).
+
+| Verbo | O que faz | Parâmetros |
+|---|---|---|
+| `scale_punch` | cresce e volta | amount, attack, release |
+| `shake` | tremor de posição/rotação | amplitude, freq, seed |
+| `open` | segmentos se afastam (axial/radial, rumo à câmera) | distância, eixo, atraso por peça |
+| `close` | contração curta | amount, release |
+| `fracture` | quebra em pedaços | nº de pedaços, seed, força |
+| `disperse` | pedaços voam e retornam ou somem | velocidade, vida, gravidade |
+| `light_pulse` | luz/emissivo sobe e cai | gain, cor, ambiente×fonte |
+| `time_stutter` | quantiza o tempo | passo (frames) |
+| `cam_punch` | câmera dá um soco/dolly | amount, direção |
+
+Combinações (exemplos): esfera `scale_punch+shake+light_pulse` no kick; anel `open` no snare e `close` no kick; blocos `fracture→disperse` em refrões; câmera `cam_punch` no snare; texto/logo `fracture` num drop. Isso une o vídeo 3 com T-04 (partitura escolhe o "look"), T-05 (stutter) e T-06 (fratura): o **gatilho** decide, o **verbo** executa, o **template** só define o elemento.
+
+**Experimento E6 (proposto):** esfera + anel segmentado (24–32 segmentos) + solo + luz vermelha, com `kick`/`snare` extraídos de um áudio de teste do Space & Time; saídas 9:16. Critério: abertura no snare e contração no kick visivelmente distintas e em sincronia; render 3 s em meia resolução.

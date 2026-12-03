@@ -12,6 +12,7 @@ Fonte: `reference/Videos Tutoriais/Video_001_Vizibeat` e `Video_002_Vizibeat`; c
 - **E3 Câmera e stutter por notas:** marcadores de câmera gerados da partitura + quantização de tempo + strobe sincronizado.
 - **E4 Fratura de texto → esqueleto/VAT:** teste de exportação para a Unreal (precisa de addon de fratura ou Geometry Nodes).
 - **E5 Unreal próprio:** nível mínimo com luzes por MPC a partir de curvas pré-calculadas (baked); depois recurso nativo de notas se existir no 5.8.4.
+- **E6 (vídeo 003, 2026-12-03):** esfera reativa ao grave + anel segmentado (snare abre rumo à câmera, kick fecha) + solo iluminado de vermelho, 9:16. Requer canais `kick`/`snare`. Detalhe e biblioteca de verbos em `TECNICAS_PROCEDURAIS.md` (T-09..T-13). Analisados 6 de 18 prints.
 - Limites: grafos de nós ilegíveis nas montagens (pedir quadros em tela cheia dos 6 mais importantes); fim do áudio do vídeo 2 cortado.
 
 ## 1. Estado confirmado

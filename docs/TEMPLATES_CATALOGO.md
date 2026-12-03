@@ -23,5 +23,11 @@ Um template por seção: cena, parâmetros, status (CANON/PRODUCTION/EXPERIMENT)
 
 (Todos os caminhos de script/blend acima são relativos a `C:\Projetos\SpaceAndTime` enquanto o usuário não pedir a migração.)
 
+## E6 — Núcleo esférico + anel segmentado + solo (nasceu no Visualizer_2027) — EXPERIMENT
+- Script: `scripts/blender/e6_sphere_ring/build_e6.py` → `blender/E6_SphereRing_01.blend` (headless: `blender -b --factory-startup --python build_e6.py -- <saida.blend> [score|audio]`); render: `render_e6.py` (contact sheet) e `render_video.py` (MP4).
+- Cena: esfera com aro emissivo (scale_punch, shake, light_pulse no grave/kick), anel de 28 segmentos instanciados (open no snare rumo à câmera, close no kick), solo rochoso e luz quente do núcleo; 9:16; paleta em `THEME`, parâmetros em `PARAMS` (também custom props em `E6_Params`).
+- Sinais: `AUDIO_BANDS` com `kick`, `snare`, `bass_s` e `snare_d0..5` (atrasos para a onda); fonte `score` (128 BPM sintético) validada; fonte `audio` não validada.
+- Pendências: sincronia ouvida com áudio (trilha de clique ou música), ajuste fino do atraso da onda, variantes de segmento (placas, cubos, cristais, glifos) e de tema.
+
 ## Backlog de templates/variantes
 Simbiose (grade/moldura reagindo ao elemento central), variantes smiley/ícones no padrão Ico, saída 9:16 (mesma câmera, lente grande-angular/fisheye), novos templates a partir da Missão 01.

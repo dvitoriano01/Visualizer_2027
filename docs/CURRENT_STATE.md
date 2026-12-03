@@ -1,4 +1,5 @@
-# CURRENT STATE — Visualizer_2027 (atualizado 2026-12-02)
+# CURRENT STATE — Visualizer_2027 (atualizado 2026-12-03)
+**Retomar pelo handoff:** `docs/sessions/2026-12-03_HANDOFF_e6_proxima_sessao.md`.
 
 Estado temporário detalhado fica no handoff mais recente; aqui só o resumo para retomar.
 

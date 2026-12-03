@@ -1,4 +1,5 @@
 # HANDOFF 2026-12-02 — Criação do projeto e Missão 01
+**Superado por `2026-12-03_HANDOFF_e6_proxima_sessao.md`** (ler aquele primeiro).
 
 ## PRÓXIMOS PASSOS
 1. **Missão 01:** receber o material dos 2 vídeos (resumo do time, legendas parciais em txt, compilação de imagens) e registrar as técnicas em `docs/TECNICAS_PROCEDURAIS.md`. Salvar o material novo em `reference/video_fontes/` (fica só local, fora do Git) e as conclusões em `docs/sessions/`.

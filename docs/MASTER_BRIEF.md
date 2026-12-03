@@ -44,6 +44,7 @@ Entrada: `CLAUDE.md` → este brief → handoff mais recente. Por assunto: `PROJ
 
 ## 6. Ambiente e operação
 - Blender: porta 9876 via blender-mcp (`.mcp.json`); render em lote: `blender -b X.blend --python <script> -- <ABSOLUTO.png> <frame>` (caminho relativo cai em `C:\renders`). Versão: Blender 5.x, EEVEE Next.
+- Blender 5.2.1 LTS: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`; experimentos em modo headless (`-b --factory-startup --python <script> -- <args>`). A sessão aberta na porta 9876 é do Space & Time: não alterar. API 5.2: glare no compositor via socket `Type` e `scene.compositing_node_group`.
 - Git: `origin` = `https://github.com/dvitoriano01/Visualizer_2027.git` (privado), LFS ativo (`.gitattributes`).
 - Ferramentas disponíveis (verificado 2026-12-02): git, git-lfs, node, uvx. **Ausentes:** ffmpeg, whisper, Python no PATH. Instalar qualquer uma exige autorização expressa e dupla confirmação.
 - Armadilhas: `ISSUES_AND_SOLUTIONS.md`.

@@ -5,6 +5,15 @@
 2. Decididas hoje: Unreal do laboratório = projeto PRÓPRIO (local/versão a definir); ZENTRAW paralisado (usuário envia a documentação depois); pasta vazia antiga apagada; push com autorização ou agendamento do usuário. Em aberto: local do Unreal próprio; autorização para instalar ferramentas de mídia (ffmpeg, Whisper) se o usuário quiser transcrição/quadros automáticos.
 3. Primeiro commit local e configuração do `origin`; push só com o "sim".
 
+## 0. Missão 01 — análise concluída; experimentos propostos (aguardam o "ok")
+Fonte: `reference/Videos Tutoriais/Video_001_Vizibeat` e `Video_002_Vizibeat`; conclusões em `docs/TECNICAS_PROCEDURAIS.md` (T-01..T-08).
+- **E1 Score engine (Blender):** JSON de partitura (`bpm`, trilhas, notas, loops) → empty `SCORE` → luzes com flash/swell; cena blockout de corredor; 88 BPM, 3 s em meia resolução. Barato.
+- **E2 Runas por projeção:** padrão procedural + spot/projetor acionado por trilha de bateria.
+- **E3 Câmera e stutter por notas:** marcadores de câmera gerados da partitura + quantização de tempo + strobe sincronizado.
+- **E4 Fratura de texto → esqueleto/VAT:** teste de exportação para a Unreal (precisa de addon de fratura ou Geometry Nodes).
+- **E5 Unreal próprio:** nível mínimo com luzes por MPC a partir de curvas pré-calculadas (baked); depois recurso nativo de notas se existir no 5.8.4.
+- Limites: grafos de nós ilegíveis nas montagens (pedir quadros em tela cheia dos 6 mais importantes); fim do áudio do vídeo 2 cortado.
+
 ## 1. Estado confirmado
 - Criados em `F:\Projetos_2\Visualizer_2027`: `CLAUDE.md`, `.mcp.json`, `.gitignore`, `.gitattributes`, `docs/` (SECURITY, MASTER_BRIEF, GENERAL_GUIDE, CURRENT_STATE, ISSUES_AND_SOLUTIONS, PARAMETROS_ANIMACAO, PROJETOS_IRMAOS, TEMPLATES_CATALOGO, TECNICAS_PROCEDURAIS, templates/, sessions/), `notes/progress.md`, pastas vazias de trabalho.
 - Projeto antigo atualizado só na documentação de ligação (ver commit local no Space & Time).

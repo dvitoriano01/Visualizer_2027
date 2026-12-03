@@ -5,7 +5,7 @@ Um projeto deve saber do outro, mas cada um com a sua competência. Este arquivo
 | | Visualizer_2027 | Space & Time | ZENTRAW |
 |---|---|---|---|
 | **Papel** | Laboratório de animação procedural e análise de espectro; fonte dos templates e técnicas | Álbum, mundo Chronopolis, Core, Fonte, vídeos do álbum | HUB de mídias híbridas para artistas; hospeda o Gerador de 3D Visualizers |
-| **Pasta** | `F:\Projetos_2\Visualizer_2027` | `C:\Projetos\SpaceAndTime`; Unreal em `F:\UNREAL 5.8\SpaceAndTime` | a informar |
+| **Pasta** | `F:\Projetos_2\Visualizer_2027`; Unreal PRÓPRIO a criar | `C:\Projetos\SpaceAndTime`; Unreal em `F:\UNREAL 5.8\SpaceAndTime` | a informar; **paralisado**, o usuário enviará a documentação |
 | **Repositório** | `dvitoriano01/Visualizer_2027` (privado) | `SpaceAndTime_Claude` (projeto) e `SpaceAndTime_Denys` (Unreal, só o leve) | a informar |
 | **Competência** | Técnicas, templates parametrizados, contrato de sinais de áudio | Canon visual e narrativo, mundo, personagens/objetos do álbum | Produto, usuários, plataforma, render em nuvem |
 | **Regras** | `CLAUDE.md` próprio (herda as do Space & Time) | `CLAUDE.md` próprio | a definir |

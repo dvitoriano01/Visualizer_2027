@@ -12,5 +12,6 @@ Estado temporário detalhado fica no handoff mais recente; aqui só o resumo par
 
 ## Próximos passos
 1. **Missão 01:** estudar 2 vídeos de empresas (resumo do time + legendas parciais + compilação de imagens) e registrar as técnicas em `TECNICAS_PROCEDURAIS.md`. Aguarda o material do usuário.
-2. Definir com o usuário: caminho do ZENTRAW, projeto Unreal do laboratório (o mesmo do Space & Time ou próprio), autorização para ferramentas de vídeo/áudio.
+2. Definir com o usuário: local e versão do **projeto Unreal próprio** do laboratório (decidido: próprio), autorização para ferramentas de vídeo/áudio. ZENTRAW: paralisado, aguardando a documentação do usuário.
+2b. Push do commit `e363e11` ainda pendente (bloqueado pelo classificador de permissões em 2026-12-02).
 3. Pendências herdadas dos templates (handoff de 02/12 do Space & Time): validar movimento, saída 9:16, legendas HUD reais, simbiose e variantes, texturização PBR procedural do túnel Ico.

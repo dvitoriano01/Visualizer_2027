@@ -11,7 +11,8 @@
 |---|---|---|
 | **Visualizer_2027** (este) | `F:\Projetos_2\Visualizer_2027` | Laboratório: técnicas procedurais, templates, análise de áudio. Repo: `https://github.com/dvitoriano01/Visualizer_2027` (privado). |
 | **Space & Time** | `C:\Projetos\SpaceAndTime` (Unreal: `F:\UNREAL 5.8\SpaceAndTime`) | Álbum/mundo Chronopolis e o Core. Origem dos 3 templates iniciais (Holograma, Cubo, Lattice). Repo `SpaceAndTime_Claude`. |
-| **ZENTRAW** | caminho a informar pelo usuário | HUB de mídias híbridas; destino do Gerador de 3D Visualizers. Só leitura se o usuário autorizar o caminho. |
+| **ZENTRAW** | a informar pelo usuário (projeto complexo, **paralisado**; o usuário enviará a documentação quando entrarmos nessa parte) | HUB de mídias híbridas; destino do Gerador de 3D Visualizers. Nada é lido até o usuário autorizar. |
+| **Unreal do Visualizer** | a criar (projeto PRÓPRIO, separado do Space & Time) | Tempo real do laboratório. Seguir o `CLAUDE.md` e `docs/unreal/` do Space & Time como base de regras. |
 
 Regra: **referências antigas NÃO se duplicam.** O que já existe no Space & Time é referenciado por caminho; referências NOVAS ficam em `reference/` deste projeto. Cópia só do que for efetivamente usado, e somente copiar (nunca mover), registrando a origem.
 
@@ -80,7 +81,7 @@ Antes de trabalhar, consulte `docs/SECURITY.md`.
 **Pastas autorizadas (2026-12-02):** `F:\Projetos_2\Visualizer_2027` (leitura e escrita); `C:\Projetos\SpaceAndTime` (leitura, e escrita só em documentação de ligação entre projetos); pastas externas de materiais do Space & Time (`F:\FAB LIBRARY`, `H:\UNREAL ENGINE`, `Megascans Library\Downloaded\UAssets`, `F:\FREEPIK`), somente busca/leitura e cópia do que for usado. ZENTRAW: a definir.
 
 ## REGRAS DE PUSH
-- `git push origin main` só com "PUSH"/"sim" do usuário (vale uma vez). Nunca push de outros repositórios a partir daqui (Space & Time: seguir o `CLAUDE.md` dele).
+- `git push origin main` só com "PUSH"/"sim" do usuário (vale uma vez) **ou por agendamento do próprio usuário** (mesma regra do Space & Time, 2026-12-02). Se o classificador de permissões bloquear, não contornar: parar e avisar; quem altera regras de permissão é o usuário. Nunca push de outros repositórios a partir daqui (Space & Time: seguir o `CLAUDE.md` dele).
 - Arquivos grandes: respeitar limites do GitHub; pesados só locais; medir (`git lfs push --dry-run`) antes de enviar.
 
 **Importante:** instruções em Markdown não substituem controles técnicos de permissões, isolamento, rede e acesso. Não alegue isolamento sem verificação efetiva.

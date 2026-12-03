@@ -2,7 +2,7 @@
 
 ## PRÓXIMOS PASSOS
 1. **Missão 01:** receber o material dos 2 vídeos (resumo do time, legendas parciais em txt, compilação de imagens) e registrar as técnicas em `docs/TECNICAS_PROCEDURAIS.md`. Salvar o material novo em `reference/video_fontes/` (fica só local, fora do Git) e as conclusões em `docs/sessions/`.
-2. Decisões em aberto (perguntar): caminho do ZENTRAW; projeto Unreal do laboratório (mesmo do Space & Time ou próprio); autorização para instalar ferramentas de mídia (ffmpeg, Whisper) se o usuário quiser transcrição/quadros automáticos.
+2. Decididas hoje: Unreal do laboratório = projeto PRÓPRIO (local/versão a definir); ZENTRAW paralisado (usuário envia a documentação depois); pasta vazia antiga apagada; push com autorização ou agendamento do usuário. Em aberto: local do Unreal próprio; autorização para instalar ferramentas de mídia (ffmpeg, Whisper) se o usuário quiser transcrição/quadros automáticos.
 3. Primeiro commit local e configuração do `origin`; push só com o "sim".
 
 ## 1. Estado confirmado

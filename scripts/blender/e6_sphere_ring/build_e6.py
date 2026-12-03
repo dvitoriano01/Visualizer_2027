@@ -9,10 +9,14 @@ from mathutils import Vector, Matrix, Euler
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = ARGS[0] if ARGS else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'E6_SphereRing_01.blend')
 SOURCE = ARGS[1] if len(ARGS) > 1 else 'score'          # 'score' (particao sintetica) ou 'audio' (JSON de analise)
-AUDIO_JSON = r'C:\Projetos\SpaceAndTime\assets\audio\snap_rhythm_test_analise.json'   # somente leitura (Space & Time)
+AUDIO_JSON = 'C:/Projetos/SpaceAndTime/assets/audio/snap_rhythm_test_analise.json'   # somente leitura (Space & Time)
+SWEET_KS = 'F:/Projetos_2/Visualizer_2027/assets/audio/sweet_disposition_kicksnare.json'   # detector proprio (scripts/audio)
+SWEET_LEADS = 'C:/Projetos/SpaceAndTime/assets/audio/sweet_disposition_analise.json'   # leads/riffs (somente leitura)
+CLIP_START = float(ARGS[2]) if len(ARGS) > 2 else 0.0      # segundo inicial do trecho (fonte sweet)
 
 # ---------------------------------------------------------------- parametros
-FPS, NF, BPM = 30, 120, 128.0
+FPS, BPM = 30, 128.0
+NF = int(ARGS[3]) if len(ARGS) > 3 else 120
 THEME = dict(hot=(1.0, 0.04, 0.015), ambient=(0.10, 0.55, 0.48), ground=(0.035, 0.10, 0.09), seg=(0.55, 0.62, 0.60))
 PARAMS = dict(
     sphere_punch=0.22,     # escala extra no kick/grave
@@ -25,6 +29,8 @@ PARAMS = dict(
     close_scale=0.10,      # kick: reducao de escala dos segmentos
     light_base=900.0, light_gain=9000.0,   # luz quente (W): base + ganho*grave
     rim_base=2.0, rim_gain=14.0,           # emissivo da borda
+    riff_lift=0.45,        # riff de teclado: elevacao do segmento (m, eixo do anel)
+    riff_scale=0.30,       # riff: aumento de escala do segmento
 )
 N_SEG, RING_R, RING_TILT_DEG = 28, 2.15, 45.0
 SPHERE_R, SPHERE_Z = 1.0, 1.9
@@ -52,6 +58,16 @@ def audio_events(path):
     kicks = {1 + int(x['frame'] / k): min(1.0, x['forca']) for x in o['graves'] if x['forca'] > 0.6 and x['frame'] / k < NF}
     snares = {1 + int(x['frame'] / k): 1.0 for x in o['medios'] if x['forca'] > 0.6 and any((x['frame'] + d) in ag for d in (-1, 0, 1)) and x['frame'] / k < NF}
     return kicks, snares
+
+def sweet_events():
+    """Fonte 'sweet': kick/snare do detector proprio + riffs de teclado (leads com nota) do JSON do Space & Time; trecho [CLIP_START, +NF/FPS)."""
+    j = json.load(open(SWEET_KS, encoding='utf-8')); fr = lambda t: 1 + int(round((t - CLIP_START) * FPS))
+    ok = lambda f: 1 <= f <= NF
+    kicks = {fr(x['t']): x['f'] for x in j['kicks'] if ok(fr(x['t']))}
+    snares = {fr(x['t']): x['f'] for x in j['snares'] if ok(fr(x['t']))}
+    L = json.load(open(SWEET_LEADS, encoding='utf-8'))['leads']
+    riffs = [(fr(x['t']), int(round(x['nota_midi'])) % 12, min(1.0, 0.5 + 0.5 * x['forca'])) for x in L if x.get('nota_midi') and ok(fr(x['t']))]
+    return kicks, snares, riffs
 
 def envelopes(kicks, snares):
     kick = [0.0] * (NF + 2); snare = [0.0] * (NF + 2); bass = [0.0] * (NF + 2)
@@ -96,10 +112,17 @@ def mat(name, base, metal, rough, emis=None, strength=0.0):
     return m
 
 # ---------------------------------------------------------------- controlador de sinais (contrato AUDIO_BANDS)
-kicks, snares = score_events() if SOURCE == 'score' else audio_events(AUDIO_JSON)
+riffs = []
+if SOURCE == 'sweet': kicks, snares, riffs = sweet_events()
+else: kicks, snares = score_events() if SOURCE == 'score' else audio_events(AUDIO_JSON)
 kick, snare, bass = envelopes(kicks, snares)
 ctrl = add_obj('AUDIO_BANDS', None, C_AUDIO)
 chan = {'kick': kick, 'snare': snare, 'bass_s': bass}
+RDEC = 0.72                                    # decaimento do riff (por quadro)
+for pc in range(12):                           # um canal por classe de altura (nota mod 12)
+    ev = {f: v for f, p, v in riffs if p == pc}; arr = [0.0] * (NF + 2); rv = 0.0
+    for f in range(1, NF + 2): rv = max(rv * RDEC, ev.get(f, 0.0)); arr[f] = rv
+    chan['riff_pc%d' % pc] = arr
 for n in range(BUCKETS):
     d = n * BUCKET_DELAY
     chan['snare_d%d' % n] = [snare[max(1, f - d)] if f - d >= 1 else 0.0 for f in range(NF + 2)]
@@ -166,12 +189,13 @@ for i in range(N_SEG):
     ob = add_obj('Seg_%02d' % i, seg_me, C_RING); ob.location = base; ob.rotation_euler = rot
     s_name = 'snare_d%d' % min(BUCKETS - 1, int(BUCKETS * i / N_SEG))
     w1, w2 = rnd.uniform(0.65, 1.0), rnd.uniform(0.4, 1.0); r = [rnd.uniform(-1, 1) for _ in range(3)]
-    vm = dict(PV('open_radial', 'open_cam', 'open_normal', 'twist', 'close_radial', 'close_scale'), s=(ctrl, '["%s"]' % s_name), k=(ctrl, '["kick"]'))
+    vm = dict(PV('open_radial', 'open_cam', 'open_normal', 'twist', 'close_radial', 'close_scale', 'riff_lift', 'riff_scale'),
+              s=(ctrl, '["%s"]' % s_name), k=(ctrl, '["kick"]'), rf=(ctrl, '["riff_pc%d"]' % (i * 12 // N_SEG)))   # riff: segmento por classe de altura
     for a in range(3):
-        add_driver(ob, 'location', a, '%s+%s*(open_radial*s-close_radial*k)+%s*open_cam*s*%s+%s*open_normal*s*%s' %
+        add_driver(ob, 'location', a, '%s+%s*(open_radial*s-close_radial*k)+%s*open_cam*s*%s+%s*(open_normal*s*%s+riff_lift*rf)' %
                    (f5(base[a]), f5(rad[a]), f5(cam_dir[a]), f5(w1), f5(axis_n[a]), f5(w2)), vm)
         add_driver(ob, 'rotation_euler', a, '%s+twist*s*%s' % (f5(rot[a]), f5(r[a])), vm)
-        add_driver(ob, 'scale', a, '1-close_scale*k', vm)
+        add_driver(ob, 'scale', a, '1-close_scale*k+riff_scale*rf', vm)
 
 # ---------------------------------------------------------------- solo + escombros (so para a luz ter onde cair; tema trocavel)
 gm = bpy.data.meshes.new('Ground'); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=120, y_segments=120, size=34.0)

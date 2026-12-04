@@ -37,3 +37,8 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 **iter07** — `renders/iterations/E6_iter07.png` (quadros 30,33,36,40,46,52). Funcionou: anel empurrado do núcleo para fora e volta elástica (mola, overshoot), grupos em onda; rocha facetada.
 - Diferenças: (1) energia estourada (emissão base+ganho altas, veios grossos/densos): a rocha some e tudo vira vermelho-rosa; (2) veios densos demais.
 - Mudanças (iter08): `energy_base` 0,5→0,12, `energy_gain` 16→7; veios mais finos (corte 0,085→0,04) e menos densos (escala do voronoi 0,85→0,55); rocha um pouco mais clara para ler volume.
+
+**iter08 — retorno do usuário (2026-12-03):** a mola oscilante (mesma fase, grupos de 6, deslocamento só radial no plano do anel) parece um **cordão/colar**: vai e volta literal, peças dependentes. Querido: quase como antes (impulso com decaimento, snare abre em onda), porém do **centro para fora**, com **pedras soltas e independentes**.
+- Mudanças (iter09): cada rocha tem parâmetros próprios (atraso 0–7 quadros, amplitude, peso kick×snare, direção = radial + desvio 3D aleatório, eixo/giro de tumble), resposta quase criticamente amortecida (volta suave, sem oscilar), deriva ociosa lenta (flutuação) por rocha; sem acoplamento entre peças.
+
+**iter09** — `renders/iterations/E6_iter09.png`: pedras soltas, direções próprias, volta suave (OK). Diferença: afastamento exagerado (saem do quadro nos frames 38–43). iter10: `push_radial` 3,2→2,0; vídeo `E6_iter10_solto.mp4`.

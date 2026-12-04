@@ -21,10 +21,10 @@ THEME = dict(hot=(1.0, 0.04, 0.015), ambient=(0.10, 0.55, 0.48), ground=(0.035, 
 PARAMS = dict(
     sphere_punch=0.22,     # escala extra no kick/grave
     shake_amp=0.07,        # tremor (m) no kick
-    push_radial=1.15,      # empurrao: deslocamento radial para FORA a partir do nucleo (m por unidade de mola)
-    push_normal=0.18,      # empurrao: deslocamento no eixo do anel (m), variado por segmento
-    wobble=0.35,           # empurrao: balanco/giro elastico do segmento (rad)
-    push_scale=0.10,       # empurrao: inchaco do segmento com a amplitude
+    push_radial=2.0,       # pedra solta: afastamento maximo do nucleo (m) por unidade de impulso
+    tumble=1.5,            # pedra solta: giro maximo (rad) com o empurrao
+    push_scale=0.12,       # inchaco da pedra com a amplitude
+    drift_amp=0.07,        # flutuacao ociosa (m): pedras nunca ficam paradas
     energy_base=0.12, energy_gain=7.0,     # veios de energia: emissao base + ganho*amplitude do empurrao
     light_base=900.0, light_gain=9000.0,   # luz quente (W): base + ganho*grave
     rim_base=2.0, rim_gain=14.0,           # emissivo da borda
@@ -34,7 +34,7 @@ PARAMS = dict(
 N_SEG, RING_R, RING_TILT_DEG = 28, 2.15, 45.0
 SPHERE_R, SPHERE_Z = 1.0, 1.9
 KDEC, SDEC, BUCKETS, BUCKET_DELAY = 0.78, 0.84, 6, 2
-SPRING_HZ, SPRING_ZETA = 2.4, 0.17          # mola amortecida: frequencia natural e amortecimento (<1 = vai e volta, com overshoot)
+SPRING_HZ, SPRING_ZETA = 1.7, 0.80          # mola amortecida: frequencia natural e amortecimento (<1 = vai e volta, com overshoot)
 IMP_KICK, IMP_SNARE = 1.0, 0.7              # amplitude do empurrao (kick forte, snare medio)
 CAM_LOC, CAM_TARGET, CAM_LENS = (0.0, -4.4, 0.7), (0.0, 0.0, 0.6), 20.0
 
@@ -124,22 +124,34 @@ for pc in range(12):                           # um canal por classe de altura (
     ev = {f: v for f, p, v in riffs if p == pc}; arr = [0.0] * (NF + 2); rv = 0.0
     for f in range(1, NF + 2): rv = max(rv * RDEC, ev.get(f, 0.0)); arr[f] = rv
     chan['riff_pc%d' % pc] = arr
-def spring(imp):
-    """Massa-mola amortecida (Euler semi-implicito, 4 subpassos/quadro). imp[f] = impulso em f; saida x[f] pode ficar negativa (elastico)."""
-    w = 2 * math.pi * SPRING_HZ; dt = 1.0 / (FPS * 4); x = v = 0.0; out = [0.0] * (NF + 2)
-    for f in range(1, NF + 2):
-        v += w * imp.get(f, 0.0)                      # impulso: velocidade inicial tal que o pico ~ amplitude
-        for _ in range(4):
-            v += (-w * w * x - 2 * SPRING_ZETA * w * v) * dt; x += v * dt
-        out[f] = x
-    return out
+def spring(imp, hz=None, zeta=None):
+    """Resposta quase criticamente amortecida (volta suave, sem oscilar). Normalizada: um impulso unitario tem pico 1.0."""
+    hz = hz or SPRING_HZ; zeta = zeta or SPRING_ZETA
+    def run(impulses):
+        w = 2 * math.pi * hz; dt = 1.0 / (FPS * 4); x = v = 0.0; out = [0.0] * (NF + 2)
+        for f in range(1, NF + 2):
+            v += w * impulses.get(f, 0.0)
+            for _ in range(4):
+                v += (-w * w * x - 2 * zeta * w * v) * dt; x += v * dt
+            out[f] = x
+        return out
+    return run
+_unit = spring(None)({1: 1.0}); P0 = max(_unit)
+ROCK = []                                              # parametros PROPRIOS de cada pedra (solta, independente)
+for i in range(N_SEG):
+    rr = random.Random(101 + i)
+    ROCK.append(dict(delay=rr.randint(0, 7), amp=rr.uniform(0.55, 1.35), kw=rr.uniform(0.5, 1.2), sw=rr.uniform(0.5, 1.2),
+                     jit=Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-0.6, 1.0))) * 0.55,
+                     spin=Vector((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-1, 1))),
+                     ph=[rr.uniform(0, 6.28) for _ in range(3)], fr=[rr.uniform(0.04, 0.11) for _ in range(3)]))
+run = spring(None)
 push = []
-for n in range(BUCKETS):                               # onda do centro para fora: cada grupo atrasa BUCKET_DELAY quadros
-    d = n * BUCKET_DELAY; imp = {}
-    for f, val in kicks.items(): imp[f + d] = imp.get(f + d, 0.0) + IMP_KICK * val
-    for f, val in snares.items(): imp[f + d] = imp.get(f + d, 0.0) + IMP_SNARE * val
-    arr = spring(imp); push.append(arr); chan['push_d%d' % n] = arr
-chan['push_env'] = [min(1.0, sum(abs(push[n][f]) for n in range(BUCKETS)) / BUCKETS * 1.6) for f in range(NF + 2)]
+for i in range(N_SEG):
+    R = ROCK[i]; imp = {}
+    for f, val in kicks.items(): imp[f + R['delay']] = imp.get(f + R['delay'], 0.0) + IMP_KICK * val * R['kw']
+    for f, val in snares.items(): imp[f + R['delay']] = imp.get(f + R['delay'], 0.0) + IMP_SNARE * val * R['sw']
+    arr = [min(1.6, max(-0.2, R['amp'] * x / P0)) for x in run(imp)]; push.append(arr); chan['rk%02d' % i] = arr
+chan['push_env'] = [min(1.0, sum(abs(push[i][f]) for i in range(N_SEG)) / N_SEG * 1.8) for f in range(NF + 2)]
 for n in range(BUCKETS):
     d = n * BUCKET_DELAY
     chan['snare_d%d' % n] = [snare[max(1, f - d)] if f - d >= 1 else 0.0 for f in range(NF + 2)]
@@ -248,16 +260,14 @@ for i in range(N_SEG):
     base = center + rad * RING_R
     rot = Matrix(((rad.x, tan.x, axis_n.x), (rad.y, tan.y, axis_n.y), (rad.z, tan.z, axis_n.z))).to_euler('XYZ')
     ob = add_obj('Seg_%02d' % i, rock_variants[i % 4], C_RING); ob.location = base; ob.rotation_euler = rot
-    s_name = 'push_d%d' % min(BUCKETS - 1, int(BUCKETS * i / N_SEG))
-    w2 = rnd.uniform(0.4, 1.0); r = [rnd.uniform(-1, 1) for _ in range(3)]
-    vm = dict(PV('push_radial', 'push_normal', 'wobble', 'push_scale', 'riff_lift', 'riff_scale'),
-              p=(ctrl, '["%s"]' % s_name), rf=(ctrl, '["riff_pc%d"]' % (i * 12 // N_SEG)))   # p: mola (pode ser negativa = volta alem do repouso)
+    R = ROCK[i]; dirv = (rad + R['jit']).normalized()      # direcao PROPRIA: do centro para fora + desvio 3D
+    vm = dict(PV('push_radial', 'tumble', 'push_scale', 'riff_lift', 'riff_scale', 'drift_amp'),
+              p=(ctrl, '["rk%02d"]' % i), rf=(ctrl, '["riff_pc%d"]' % (i * 12 // N_SEG)))
     for a in range(3):
-        add_driver(ob, 'location', a, '%s+%s*push_radial*p+%s*(push_normal*p*%s+riff_lift*rf)' %
-                   (f5(base[a]), f5(rad[a]), f5(axis_n[a]), f5(w2)), vm)
-        add_driver(ob, 'rotation_euler', a, '%s+wobble*p*%s' % (f5(rot[a]), f5(r[a])), vm)
+        drift = 'drift_amp*sin(frame*%.3f+%.2f)' % (R['fr'][a], R['ph'][a])
+        add_driver(ob, 'location', a, '%s+%s*push_radial*p+%s*riff_lift*rf+%s' % (f5(base[a]), f5(dirv[a]), f5(axis_n[a]), drift), vm)
+        add_driver(ob, 'rotation_euler', a, '%s+tumble*p*%s+0.15*sin(frame*%.3f+%.2f)' % (f5(rot[a]), f5(R['spin'][a]), R['fr'][a] * 0.8, R['ph'][(a + 1) % 3]), vm)
         add_driver(ob, 'scale', a, '1+push_scale*abs(p)+riff_scale*rf', vm)
-
 
 # ---------------------------------------------------------------- solo + escombros (so para a luz ter onde cair; tema trocavel)
 gm = bpy.data.meshes.new('Ground'); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=120, y_segments=120, size=34.0)

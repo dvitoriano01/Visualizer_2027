@@ -253,5 +253,20 @@ def add_glow():
         return 'glow FALHOU: %r' % e
 print(add_glow())
 
+
+# ---------------------------------------------------------------- audio da cena (fonte 'sweet'): trecho do WAV salvo no .blend (tocar no Blender)
+SWEET_WAV = 'C:/Projetos/SpaceAndTime/reference/SWEET DISPOSITION [AUDIO TEST].wav'   # somente leitura (Space & Time); o trecho usado e COPIADO para assets/audio
+def add_scene_audio():
+    import wave
+    out = 'F:/Projetos_2/Visualizer_2027/assets/audio/sweet_clip_%ds_%df.wav' % (int(CLIP_START), NF)
+    w = wave.open(SWEET_WAV, 'rb'); sr = w.getframerate()
+    w.setpos(int(CLIP_START * sr)); data = w.readframes(int(NF / FPS * sr))
+    o = wave.open(out, 'wb'); o.setnchannels(w.getnchannels()); o.setsampwidth(w.getsampwidth()); o.setframerate(sr); o.writeframes(data); o.close(); w.close()
+    se = sc.sequence_editor or sc.sequence_editor_create()
+    (se.strips if hasattr(se, 'strips') else se.sequences).new_sound('Musica', out, 1, 1)
+    sc.sync_mode = 'AUDIO_SYNC'; sc.use_audio_scrub = True
+    return out
+if SOURCE == 'sweet': print('audio da cena:', add_scene_audio())
+
 bpy.ops.wm.save_as_mainfile(filepath=OUT)
 print('E6 OK', OUT, 'fonte', SOURCE, 'kicks', sorted(kicks), 'snares', sorted(snares))

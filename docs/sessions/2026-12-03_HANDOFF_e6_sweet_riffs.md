@@ -2,7 +2,7 @@
 Supera `2026-12-03_HANDOFF_e6_proxima_sessao.md` (histórico). Modo: **Normal**, sem subagentes.
 
 ## PRÓXIMOS PASSOS (ler primeiro)
-1. **Confirmar com o usuário a sincronia ouvida** do `renders/iterations/E6_iter05_sweet.mp4`. O áudio foi verificado no arquivo (10,0 s, 48 kHz estéreo, RMS 0,20), mas o usuário não ouviu na prévia do celular; reenviado como anexo. Ajustar kick/snare/riffs conforme o retorno (limiar `DK` do detector, `RDEC`, `riff_lift`, `riff_scale`).
+1. **Confirmar com o usuário a sincronia ouvida.** O usuário abriu o .blend e estava mudo: a tira de som não era salva na cena (corrigido: `blender/E6_SphereRing_02_sweet.blend` agora traz a tira `Musica` com `assets/audio/sweet_clip_30s_300f.wav`). Tocar no Blender (Espaço) e ouvir o MP4. Ajustar kick/snare/riffs conforme o retorno (`DK`, `RDEC`, `riff_lift`, `riff_scale`).
 2. **Testar o nó nativo `Sample Sound Frequencies`** (Blender 5.2, Geometry Nodes; `GeometryNodeSampleSoundFrequencies` confirmado) como alternativa ao detector em Python. Sound Nodes Lite (addon): só com autorização e dupla confirmação.
 3. **Explorar o Unreal próprio** `F:\UNREAL 5.8\Visualizer_3d` (Third Person, compilando; usuário o designou projeto do laboratório): nível mínimo com `MPC_Audio`. Plugins de áudio vistos (leitura): AudioSynesthesia (beta), Harmonix (experimental), Metasound, MetasoundExperimental, TechAudioTools, Niagara; Note Sequence/Motion Graph/Stutter ainda a localizar em Harmonix/TechAudioTools.
 4. **Verbos `fracture`/`disperse`**, variantes de segmento e temas; depois E2/E3.

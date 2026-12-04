@@ -21,12 +21,11 @@ THEME = dict(hot=(1.0, 0.04, 0.015), ambient=(0.10, 0.55, 0.48), ground=(0.035, 
 PARAMS = dict(
     sphere_punch=0.22,     # escala extra no kick/grave
     shake_amp=0.07,        # tremor (m) no kick
-    open_radial=1.1,       # snare: afastamento radial (m)
-    open_cam=3.2,          # snare: deslocamento em direcao a camera (m)
-    open_normal=0.5,       # snare: deslocamento no eixo do anel (m)
-    twist=0.9,             # snare: giro/tumble (rad)
-    close_radial=0.45,     # kick: contracao radial (m)
-    close_scale=0.10,      # kick: reducao de escala dos segmentos
+    push_radial=1.15,      # empurrao: deslocamento radial para FORA a partir do nucleo (m por unidade de mola)
+    push_normal=0.18,      # empurrao: deslocamento no eixo do anel (m), variado por segmento
+    wobble=0.35,           # empurrao: balanco/giro elastico do segmento (rad)
+    push_scale=0.10,       # empurrao: inchaco do segmento com a amplitude
+    energy_base=0.12, energy_gain=7.0,     # veios de energia: emissao base + ganho*amplitude do empurrao
     light_base=900.0, light_gain=9000.0,   # luz quente (W): base + ganho*grave
     rim_base=2.0, rim_gain=14.0,           # emissivo da borda
     riff_lift=0.45,        # riff de teclado: elevacao do segmento (m, eixo do anel)
@@ -35,6 +34,8 @@ PARAMS = dict(
 N_SEG, RING_R, RING_TILT_DEG = 28, 2.15, 45.0
 SPHERE_R, SPHERE_Z = 1.0, 1.9
 KDEC, SDEC, BUCKETS, BUCKET_DELAY = 0.78, 0.84, 6, 2
+SPRING_HZ, SPRING_ZETA = 2.4, 0.17          # mola amortecida: frequencia natural e amortecimento (<1 = vai e volta, com overshoot)
+IMP_KICK, IMP_SNARE = 1.0, 0.7              # amplitude do empurrao (kick forte, snare medio)
 CAM_LOC, CAM_TARGET, CAM_LENS = (0.0, -4.4, 0.7), (0.0, 0.0, 0.6), 20.0
 
 # ---------------------------------------------------------------- sinais (gatilhos)
@@ -123,6 +124,22 @@ for pc in range(12):                           # um canal por classe de altura (
     ev = {f: v for f, p, v in riffs if p == pc}; arr = [0.0] * (NF + 2); rv = 0.0
     for f in range(1, NF + 2): rv = max(rv * RDEC, ev.get(f, 0.0)); arr[f] = rv
     chan['riff_pc%d' % pc] = arr
+def spring(imp):
+    """Massa-mola amortecida (Euler semi-implicito, 4 subpassos/quadro). imp[f] = impulso em f; saida x[f] pode ficar negativa (elastico)."""
+    w = 2 * math.pi * SPRING_HZ; dt = 1.0 / (FPS * 4); x = v = 0.0; out = [0.0] * (NF + 2)
+    for f in range(1, NF + 2):
+        v += w * imp.get(f, 0.0)                      # impulso: velocidade inicial tal que o pico ~ amplitude
+        for _ in range(4):
+            v += (-w * w * x - 2 * SPRING_ZETA * w * v) * dt; x += v * dt
+        out[f] = x
+    return out
+push = []
+for n in range(BUCKETS):                               # onda do centro para fora: cada grupo atrasa BUCKET_DELAY quadros
+    d = n * BUCKET_DELAY; imp = {}
+    for f, val in kicks.items(): imp[f + d] = imp.get(f + d, 0.0) + IMP_KICK * val
+    for f, val in snares.items(): imp[f + d] = imp.get(f + d, 0.0) + IMP_SNARE * val
+    arr = spring(imp); push.append(arr); chan['push_d%d' % n] = arr
+chan['push_env'] = [min(1.0, sum(abs(push[n][f]) for n in range(BUCKETS)) / BUCKETS * 1.6) for f in range(NF + 2)]
 for n in range(BUCKETS):
     d = n * BUCKET_DELAY
     chan['snare_d%d' % n] = [snare[max(1, f - d)] if f - d >= 1 else 0.0 for f in range(NF + 2)]
@@ -171,13 +188,57 @@ fd = bpy.data.lights.new('Cold_Fill', 'AREA'); fd.color = THEME['ambient']; fd.e
 fill = add_obj('Cold_Fill', fd, C_ENV); fill.location = (-4.0, -3.5, 6.5)
 tc = fill.constraints.new('TRACK_TO'); tc.target = sphere; tc.track_axis = 'TRACK_NEGATIVE_Z'; tc.up_axis = 'UP_Y'
 
-# ---------------------------------------------------------------- anel segmentado (instancias de UMA malha-base)
-seg_me = bpy.data.meshes.new('Seg_Base'); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
-dims = (0.40, 0.66, 0.28)  # radial, tangente, normal
-for v in bm.verts: v.co.x *= dims[0]; v.co.y *= dims[1]; v.co.z *= dims[2]
-bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.025, segments=1, affect='EDGES')
-bm.to_mesh(seg_me); bm.free()
-seg_me.materials.append(mat('Seg_Mat', THEME['seg'], 0.65, 0.35))
+# ---------------------------------------------------------------- anel segmentado: rochas de asteroide (4 variantes-base, instancias) + veios de energia
+from mathutils import noise as mnoise
+def rock_mesh(name, seed, dims=(0.40, 0.66, 0.28)):
+    """Cubo subdividido, deslocado por ruido (cristas + dentes), com lascas: pedra facetada, nada liso."""
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts: v.co.x *= dims[0]; v.co.y *= dims[1]; v.co.z *= dims[2]
+    bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=6, use_grid_fill=True)
+    rr = random.Random(seed); off = Vector((rr.uniform(0, 50), rr.uniform(0, 50), rr.uniform(0, 50)))
+    chips = [Vector((rr.uniform(-1, 1) * dims[0], rr.uniform(-1, 1) * dims[1], rr.uniform(-1, 1) * dims[2])) for _ in range(4)]
+    for v in bm.verts:
+        p = v.co.copy(); d = p.normalized()
+        h = 0.060 * mnoise.noise(p * 3.0 + off) + 0.022 * mnoise.noise(p * 9.0 + off * 2) + 0.010 * abs(mnoise.noise(p * 22.0 + off * 3))
+        for c in chips:                                  # lascas: afunda perto de pontos aleatorios
+            dist = (p - c).length
+            if dist < 0.16: h -= (0.16 - dist) * 0.45
+        v.co += d * h
+    bm.normal_update()
+    for f in bm.faces: f.smooth = False                  # facetado (pedra dura)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); return me
+
+def rock_energy_mat():
+    """Asteroide + energia: rocha procedural escura e rugosa; veios de energia (borda de voronoi) na cor 'hot', com brilho pelo empurrao."""
+    m = bpy.data.materials.new('Seg_Rock_Energy'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
+    b = N['Principled BSDF']; b.inputs['Metallic'].default_value = 0.12; b.inputs['Roughness'].default_value = 0.88
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (5.0, 5.0, 5.0)
+    L.new(tc.outputs['Object'], mp.inputs['Vector'])
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.2; nz.inputs['Detail'].default_value = 14.0; nz.inputs['Roughness'].default_value = 0.65
+    L.new(mp.outputs['Vector'], nz.inputs['Vector'])
+    ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color = (0.020, 0.018, 0.017, 1); ramp.color_ramp.elements[1].color = (0.30, 0.255, 0.215, 1)
+    ramp.color_ramp.elements[0].position = 0.30; ramp.color_ramp.elements[1].position = 0.75
+    L.new(nz.outputs['Fac'], ramp.inputs['Fac']); L.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1.6; bp.inputs['Distance'].default_value = 0.05
+    L.new(nz.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs['Normal'], b.inputs['Normal'])
+    rr = N.new('ShaderNodeTexNoise'); rr.inputs['Scale'].default_value = 1.1; rr.inputs['Detail'].default_value = 2.0   # perturba o voronoi (veios tortos)
+    L.new(mp.outputs['Vector'], rr.inputs['Vector'])
+    vp = N.new('ShaderNodeVectorMath'); vp.operation = 'ADD'; L.new(mp.outputs['Vector'], vp.inputs[0]); L.new(rr.outputs['Color'], vp.inputs[1])
+    vo = N.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs["Scale"].default_value = 0.55
+    L.new(vp.outputs['Vector'], vo.inputs['Vector'])
+    vr = N.new('ShaderNodeValToRGB'); e0, e1 = vr.color_ramp.elements[0], vr.color_ramp.elements[1]
+    e0.position, e0.color = 0.0, (1, 1, 1, 1); e1.position, e1.color = 0.04, (0, 0, 0, 1)      # veio fino onde a distancia a borda ~ 0
+    L.new(vo.outputs['Distance'], vr.inputs['Fac'])
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+    L.new(vr.outputs['Color'], mx.inputs['A']); mx.inputs['B'].default_value = (*THEME['hot'], 1)
+    L.new(mx.outputs['Result'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = PARAMS['energy_base']
+    add_driver(nt, 'nodes["Principled BSDF"].inputs["Emission Strength"].default_value', None, 'energy_base+energy_gain*env',
+               dict(PV('energy_base', 'energy_gain'), env=(ctrl, '["push_env"]')))
+    return m
+
+rock_mat = rock_energy_mat()
+rock_variants = [rock_mesh('Seg_Rock_%d' % q, 11 + q * 7) for q in range(4)]
+for rm in rock_variants: rm.materials.append(rock_mat)
 tilt = Euler((math.radians(RING_TILT_DEG), 0, 0)).to_matrix()
 center = Vector((0, 0, SPHERE_Z)); cam_dir = (Vector(CAM_LOC) - center).normalized()
 axis_n = tilt @ Vector((0, 0, 1)); rnd = random.Random(7)
@@ -186,16 +247,17 @@ for i in range(N_SEG):
     rad = tilt @ Vector((math.cos(th), math.sin(th), 0)); tan = tilt @ Vector((-math.sin(th), math.cos(th), 0))
     base = center + rad * RING_R
     rot = Matrix(((rad.x, tan.x, axis_n.x), (rad.y, tan.y, axis_n.y), (rad.z, tan.z, axis_n.z))).to_euler('XYZ')
-    ob = add_obj('Seg_%02d' % i, seg_me, C_RING); ob.location = base; ob.rotation_euler = rot
-    s_name = 'snare_d%d' % min(BUCKETS - 1, int(BUCKETS * i / N_SEG))
-    w1, w2 = rnd.uniform(0.65, 1.0), rnd.uniform(0.4, 1.0); r = [rnd.uniform(-1, 1) for _ in range(3)]
-    vm = dict(PV('open_radial', 'open_cam', 'open_normal', 'twist', 'close_radial', 'close_scale', 'riff_lift', 'riff_scale'),
-              s=(ctrl, '["%s"]' % s_name), k=(ctrl, '["kick"]'), rf=(ctrl, '["riff_pc%d"]' % (i * 12 // N_SEG)))   # riff: segmento por classe de altura
+    ob = add_obj('Seg_%02d' % i, rock_variants[i % 4], C_RING); ob.location = base; ob.rotation_euler = rot
+    s_name = 'push_d%d' % min(BUCKETS - 1, int(BUCKETS * i / N_SEG))
+    w2 = rnd.uniform(0.4, 1.0); r = [rnd.uniform(-1, 1) for _ in range(3)]
+    vm = dict(PV('push_radial', 'push_normal', 'wobble', 'push_scale', 'riff_lift', 'riff_scale'),
+              p=(ctrl, '["%s"]' % s_name), rf=(ctrl, '["riff_pc%d"]' % (i * 12 // N_SEG)))   # p: mola (pode ser negativa = volta alem do repouso)
     for a in range(3):
-        add_driver(ob, 'location', a, '%s+%s*(open_radial*s-close_radial*k)+%s*open_cam*s*%s+%s*(open_normal*s*%s+riff_lift*rf)' %
-                   (f5(base[a]), f5(rad[a]), f5(cam_dir[a]), f5(w1), f5(axis_n[a]), f5(w2)), vm)
-        add_driver(ob, 'rotation_euler', a, '%s+twist*s*%s' % (f5(rot[a]), f5(r[a])), vm)
-        add_driver(ob, 'scale', a, '1-close_scale*k+riff_scale*rf', vm)
+        add_driver(ob, 'location', a, '%s+%s*push_radial*p+%s*(push_normal*p*%s+riff_lift*rf)' %
+                   (f5(base[a]), f5(rad[a]), f5(axis_n[a]), f5(w2)), vm)
+        add_driver(ob, 'rotation_euler', a, '%s+wobble*p*%s' % (f5(rot[a]), f5(r[a])), vm)
+        add_driver(ob, 'scale', a, '1+push_scale*abs(p)+riff_scale*rf', vm)
+
 
 # ---------------------------------------------------------------- solo + escombros (so para a luz ter onde cair; tema trocavel)
 gm = bpy.data.meshes.new('Ground'); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=120, y_segments=120, size=34.0)

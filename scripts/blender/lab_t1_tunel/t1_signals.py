@@ -6,13 +6,42 @@ import json, os, math
 import numpy as np
 
 
-def load_analysis(export_dir, slug):
+def load_analysis(export_dir, slug, overlay_dir=None):
     full = os.path.join(export_dir, slug + '.full.v02.json')
     base = os.path.join(export_dir, slug + '.v02.json')
     path = full if os.path.exists(full) else base
     j = json.load(open(path, encoding='utf-8'))
     j['_path'] = path
+    j['_overlay'] = None
+    if overlay_dir:
+        op = os.path.join(overlay_dir, slug + '.tempo_overlay.json')
+        if os.path.exists(op):
+            apply_overlay(j, json.load(open(op, encoding='utf-8')))
+            j['_overlay'] = op
     return j
+
+
+def apply_overlay(j, ov):
+    """ANIM1: sobreposicao de tempo (batidas/tempo 1/frases/secoes) DENTRO de ov['window_s']; fora da janela vale a exportacao.
+    Usada quando a exportacao e anterior a uma correcao validada por escuta (ex.: Hey Ya, T1F). Sem arquivo = nada muda."""
+    w0, w1 = ov['window_s']
+    out = lambda t: t < w0 or t >= w1
+    tp = j.setdefault('tempo', {})
+    for k in ('beats_s', 'downbeats_s'):
+        tp[k] = sorted([t for t in (tp.get(k) or []) if out(t)] + list(ov['tempo'][k]))
+    tp['bpm_overlay'] = ov['tempo'].get('bpm')
+    ev = j.setdefault('events', {})
+    for k, v in ov.get('events', {}).items():
+        ev[k] = sorted([e for e in (ev.get(k) or []) if out(float(e['t']))] + list(v), key=lambda e: float(e['t']))
+    mu = j.setdefault('music', {})
+    secs = []
+    for s in mu.get('sections') or []:
+        a, b = float(s['t0']), float(s['t1'])
+        if b <= w0 or a >= w1: secs.append(s)
+        else:
+            if a < w0: secs.append(dict(s, t1=w0))
+            if b > w1: secs.append(dict(s, t0=w1))
+    mu['sections'] = sorted(secs + list(ov['music']['sections']), key=lambda s: float(s['t0']))
 
 
 def _events(j, name):
@@ -91,7 +120,7 @@ class Signals:
     """Sinais por quadro de um trecho [t0, t0 + nf/fps). Indice 0 = quadro 1 da cena."""
 
     def __init__(self, export_dir, slug, P, fps=30, t0='auto', nf=300, preroll=3.0):
-        self.j = j = load_analysis(export_dir, slug)
+        self.j = j = load_analysis(export_dir, slug, P.get('tempo_overlay_dir'))
         self.P, self.fps, self.nf = P, fps, nf
         self.full = j['_path'].endswith('.full.v02.json')
         self.sections = (j.get('music') or {}).get('sections') or []
@@ -175,9 +204,10 @@ class Signals:
         else:
             chroma = np.zeros((len(T), 12))
         self.chroma = np.stack([asym_smooth(chroma[:, k], self.dt, 0.05, 0.3) for k in range(12)], axis=1)
-        fl, le = _curve(self.j, 'lead_env')
+        lead_name = 'lead_env2' if _curve(self.j, 'lead_env2')[1] is not None else 'lead_env'
+        fl, le = _curve(self.j, lead_name)
         if le is not None:
-            self.lead = np.clip(asym_smooth(sample(fl, le, T), self.dt, a, d), 0, 1); self.used['lead'] = 'lead_env (real)'
+            self.lead = np.clip(asym_smooth(sample(fl, le, T), self.dt, a, d), 0, 1); self.used['lead'] = '%s (real)' % lead_name
         else:
             clar = 1.0 - chroma.mean(axis=1)
             flux = np.r_[0, np.maximum(np.diff(chroma, axis=0), 0).sum(axis=1)]
@@ -192,12 +222,67 @@ class Signals:
             if s.get('label') == 'drop' and T[0] <= float(s['t0']) <= T[-1]:
                 self.drop_starts.append(float(s['t0']))
         self.in_drop = np.array([1.0 if l == 'drop' else 0.0 for l in self.labels])
-        self.downbeats = [e[0] for e in _events(self.j, 'downbeat')] or list(((self.j.get('tempo') or {}).get('downbeats_s') or []))
         self.cuts = [e[0] for e in _events(self.j, P['cut_event'])]
         self.chord_ev = _events(self.j, 'chord_change')                   # opcional (contrato novo); ausente = []
-        fv, ve = _curve(self.j, 'vocal_env')                              # opcional, FRACO: reservado (nao usado no T1 por regra 8)
-        self.vocal = np.clip(sample(fv, ve, T), 0, 1) if ve is not None else np.zeros_like(T)
+        fv, ve = _curve(self.j, 'vocal_env')                              # opcional, FRACO (AUC ~0,88): so reacao de baixa intensidade
+        a, d = P['env']['vocal']
+        self.vocal = np.clip(asym_smooth(sample(fv, ve, T), self.dt, a, d), 0, 1) if ve is not None else np.zeros_like(T)
+        self.used['vocal'] = 'vocal_env (real)' if ve is not None else 'ausente'
         self.used['chord_change'] = '%d eventos' % len(self.chord_ev) if self.chord_ev else 'ausente'
+        self._grid()
+        self._bands()
+
+    # ---------------------------------------------------------- ANIM1: grade validada (batida + tempo 1) e bandas
+    def _grid(self):
+        """Sinais da GRADE (validada por escuta): batida, tempo 1, posicao no compasso, contratempo (2 e 4), colcheias,
+        frases 4/8 e mudancas de secao. Nada aqui usa o kick/snare individual."""
+        P, T, j = self.P, self.times, self.j
+        tp = j.get('tempo') or {}
+        self.meter = int(tp.get('meter') or 4)
+        self.beats = [float(t) for t in (tp.get('beats_s') or [])]
+        self.downbeats = sorted(set([e[0] for e in _events(j, 'downbeat')] or [float(t) for t in (tp.get('downbeats_s') or [])]))
+        db = np.array(self.downbeats) if self.downbeats else np.array([-1e9])
+        pos = []
+        for b in self.beats:                                              # posicao da batida no compasso (0 = tempo 1)
+            k = np.searchsorted(db, b + 0.06) - 1
+            if k < 0: pos.append(-1); continue
+            n = sum(1 for x in self.beats if db[k] - 0.06 <= x < b - 0.06)
+            pos.append(n)
+        self.beat_pos = pos
+        a, d = P['env']['beat']
+        strong = [(b, 1.0) for b, p in zip(self.beats, pos) if p == 0]
+        weak = [(b, P['beat_weak']) for b, p in zip(self.beats, pos) if p != 0]
+        self.beat = env_from_events(strong + weak, T, a, d, strength_floor=0.0)
+        a, d = P['env']['downbeat']
+        self.down = env_from_events([(t, 1.0) for t in self.downbeats], T, a, d)
+        bb = [(b, 1.0) for b, p in zip(self.beats, pos) if p > 0 and p % 2 == 1]          # tempos 2 e 4 (contratempo)
+        a, d = P['env']['backbeat']
+        self.backbeat = env_from_events(bb, T, a, d); self.backbeat_t = [e[0] for e in bb]
+        g8 = []                                                           # colcheias da grade (batidas + meios)
+        for b0, b1 in zip(self.beats[:-1], self.beats[1:]):
+            g8 += [b0, 0.5 * (b0 + b1)]
+        self.grid8 = g8
+        ph = np.zeros_like(T)                                             # fase do compasso 0..1 (rampa entre tempos 1)
+        for k in range(len(db) - 1):
+            m = (T >= db[k]) & (T < db[k + 1]); ph[m] = (T[m] - db[k]) / max(db[k + 1] - db[k], 1e-3)
+        self.bar_phase = ph
+        self.phr4 = [e[0] for e in _events(j, 'phrase_4')]
+        self.phr8 = [e[0] for e in _events(j, 'phrase_8')]
+        a, d = P['env']['phrase']
+        self.phrase = np.maximum(0.6 * env_from_events([(t, 1.0) for t in self.phr4], T, a, d),
+                                 env_from_events([(t, 1.0) for t in self.phr8], T, a, d))
+        self.sec_changes = [(float(s['t0']), s.get('label', 'main')) for s in self.sections[1:]]
+        self.used['grade'] = '%d batidas, %d tempos 1 (meter %d)%s' % (len(self.beats), len(self.downbeats), self.meter,
+                                                                       ', SOBREPOSICAO ' + os.path.basename(j['_overlay']) if j.get('_overlay') else '')
+
+    def _bands(self):
+        """Energia global e por banda (curvas 0..1, p99,5 da exportacao), seguidor de envelope por PARAMS['env']['band']."""
+        a, d = self.P['env']['band']
+        self.band = {}
+        for k in ('energy', 'sub', 'bass', 'low_mid', 'mid', 'high_mid', 'high'):
+            fc, c = _curve(self.j, k)
+            self.band[k] = np.clip(asym_smooth(sample(fc, c, self.times), self.dt, a, d), 0, 1) if c is not None else np.zeros_like(self.times)
+        self.used['bandas'] = ','.join(k for k in self.band if self.band[k].any())
 
     # ---------------------------------------------------------- utilidades
     def frame_of(self, t):
@@ -210,7 +295,10 @@ class Signals:
 
     def summary(self):
         cnt = lambda ev: sum(1 for e in ev if self.t0 <= e[0] < self.t0 + self.nf / self.fps)
-        return dict(file=os.path.basename(self.j['_path']), t0=round(self.t0, 2), full=self.full,
+        inc = lambda ts: sum(1 for t in ts if self.t0 <= t < self.t0 + self.nf / self.fps)
+        return dict(file=os.path.basename(self.j['_path']), overlay=os.path.basename(self.j['_overlay'] or '') or None,
+                    t0=round(self.t0, 2), full=self.full, beats=inc(self.beats), downbeats=inc(self.downbeats),
+                    phrase4=inc(self.phr4), sec_changes=[(round(t - self.t0, 2), l) for t, l in self.sec_changes if self.t0 <= t < self.t0 + self.nf / self.fps],
                     kicks=cnt(self.kick_ev), snares=cnt(self.snare_ev), hats=cnt(self.hat_ev),
                     drops=[round(x - self.t0, 2) for x in self.drop_starts],
                     sections=sorted(set(self.labels[self.pre:])), used=self.used)

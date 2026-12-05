@@ -33,26 +33,43 @@ def build(ctx):
     F = np.arange(1, S.nf + 1, dtype=np.float64)
     C = S.clip
     g = S.gain
-    kick = S.kick * g
-    snare = S.snare * np.maximum(g, 0.55)
-    bass_s = spring(np.clip(S.bass, 0, 1) * np.maximum(g, 0.5), dt, *P['terr_spring'])
-    drop_imp = impulses(T, S.drop_starts, 0.06, 0.9)
-    drop_long = impulses(T, S.drop_starts, 0.06, 1.6)
-    in_drop = asym_smooth(S.in_drop, dt, 0.2, 0.8)
+    R = P['react']
+    # ANIM1: verbo PRINCIPAL = grade validada (batida + acento no tempo 1); kick/caixa individuais so entram com ganho > 0
+    kick = (R['beat'] * S.beat + R['downbeat'] * P['downbeat_accent'] * S.down + R['kick'] * S.kick) * g
+    band = S.band
+    bb_mid = P['backbeat_mid_floor'] + (1 - P['backbeat_mid_floor']) * band['mid']
+    snare = (R['backbeat'] * S.backbeat * bb_mid + R['snare'] * S.snare) * np.maximum(g, 0.55)
+    bass_s = spring(np.clip(S.bass, 0, 1) * np.maximum(g, 0.5) * R['bass'], dt, *P['terr_spring'])
+    phrase = R['phrase'] * S.phrase
+    sec_t = [t for t, l in S.sec_changes if l != 'drop']
+    sec_imp = R['section'] * impulses(T, sec_t, 0.06, 0.9)
+    sec_long = R['section'] * impulses(T, sec_t, 0.06, 1.6)
+    drop_imp = R['section'] * impulses(T, S.drop_starts, 0.06, 0.9) + P['section_flash'] * sec_imp
+    drop_long = R['section'] * impulses(T, S.drop_starts, 0.06, 1.6)
+    in_drop = asym_smooth(S.in_drop, dt, 0.2, 0.8) * R['section']
     rep = {}
+    # controlador AUDIO_BANDS (contrato PARAMETROS_ANIMACAO): sinais por quadro legiveis por drivers / exportaveis a Unreal
+    import bpy
+    ab = bpy.data.objects.new('AUDIO_BANDS', None); bpy.context.scene.collection.objects.link(ab)
+    for k, v in (('beat', S.beat), ('downbeat', S.down), ('bar_phase', S.bar_phase), ('backbeat', S.backbeat), ('phrase', S.phrase),
+                 ('section_gain', g), ('energy', band['energy']), ('sub', band['sub']), ('bass_s', band['bass']), ('mid_s', band['mid']),
+                 ('high_s', band['high']), ('bass_env', S.bass), ('lead_env', S.lead), ('vocal_env', S.vocal)):
+        ab[k] = 0.0
+        L.bake(ab, '["%s"]' % k, C(v), F, interp='LINEAR')
 
     # ---------------- nucleo (kick + baixo + drop)
     core_sp = spring(kick, dt, *P['core_spring'])
     sc = 1.0 + P['core_punch'] * core_sp + 0.18 * drop_imp
     L.bake_vec(ctx['core'], 'scale', np.stack([C(sc)] * 3, 1), F)
-    note = np.clip(S.bass_note, -1, 1)
+    note = np.clip(S.bass_note, -1, 1) * R['bass']
     z = P['core_z'] + P['note_lift'] * spring(note, dt, 1.2, 0.8)
     L.bake(ctx['core'], 'location', C(z), F, index=2)
-    heat = P['heart_base'] * (0.5 + 0.5 * g) + P['heart_kick'] * kick + P['heart_bass'] * bass_s + P['heart_kick'] * 1.5 * drop_imp
+    heat = (P['heart_base'] * (0.5 + 0.5 * g) + P['heart_kick'] * kick + P['heart_bass'] * bass_s + P['heart_kick'] * 1.5 * drop_imp
+            + P['heart_kick'] * P['phrase_heat'] * phrase)
     L.bake(ctx['heart'], '["heat"]', C(heat), F)
     note01 = asym_smooth(np.clip(0.5 + note, 0, 1), dt, 0.05, 0.3)
     L.bake(ctx['heart'], '["note"]', C(note01 * 0.85), F)
-    power = P['light_base'] * (0.55 + 0.45 * g) + P['light_kick'] * kick + P['light_drop'] * drop_imp
+    power = P['light_base'] * (0.55 + 0.45 * g) + P['light_kick'] * kick + P['light_drop'] * (drop_imp + P['phrase_light'] * phrase)
     L.bake(ctx['light'], 'energy', C(power), F)
     L.bake(ctx['light_bass'], 'energy', C(P['bass_light_base'] + P['bass_light_gain'] * bass_s), F)
     spin = np.cumsum((P['core_spin'] * (0.6 + 0.4 * g) + 2.5 * kick) * dt)
@@ -69,14 +86,14 @@ def build(ctx):
         r = spring(kd, dt, *P['ring_spring'])
         s = 1.0 + P['ring_push'] * r + P['drop_ring_open'] * open_ring * math.exp(-dz / 10.0)
         L.bake(ring['empty'], 'scale', C(s), F, index=0); L.bake(ring['empty'], 'scale', C(s), F, index=2)
-        glow = P['led_base'] * (0.4 + 0.6 * g) + P['led_gain'] * kd
+        glow = P['led_base'] * (0.4 + 0.6 * g) * (1 - R['energy'] + R['energy'] * 2 * band['energy']) + P['led_gain'] * kd
         for o in ring['segs']:
             L.bake(o, '["glow"]', C(glow), F)
     rep['aneis'] = '%d aneis, atraso max %.2f s' % (len(ctx['rings']), max(abs(r['y'] - P['core_y']) for r in ctx['rings']) / P['wave_speed'])
 
     # ---------------- fragmentos: snare = disperse/reassemble; drop = explosao + flutuacao
     rnd = random.Random(P['frac_seed'] + 1)
-    open_t = P['drop_hold'] * in_drop + (1 - P['drop_hold']) * drop_long
+    open_t = P['drop_hold'] * in_drop + (1 - P['drop_hold']) * drop_long + P['section_open'] * sec_long
     open_s = spring(open_t, dt, *P['drop_spring'])
     py = ctx['portal_y']
     for o in ctx['frags']:
@@ -106,7 +123,10 @@ def build(ctx):
     nr = len(runes); flash = np.zeros((nr, len(T)))
     a_h, d_h = P['env']['hat']
     k = 0
-    for (t0, s, _) in S.hat_ev:
+    hi = band['high']
+    trig = [(t, R['high'] * float(np.interp(t, T, hi))) for t in S.grid8] + [(e[0], R['hat'] * e[1]) for e in S.hat_ev]
+    trig = sorted((t, s) for t, s in trig if s > P['rune_gate'] * max(R['high'], R['hat'], 1e-6))
+    for (t0, s) in trig:
         if t0 < T[0] - 1 or t0 > T[-1]:
             continue
         for c in range(P['rune_chase']):
@@ -117,17 +137,22 @@ def build(ctx):
     gh = np.maximum(g, 0.5)
     for i, o in enumerate(runes):
         L.bake(o, '["glow"]', C(P['rune_base'] * (0.5 + 0.5 * g) + P['rune_flash'] * flash[i] * gh), F)
-    rep['runas'] = '%d runas, %d hats no trecho' % (nr, sum(1 for e in S.hat_ev if S.t0 <= e[0] < S.t0 + S.nf / fps))
+    rep['runas'] = '%d runas, %d colcheias acesas (gate high %.2f)' % (nr, sum(1 for t, _ in trig if S.t0 <= t < S.t0 + S.nf / fps), P['rune_gate'])
 
     # ---------------- halo: leads (brilho por classe de altura)
     for pc, o in enumerate(ctx['halo']):
-        v = P['halo_base'] + P['halo_gain'] * S.lead * np.power(np.clip(S.chroma[:, pc], 0, 1), P['chroma_pow']) * np.maximum(g, 0.4)
+        v = P['halo_base'] + P['halo_gain'] * R['lead'] * S.lead * np.power(np.clip(S.chroma[:, pc], 0, 1), P['chroma_pow']) * np.maximum(g, 0.4)
         L.bake(o, '["glow"]', C(v), F)
     # troca de acorde (events.chord_change, opcional): o halo gira 1/24 de volta com mola; sem o evento, so deriva lenta
     steps = np.zeros_like(T)
     for (tc, s, _) in getattr(S, 'chord_ev', []):
         steps += (T >= tc) * (math.pi / 12)
+    for tp in S.phr4:                                                   # frase de 4 compassos: +1/24 de volta extra
+        steps += R['phrase'] * (T >= tp) * (math.pi / 12)
     L.bake(ctx['halo_empty'], 'rotation_euler', C(0.04 * (T - T[0]) + spring(steps, dt, 1.5, 0.7)), F, index=1)
+    # contraluz fria (fim do tunel): voz, intensidade baixa (vocal_env e FRACO)
+    L.bake(ctx['rim'].data, 'energy', C(P['rim_power'] * (1 + P['vocal_rim_gain'] * R['vocal'] * S.vocal)), F)
+    rep['voz'] = 'contraluz %.0f-%.0f W' % (C(P['rim_power'] * (1 + P['vocal_rim_gain'] * R['vocal'] * S.vocal)).min(), C(P['rim_power'] * (1 + P['vocal_rim_gain'] * R['vocal'] * S.vocal)).max())
     rep['halo'] = '%d trocas de acorde no trecho' % sum(1 for e in getattr(S, 'chord_ev', []) if S.t0 <= e[0] < S.t0 + S.nf / fps)
 
     # ---------------- terreno: baixo (onda que corre do nucleo + elevacao)
@@ -157,7 +182,7 @@ def build(ctx):
     for j, t in enumerate(db):
         roll_imp += (1 if j % 2 else -1) * np.where(T >= t, np.exp(-np.maximum(T - t, 0) / 0.3), 0) * (T >= t)
     roll_s = spring(roll_imp, dt, *P['beat_spring'])
-    trem = asym_smooth(kick, dt, 0.005, 0.12)
+    trem = asym_smooth(R['sub'] * np.clip((band['sub'] - P['sub_gate']) / (1 - P['sub_gate']), 0, 1) + 0.6 * R['downbeat'] * S.down * g, dt, 0.005, 0.12)
     speed = 0.5 + 0.5 * g + 0.8 * drop_long
     locs, rots, lens = np.zeros((len(T), 3)), np.zeros((len(T), 3)), np.zeros(len(T))
     seg_id = np.zeros(len(T), dtype=int)

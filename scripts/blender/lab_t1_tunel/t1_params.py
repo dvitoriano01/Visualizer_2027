@@ -60,7 +60,33 @@ PARAMS = dict(
     dust_count=2200, dust_r=0.006,
     lens=40.0, fstop=2.2, sensor=36.0,
     # --- reacoes (07): ataque/decaimento por canal (s) e ganhos
-    env=dict(kick=(0.008, 0.13), snare=(0.008, 0.20), hat=(0.0, 0.07), bass=(0.03, 0.30), lead=(0.06, 0.35)),
+    env=dict(kick=(0.008, 0.13), snare=(0.008, 0.20), hat=(0.0, 0.07), bass=(0.03, 0.30), lead=(0.06, 0.35),
+             beat=(0.010, 0.14), downbeat=(0.010, 0.32), backbeat=(0.008, 0.20), phrase=(0.02, 0.70),
+             band=(0.02, 0.20), vocal=(0.08, 0.45)),
+    # --- ANIM1: GANHO por reacao (0 = nao reage; regra 8 "nem tudo reage"). Verbo principal = GRADE validada por escuta.
+    react=dict(
+        beat=1.0,          # batida (beats_s) -> soco do nucleo, onda dos aneis, giro da gaiola
+        downbeat=1.0,      # tempo 1 -> acento do nucleo, clarao, empurrao/roll de camera
+        phrase=1.0,        # phrase_4/phrase_8 -> clarao longo do nucleo + giro do halo (corte de camera: cut_event)
+        section=1.0,       # mudanca de secao -> abertura parcial do portal + clarao (drop = verbo forte)
+        backbeat=0.8,      # tempos 2 e 4 da GRADE (nao do detector de caixa) x energia mid -> fragmentos do portal
+        high=0.8,          # colcheias da grade x energia high -> runas de parede em perseguicao
+        bass=0.8,          # bass_env -> terreno + luz grave + altura do nucleo
+        lead=0.8,          # lead_env2 x leads_chroma -> halo de sigilos
+        vocal=0.5,         # vocal_env (FRACO) -> contraluz fria do fim do tunel
+        sub=0.4,           # energia sub -> micro-tremor de camera
+        energy=0.5,        # energia global -> base dos LEDs dos aneis
+        kick=0.0, snare=0.0, hat=0.0,   # detectores individuais (tuned4, F1 ~0,4-0,5): disponiveis, DESLIGADOS
+    ),
+    beat_weak=0.55,                  # forca das batidas que nao sao tempo 1 (o tempo 1 = 1,0)
+    downbeat_accent=0.8,             # soma do tempo 1 sobre a batida no soco do nucleo
+    phrase_heat=1.2, phrase_light=0.5,   # clarao de frase (x heart_kick / x light_drop)
+    section_open=0.35, section_flash=0.5,  # mudanca de secao nao-drop: fracao da abertura/clarao do drop
+    backbeat_mid_floor=0.35,         # fragmentos: forca = backbeat x (piso + (1-piso) x mid)
+    rune_gate=0.30,                  # runas: colcheia so acende se a energia high passar disso (seletivo)
+    vocal_rim_gain=1.6,              # contraluz: rim_power x (1 + ganho x vocal x react.vocal)
+    sub_gate=0.45,                   # tremor: so a parte da energia sub acima disso
+    tempo_overlay_dir=ROOT + '/lab/anim1',   # sobreposicao de tempo por faixa (ver anim1_tempo_overlay.py); sem arquivo = exportacao pura
     curve_mix=0.25,                  # quanto da curva real *_env entra junto com o envelope por eventos (kick/snare/hat)
     section_gain=dict(breakdown=0.35, build=0.65, main=0.85, drop=1.0),
     # nucleo (kick + baixo)
@@ -111,4 +137,6 @@ SONGS = dict(
     mambo=dict(json='Mambo__Sample', audio=ROOT + '/reference/Audio Reference/Mambo [Sample].mp3'),
     bluemonday=dict(json='New_Order___Blue_Monday', audio=ROOT + '/reference/Audio Reference/Musicas/New Order - Blue Monday.mp3'),
     freaky=dict(json='Freaky_1__Sample', audio=ROOT + '/reference/Audio Reference/Freaky 1 [Sample].mp3'),
+    heyya=dict(json='Outkast___Hey_Ya__Remix', audio=ROOT + '/reference/Audio Reference/Musicas/Outkast - Hey Ya (Remix).mp3'),
+    psycho=dict(json='Psycho_Killer___Talking_Heads', audio=ROOT + '/reference/Audio Reference/Musicas/Psycho Killer - Talking Heads.mp3'),
 )

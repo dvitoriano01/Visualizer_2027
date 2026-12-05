@@ -62,3 +62,11 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 **iter03** — `renders/iterations/T1_iter03.png` (quadros 30, 128, 200). Funcionou: glifos agora leem como sigilos/runas próprias (nenhuma letra latina), explosão radial abre o túnel sem tampar o núcleo.
 - Diferenças restantes: faces internas dos fragmentos ainda chapadas em laranja no quadro 200 (logo após snare); plano de drop avança rápido demais e chega nos fragmentos.
 - Mudanças aplicadas (iter04, NÃO renderizado): emissão interna só nas rachaduras (base 0,45→0,06, veios ×1,6); plano de drop y 6→5 e velocidade 0,9→0,45 m/s; corte extra a cada 2 tempos 1 dentro do drop (`drop_cut_bars`). O MP4 `T1_iter04_sweet.mp4` foi INTERROMPIDO no início por mudança de prioridade do usuário (detecção de áudio); nenhum clipe com áudio foi gerado.
+
+## ANIM1 — T1 ligado à exportação v12 (2026-12-05, EXPERIMENT)
+**Antes da correção (regra 4).** Diferenças entre o T1 (iter04) e o que a detecção validada permite:
+- (1) O verbo principal (soco do núcleo, onda dos anéis, tremor de câmera) dispara no **kick** (tuned4, F1 ~0,4–0,5 na mix) → pulso irregular. Validado por escuta só **batida + tempo 1**.
+- (2) Fragmentos do portal no **snare** e runas no **hat** individuais (mesma fraqueza).
+- (3) Voz (`vocal_env`), energia por banda (`energy/sub/mid/high`) e `lead_env2` não são usados; não há ganho por reação (regra 8 só implícita).
+- (4) Hey Ya na exportação v12 (14:11) ainda está em meio-tempo (79,5 bpm, 14 saltos, UM na caixa): o tempo 1 validado na escuta7 é o do T1F (159 bpm), posterior à exportação.
+**O que muda:** núcleo/anéis/câmera passam a BATIDA (beats_s) com acento no TEMPO 1, frase 4/8 e mudança de seção; fragmentos = contratempo da grade (tempos 2 e 4 derivados de batida+tempo 1, não do snare) × energia `mid`; runas = colcheias da grade × `high`; terreno/luz grave = `bass_env`; halo = `lead_env2` × chroma; contraluz = `vocal_env` (fraco, ganho baixo); tremor = `sub`. Ganhos por reação em `PARAMS['react']` (kick/snare individuais = 0, disponíveis). Hey Ya: sobreposição de tempo (`lab/anim1/<slug>.tempo_overlay.json`) gerada do cache T1F, sem editar `analyser/*`. Cena e materiais não mudam.

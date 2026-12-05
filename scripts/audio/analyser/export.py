@@ -27,7 +27,7 @@ def _resample_max(v, hop, sr, n, off=0.0):
     t = np.arange(len(v)) * hop / sr + off; idx = np.clip(np.round(t * FPS).astype(int), 0, n - 1)
     out = np.zeros(n); np.maximum.at(out, idx, np.maximum(v, 0)); return out
 
-def export_full(x, sr, params, source=None, x_lr=None):
+def export_full(x, sr, params, source=None, x_lr=None, legacy=False):
     import librosa
     F = None
     if x_lr is not None:   # INT1: atributos de voz/leads calculados UMA vez e compartilhados
@@ -49,7 +49,9 @@ def export_full(x, sr, params, source=None, x_lr=None):
         from . import bass as BA
         cv['bass_env_legacy'] = cv['bass_env']; ba = BA.bass_activity(x_lr, sr, FPS)
         cv['bass_env'] = _norm(ba['env'], n); c = np.asarray(ba['conf'], float); c = np.pad(c, (0, max(0, n - len(c))), mode='edge')[:n]; cv['bass_conf'] = [round(float(a), 3) for a in np.clip(c, 0, 1)]
-    cv['lead_env2'], le2 = _lead_side(x_lr, sr, n, cv['lead_env'])
+    if x_lr is None or np.ndim(x_lr) != 2 or legacy:   # FE1: o caminho legado (HPSS do side, ~38 s) so roda sem estereo ou com legacy=True
+        cv['lead_env2'], le2 = _lead_side(x_lr, sr, n, cv['lead_env'])
+    else: cv['lead_env2'], le2 = None, 'legado (HPSS do side) nao calculado: legacy=False'
     if x_lr is not None:
         from . import vocal as _V; cv['lead_env2_legacy'] = cv['lead_env2']; cv['lead_env2'] = _norm(_V.lead_activity(x_lr, sr, FPS, _F=F)['env'], n); le2 = 'com estereo: vocal.lead_activity (INT1: ridge sobre side harmonico+estabilidade+contexto, atributos de _lean compartilhados com a voz); legado em lead_env2_legacy: ' + le2
         J['stereo'] = _stereo(x_lr, sr)
@@ -59,7 +61,7 @@ def export_full(x, sr, params, source=None, x_lr=None):
     meta['curves_norm'] = dict(strategy='percentil 99,5 da propria faixa, truncado em 1', fps=FPS, decimals=3,
         energy='RMS espectral total (STFT 2048, hop %d)' % int(round(sr / FPS)), bands_hz={k: list(v) for k, v in BANDS.items()},
         onset_envs='curva superflux de onsets.curves reduzida a 100 qps por maximo (kick/snare/hat)',
-        bass_env='com estereo: bass.bass_activity (centro por coerencia L/R, HPSS 61x31, RMS 30-250 Hz); sem estereo: HPSS k31 mono', bass_env_legacy='HPSS (mediana, kernel 31) harmonico mono, RMS 30-250 Hz', bass_conf='fracao tonal/sustentada do baixo (0,5 s)', lead_env='HPSS harmonico, RMS 300-4000 Hz', lead_env2=le2, length='round(duracao*fps)')
+        bass_env='com estereo: bass.bass_activity (centro por coerencia L/R, HPSS 61x31, RMS 30-250 Hz); sem estereo: HPSS k31 mono', bass_env_legacy='HPSS (mediana, kernel 31) harmonico mono, RMS 30-250 Hz', bass_conf='fracao tonal/sustentada do baixo (0,5 s)', lead_env='HPSS harmonico, RMS 300-4000 Hz', lead_env2=le2, legacy=bool(legacy), length='round(duracao*fps)')
     return J
 
 SIDE_MIN = 0.08   # razao RMS side/mid (300-4000 Hz) abaixo da qual a faixa e tratada como quase mono -> lead_env2 = lead_env

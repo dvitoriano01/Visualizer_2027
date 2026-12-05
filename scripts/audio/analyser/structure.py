@@ -185,5 +185,5 @@ def analyse_structure(x, sr, beats, meter=None):
     secs = sections(B, nov, q, Ld)
     for s in secs: s['t0'] = round(tb(s['bar0']), 4); s['t1'] = round(tb(s['bar1']), 4)
     return dict(meter=int(meter), meter_scores=msc, downbeat_fallback=fallback, downbeats_s=[round(float(t), 4) for t in bt], bar_phase=ph, bar_phase_confidence=round(conf, 3), cues=cues, phase_jumps=jumps, phase_dominance=round(float(np.bincount((np.arange(len(pos)) - pos) % meter).max() / len(pos)), 3),
-                bar_novelty=[round(float(v), 3) for v in nov], phrase_offset_bars=int(q), phrase_len=int(Ld), phrase_contrast={str(k): round(v, 3) for k, v in contrast.items()},
+                harm_change=[round(float(v), 4) for v in _change(F['chroma'])], bar_novelty=[round(float(v), 3) for v in nov], phrase_offset_bars=int(q), phrase_len=int(Ld), phrase_contrast={str(k): round(v, 3) for k, v in contrast.items()},
                 phrases={str(L): [round(tb(i), 4) for i in range(q % L, B['nb'], L)] for L in (4, 8, 16)}, sections=secs)

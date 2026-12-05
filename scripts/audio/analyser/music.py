@@ -70,6 +70,14 @@ def estimate_key(chroma_list, weights=None):
     return dict(key='%s %s' % (NOTE[k1], m1), tonic=NOTE[k1], mode=m1, score=round(float(s1), 3), second='%s %s' % (NOTE[k2], m2), margin=round(float(s1 - s2), 3),
                 relative_ambiguous=bool(rel), profile=[round(float(v), 4) for v in prof / prof.max()])
 
+# ---------------- troca de acorde (EXPERIMENT 2026-12-05; test_music_chords.py: AUC 0,78 / corr 0,52 vs stems Bass+Other em 6 faixas) ----------------
+def _chord_events(hc, beats, pct=75):
+    """Eventos de troca de acorde: batidas com troca de chroma >= percentil 'pct' da faixa e pico local (+-1 batida); strength = valor / maximo."""
+    hc = np.asarray(hc, float); beats = np.asarray(beats)
+    if len(hc) < 3: return []
+    thr = np.percentile(hc, pct); mx = hc.max() + 1e-9
+    return [dict(t=round(float(beats[i]), 4), strength=round(float(hc[i] / mx), 3)) for i in range(1, len(hc)) if i < len(beats) and hc[i] >= thr and hc[i] >= hc[max(0, i - 1):i + 2].max()]
+
 # ---------------- integracao ----------------
 def analyse_music(x, sr, tempo, grid=None, drums=None, curves_fps=100):
     """Analise musical completa no contrato (segundos). tempo = saida de analyser.tempo.track (bpm, beats); grid = None (usa grid.extend_beats) ou batidas
@@ -94,7 +102,7 @@ def analyse_music(x, sr, tempo, grid=None, drums=None, curves_fps=100):
         tempo=dict(bpm=oc['bpm'], bpm_tracker=oc['bpm_tracker'], octave_alternatives=oc['octave_alternatives'], octave_rule=oc['rule'],
                    meter=st['meter'], meter_scores=st['meter_scores'], beats_s=[round(float(b), 4) for b in beats if 0 <= b <= dur], downbeats_s=db, bar_phase_confidence=st['bar_phase_confidence'], phase_jumps=st['phase_jumps'], downbeat_fallback=st['downbeat_fallback']),
         events=dict(bass_note=[dict(t=n[0], dur=round(n[1] - n[0], 4), midi=n[2], pc=NOTE[n[2] % 12], strength=n[3]) for n in B['notes']],
-                    downbeat=[dict(t=t, strength=1.0) for t in db],
+                    downbeat=[dict(t=t, strength=1.0) for t in db], chord_change=_chord_events(st['harm_change'], beats),
                     phrase_4=[dict(t=t) for t in st['phrases']['4']], phrase_8=[dict(t=t) for t in st['phrases']['8']], phrase_16=[dict(t=t) for t in st['phrases']['16']]),
         curves=dict(fps=curves_fps, bass_midi=[round(float(v), 2) for v in f0], bass_active=[int(v > 0) for v in f0],
                     leads_chroma=[[round(float(v), 3) for v in col] for col in lc.T]),

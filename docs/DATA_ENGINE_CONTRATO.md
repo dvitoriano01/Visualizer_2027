@@ -48,3 +48,9 @@ Acrescenta ao esquema (tudo em segundos; nada lido de stems):
 
 ## Em aberto
 Formato binário (npz) para faixas longas; compressão de curvas; confiança por evento; separação `side`; notas/chroma (bass/leads) com validação.
+
+## Acréscimos 2026-12-05 (modo autônomo, EXPERIMENT)
+- `tempo.meter` (3 ou 4; `structure.meter_estimate`, conservador) e `tempo.meter_scores`; `tempo.downbeat_fallback` (true = rastreamento local descartado por saltos demais; tempo 1 regular pela fase global).
+- `events.chord_change` [{t, strength}]: troca de acorde por batida (AUC 0,78 vs stems). Sugestão: troca de cor/paleta, corte de câmera leve.
+- `curves.vocal_env` (só se `analyse_v02(..., x_lr=estéreo)`): voz pelo mid−side harmônico, FRACO (AUC 0,69). Usar com intensidade baixa.
+- Frente B (`analyser/export.py`): `energy`, `sub`, `bass`, `low_mid`, `mid`, `high_mid`, `high`, `kick_env`, `snare_env`, `hat_env`, `bass_env`, `lead_env` (100 qps, 0..1, p99,5). Tamanho ~9,6 KB/s → formato compacto em aberto (decisão do usuário).

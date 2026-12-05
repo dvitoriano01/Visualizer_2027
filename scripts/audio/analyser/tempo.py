@@ -34,7 +34,16 @@ def dp_beats(o, bpm, tight=100.0):
     while P[b[-1]] >= 0: b.append(P[b[-1]])
     return np.array(b[::-1]) / 100.0
 
+_MEMO = dict(x=None, sr=None, r=None)   # FE1: memo de 1 entrada por identidade do array (guarda a referencia -> id nao e reutilizado)
+
+def clear_memo(): _MEMO.update(x=None, sr=None, r=None)
+
 def track(x, sr):
+    """Memoizado por identidade de x (mesmo objeto + mesmo sr): export_full chama 3x com o mesmo array. Devolve copia."""
+    if _MEMO["x"] is not x or _MEMO["sr"] != sr: _MEMO.update(x=x, sr=sr, r=_track(x, sr))
+    r = _MEMO["r"]; return dict(r, beats=r["beats"].copy())
+
+def _track(x, sr):
     """-> dict(bpm_comb, beats (s), bpm_dp). Os tempos de batida seguem a convencao de centro de janela (2048): soma n/2/sr."""
     pulse, env = onset_envs(x, sr); g = est_bpm(pulse); b = dp_beats(env, g); bpm = 60.0 / np.polyfit(np.arange(len(b)), b, 1)[0]
     return dict(bpm_comb=g, bpm=float(bpm), beats=b + BEAT_OFFSET_S)

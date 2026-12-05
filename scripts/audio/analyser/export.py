@@ -28,6 +28,12 @@ def _resample_max(v, hop, sr, n, off=0.0):
     out = np.zeros(n); np.maximum.at(out, idx, np.maximum(v, 0)); return out
 
 def export_full(x, sr, params, source=None, x_lr=None, legacy=False):
+    """legacy=True calcula tambem lead_env2_legacy (HPSS do side, ~38 s); padrao False -> None. tempo.track fica memoizado so durante a chamada (FE1)."""
+    from . import tempo as _T; _T.clear_memo()
+    try: return _export_full(x, sr, params, source, x_lr, legacy)
+    finally: _T.clear_memo()
+
+def _export_full(x, sr, params, source, x_lr, legacy):
     import librosa
     F = None
     if x_lr is not None:   # INT1: atributos de voz/leads calculados UMA vez e compartilhados

@@ -95,7 +95,8 @@ def nmf_kl_partial(V, W0, nfree, mask, iters=60, seed=0):
 def _log_flux(B, g, lag):
     L = np.log1p(g * B / (np.percentile(B, 99.9) + 1e-9)); return np.maximum(L - np.vstack([np.repeat(L[:1], lag, 0), L[:-lag]]), 0).T
 
-def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
+def nmf_front(x, sr, P, x_lr=None):
+    """Parte comum do caminho nmf_flux: -> (edges, c, B, V, H). B = magnitude media por banda (quadros x bandas); V = fluxo log (bandas x quadros)."""
     S, fr = stft_mag(x, sr, P['n'], P['hop']); edges = band_edges(); B = to_bands(S, fr, edges); V = _log_flux(B, P['g'], P['lag'])
     c = np.sqrt(edges[:-1] * edges[1:])
     if x_lr is not None and P.get('side_hat', 0) > 0:        # hats/percussao costumam estar abertos no estereo: soma o fluxo do canal lateral nos agudos
@@ -108,6 +109,33 @@ def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
         Wb = [sum(np.exp(-0.5 * ((lc - np.log2(f0 * h)) / 0.15) ** 2) / h for h in range(1, 7)) * m + 1e-4 for f0 in np.geomspace(41, 110, nb)]
         Wb = np.stack(Wb, 1).astype(np.float32); W0 = np.hstack([W0, Wb / Wb.sum(0, keepdims=True)]); H = nmf_kl_partial(V, W0, nb, m, P['iters'])
     else: H = nmf_kl_fixed(V, W0, P['iters'])
+    return edges, c, B, V, H
+
+def kick_feats(B, V, edges, pk, fps, t=None, bass_notes=None, beats=None):
+    """D2: atributos por candidato de kick (indices de quadro pk). dec = energia 30-110 Hz media em [+60,+150] ms apos o pico / pico (kick decai,
+    nota de baixo sustenta); clk = fluxo >= 1 kHz na vizinhanca / mediana local (+-0,5 s) (clique de banda larga); bass_dt/bass_len = distancia
+    ao inicio de nota do baixo mais proximo e duracao dela (notes.transcribe_bass); grid = distancia a meia-batida mais proxima (fracao da batida)."""
+    c = np.sqrt(edges[:-1] * edges[1:]); core = (edges[:-1] >= NMF_CORE['kick'][0]) & (edges[1:] <= NMF_CORE['kick'][1])
+    eb = (B[:, core] ** 2).sum(1); n = len(eb); hb = V[c >= 1000].sum(0); hmed = local_thresh(hb, fps, 0.0) + 1e-9
+    i60, i150, w = int(round(.06 * fps)), int(round(.15 * fps)), int(round(.04 * fps))
+    F = {k: np.zeros(len(pk)) for k in ('dec', 'clk', 'bass_dt', 'bass_len', 'grid')}
+    bt0 = np.array([b[0] for b in bass_notes]) if bass_notes else np.zeros(0); bl = np.array([b[1] - b[0] for b in bass_notes]) if bass_notes else np.zeros(0)
+    bts = np.asarray(beats if beats is not None else [], float)
+    for j, k in enumerate(pk):
+        e = k + int(np.argmax(eb[k:min(n, k + w + 1)])); pe = eb[e] + 1e-12
+        F['dec'][j] = eb[min(n - 1, e + i60):min(n, e + i150 + 1)].mean() / pe if e + i60 < n else 0.0
+        F['clk'][j] = (hb[max(0, k - 2):k + 3] / hmed[max(0, k - 2):k + 3]).max()
+        if t is not None and len(bt0):
+            i = int(np.argmin(np.abs(bt0 - t[j]))); F['bass_dt'][j] = t[j] - bt0[i]; F['bass_len'][j] = bl[i]
+        else: F['bass_dt'][j] = 9.0
+        if t is not None and len(bts) > 1:
+            i = int(np.clip(np.searchsorted(bts, t[j]) - 1, 0, len(bts) - 2)); T = bts[i + 1] - bts[i]; ph = (t[j] - bts[i]) / T * 2
+            F['grid'][j] = abs(ph - round(ph)) / 2
+        else: F['grid'][j] = 0.0
+    return F
+
+def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
+    edges, c, B, V, H = nmf_front(x, sr, P, x_lr)
     fps = sr / P['hop']; out = {}; cur = {}
     if P.get('click_gate'):
         hi = (c >= 2000) & (c < 8000); dh = V[hi].sum(0); dh = dh / (np.percentile(dh, 99.5) + 1e-9)
@@ -126,6 +154,16 @@ def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
             pk = np.array([k for k in pk if vm[max(0, k - 2):k + 3].max() >= q['mid_ratio'] * vh[max(0, k - 2):k + 3].max()], int)
         if cl == 'kick' and P.get('click_gate'):
             pk = np.array([k for k in pk if dh[max(0, k - 2):k + 3].max() >= P['click_gate']], int)
+        if cl == 'kick' and len(pk) and (q.get('dec_veto') or q.get('grid_prior')):   # D2: kick x nota de baixo (so candidatos FRACOS sao vetados)
+            tk = (pk * P['hop'] + P['n'] / 2) / sr - q['lat_ms'] / 1000.0; bts = None
+            if q.get('grid_prior'):
+                from .tempo import track; bts = track(x, sr)['beats']
+            Fk = kick_feats(B, V, edges, pk, fps, tk, None, bts); ak = h[pk] / top; keep = np.ones(len(pk), bool)
+            if q.get('dec_veto'):      # [D, a]: energia 30-110 Hz em +60..150 ms >= D x pico (sustenta = baixo) e ativacao < a -> fora
+                keep &= ~((Fk['dec'] >= q['dec_veto'][0]) & (ak < q['dec_veto'][1]))
+            if q.get('grid_prior'):    # [g, a]: fora da meia-batida (> g da batida) so fica com ativacao >= a (desempate, nao filtro duro)
+                keep &= (Fk['grid'] <= q['grid_prior'][0]) | (ak >= q['grid_prior'][1])
+            pk = pk[keep]
         t = (pk * P['hop'] + P['n'] / 2) / sr - q['lat_ms'] / 1000.0
         out[cl] = [(float(a), float(min(1.0, h[k] / top))) for a, k in zip(t, pk)]
     return (out, cur) if return_curves else out

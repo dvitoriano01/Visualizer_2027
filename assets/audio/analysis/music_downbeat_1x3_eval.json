@@ -1,0 +1,264 @@
+{
+ "Sweet": {
+  "crash_fluxo": [
+   0.619,
+   -0.545,
+   0.244,
+   -0.311
+  ],
+  "agudos_energia": [
+   0.376,
+   -0.235,
+   0.128,
+   -0.261
+  ],
+  "voz_ataque": [
+   0.338,
+   -0.117,
+   -0.01,
+   -0.205
+  ],
+  "kick": [
+   0.357,
+   -0.306,
+   0.149,
+   -0.195
+  ],
+  "ok_1x3": {
+   "crash_fluxo": true,
+   "agudos_energia": true,
+   "voz_ataque": true,
+   "kick": true
+  }
+ },
+ "Candy Shop": {
+  "crash_fluxo": [
+   -0.403,
+   0.179,
+   -0.514,
+   0.749
+  ],
+  "agudos_energia": [
+   0.17,
+   -0.246,
+   -0.416,
+   0.496
+  ],
+  "voz_ataque": [
+   -0.349,
+   -0.494,
+   1.073,
+   -0.192
+  ],
+  "kick": [
+   0.647,
+   -0.798,
+   1.021,
+   -0.863
+  ],
+  "ok_1x3": {
+   "crash_fluxo": true,
+   "agudos_energia": true,
+   "voz_ataque": false,
+   "kick": false
+  }
+ },
+ "Mambo": {
+  "crash_fluxo": [
+   0.188,
+   -0.559,
+   0.864,
+   -0.493
+  ],
+  "agudos_energia": [
+   -0.049,
+   -0.216,
+   0.436,
+   -0.17
+  ],
+  "voz_ataque": [
+   0.306,
+   -0.093,
+   -0.293,
+   0.081
+  ],
+  "kick": [
+   0.274,
+   0.004,
+   -0.37,
+   0.092
+  ],
+  "ok_1x3": {
+   "crash_fluxo": false,
+   "agudos_energia": false,
+   "voz_ataque": true,
+   "kick": true
+  }
+ },
+ "Private Idaho": {
+  "crash_fluxo": [
+   -0.302,
+   0.335,
+   -0.56,
+   0.523
+  ],
+  "agudos_energia": [
+   -0.176,
+   0.429,
+   -0.536,
+   0.279
+  ],
+  "voz_ataque": [
+   0.033,
+   -0.042,
+   -0.052,
+   0.06
+  ],
+  "kick": [
+   0.845,
+   -0.752,
+   0.51,
+   -0.599
+  ],
+  "ok_1x3": {
+   "crash_fluxo": true,
+   "agudos_energia": true,
+   "voz_ataque": true,
+   "kick": true
+  }
+ },
+ "Blue Monday": {
+  "crash_fluxo": [
+   -0.181,
+   0.191,
+   -0.166,
+   0.159
+  ],
+  "agudos_energia": [
+   -0.412,
+   0.219,
+   -0.221,
+   0.421
+  ],
+  "voz_ataque": [
+   -0.025,
+   -0.191,
+   0.178,
+   0.038
+  ],
+  "kick": [
+   -0.131,
+   0.156,
+   0.329,
+   -0.352
+  ],
+  "ok_1x3": {
+   "crash_fluxo": false,
+   "agudos_energia": false,
+   "voz_ataque": false,
+   "kick": false
+  }
+ },
+ "Salt__N_Pepa__": {
+  "crash_fluxo": [
+   -0.448,
+   0.391,
+   -0.473,
+   0.532
+  ],
+  "agudos_energia": [
+   -0.626,
+   0.801,
+   -0.902,
+   0.72
+  ],
+  "voz_ataque": [
+   0.33,
+   -0.537,
+   0.326,
+   -0.111
+  ],
+  "kick": [
+   0.467,
+   0.311,
+   0.221,
+   -1.032
+  ],
+  "ok_1x3": {
+   "crash_fluxo": true,
+   "agudos_energia": true,
+   "voz_ataque": true,
+   "kick": true
+  }
+ },
+ "Usher_Ft__Lil_": {
+  "crash_fluxo": [
+   -0.854,
+   0.238,
+   0.411,
+   0.182
+  ],
+  "agudos_energia": [
+   0.05,
+   -0.646,
+   -0.332,
+   0.906
+  ],
+  "voz_ataque": [
+   0.506,
+   -0.48,
+   0.71,
+   -0.736
+  ],
+  "kick": [
+   1.69,
+   -0.486,
+   -0.579,
+   -0.58
+  ],
+  "ok_1x3": {
+   "crash_fluxo": false,
+   "agudos_energia": true,
+   "voz_ataque": false,
+   "kick": true
+  }
+ },
+ "Ja_Rule_feat__": {
+  "crash_fluxo": [
+   -0.187,
+   0.496,
+   -0.271,
+   -0.025
+  ],
+  "agudos_energia": [
+   -0.002,
+   0.417,
+   -0.351,
+   -0.047
+  ],
+  "voz_ataque": [
+   0.094,
+   -0.633,
+   0.546,
+   -0.029
+  ],
+  "kick": [
+   0.007,
+   -0.975,
+   0.122,
+   0.805
+  ],
+  "ok_1x3": {
+   "crash_fluxo": true,
+   "agudos_energia": true,
+   "voz_ataque": false,
+   "kick": false
+  }
+ },
+ "RESUMO_pos0_maior_que_pos2": {
+  "crash_fluxo": "5/8",
+  "agudos_energia": "6/8",
+  "voz_ataque": "4/8",
+  "kick": "5/8"
+ }
+}

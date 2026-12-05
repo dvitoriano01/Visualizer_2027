@@ -38,12 +38,15 @@ def center_mask(SL, SRr, p=4.0):
     """Mascara de CENTRO por bin: 2 Re(L R*) / (|L|^2 + |R|^2) (=1 so com L e R iguais em magnitude E fase; <= 0 fora de fase), elevada a p."""
     c = 2 * np.real(SL * np.conj(SRr)) / (np.abs(SL) ** 2 + np.abs(SRr) ** 2 + 1e-12); return np.clip(c, 0, 1) ** p
 
-def two_stage(y, librosa, n1=4096, k1=31, n2=512, h2=128, k2=17, margin=1.0):
+def two_stage(y, librosa, n1=4096, k1=31, n2=512, h2=128, k2=17, margin=1.0, fmax1=None, fmax2=None):
     """HPSS em dois estagios. Estagio 1 (janela longa n1, hop HOP): H1 = sustentado-estavel. Resto (P1) e ressintetizado e passa pelo estagio 2
-    (janela curta n2, hop h2): H2 = voz (harmonica na escala curta, nao estavel na longa), P2 = percussao. Retorna dict de espectros/hops."""
-    S1 = librosa.stft(y, n_fft=n1, hop_length=HOP); mh, mp = librosa.decompose.hpss(np.abs(S1), kernel_size=k1, margin=margin, mask=True)
+    (janela curta n2, hop h2): H2 = voz (harmonica na escala curta, nao estavel na longa), P2 = percussao. Retorna dict de espectros/hops.
+    FE2: fmax1/fmax2 (Hz) recortam a mediana de cada estagio (frontend.hpss_crop); acima do recorte as mascaras valem 0 (H1/H2/P2 = 0 e o
+    residuo do estagio 1 vira passa-baixa). None = como antes (espectro inteiro)."""
+    from .frontend import hpss_crop
+    S1 = librosa.stft(y, n_fft=n1, hop_length=HOP); mh, mp = hpss_crop(np.abs(S1), SR_AN, fmax1, kernel_size=k1, margin=margin, mask=True)
     r = librosa.istft(S1 * mp, hop_length=HOP, length=len(y))
-    S2 = librosa.stft(r, n_fft=n2, hop_length=h2); mh2, mp2 = librosa.decompose.hpss(np.abs(S2), kernel_size=k2, margin=margin, mask=True)
+    S2 = librosa.stft(r, n_fft=n2, hop_length=h2); mh2, mp2 = hpss_crop(np.abs(S2), SR_AN, fmax2, kernel_size=k2, margin=margin, mask=True)
     return dict(H1=np.abs(S1) * mh, f1=librosa.fft_frequencies(sr=SR_AN, n_fft=n1), H2=np.abs(S2) * mh2, P2=np.abs(S2) * mp2,
                 f2=librosa.fft_frequencies(sr=SR_AN, n_fft=n2), h2=h2)
 
@@ -136,18 +139,21 @@ LEAD_RIDGE = dict(mu=[1.57904, 1.580044, 1.694555, 1.695049, 1.783969, 1.784819,
     w=[1.399537, -0.212942, -0.093361, 0.412924, 0.849054, -0.0084, -0.106389, 0.00697, 0.175104, -0.041946, -0.34907, -0.032823, -0.082634])
 
 # --- V2: API final (so DSP; sem Basic Pitch; sem stems) ---
-def _lean(x_lr, sr):
-    """Atributos enxutos (50 qps) para voz e leads: so os usados pelos modelos fixos. Retorna (dict, mid_mono_22k, n)."""
-    librosa = _lr(); y = prep(x_lr, sr); n = int(round(y.shape[1] / SR_AN * FPS_AN)); g = lambda v: _fit(v, n); F = {}
+def _lean(x_lr, sr, fe=None):
+    """Atributos enxutos (50 qps) para voz e leads: so os usados pelos modelos fixos. Retorna (dict, mid_mono_22k, n).
+    FE2: HPSS recortados (frontend.CROP): Hs/l_base em LB[1] (exato em-banda), two_stage em TWO_STAGE_FMAX1 / VB[1] (residuo passa-baixa)."""
+    from .frontend import hpss_crop, TWO_STAGE_FMAX1
+    fmax, fmax1, fmax2 = LB[1], TWO_STAGE_FMAX1, VB[1]
+    librosa = _lr(); y = fe.xs(SR_AN) if fe is not None else prep(x_lr, sr); n = int(round(y.shape[1] / SR_AN * FPS_AN)); g = lambda v: _fit(v, n); F = {}
     SL, SRr = librosa.stft(y[0], n_fft=NFFT, hop_length=HOP), librosa.stft(y[1], n_fft=NFFT, hop_length=HOP); f = librosa.fft_frequencies(sr=SR_AN, n_fft=NFFT)
     M, S = (SL + SRr) / 2, (SL - SRr) / 2; aM, aS = np.abs(M), np.abs(S)
-    Hs = librosa.decompose.hpss(aS, margin=2.0)[0]
+    Hs = hpss_crop(aS, SR_AN, fmax, margin=2.0)[0]   # FE2: so a banda LB e lida -> recorte exato em-banda
     F['ctx_mid'] = g(band_rms(aM, f, *VB)); F['ctx_side'] = g(band_rms(aS, f, *VB)); F['ctx_all'] = g(band_rms(aM, f, 30, 11000))
     F['v_cen2'] = g(band_rms(aM * center_mask(SL, SRr, 2.0), f, *VB))
-    F['l_base'] = g(band_rms(librosa.decompose.hpss(aM, kernel_size=31, margin=1.0)[0], f, *LB)); F['l_side_h'] = g(band_rms(Hs, f, *LB))
+    F['l_base'] = g(band_rms(hpss_crop(aM, SR_AN, fmax, kernel_size=31, margin=1.0)[0], f, *LB)); F['l_side_h'] = g(band_rms(Hs, f, *LB))
     yc1 = librosa.istft(M * center_mask(SL, SRr, 1.0), hop_length=HOP, length=y.shape[1])
     for tag, sig in (('m', (y[0] + y[1]) / 2), ('c1', yc1), ('s', (y[0] - y[1]) / 2)):
-        T = two_stage(sig, librosa); F['v_2s_' + tag] = _to_grid(band_rms(T['H2'], T['f2'], *VB), T['h2'], n)
+        T = two_stage(sig, librosa, fmax1=fmax1, fmax2=fmax2); F['v_2s_' + tag] = _to_grid(band_rms(T['H2'], T['f2'], *VB), T['h2'], n)
         if tag != 'c1': F['l_h1_' + tag] = g(band_rms(T['H1'], T['f1'], *LB))
     return F, (y[0] + y[1]) / 2, n
 
@@ -177,21 +183,22 @@ def _norm01(z):
 def _core(x_lr, sr):
     F, mid, n = _lean(x_lr, sr); return F, mid, n
 
-def vocal_activity(x_lr, sr, fps=100, _F=None):
+def vocal_activity(x_lr, sr, fps=100, _F=None, fe=None):
     """VOZ a partir da mix estereo (x_lr: n x 2 ou 2 x n, ou mono). Retorna dict: env (0..1, fps, regressao ridge do envelope da voz),
     active (bool, fps, logistica > 0,5), conf (0..1, probabilidade da logistica). Resolucao efetiva ~100 ms (modelo a 10 qps, interpolado)."""
-    F, _, n = _F or _lean(x_lr, sr); X = _design(F, VOZ_KEYS); dur = n / FPS_AN
+    F, _, n = _F or _lean(x_lr, sr, fe=fe); X = _design(F, VOZ_KEYS); dur = n / FPS_AN
     z = _sm(_lin(VOZ_RIDGE, X), 3); p = 1 / (1 + np.exp(-_lin(VOZ_LOGIT, X)))
     conf = np.clip(_to_fps(p, fps, dur), 0, 1)
     return dict(env=_to_fps(_norm01(z), fps, dur), active=conf > 0.5, conf=conf)
 
-def lead_activity(x_lr, sr, fps=100, _F=None, _sh=None):
+def lead_activity(x_lr, sr, fps=100, _F=None, _sh=None, fe=None):
     """LEADS/harmonia a partir da mix estereo. Retorna dict: env (0..1, fps, ridge sobre side harmonico + estabilidade + contexto) e
     chroma (12 x n, C=0, fps, normalizado por quadro; CQT do harmonico do mid, a melhor classe medida: acerto da dominante ~0,58, top-3 ~0,86)."""
-    librosa = _lr(); F, mid, n = _F or _lean(x_lr, sr); dur = n / FPS_AN
+    librosa = _lr(); F, mid, n = _F or _lean(x_lr, sr, fe=fe); dur = n / FPS_AN
     z = _sm(_lin(LEAD_RIDGE, _design(F, LEAD_KEYS)), 3); env = _to_fps(_norm01(z), fps, dur)
-    if _sh is not None and _sh.get("C") is not None: C = _sh["C"]   # FE1: reutiliza o chroma harmonico de music.leads_chroma
-    else: C = librosa.feature.chroma_cqt(y=librosa.effects.harmonic(mid, margin=2.0), sr=SR_AN, hop_length=512, fmin=librosa.note_to_hz('C3'), n_octaves=5)
+    if fe is not None: C = fe.harm_chroma()   # FE2: chroma harmonico do FrontEnd (o mesmo de music.leads_chroma)
+    elif _sh is not None and _sh.get("C") is not None: C = _sh["C"]   # FE1: reutiliza o chroma harmonico de music.leads_chroma
+    else: from .frontend import harmonic as _harm, CHROMA_FMAX; C = librosa.feature.chroma_cqt(y=_harm(mid, SR_AN, 2.0, CHROMA_FMAX), sr=SR_AN, hop_length=512, fmin=librosa.note_to_hz('C3'), n_octaves=5)
     tc = librosa.frames_to_time(np.arange(C.shape[1]), sr=SR_AN, hop_length=512); tg = np.arange(len(env)) / fps
     chroma = np.array([np.interp(tg, tc, r) for r in C]); chroma = chroma / (chroma.sum(0, keepdims=True) + 1e-9)
     return dict(env=env, chroma=chroma)

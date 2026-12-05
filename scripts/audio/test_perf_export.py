@@ -1,13 +1,15 @@
 # PERF1 (EXPERIMENT 2026-12-05): perfil da exportacao completa (export.export_full) numa faixa de ~4 min. SO MEDICAO: nenhum codigo do analisador e alterado
 # (wrappers de monkeypatch vivem apenas neste script). Fase 1 = cronometro por etapa + contagem/parametros de STFT/resample/HPSS/CQT; fase 2 = cProfile.
-# blender -b --factory-startup --python scripts/audio/test_perf_export.py -- [audio] [--noprof]
-# Saidas (locais, lab/perf1/): perf_stages.json, perf_calls.json, cprofile_top.txt
+# blender -b --factory-startup --python scripts/audio/test_perf_export.py -- [audio] [--noprof] [--out=lab/fe2/p1/] [--nocrop]
+# Saidas (locais, lab/perf1/ ou --out): perf_stages.json, perf_calls.json, cprofile_top.txt, export.json (FE2: o JSON exportado, para diff entre passos)
+# --nocrop (FE2): frontend.CROP = False (HPSS no espectro inteiro, como antes do FE2)
 import sys, os, json, time, cProfile, pstats, io, collections
 sys.path.insert(0, r'F:/Projetos_2/Visualizer_2027/scripts/audio'); import lab_env
 import numpy as np, librosa, librosa.decompose, librosa.effects, librosa.feature
-from analyser import export, music, onsets, pipeline, tempo, structure, notes, vocal, bass, stereo, dsp
-ROOT = 'F:/Projetos_2/Visualizer_2027/'; OUT = ROOT + 'lab/perf1/'; os.makedirs(OUT, exist_ok=True)
+from analyser import export, music, onsets, pipeline, tempo, structure, notes, vocal, bass, stereo, dsp, frontend
 A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+ROOT = 'F:/Projetos_2/Visualizer_2027/'; OUT = ([ROOT + a[6:] for a in A if a.startswith('--out=')] or [ROOT + 'lab/perf1/'])[0]; os.makedirs(OUT, exist_ok=True)
+if '--nocrop' in A: frontend.CROP = False
 F = ([a for a in A if not a.startswith('--')] or [ROOT + 'reference/Audio Reference/Musicas/The B-52S - Private Idaho (Remix ).mp3'])[0]
 
 STACK = []; STAGES = collections.OrderedDict(); CALLS = []; PRIM = collections.defaultdict(lambda: [0, 0.0])   # nome -> [n, s] (inclusivo)
@@ -42,7 +44,7 @@ def d_bp(a, k): return dict(shape=shp(a[0]))
 
 def instrument():
     prim(librosa, 'stft', 'STFT(librosa)', d_stft); prim(librosa, 'istft', 'ISTFT', d_istft); prim(librosa, 'resample', 'RESAMPLE', d_res)
-    prim(librosa.decompose, 'hpss', 'HPSS(spec)', d_hpss); prim(librosa, 'cqt', 'CQT', d_cqt); prim(librosa.feature, 'chroma_cqt', 'CHROMA_CQT(inclui CQT interna)', d_cqt)
+    prim(librosa.decompose, 'hpss', 'HPSS(spec)', d_hpss); prim(frontend, 'hpss', 'HPSS(frontend.hpss, mediana rapida)', d_hpss); prim(librosa, 'cqt', 'CQT', d_cqt); prim(librosa.feature, 'chroma_cqt', 'CHROMA_CQT(inclui CQT interna)', d_cqt)
     prim(librosa.effects, 'harmonic', 'EFFECTS.HARMONIC(stft+hpss+istft internos)', d_harm)
     for m in (onsets, tempo): prim(m, 'stft_mag', 'STFT(numpy,dsp.stft_mag)', d_smag)
     prim(notes, 'bp_posteriors', 'BASICPITCH.bp_posteriors', d_bp)
@@ -70,6 +72,7 @@ if __name__ == '__main__':
     for c in CALLS: print('%-36s %-34s %6.2fs %s' % (c['owner'], c['prim'], c['t'], {k: v for k, v in c.items() if k not in ('owner', 'prim', 't')}))
     json.dump(dict(file=os.path.basename(F), dur=dur, total_s=el, stages=STAGES, prims={k: dict(n=v[0], s=v[1]) for k, v in PRIM.items()}), open(OUT + 'perf_stages.json', 'w'), indent=1)
     json.dump(CALLS, open(OUT + 'perf_calls.json', 'w'), indent=1, default=str)
+    json.dump(J, open(OUT + 'export.json', 'w'), default=lambda o: o.tolist() if hasattr(o, 'tolist') else str(o))
     if '--noprof' not in A:
         print('\nFASE2 cProfile (rodada separada, sem wrappers de tempo ja instalados nao importa: wrappers continuam, custo pequeno)', flush=True)
         pr = cProfile.Profile(); pr.enable(); J2, el2 = run(x, sr, xs, P, os.path.basename(F)); pr.disable(); print('FASE2 %.1fs (%.3fx; com cProfile)' % (el2, el2 / dur), flush=True)

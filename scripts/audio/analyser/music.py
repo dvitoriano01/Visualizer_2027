@@ -48,13 +48,15 @@ def double_beats(beats):
     b = np.asarray(beats); return np.sort(np.r_[b, (b[:-1] + b[1:]) / 2])
 
 # ---------------- chroma e tonalidade ----------------
-def leads_chroma(x, sr, beats=None, hop=512, sr_an=22050, _sh=None):
-    """Chroma harmonico SEM graves: HPSS (parte harmonica) e CQT a partir de C3 (tira baixo e kick). Retorna (t, chroma 12 x n) e, se beats, por batida."""
+def leads_chroma(x, sr, beats=None, hop=512, sr_an=22050, _sh=None, fe=None):
+    """Chroma harmonico SEM graves: HPSS (parte harmonica) e CQT a partir de C3 (tira baixo e kick). Retorna (t, chroma 12 x n) e, se beats, por batida.
+    FE2: com fe (frontend.FrontEnd da mesma faixa) usa fe.harm_chroma() (calculado uma vez, compartilhado com vocal.lead_activity)."""
     librosa = _lr()
-    if _sh is not None and _sh.get("C") is not None and hop == 512 and sr_an == 22050: C = _sh["C"]   # FE1: chroma harmonico ja calculado (compartilhado com vocal.lead_activity)
+    if fe is not None: C = fe.harm_chroma(sr_an, hop)
+    elif _sh is not None and _sh.get("C") is not None and hop == 512 and sr_an == 22050: C = _sh["C"]   # FE1: chroma harmonico ja calculado (compartilhado com vocal.lead_activity)
     else:
         y = librosa.resample(np.asarray(x, np.float32), orig_sr=sr, target_sr=sr_an) if sr != sr_an else np.asarray(x, np.float32)
-        yh = librosa.effects.harmonic(y, margin=2.0)
+        from .frontend import harmonic as _harm, CHROMA_FMAX; yh = _harm(y, sr_an, 2.0, CHROMA_FMAX)   # FE2: HPSS recortado (chroma ate B7)
         C = librosa.feature.chroma_cqt(y=yh, sr=sr_an, hop_length=hop, fmin=librosa.note_to_hz('C3'), n_octaves=5)
         if _sh is not None and hop == 512 and sr_an == 22050: _sh["C"] = C
     t = librosa.frames_to_time(np.arange(C.shape[1]), sr=sr_an, hop_length=hop)
@@ -83,7 +85,7 @@ def _chord_events(hc, beats, pct=75):
     return [dict(t=round(float(beats[i]), 4), strength=round(float(hc[i] / mx), 3)) for i in range(1, len(hc)) if i < len(beats) and hc[i] >= thr and hc[i] >= hc[max(0, i - 1):i + 2].max()]
 
 # ---------------- integracao ----------------
-def analyse_music(x, sr, tempo, grid=None, drums=None, curves_fps=100, _sh=None):
+def analyse_music(x, sr, tempo, grid=None, drums=None, curves_fps=100, _sh=None, fe=None):
     """Analise musical completa no contrato (segundos). tempo = saida de analyser.tempo.track (bpm, beats); grid = None (usa grid.extend_beats) ou batidas
     ja estendidas; drums = events do pipeline (para filtro de kick do baixo e oitava do BPM). Retorna dict com chaves do contrato v0.2 + 'music'."""
     from . import grid as G
@@ -93,7 +95,7 @@ def analyse_music(x, sr, tempo, grid=None, drums=None, curves_fps=100, _sh=None)
     st = S.analyse_structure(x, sr, beats)
     kick = [e['t'] if isinstance(e, dict) else e[0] for e in (drums or {}).get('kick', [])] or None
     B = N.transcribe_bass(x, sr, kick_t=kick); post = B.pop('post')
-    tl, Cl, Clb = leads_chroma(x, sr, beats, _sh=_sh); bpc, bvf = N.beat_pitch_class(B['frame_t'], B['frame_midi'], beats)
+    tl, Cl, Clb = leads_chroma(x, sr, beats, _sh=_sh, fe=fe); bpc, bvf = N.beat_pitch_class(B['frame_t'], B['frame_midi'], beats)
     bass_chroma = np.zeros((12, len(bpc)))
     for i, p in enumerate(bpc):
         if p >= 0: bass_chroma[p, i] = bvf[i]
@@ -149,12 +151,12 @@ def to_v02(base, m, source=None, leads_fps=LEADS_FPS, params=None):
     return dict(schema=SCHEMA, source=source or {}, meta=dict(analyser_version='0.2-music', params=params or {}, status=st,
                 bar_pos16_ref='tempo 1 da analise musical (tempo.downbeats_s)'), tempo=tm, events=ev, curves=curves, music=m['music'])
 
-def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS, x_lr=None, _F=None, _sh=None):
+def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS, x_lr=None, _F=None, _sh=None, fe=None):
     """Atalho ponta a ponta: pipeline.analyse (bateria) + tempo.track + analyse_music -> dict v0.2. x mono float, sr Hz, params = tuned5.json (D1, nmf_flux) ou tuned4.json."""
     from . import pipeline, tempo as T
     base = pipeline.analyse(x, sr, params, x_lr=None if x_lr is None else np.asarray(x_lr).T); tr = T.track(x, sr)   # pipeline quer (n, 2)
     drums = {c: [dict(t=e['t'], strength=e['strength']) for e in base['events'][c]] for c in base['events']}
-    m = analyse_music(x, sr, tr, None, drums, _sh=_sh)
+    m = analyse_music(x, sr, tr, None, drums, _sh=_sh, fe=fe)
     src = dict(source or {}); src.setdefault('duration_s', round(len(x) / sr, 3)); src.setdefault('sample_rate', sr)
     J = to_v02(base, m, src, leads_fps, params)
     if x_lr is not None:   # canal de VOZ (precisa do estereo original): vocal.vocal_activity (V2 2026-12-05, so DSP, ridge+logistica)

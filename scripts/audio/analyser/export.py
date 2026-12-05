@@ -2,6 +2,7 @@
 Só LÊ onsets.curves; não altera pipeline/music. Uso: export_full(x, sr, params, source) -> dict do contrato v0.2 (docs/DATA_ENGINE_CONTRATO.md)."""
 import numpy as np
 from . import music, onsets
+from .frontend import hpss_crop
 
 FPS = 100
 BANDS = dict(sub=(20, 60), bass=(60, 250), low_mid=(250, 500), mid=(500, 2000), high_mid=(2000, 6000), high=(6000, 16000))
@@ -27,21 +28,22 @@ def _resample_max(v, hop, sr, n, off=0.0):
     t = np.arange(len(v)) * hop / sr + off; idx = np.clip(np.round(t * FPS).astype(int), 0, n - 1)
     out = np.zeros(n); np.maximum.at(out, idx, np.maximum(v, 0)); return out
 
-def export_full(x, sr, params, source=None, x_lr=None, legacy=False):
-    """legacy=True calcula tambem lead_env2_legacy (HPSS do side, ~38 s); padrao False -> None. tempo.track fica memoizado so durante a chamada (FE1)."""
+def export_full(x, sr, params, source=None, x_lr=None, legacy=False, fe=None):
+    """legacy=True calcula tambem lead_env2_legacy (HPSS do side, ~38 s); padrao False -> None. tempo.track fica memoizado so durante a chamada (FE1).
+    FE2: fe (frontend.FrontEnd da mesma faixa) opcional; sem ele cria um proprio (cache de resample/STFT/HPSS/chroma compartilhado pelos modulos)."""
     from . import tempo as _T; _T.clear_memo()
-    try: return _export_full(x, sr, params, source, x_lr, legacy)
+    try: return _export_full(x, sr, params, source, x_lr, legacy, fe)
     finally: _T.clear_memo()
 
-def _export_full(x, sr, params, source, x_lr, legacy):
-    import librosa
+def _export_full(x, sr, params, source, x_lr, legacy, fe=None):
+    from .frontend import FrontEnd
+    fe = fe or FrontEnd(x_lr, sr, x=x)
     F = None
     if x_lr is not None:   # INT1: atributos de voz/leads calculados UMA vez e compartilhados
-        from . import vocal as _V; F = _V._lean(x_lr, sr)
-    SH = {}   # FE1: chroma harmonico compartilhado (leads_chroma -> lead_activity)
-    J = music.analyse_v02(x, sr, params, source, x_lr=x_lr, _F=F, _sh=SH if x_lr is not None else None)
+        from . import vocal as _V; F = _V._lean(x_lr, sr, fe=fe)
+    J = music.analyse_v02(x, sr, params, source, x_lr=x_lr, _F=F, fe=fe)   # FE2: chroma harmonico via fe.harm_chroma() (FE1 usava _sh)
     dur = len(x) / sr; n = int(round(dur * FPS)); cv = J['curves']; cv['fps'] = FPS
-    S, f = _spec(x, sr)
+    hop = int(round(sr / FPS)); S = fe.mag('x', sr, 2048, hop); f = np.fft.rfftfreq(2048, 1.0 / sr)   # = _spec(x, sr), guardado no fe
     # energia total e bandas (RMS espectral por quadro)
     cv['energy'] = _norm(np.sqrt((S ** 2).sum(0)), n)
     for k, (lo, hi) in BANDS.items(): cv[k] = _norm(_band(S, f, lo, hi), n)
@@ -50,18 +52,18 @@ def _export_full(x, sr, params, source, x_lr, legacy):
     oc = onsets.curves(x, sr, ep)
     for c in ('kick', 'snare', 'hat'): cv[c + '_env'] = _norm(_resample_max(oc[c], ep["hop"], sr, n, (ep[c]["n"] / 2) / sr - ep[c].get("lat_ms", 0) / 1000.0 + SHIFT[c]), n)
     # baixo e leads: parte harmonica (HPSS por mediana) do espectro
-    H, _ = librosa.decompose.hpss(S, kernel_size=31, margin=1.0)
-    cv['bass_env'] = _norm(_band(H, f, 30, 250), n); cv['lead_env'] = _norm(_band(H, f, 300, 4000), n)
+    H, _ = fe.hpss('x', sr, 2048, hop, kernel_size=31, margin=1.0, fmax=4000)   # FE2: so 30-250 e 300-4000 Hz sao lidos -> recorte exato em-banda
+    cv['bass_env'] = _norm(_band(H, f, 30, 250), n); cv['lead_env'] = _norm(_band(H, f, 300, 4000), n); del H, S; fe.drop()
     if x_lr is not None:   # B3 2026-12-05: centro por coerencia L/R + HPSS (61,31): corr/AUC 0,58/0,81 -> 0,69/0,88 vs stem Bass
         from . import bass as BA
-        cv['bass_env_legacy'] = cv['bass_env']; ba = BA.bass_activity(x_lr, sr, FPS)
+        cv['bass_env_legacy'] = cv['bass_env']; ba = BA.bass_activity(x_lr, sr, FPS, fe=fe)
         cv['bass_env'] = _norm(ba['env'], n); c = np.asarray(ba['conf'], float); c = np.pad(c, (0, max(0, n - len(c))), mode='edge')[:n]; cv['bass_conf'] = [round(float(a), 3) for a in np.clip(c, 0, 1)]
     if x_lr is None or np.ndim(x_lr) != 2 or legacy:   # FE1: o caminho legado (HPSS do side, ~38 s) so roda sem estereo ou com legacy=True
         cv['lead_env2'], le2 = _lead_side(x_lr, sr, n, cv['lead_env'])
     else: cv['lead_env2'], le2 = None, 'legado (HPSS do side) nao calculado: legacy=False'
     if x_lr is not None:
-        from . import vocal as _V; cv['lead_env2_legacy'] = cv['lead_env2']; cv['lead_env2'] = _norm(_V.lead_activity(x_lr, sr, FPS, _F=F, _sh=SH)['env'], n); le2 = 'com estereo: vocal.lead_activity (INT1: ridge sobre side harmonico+estabilidade+contexto, atributos de _lean compartilhados com a voz); legado em lead_env2_legacy: ' + le2
-        J['stereo'] = _stereo(x_lr, sr)
+        from . import vocal as _V; cv['lead_env2_legacy'] = cv['lead_env2']; cv['lead_env2'] = _norm(_V.lead_activity(x_lr, sr, FPS, _F=F, fe=fe)['env'], n); le2 = 'com estereo: vocal.lead_activity (INT1: ridge sobre side harmonico+estabilidade+contexto, atributos de _lean compartilhados com a voz); legado em lead_env2_legacy: ' + le2
+        J['stereo'] = _stereo(x_lr, sr, fe); fe.drop()
     meta = J['meta']; st = meta['status']
     for k in NEW: st[k] = 'experimental'
     meta['analyser_version'] = '0.2-export'
@@ -83,7 +85,7 @@ def _lead_side(x_lr, sr, n, fallback):
     Sm, f = _spec((L + R) / 2, sr); Ss, _ = _spec((L - R) / 2, sr)
     r = float(np.sqrt((_band(Ss, f, 300, 4000) ** 2).mean()) / (np.sqrt((_band(Sm, f, 300, 4000) ** 2).mean()) + 1e-12))
     if r < SIDE_MIN: return fallback, 'side fraco (%.3f < %.2f): copia de lead_env' % (r, SIDE_MIN)
-    Hs, _ = librosa.decompose.hpss(Ss, margin=2.0)
+    Hs, _ = hpss_crop(Ss, sr, 4000, margin=2.0)   # FE2: recorte exato em-banda (300-4000 Hz)
     return _norm(_band(Hs, f, 300, 4000), n), 'HPSS (margin 2) harmonico do SIDE (L-R)/2, RMS 300-4000 Hz; razao side/mid %.3f' % r
 
 def _tuned4():
@@ -92,12 +94,12 @@ def _tuned4():
 
 STEREO_FPS = 10
 
-def _stereo(x_lr, sr):
+def _stereo(x_lr, sr, fe=None):
     """PANORAMA por instrumento (L1 2026-12-05, stereo.py variante 'coh'). static: pan medio (-1 esq .. +1 dir), largura 0..1 e fracao ativa por
     canal (confiavel: erro do pan medio <= 0,02; lead 0,04). curves a 10 qps: pan/width (None onde o canal nao tem energia); usar so como
     deslocamento LENTO (corr 0,5-0,7 vs stems)."""
     from . import stereo as SP
-    pc = SP.pan_curves(x_lr, sr, fps=STEREO_FPS)
+    pc = SP.pan_curves(x_lr, sr, fps=STEREO_FPS, fe=fe)
     r3 = lambda a: [None if not np.isfinite(v) else round(float(v), 3) for v in a]
     return dict(fps=STEREO_FPS, static=SP.static_summary(pc), status='experimental',
                 curves={ch: dict(pan=r3(c['pan']), width=r3(c['width'])) for ch, c in pc.items()})

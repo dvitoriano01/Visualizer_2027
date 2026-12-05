@@ -34,7 +34,7 @@ def _hp_mask(mag, f, lo, hi, kind):
     sel = (f >= lo / 1.5) & (f < hi * 1.5); idx = np.where(sel)[0]
     sl = mag[idx]
     kf = _odd(min(31, max(3, (np.sum((f >= lo) & (f < hi))) // 2)))
-    H, P = librosa.decompose.hpss(sl, kernel_size=(31, kf), margin=2.0)   # (harm=tempo, perc=freq)
+    from .frontend import hpss as _hpss; H, P = _hpss(sl, kernel_size=(31, kf), margin=2.0)   # (harm=tempo, perc=freq); FE2: mediana rapida, identico
     a = (H if kind == 'h' else P) ** 2; b = (P if kind == 'h' else H) ** 2
     m = a / (a + b + 1e-12)
     out = np.zeros_like(mag); out[idx] = m
@@ -65,9 +65,9 @@ def _finish(eL, eR, x, fps):
     width = np.where(valid, 1 - np.clip(coh, 0, 1), np.nan)
     return dict(pan=pan, width=width, energy=e, conf=np.clip(e / p95, 0, 1), valid=valid)
 
-def pan_curves(x_lr, sr, fps=10, variant='coh', channels=None):
+def pan_curves(x_lr, sr, fps=10, variant='coh', channels=None, fe=None):
     """x_lr: array (2, n) (ou mono -> pan 0). variant: 'base' | 'thr' (descarta bins fracos) | 'coh' (pondera por coerencia L/R)."""
-    SL, SR = _stft2(x_lr); f = librosa.fft_frequencies(sr=sr, n_fft=NF)
+    SL, SR = (fe.stft('L', sr, NF, HOP), fe.stft('R', sr, NF, HOP)) if fe is not None else _stft2(x_lr); f = librosa.fft_frequencies(sr=sr, n_fft=NF)   # FE2: STFT do FrontEnd
     mid = np.abs(SL + SR) / 2
     extra = None
     if variant == 'coh': extra = _coh_weight(SL, SR)

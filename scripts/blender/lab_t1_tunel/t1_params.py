@@ -75,7 +75,7 @@ PARAMS = dict(
     drop_ring_open=0.22,             # abertura do tunel no drop (escala extra perto do nucleo)
     # fraturas (snare + drop)
     snare_dist=0.85, snare_tumble=0.55, frac_spring=(2.1, 0.55), frac_delay_max=4,
-    drop_dist=3.0, drop_tumble=2.0, drop_hold=0.45, drop_spring=(0.7, 0.75),
+    drop_dist=2.2, drop_tumble=2.0, drop_hold=0.45, drop_spring=(0.7, 0.75),
     frac_drift=0.04,
     sep_glow=3.0,
     # runas (hat) e halo (leads)
@@ -86,14 +86,15 @@ PARAMS = dict(
     terr_spring=(1.3, 0.9),
     # camera (estrutura + kick)
     cut_event='phrase_4',            # evento de corte (phrase_4 / phrase_8)
+    drop_cut_bars=2,                 # dentro do drop: corte extra a cada 2 tempos 1
     shake_amp=0.018, shake_rot=0.004, shake_freq=23.0,
     beat_push=0.22, beat_roll=0.010, beat_spring=(1.6, 0.6),
     shots=[
         dict(loc=(0.0, 1.6, -1.05), vel=(0.0, 0.32, 0.0), target=(0.0, 26.0, 0.25), lens=40.0, roll=0.0),
         dict(loc=(2.05, 9.5, 1.35), vel=(-0.05, 0.28, 0.0), target=(0.0, 26.0, 0.0), lens=45.0, roll=-0.035),
-        dict(loc=(-1.25, 14.0, -1.55), vel=(0.04, 0.22, 0.02), target=(0.0, 25.0, 0.6), lens=50.0, roll=0.025),
+        dict(loc=(-1.6, 9.0, -1.7), vel=(0.04, 0.22, 0.02), target=(0.0, 25.0, 0.6), lens=50.0, roll=0.025),
     ],
-    drop_shot=dict(loc=(0.0, 6.0, -0.4), vel=(0.0, 0.9, 0.0), target=(0.0, 26.0, 0.25), lens=32.0, roll=0.0),
+    drop_shot=dict(loc=(0.0, 5.0, -0.4), vel=(0.0, 0.45, 0.0), target=(0.0, 26.0, 0.25), lens=32.0, roll=0.0),
     # render
     samples_preview=20, samples_final=40, res_final=(1920, 1080), res_preview_pct=50,
     motion_blur_shutter=0.5, exposure=0.0,

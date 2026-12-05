@@ -98,7 +98,7 @@ def build(ctx):
         rot = np.stack([axis.x * rot_a, axis.y * rot_a, axis.z * rot_a], 1)
         L.bake_vec(o, 'location', loc[S.pre:S.pre + S.nf], F)
         L.bake_vec(o, 'rotation_euler', rot[S.pre:S.pre + S.nf], F)
-        L.bake(o, '["sep"]', C(P['sep_glow'] * np.clip(np.abs(x) * 1.6 + open_s * 1.2, 0, 1.5)), F)
+        L.bake(o, '["sep"]', C(P['sep_glow'] * np.clip(np.abs(x) * 1.6 + open_s * 0.3, 0, 1.5)), F)
     rep['fraturas'] = '%d pecas, abertura max %.2f' % (len(ctx['frags']), C(open_s).max())
 
     # ---------------- runas de parede: hat = cintilacao em sequencia
@@ -141,6 +141,11 @@ def build(ctx):
     # ---------------- camera: planos (cortes em phrase), drop, empurrao no tempo 1, tremor do kick
     shots, t_clip0, t_clip1 = P['shots'], S.t0, S.t0 + S.nf / fps
     cuts = [t for t in S.cuts if t_clip0 + 0.8 < t < t_clip1 - 0.5 and all(abs(t - d) > 1.2 for d in S.drop_starts)]
+    # no drop: corte extra a cada N tempos 1 (PARAMS drop_cut_bars), energia de edicao maior que no resto
+    for d0 in S.drop_starts:
+        dbs = [t for t in S.downbeats if t > d0 + 1.2 and S.label_at(t) == "drop"]
+        cuts += [t for j, t in enumerate(dbs) if (j + 1) % P["drop_cut_bars"] == 0 and t_clip0 + 0.8 < t < t_clip1 - 0.5]
+    cuts = sorted(set(cuts))
     seq = sorted([(t, 'cut') for t in cuts] + [(t, 'drop') for t in S.drop_starts if t_clip0 < t < t_clip1])
     bounds = [(T[0], shots[0])]; si = 0
     for t, kind in seq:

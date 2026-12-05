@@ -1,6 +1,6 @@
 # T1 / 05 — RUNAS e SIMBOLOS proprios gerados por geometria (nada de alfabetos/fontes de terceiros)
-# Gerador: grade 3x4 de nos; tracos = haste + ramos entre nos vizinhos (inclusive diagonais) + gancho/losango opcionais,
-# por semente. Cada glifo = 1 curva (splines POLY com bevel quadrado = traco hard-surface).
+# Geradores proprios: SIGILO (halo: poligono aberto + raios + poligono interno) e ESTACA DUPLA (paredes: 2 hastes + galhos),
+# por semente (nao se parecem com letras). Cada glifo = 1 curva (splines POLY com bevel quadrado = traco hard-surface).
 # - Runas de parede (hat): nas faces internas dos aneis A, ordem de cintilacao = do inicio do tunel ate o nucleo.
 # - Halo de 12 simbolos (leads): em volta do nucleo, um por classe de altura (C no topo, sentido horario).
 # Propriedades de objeto: 'glow' (intensidade) e 'pc' (0..1, cor no halo).
@@ -8,44 +8,48 @@ import bpy, math, random
 from mathutils import Vector, Matrix
 import t1_lib as L
 
-NODES = [(c, r) for c in range(3) for r in range(4)]
+def sigil_strokes(rnd):
+    """Sigilo (halo): poligono aberto (5/6/8 lados) + raios + poligono interno girado + traco cruzado. Coordenadas em [-1, 1]."""
+    S = []; n = rnd.choice((5, 6, 8)); rot = rnd.uniform(0, math.pi)
+    P = lambda k, r=1.0, n_=n, ro=rot: (r * math.cos(ro + 2 * math.pi * k / n_), r * math.sin(ro + 2 * math.pi * k / n_))
+    k0 = rnd.randrange(n); span = rnd.randint(n - 3, n)                 # contorno aberto (falta 0..3 lados)
+    S.append([P(k0 + i) for i in range(span + 1)])
+    for k in rnd.sample(range(n), rnd.randint(1, 3)):                  # raios do centro a vertices
+        S.append([(0.0, 0.0), P(k)])
+    m = rnd.choice((3, 4)); ri = rnd.uniform(0.28, 0.45); ro2 = rnd.uniform(0, math.pi)
+    inner = [P(i, ri, m, ro2) for i in range(m + 1)]
+    if rnd.random() < 0.75: S.append(inner)
+    if rnd.random() < 0.5:                                              # corda cruzada
+        a, b = rnd.sample(range(n), 2); S.append([P(a), P(b)])
+    if rnd.random() < 0.5:                                              # marca externa (tique)
+        k = rnd.randrange(n); x, y = P(k); S.append([(x, y), (x * 1.25, y * 1.25)])
+    return S
 
 
-def glyph_strokes(rnd):
-    """Lista de polilinhas em coordenadas de grade (c 0..2, r 0..3)."""
-    S = []
-    if rnd.random() < 0.7:
-        S.append([(1, 0), (1, 3)])                                   # haste central
-    else:
-        S.append([(0, 0), (0, 3)]); S.append([(2, 0), (2, 3)] if rnd.random() < 0.5 else [(2, 1), (2, 3)])
-    used = set()
+def stave_strokes(rnd):
+    """Runa de parede: duas estacas paralelas de alturas diferentes + galhos diagonais + ponte + losango. Coordenadas em [-1, 1]."""
+    S = []; xs = (-0.32, 0.32)
+    tops = (1.0, rnd.choice((1.0, 0.55, 0.2))); bots = (-1.0, rnd.choice((-1.0, -0.5)))
+    for x, t, b in zip(xs, tops, bots): S.append([(x, b), (x, t)])
     for _ in range(rnd.randint(2, 4)):
-        a = rnd.choice(NODES)
-        nb = [(a[0] + dc, a[1] + dr) for dc in (-1, 0, 1) for dr in (-1, 0, 1) if (dc or dr) and 0 <= a[0] + dc <= 2 and 0 <= a[1] + dr <= 3]
-        b = rnd.choice(nb); k = tuple(sorted((a, b)))
-        if k in used: continue
-        used.add(k)
-        if rnd.random() < 0.35:                                      # gancho: estende mais um passo
-            c = (min(2, max(0, b[0] + (b[0] - a[0]))), min(3, max(0, b[1] + rnd.choice((-1, 0, 1)))))
-            S.append([a, b, c] if c != b else [a, b])
-        else:
-            S.append([a, b])
-    if rnd.random() < 0.35:                                          # losango (olho)
-        c, r = rnd.choice([(1, 1), (1, 2)]); d = 0.42
-        S.append([(c, r - d), (c + d, r), (c, r + d), (c - d, r), (c, r - d)])
-    if rnd.random() < 0.3:
-        r = rnd.choice((0, 3)); S.append([(0, r), (2, r)])          # barra
+        side = rnd.randrange(2); x = xs[side]; y = rnd.choice((-0.6, -0.2, 0.2, 0.6))
+        y = min(max(y, bots[side]), tops[side])
+        out = (-1 if side == 0 else 1) * rnd.choice((1, -1)) * rnd.uniform(0.35, 0.6)
+        S.append([(x, y), (x + out, y + rnd.choice((0.35, -0.35)))])
+    if rnd.random() < 0.6:
+        y = rnd.choice((-0.35, 0.0, 0.35)); S.append([(xs[0], y), (xs[1], y - rnd.choice((0.0, 0.3)))])
+    if rnd.random() < 0.5:
+        c = rnd.choice((1.25, -1.25)); d = 0.16; S.append([(0, c - d), (d, c), (0, c + d), (-d, c), (0, c - d)])
     return S
 
 
 def glyph_curve(name, strokes, h, stroke):
     cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
     cu.bevel_depth = stroke; cu.bevel_resolution = 0; cu.fill_mode = 'FULL'
-    w = h * 0.55
     for pl in strokes:
         sp = cu.splines.new('POLY'); sp.points.add(len(pl) - 1)
-        for i, (c, r) in enumerate(pl):
-            sp.points[i].co = ((c - 1) * w / 2, (r - 1.5) * h / 3, 0.0, 1.0)
+        for i, (x, y) in enumerate(pl):
+            sp.points[i].co = (x * h / 2, y * h / 2, 0.0, 1.0)
     return cu
 
 
@@ -94,7 +98,7 @@ def build(ctx):
             up = Vector((-math.sin(t), 0, math.cos(t)))              # "cima" do glifo = tangente do anel
             x = up.cross(n_in)
             M = Matrix((x, up, n_in)).transposed().to_4x4()
-            cu = glyph_curve('T1_Runa_%02d' % len(walls), glyph_strokes(rnd), P['rune_h'], P['rune_stroke'])
+            cu = glyph_curve('T1_Runa_%02d' % len(walls), stave_strokes(rnd), P['rune_h'], P['rune_stroke'])
             cu.materials.append(m_wall)
             o = L.add_obj('T1_Runa_%02d' % len(walls), cu, col)
             o.parent = ring['empty']                                  # local ao anel (o anel nao tem rotacao/escala na construcao)
@@ -106,7 +110,7 @@ def build(ctx):
     halo = []
     for pc in range(12):
         th = math.radians(90 - pc * 30)
-        cu = glyph_curve('T1_Simbolo_%02d' % pc, glyph_strokes(rnd), P['halo_h'], P['rune_stroke'] * 1.2)
+        cu = glyph_curve('T1_Simbolo_%02d' % pc, sigil_strokes(rnd), P['halo_h'], P['rune_stroke'] * 1.2)
         cu.materials.append(m_halo)
         o = L.add_obj('T1_Simbolo_%02d' % pc, cu, col)
         o.location = (P['halo_r'] * math.cos(th), 0, P['halo_r'] * math.sin(th))

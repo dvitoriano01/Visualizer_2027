@@ -58,3 +58,7 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 ## T2 — Terreno de monólitos e símbolos (frente S2, 2026-12-05, EXPERIMENT, PAUSADO)
 - Base criada: `scripts/blender/lab_t2_monolitos/` (`t2_params.py` com temas `indigo_magma`/`rubro_jade`, `t2_lib.py`, `t2_signals.py` com trecho por maior subida de energia), textura `assets/textures/t2/` (origem em `ORIGEM.md`), JSON do `SNAP RHYTHM TEST` (Space & Time) em `lab/export/` (local).
 - Interrompido pelo coordenador antes de qualquer geometria/render (prioridade passou à detecção de áudio). Desenho e próximos passos: `docs/sessions/2026-12-05_HANDOFF_frente_S2_T2.md`.
+
+**iter03** — `renders/iterations/T1_iter03.png` (quadros 30, 128, 200). Funcionou: glifos agora leem como sigilos/runas próprias (nenhuma letra latina), explosão radial abre o túnel sem tampar o núcleo.
+- Diferenças restantes: faces internas dos fragmentos ainda chapadas em laranja no quadro 200 (logo após snare); plano de drop avança rápido demais e chega nos fragmentos.
+- Mudanças aplicadas (iter04, NÃO renderizado): emissão interna só nas rachaduras (base 0,45→0,06, veios ×1,6); plano de drop y 6→5 e velocidade 0,9→0,45 m/s; corte extra a cada 2 tempos 1 dentro do drop (`drop_cut_bars`). O MP4 `T1_iter04_sweet.mp4` foi INTERROMPIDO no início por mudança de prioridade do usuário (detecção de áudio); nenhum clipe com áudio foi gerado.

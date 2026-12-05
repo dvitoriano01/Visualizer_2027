@@ -21,7 +21,7 @@ def mat_rock(TH):
     rough = L.math(nb, 'ADD', L.math(nb, 'MULTIPLY', n1.outputs['Fac'], 0.3), 0.55)
     fine = nb.n('ShaderNodeTexNoise', Scale=18.0, Detail=10.0, Roughness=0.7); nb.link(tc.outputs['Object'], fine.inputs['Vector'])
     h = L.math(nb, 'ADD', fine.outputs['Fac'], L.math(nb, 'MULTIPLY', crack, -0.6))
-    bump = nb.n('ShaderNodeBump', Strength=0.45, Distance=0.05); nb.link(h, bump.inputs['Height'])
+    bump = nb.n('ShaderNodeBump', Strength=0.8, Distance=0.08); nb.link(h, bump.inputs['Height'])
     bsdf = nb.n('ShaderNodeBsdfPrincipled', Metallic=0.0)
     nb.link(col, bsdf.inputs['Base Color']); nb.link(rough, bsdf.inputs['Roughness']); nb.link(bump.outputs['Normal'], bsdf.inputs['Normal'])
     out = nb.n('ShaderNodeOutputMaterial'); nb.link(bsdf.outputs[0], out.inputs['Surface'])

@@ -13,7 +13,7 @@ def mat_interior(TH):
     tc = nb.n('ShaderNodeTexCoord')
     vor = nb.n('ShaderNodeTexVoronoi', Scale=13.0); vor.feature = 'DISTANCE_TO_EDGE'; nb.link(tc.outputs['Object'], vor.inputs['Vector'])
     veins = L.math(nb, 'LESS_THAN', vor.outputs['Distance'], 0.025)
-    strength = L.math(nb, 'MULTIPLY', sep, L.math(nb, 'ADD', L.math(nb, 'MULTIPLY', veins, 1.2), 0.45))
+    strength = L.math(nb, 'MULTIPLY', sep, L.math(nb, 'ADD', L.math(nb, 'MULTIPLY', veins, 1.6), 0.06))
     bsdf = nb.n('ShaderNodeBsdfPrincipled', Roughness=0.8, Metallic=0.0)
     bsdf.inputs['Base Color'].default_value = (0.03, 0.025, 0.022, 1)
     bsdf.inputs['Emission Color'].default_value = L.rgba(TH['fracture_hot'])

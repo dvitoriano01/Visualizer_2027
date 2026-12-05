@@ -29,5 +29,11 @@ Um template por seção: cena, parâmetros, status (CANON/PRODUCTION/EXPERIMENT)
 - Sinais: `AUDIO_BANDS` com `kick`, `snare`, `bass_s` e `snare_d0..5` (atrasos para a onda); fonte `score` (128 BPM sintético) validada; fonte `audio` não validada.
 - Pendências: sincronia ouvida com áudio (trilha de clique ou música), ajuste fino do atraso da onda, variantes de segmento (placas, cubos, cristais, glifos) e de tema.
 
+## T1 — Túnel rúnico fraturado (frente S, 2026-12-05) — EXPERIMENT
+- Scripts: `scripts/blender/lab_t1_tunel/` — `build_t1.py -- <saida.blend> <musica> [t0|auto] [n_quadros]` reconstrói do zero (01 túnel, 02 terreno, 03 núcleo, 04 fraturas, 05 runas, 06 luzes/câmera, 07 reações, 08 render/pós); `render_t1.py` (folha de quadros), `render_t1_video.py` (MP4 + áudio), `mp4_quadros.py` (quadros de um MP4 via VSE), `t1_eventos.py` (quadros dos eventos). Parâmetros/paleta/músicas em `t1_params.py`; sinais em `t1_signals.py` (prefere `.full.v02.json`, sintetiza envelopes por eventos se faltar curva).
+- Cena: 21 anéis (octógono A / hexágono B, 2 peças-base, LED interno), terreno procedural com onda GN, núcleo emissivo (luz principal), portal octogonal fraturado por bmesh (48 peças), 28 runas de parede + halo de 12 sigilos (glifos gerados por semente), névoa volumétrica, poeira GN; Cycles OptiX, DOF, motion blur, bloom/aberração/vinheta, Khronos PBR Neutral. ~2,5 s/quadro a 960×540, 20 amostras.
+- Canais → verbos: kick = núcleo scale_punch + onda nos anéis + tremor; snare = portal disperse/reassemble; hat = runas em sequência; baixo = terreno ondula + luz grave + nota move/colore o núcleo; leads = halo por classe de altura; estrutura = empurrão no tempo 1, cortes (phrase_4 e a cada 2 compassos no drop), drop = explosão do portal + abertura dos anéis + clarão.
+- Estado: quadros iter01–03 validados por render; vídeos com áudio ainda não renderizados (pausado por prioridade do usuário). Ver `docs/sessions/2026-12-05_HANDOFF_frente_S_T1.md`.
+
 ## Backlog de templates/variantes
 Simbiose (grade/moldura reagindo ao elemento central), variantes smiley/ícones no padrão Ico, saída 9:16 (mesma câmera, lente grande-angular/fisheye), novos templates a partir da Missão 01.

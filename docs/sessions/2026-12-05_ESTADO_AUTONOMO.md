@@ -1,0 +1,41 @@
+# ESTADO AUTÔNOMO — fonte ÚNICA para retomar após resumo de contexto ou troca de janela (2026-12-05)
+**Leia isto primeiro.** Atualize a cada marco (data/hora UTC). Detalhes: `PROGRESSO_FABLE_A.md` (linhas por marco), `2026-12-05_HANDOFF_analise_musical.md`, `2026-12-05_PLANO_AUTONOMO.md`, handoffs por frente `2026-12-05_HANDOFF_frente_*.md`.
+
+## Mandato do usuário (08:16 UTC, indo dormir)
+- **Prioridade: detecção de áudio L/R (mix) em NÍVEL DE STEMS**: cada instrumento detectado com a precisão de quem tivesse os stems. Animações (T1/T2 no Blender) ficam para DEPOIS, como laboratório, quando o coordenador julgar o nível atingido.
+- **≥ 6 h de trabalho** (até ≥ 14:16 UTC), **2 janelas de 5 h** autorizadas, tentar 100% de cada uma.
+- **Commits a cada progresso; PUSH a cada 3 h** (autorizado pelo usuário): push 1 = 08:16 UTC (`c12bc30..fb966dc`); **push 2 ≈ 11:15 UTC; push 3 ≈ 14:15 UTC**. Antes de cada push: medir arquivos (> 50 MB nunca; mp4/.blend grandes ficam locais).
+- Não perder contexto: este arquivo + memória (`mandato-autonomo-2026-12-05`).
+- Limites que continuam: nada instalado; separação por modelo (Demucs etc.) só com autorização dupla (CLAUDE.md META E LIMITE); Blender só headless (MCP do Blender desconectado; reconectar é do usuário; a porta 9876 é do Space & Time).
+
+## Metas "nível stems" (gabarito = stems Sweet + 5 faixas do usuário; escuta do usuário)
+| Canal | Métrica | Hoje | Meta |
+|---|---|---|---|
+| kick/snare/hat | F1 ±50 ms vs onsets do stem Drums (6 faixas reais) | Sweet 0,58/0,36/0,29 (gabarito antigo circular) | ≥ 0,85 cada, erro ≤ 33 ms |
+| tempo 1 | F ±70 ms | 0,965 (4 stems) + escuta 2/3 hip-hop | ≥ 0,95 + escuta |
+| compasso | 3/4×4/4 | 5/5 editadas, 0/20 falso | manter |
+| baixo | classe de altura por batida | 0,844 (6 faixas) | ≥ 0,85 (teto prático) |
+| leads/harmonia | `lead_env` corr vs stem Other; `chord_change` AUC | chord 0,78; lead_env medindo (B2) | corr ≥ 0,7 |
+| voz | `vocal_env` AUC/corr vs stem Vocals | 0,69 / 0,43 | AUC ≥ 0,85 |
+| L/R | posição estéreo por instrumento | não existe | panorama por canal no contrato |
+
+## Agentes (atualizar ao lançar/terminar)
+| Frente | Modelo | Arquivos (único escritor) | Estado |
+|---|---|---|---|
+| Coordenador (A) | Opus | `analyser/music.py`, `notes.py`, `structure.py`, `scripts/audio/test_music*.py`, docs | ativo |
+| B2 envelopes | Sonnet | `analyser/export.py`, `test_export*.py`, `assets/audio/analysis/export_*` | rodando (lag + corr vs stems) |
+| S cena T1 | Opus | `scripts/blender/lab_t1_tunel/**` | PAUSADO 08:25 (cena completa, sem clipes; handoff frente_S_T1) |
+| S2 cena T2 | Opus | `scripts/blender/lab_t2_monolitos/**` | PAUSADO 08:20 (params/carregador; handoff frente_S2_T2) |
+| D1 bateria nível stems | Opus | `analyser/onsets.py`, `pipeline.py`, `scripts/audio/test_drums*.py`, `assets/audio/bench/tuned5*.json` | RODANDO desde 08:20 |
+| V1 voz/leads | Opus | `analyser/vocal.py` (novo), `scripts/audio/test_vocal*.py` | RODANDO desde 08:20 |
+
+## Feito hoje (resumo; números em PROGRESSO_FABLE_A.md)
+Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de paridade (Ja Rule 0,81→1,00); compasso automático; salvaguarda de saltos; seções com contraste espectral (15→17/35); exportação v0.2 (`music.analyse_v02`, `export.export_full`, 8 faixas em `lab/export/*.full.v02.json`); canais `chord_change` (AUC 0,78) e `vocal_env` (fraco); guarda no `onsets.compete` (Hey Ya). NEGATIVOS: kick no 1, MFCC nas seções, modos diatônicos, modulação silábica, pistas 1×3 (crash/agudos/voz/kick), peso de novidade/bateria.
+
+## Pendências do usuário
+Escuta "inusitado" (8 faixas, `ESCUTA_PENDENTE.md`); formato compacto das curvas (npz/50 qps); push conforme agenda; CANON.
+
+## Registro de horas
+- 08:16 UTC: mandato recebido; push 1; cenas mandadas encerrar; plano de detecção.
+- 08:20 UTC: lançados D1 (bateria nível stems, Opus) e V1 (voz/leads, Opus); S e S2 pausados com handoff. Crons da sessão: push 2 às 11:13 UTC, push 3 às 14:13 UTC, heartbeat a cada hora no minuto :47 (apagar ao fim do mandato). Pistas da cena para D1: Mambo sem hat após 3,9 s do trecho; Candy 9 kicks/10 s; Sweet sem snare antes do drop.
+- Fila depois de D1/V1/B2: (1) coordenador integra `vocal.py` e `tuned5` no `music.analyse_v02`/`export.py` e reexporta; (2) "L/R": panorama por instrumento (posição estéreo de kick/snare/hat/baixo/voz/leads) como curva do contrato; (3) leads: melodia principal; (4) tempo 1 em hip-hop de sample (Shoop 1×3) com mais escuta.

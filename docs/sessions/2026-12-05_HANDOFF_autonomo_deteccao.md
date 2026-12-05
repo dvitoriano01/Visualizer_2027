@@ -37,3 +37,10 @@ Veto de kick por nota do baixo (Basic Pitch marca nota no próprio kick); decaim
 3. Gabarito independente: bench sintético com acompanhamento real (E-GMD) também para voz/baixo.
 4. Seções: validar NOV_K=2 numa faixa nova anotada por escuta.
 5. Animação (T1/T2 no Blender) só depois de o coordenador julgar o nível atingido (mandato).
+
+## Atualização 14:25 UTC (janela 3)
+- Kick: gabarito v2 (QUAL1a; o v1 marcava baixo como kick) + tuned7 (QUAL1b: ajuste 0,73 / teste 0,76 / bench 0,95/0,91) → padrão do `run_export`. Reexportação v6 (tuned7) em `lab/run_export_v6.log`.
+- FE2: exportação 0,34× tempo real (métricas iguais). VOZ2: bench sintético confirma voz/leads/baixo; colapso do baixo com kick longo (caso 4).
+- Escuta: usuário validou o metrônomo (todas as batidas). Pendente: escuta3 (3 kicks v2) + tempo 1 (4 faixas), enviados 14:20.
+- Rodando: KICK3 (Sonnet, recall Freaky/Mambo + precisão Love Missile → tuned8) e BAIXO2 (Opus, baixo × kick longo).
+- Push 3 bloqueado pelo classificador; aguarda "PUSH" do usuário. Handoff final ao fim da janela 3.

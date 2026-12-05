@@ -41,3 +41,11 @@ Regra: nenhum ajuste de detector contra gabarito heurístico (NMF/limiares/stems
 
 ## PRÓXIMO (prioridade 1, 1 Opus) — GT2 com os packs do usuário (2026-12-05)
 Brief: seguir `docs/sessions/2026-12-05_PACKS_SELECAO.md` à risca (só as pastas listadas; E: SOMENTE LEITURA; nada copiado; saídas em lab/gt2/). Passos 1–5 do "Plano de uso". Commit + doc a cada marco (~15 pontos de janela); teto 50% da janela. Entrega: placar GT2 (kick, caixa/clap backbeat, fills, hat, baixo por nota) para tuned4 × kick2/snare2/hat2, mais 3 escutas (formato so1).
+
+## PRIORIDADE 1 APÓS O RESET DE 23:30Z (usuário, 2026-12-05) — C2: foto do usuário como BG do template (eu mesmo, sem agente, ou 1 Opus)
+Pedido: "teste mais algumas, com os elementos e animações que a gente já tem. Substitua apenas o BG, como se fosse um template". O usuário acha que com elementos 3D e iluminação vai ficar legal.
+- Base: T1 (`scripts/blender/lab_t1_tunel/`, ANIM1 aprovado: núcleo, fraturas, runas, luzes, câmera e reações ao áudio). **Trocar só o fundo**: esconder túnel/terreno do T1 e pôr o cenário C1 (`scripts/blender/lab_c1_cenario_img/`) atrás, alinhado à câmera do T1. Elementos, animação e áudio intactos (regra de ouro: tudo trocável).
+- Fotos: `assets/images/` (21; 6 novas de planos abertos; LOCAIS, ignoradas pelo Git; nunca no Git as imagens derivadas).
+- Profundidade sem IA: modo `tunel` (ponto de fuga único) e um modo NOVO `horizonte` para planos abertos (chão até a linha do horizonte, z = h·f/(y_h − y); céu no FAR). Fonte por IA continua decisão aberta (nada instalado).
+- Iluminação: a luz principal vem do núcleo (regra); o BG é emissivo. Testar a cor do BG tingindo o mundo/rebatimento e a luz do núcleo realçando o BG (mix emissão + difuso). Combinar antes de mudanças grandes de conceito.
+- Entrega: 3–4 fotos (1 túnel, 2–3 abertas) × trecho curto do ANIM1 (Sweet ou Hey Ya), mp4 em `renders/iterations/c2_iterNN_*.mp4` + quadros-chave; erros/limites no doc `docs/sessions/2026-12-05_C1_CENARIO_IMAGEM.md` (seção C2).

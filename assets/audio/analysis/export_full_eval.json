@@ -1,0 +1,96 @@
+{
+ "SWEET_DISPOSITION__AUDIO_TEST__EDIT": {
+  "duration_s": 75.0,
+  "elapsed_s": 23.8,
+  "x_realtime": 0.318,
+  "json_kb": 723.7,
+  "path": "F:/Projetos_2/Visualizer_2027/lab/export/SWEET_DISPOSITION__AUDIO_TEST__EDIT.full.v02.json",
+  "bpm": 128.91,
+  "kb_por_bloco": {
+   "schema": 0.0,
+   "source": 0.1,
+   "meta": 1.5,
+   "tempo": 1.3,
+   "events": 44.4,
+   "curves": 674.8,
+   "music": 1.4
+  },
+  "kb_curvas": {
+   "bass_midi": 34.3,
+   "bass_active": 14.6,
+   "leads_chroma": 109.7,
+   "energy": 43.1,
+   "sub": 43.1,
+   "bass": 43.1,
+   "low_mid": 43.1,
+   "mid": 43.0,
+   "high_mid": 43.0,
+   "high": 43.1,
+   "kick_env": 42.3,
+   "snare_env": 43.0,
+   "hat_env": 43.1,
+   "bass_env": 43.1,
+   "lead_env": 43.0
+  },
+  "kb_curvas_novas": 516.0,
+  "n_events": {
+   "kick": 233,
+   "snare": 85,
+   "hat": 155,
+   "bass_note": 369,
+   "downbeat": 40,
+   "phrase_4": 10,
+   "phrase_8": 5,
+   "phrase_16": 2
+  },
+  "checks": {
+   "events_sorted": true,
+   "new_len_ok": {
+    "energy": true,
+    "sub": true,
+    "bass": true,
+    "low_mid": true,
+    "mid": true,
+    "high_mid": true,
+    "high": true,
+    "kick_env": true,
+    "snare_env": true,
+    "hat_env": true,
+    "bass_env": true,
+    "lead_env": true
+   },
+   "new_range_ok": {
+    "energy": true,
+    "sub": true,
+    "bass": true,
+    "low_mid": true,
+    "mid": true,
+    "high_mid": true,
+    "high": true,
+    "kick_env": true,
+    "snare_env": true,
+    "hat_env": true,
+    "bass_env": true,
+    "lead_env": true
+   },
+   "new_nonflat": {
+    "energy": true,
+    "sub": true,
+    "bass": true,
+    "low_mid": true,
+    "mid": true,
+    "high_mid": true,
+    "high": true,
+    "kick_env": true,
+    "snare_env": true,
+    "hat_env": true,
+    "bass_env": true,
+    "lead_env": true
+   },
+   "bass_midi_len_ok": true,
+   "status_ok": true,
+   "has_curves_norm": true,
+   "all_ok": true
+  }
+ }
+}

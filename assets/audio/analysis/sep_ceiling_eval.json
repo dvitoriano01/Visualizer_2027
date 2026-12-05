@@ -1,0 +1,1232 @@
+{
+ "Sweet": {
+  "mix_hoje": {
+   "bass_env": {
+    "corr": 0.755,
+    "auc": 0.929,
+    "lag": -4,
+    "corr_lag": 0.762
+   },
+   "lead_env": {
+    "corr": 0.527,
+    "auc": 0.833,
+    "lag": 0,
+    "corr_lag": 0.527
+   },
+   "vocal_env": {
+    "corr": 0.528,
+    "auc": 0.853,
+    "lag": 2,
+    "corr_lag": 0.529
+   },
+   "kick_env": {
+    "corr": 0.605,
+    "auc": 0.829,
+    "lag": 0,
+    "corr_lag": 0.605
+   },
+   "snare_env": {
+    "corr": 0.502,
+    "auc": 0.793,
+    "lag": 0,
+    "corr_lag": 0.502
+   },
+   "hat_env": {
+    "corr": 0.523,
+    "auc": 0.823,
+    "lag": 0,
+    "corr_lag": 0.523
+   }
+  },
+  "separado": {
+   "bass_env": {
+    "corr": 0.744,
+    "auc": 0.913,
+    "lag": -2,
+    "corr_lag": 0.746
+   },
+   "lead_env": {
+    "corr": 0.795,
+    "auc": 0.866,
+    "lag": 0,
+    "corr_lag": 0.795
+   },
+   "vocal_env": {
+    "corr": 0.993,
+    "auc": 0.999,
+    "lag": 0,
+    "corr_lag": 0.993
+   },
+   "kick_env": {
+    "corr": 0.933,
+    "auc": 0.972,
+    "lag": 0,
+    "corr_lag": 0.933
+   },
+   "snare_env": {
+    "corr": 0.901,
+    "auc": 0.946,
+    "lag": 0,
+    "corr_lag": 0.901
+   },
+   "hat_env": {
+    "corr": 0.915,
+    "auc": 0.972,
+    "lag": 0,
+    "corr_lag": 0.915
+   }
+  },
+  "eventos": {
+   "mix": {
+    "kick": {
+     "n_truth": 197,
+     "n_pred": 233,
+     "tp": 136,
+     "fp": 97,
+     "fn": 61,
+     "precision": 0.584,
+     "recall": 0.69,
+     "f1": 0.633,
+     "fp_per_min": 77.65,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -2.6,
+      "median": -10.0,
+      "mean_abs": 13.3,
+      "std": 16.3
+     }
+    },
+    "snare": {
+     "n_truth": 223,
+     "n_pred": 115,
+     "tp": 104,
+     "fp": 11,
+     "fn": 119,
+     "precision": 0.904,
+     "recall": 0.466,
+     "f1": 0.615,
+     "fp_per_min": 8.81,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 7.3,
+      "median": 8.3,
+      "mean_abs": 7.3,
+      "std": 2.8
+     }
+    },
+    "hat": {
+     "n_truth": 243,
+     "n_pred": 155,
+     "tp": 135,
+     "fp": 20,
+     "fn": 108,
+     "precision": 0.871,
+     "recall": 0.556,
+     "f1": 0.678,
+     "fp_per_min": 16.01,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 1.6,
+      "median": -1.5,
+      "mean_abs": 7.6,
+      "std": 10.8
+     }
+    }
+   },
+   "separado": {
+    "kick": {
+     "n_truth": 197,
+     "n_pred": 164,
+     "tp": 128,
+     "fp": 36,
+     "fn": 69,
+     "precision": 0.78,
+     "recall": 0.65,
+     "f1": 0.709,
+     "fp_per_min": 28.82,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -8.7,
+      "median": -10.0,
+      "mean_abs": 11.7,
+      "std": 8.7
+     }
+    },
+    "snare": {
+     "n_truth": 223,
+     "n_pred": 135,
+     "tp": 134,
+     "fp": 1,
+     "fn": 89,
+     "precision": 0.993,
+     "recall": 0.601,
+     "f1": 0.749,
+     "fp_per_min": 0.8,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 6.3,
+      "median": 8.3,
+      "mean_abs": 6.3,
+      "std": 3.1
+     }
+    },
+    "hat": {
+     "n_truth": 243,
+     "n_pred": 162,
+     "tp": 150,
+     "fp": 12,
+     "fn": 93,
+     "precision": 0.926,
+     "recall": 0.617,
+     "f1": 0.741,
+     "fp_per_min": 9.61,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -2.4,
+      "median": -1.5,
+      "mean_abs": 6.4,
+      "std": 8.5
+     }
+    }
+   }
+  }
+ },
+ "Candy_Shop": {
+  "mix_hoje": {
+   "bass_env": {
+    "corr": 0.66,
+    "auc": 0.985,
+    "lag": -5,
+    "corr_lag": 0.675
+   },
+   "lead_env": {
+    "corr": 0.535,
+    "auc": 0.74,
+    "lag": 1,
+    "corr_lag": 0.537
+   },
+   "vocal_env": {
+    "corr": 0.308,
+    "auc": 0.668,
+    "lag": 0,
+    "corr_lag": 0.308
+   },
+   "kick_env": {
+    "corr": 0.619,
+    "auc": 0.914,
+    "lag": 0,
+    "corr_lag": 0.619
+   },
+   "snare_env": {
+    "corr": 0.509,
+    "auc": 0.867,
+    "lag": 1,
+    "corr_lag": 0.514
+   },
+   "hat_env": {
+    "corr": 0.38,
+    "auc": 0.84,
+    "lag": 1,
+    "corr_lag": 0.391
+   }
+  },
+  "separado": {
+   "bass_env": {
+    "corr": 0.993,
+    "auc": 1.0,
+    "lag": 1,
+    "corr_lag": 0.994
+   },
+   "lead_env": {
+    "corr": 0.935,
+    "auc": 0.99,
+    "lag": -1,
+    "corr_lag": 0.938
+   },
+   "vocal_env": {
+    "corr": 0.803,
+    "auc": 0.976,
+    "lag": 0,
+    "corr_lag": 0.803
+   },
+   "kick_env": {
+    "corr": 0.853,
+    "auc": 0.974,
+    "lag": 0,
+    "corr_lag": 0.853
+   },
+   "snare_env": {
+    "corr": 0.933,
+    "auc": 0.988,
+    "lag": 0,
+    "corr_lag": 0.933
+   },
+   "hat_env": {
+    "corr": 0.875,
+    "auc": 0.977,
+    "lag": 0,
+    "corr_lag": 0.875
+   }
+  },
+  "eventos": {
+   "mix": {
+    "kick": {
+     "n_truth": 73,
+     "n_pred": 81,
+     "tp": 71,
+     "fp": 10,
+     "fn": 2,
+     "precision": 0.877,
+     "recall": 0.973,
+     "f1": 0.922,
+     "fp_per_min": 10.96,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -12.0,
+      "median": -10.0,
+      "mean_abs": 13.0,
+      "std": 8.5
+     }
+    },
+    "snare": {
+     "n_truth": 66,
+     "n_pred": 48,
+     "tp": 42,
+     "fp": 6,
+     "fn": 24,
+     "precision": 0.875,
+     "recall": 0.636,
+     "f1": 0.737,
+     "fp_per_min": 6.58,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 4.4,
+      "median": 3.4,
+      "mean_abs": 4.6,
+      "std": 2.6
+     }
+    },
+    "hat": {
+     "n_truth": 107,
+     "n_pred": 167,
+     "tp": 61,
+     "fp": 106,
+     "fn": 46,
+     "precision": 0.365,
+     "recall": 0.57,
+     "f1": 0.445,
+     "fp_per_min": 116.16,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -1.9,
+      "median": -1.4,
+      "mean_abs": 15.8,
+      "std": 21.4
+     }
+    }
+   },
+   "separado": {
+    "kick": {
+     "n_truth": 73,
+     "n_pred": 71,
+     "tp": 71,
+     "fp": 0,
+     "fn": 2,
+     "precision": 1.0,
+     "recall": 0.973,
+     "f1": 0.986,
+     "fp_per_min": 0.0,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -21.0,
+      "median": -24.9,
+      "mean_abs": 21.0,
+      "std": 6.4
+     }
+    },
+    "snare": {
+     "n_truth": 66,
+     "n_pred": 45,
+     "tp": 40,
+     "fp": 5,
+     "fn": 26,
+     "precision": 0.889,
+     "recall": 0.606,
+     "f1": 0.721,
+     "fp_per_min": 5.48,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 3.9,
+      "median": 3.4,
+      "mean_abs": 4.0,
+      "std": 2.2
+     }
+    },
+    "hat": {
+     "n_truth": 107,
+     "n_pred": 96,
+     "tp": 66,
+     "fp": 30,
+     "fn": 41,
+     "precision": 0.688,
+     "recall": 0.617,
+     "f1": 0.65,
+     "fp_per_min": 32.88,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -7.6,
+      "median": -4.0,
+      "mean_abs": 15.8,
+      "std": 19.1
+     }
+    }
+   }
+  }
+ },
+ "Love_Missile": {
+  "mix_hoje": {
+   "bass_env": {
+    "corr": 0.522,
+    "auc": 0.796,
+    "lag": 0,
+    "corr_lag": 0.522
+   },
+   "lead_env": {
+    "corr": 0.358,
+    "auc": 0.608,
+    "lag": 2,
+    "corr_lag": 0.36
+   },
+   "vocal_env": {
+    "corr": 0.294,
+    "auc": 0.688,
+    "lag": -1,
+    "corr_lag": 0.295
+   },
+   "kick_env": {
+    "corr": 0.461,
+    "auc": 0.786,
+    "lag": 0,
+    "corr_lag": 0.461
+   },
+   "snare_env": {
+    "corr": 0.595,
+    "auc": 0.764,
+    "lag": 0,
+    "corr_lag": 0.595
+   },
+   "hat_env": {
+    "corr": 0.709,
+    "auc": 0.878,
+    "lag": 0,
+    "corr_lag": 0.709
+   }
+  },
+  "separado": {
+   "bass_env": {
+    "corr": 0.737,
+    "auc": 0.92,
+    "lag": 0,
+    "corr_lag": 0.737
+   },
+   "lead_env": {
+    "corr": 0.693,
+    "auc": 0.861,
+    "lag": 0,
+    "corr_lag": 0.693
+   },
+   "vocal_env": {
+    "corr": 0.776,
+    "auc": 0.93,
+    "lag": 0,
+    "corr_lag": 0.776
+   },
+   "kick_env": {
+    "corr": 0.896,
+    "auc": 0.936,
+    "lag": 0,
+    "corr_lag": 0.896
+   },
+   "snare_env": {
+    "corr": 0.866,
+    "auc": 0.95,
+    "lag": 0,
+    "corr_lag": 0.866
+   },
+   "hat_env": {
+    "corr": 0.94,
+    "auc": 0.984,
+    "lag": 0,
+    "corr_lag": 0.94
+   }
+  },
+  "eventos": {
+   "mix": {
+    "kick": {
+     "n_truth": 983,
+     "n_pred": 1542,
+     "tp": 761,
+     "fp": 781,
+     "fn": 222,
+     "precision": 0.494,
+     "recall": 0.774,
+     "f1": 0.603,
+     "fp_per_min": 161.97,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 0.8,
+      "median": -5.0,
+      "mean_abs": 14.5,
+      "std": 19.1
+     }
+    },
+    "snare": {
+     "n_truth": 986,
+     "n_pred": 385,
+     "tp": 361,
+     "fp": 24,
+     "fn": 625,
+     "precision": 0.938,
+     "recall": 0.366,
+     "f1": 0.527,
+     "fp_per_min": 4.98,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 6.6,
+      "median": 8.3,
+      "mean_abs": 6.7,
+      "std": 2.8
+     }
+    },
+    "hat": {
+     "n_truth": 1526,
+     "n_pred": 247,
+     "tp": 236,
+     "fp": 11,
+     "fn": 1290,
+     "precision": 0.955,
+     "recall": 0.155,
+     "f1": 0.266,
+     "fp_per_min": 2.28,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 0.9,
+      "median": 3.5,
+      "mean_abs": 3.3,
+      "std": 4.2
+     }
+    }
+   },
+   "separado": {
+    "kick": {
+     "n_truth": 983,
+     "n_pred": 1000,
+     "tp": 651,
+     "fp": 349,
+     "fn": 332,
+     "precision": 0.651,
+     "recall": 0.662,
+     "f1": 0.657,
+     "fp_per_min": 72.38,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -6.0,
+      "median": -10.0,
+      "mean_abs": 11.6,
+      "std": 13.2
+     }
+    },
+    "snare": {
+     "n_truth": 986,
+     "n_pred": 564,
+     "tp": 540,
+     "fp": 24,
+     "fn": 446,
+     "precision": 0.957,
+     "recall": 0.548,
+     "f1": 0.697,
+     "fp_per_min": 4.98,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 5.9,
+      "median": 8.3,
+      "mean_abs": 6.0,
+      "std": 3.2
+     }
+    },
+    "hat": {
+     "n_truth": 1526,
+     "n_pred": 499,
+     "tp": 499,
+     "fp": 0,
+     "fn": 1027,
+     "precision": 1.0,
+     "recall": 0.327,
+     "f1": 0.493,
+     "fp_per_min": 0.0,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 0.6,
+      "median": -1.4,
+      "mean_abs": 2.9,
+      "std": 3.2
+     }
+    }
+   }
+  }
+ },
+ "Freaky_1": {
+  "mix_hoje": {
+   "bass_env": {
+    "corr": 0.441,
+    "auc": 0.629,
+    "lag": 0,
+    "corr_lag": 0.441
+   },
+   "lead_env": {
+    "corr": 0.473,
+    "auc": 0.736,
+    "lag": 2,
+    "corr_lag": 0.475
+   },
+   "vocal_env": {
+    "corr": 0.169,
+    "auc": 0.562,
+    "lag": 1,
+    "corr_lag": 0.17
+   },
+   "kick_env": {
+    "corr": 0.285,
+    "auc": 0.636,
+    "lag": 1,
+    "corr_lag": 0.296
+   },
+   "snare_env": {
+    "corr": 0.588,
+    "auc": 0.824,
+    "lag": 0,
+    "corr_lag": 0.588
+   },
+   "hat_env": {
+    "corr": 0.733,
+    "auc": 0.912,
+    "lag": 0,
+    "corr_lag": 0.733
+   }
+  },
+  "separado": {
+   "bass_env": {
+    "corr": 0.531,
+    "auc": 0.784,
+    "lag": 0,
+    "corr_lag": 0.531
+   },
+   "lead_env": {
+    "corr": 0.9,
+    "auc": 0.987,
+    "lag": 0,
+    "corr_lag": 0.9
+   },
+   "vocal_env": {
+    "corr": 0.81,
+    "auc": 0.933,
+    "lag": 0,
+    "corr_lag": 0.81
+   },
+   "kick_env": {
+    "corr": 0.938,
+    "auc": 0.983,
+    "lag": 0,
+    "corr_lag": 0.938
+   },
+   "snare_env": {
+    "corr": 0.839,
+    "auc": 0.958,
+    "lag": 0,
+    "corr_lag": 0.839
+   },
+   "hat_env": {
+    "corr": 0.869,
+    "auc": 0.962,
+    "lag": 0,
+    "corr_lag": 0.869
+   }
+  },
+  "eventos": {
+   "mix": {
+    "kick": {
+     "n_truth": 67,
+     "n_pred": 348,
+     "tp": 61,
+     "fp": 287,
+     "fn": 6,
+     "precision": 0.175,
+     "recall": 0.91,
+     "f1": 0.294,
+     "fp_per_min": 313.46,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -0.8,
+      "median": -5.0,
+      "mean_abs": 10.0,
+      "std": 11.4
+     }
+    },
+    "snare": {
+     "n_truth": 173,
+     "n_pred": 72,
+     "tp": 70,
+     "fp": 2,
+     "fn": 103,
+     "precision": 0.972,
+     "recall": 0.405,
+     "f1": 0.571,
+     "fp_per_min": 2.18,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 3.6,
+      "median": 3.4,
+      "mean_abs": 5.5,
+      "std": 5.9
+     }
+    },
+    "hat": {
+     "n_truth": 301,
+     "n_pred": 41,
+     "tp": 41,
+     "fp": 0,
+     "fn": 260,
+     "precision": 1.0,
+     "recall": 0.136,
+     "f1": 0.24,
+     "fp_per_min": 0.0,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 1.5,
+      "median": 3.5,
+      "mean_abs": 3.2,
+      "std": 3.3
+     }
+    }
+   },
+   "separado": {
+    "kick": {
+     "n_truth": 67,
+     "n_pred": 74,
+     "tp": 60,
+     "fp": 14,
+     "fn": 7,
+     "precision": 0.811,
+     "recall": 0.896,
+     "f1": 0.851,
+     "fp_per_min": 15.29,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -10.4,
+      "median": -10.0,
+      "mean_abs": 11.2,
+      "std": 8.1
+     }
+    },
+    "snare": {
+     "n_truth": 173,
+     "n_pred": 75,
+     "tp": 74,
+     "fp": 1,
+     "fn": 99,
+     "precision": 0.987,
+     "recall": 0.428,
+     "f1": 0.597,
+     "fp_per_min": 1.09,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 4.6,
+      "median": 3.4,
+      "mean_abs": 4.8,
+      "std": 3.0
+     }
+    },
+    "hat": {
+     "n_truth": 301,
+     "n_pred": 123,
+     "tp": 123,
+     "fp": 0,
+     "fn": 178,
+     "precision": 1.0,
+     "recall": 0.409,
+     "f1": 0.58,
+     "fp_per_min": 0.0,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 1.3,
+      "median": 3.5,
+      "mean_abs": 2.9,
+      "std": 2.9
+     }
+    }
+   }
+  }
+ },
+ "Mambo": {
+  "mix_hoje": {
+   "bass_env": {
+    "corr": 0.848,
+    "auc": 0.997,
+    "lag": -3,
+    "corr_lag": 0.85
+   },
+   "lead_env": {
+    "corr": 0.136,
+    "auc": 0.494,
+    "lag": 5,
+    "corr_lag": 0.145
+   },
+   "vocal_env": {
+    "corr": 0.711,
+    "auc": 0.945,
+    "lag": 0,
+    "corr_lag": 0.711
+   },
+   "kick_env": {
+    "corr": 0.46,
+    "auc": 0.716,
+    "lag": 0,
+    "corr_lag": 0.46
+   },
+   "snare_env": {
+    "corr": 0.528,
+    "auc": 0.799,
+    "lag": 1,
+    "corr_lag": 0.529
+   },
+   "hat_env": {
+    "corr": 0.756,
+    "auc": 0.918,
+    "lag": 1,
+    "corr_lag": 0.76
+   }
+  },
+  "separado": {
+   "bass_env": {
+    "corr": 0.938,
+    "auc": 0.996,
+    "lag": 1,
+    "corr_lag": 0.938
+   },
+   "lead_env": {
+    "corr": 0.929,
+    "auc": 0.985,
+    "lag": 0,
+    "corr_lag": 0.929
+   },
+   "vocal_env": {
+    "corr": 0.878,
+    "auc": 0.983,
+    "lag": 0,
+    "corr_lag": 0.878
+   },
+   "kick_env": {
+    "corr": 0.797,
+    "auc": 0.911,
+    "lag": 0,
+    "corr_lag": 0.797
+   },
+   "snare_env": {
+    "corr": 0.824,
+    "auc": 0.946,
+    "lag": 0,
+    "corr_lag": 0.824
+   },
+   "hat_env": {
+    "corr": 0.907,
+    "auc": 0.979,
+    "lag": 0,
+    "corr_lag": 0.907
+   }
+  },
+  "eventos": {
+   "mix": {
+    "kick": {
+     "n_truth": 68,
+     "n_pred": 317,
+     "tp": 62,
+     "fp": 255,
+     "fn": 6,
+     "precision": 0.196,
+     "recall": 0.912,
+     "f1": 0.322,
+     "fp_per_min": 277.85,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 0.6,
+      "median": -5.0,
+      "mean_abs": 11.8,
+      "std": 14.1
+     }
+    },
+    "snare": {
+     "n_truth": 104,
+     "n_pred": 49,
+     "tp": 46,
+     "fp": 3,
+     "fn": 58,
+     "precision": 0.939,
+     "recall": 0.442,
+     "f1": 0.601,
+     "fp_per_min": 3.27,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 5.1,
+      "median": 3.4,
+      "mean_abs": 5.1,
+      "std": 2.4
+     }
+    },
+    "hat": {
+     "n_truth": 197,
+     "n_pred": 92,
+     "tp": 92,
+     "fp": 0,
+     "fn": 105,
+     "precision": 1.0,
+     "recall": 0.467,
+     "f1": 0.637,
+     "fp_per_min": 0.0,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 3.2,
+      "median": 3.5,
+      "mean_abs": 5.6,
+      "std": 10.5
+     }
+    }
+   },
+   "separado": {
+    "kick": {
+     "n_truth": 68,
+     "n_pred": 88,
+     "tp": 40,
+     "fp": 48,
+     "fn": 28,
+     "precision": 0.455,
+     "recall": 0.588,
+     "f1": 0.513,
+     "fp_per_min": 52.3,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -12.1,
+      "median": -15.0,
+      "mean_abs": 16.4,
+      "std": 13.1
+     }
+    },
+    "snare": {
+     "n_truth": 104,
+     "n_pred": 57,
+     "tp": 56,
+     "fp": 1,
+     "fn": 48,
+     "precision": 0.982,
+     "recall": 0.538,
+     "f1": 0.696,
+     "fp_per_min": 1.09,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 3.8,
+      "median": 3.4,
+      "mean_abs": 4.0,
+      "std": 2.2
+     }
+    },
+    "hat": {
+     "n_truth": 197,
+     "n_pred": 146,
+     "tp": 142,
+     "fp": 4,
+     "fn": 55,
+     "precision": 0.973,
+     "recall": 0.721,
+     "f1": 0.828,
+     "fp_per_min": 4.36,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 0.9,
+      "median": -1.4,
+      "mean_abs": 4.4,
+      "std": 8.3
+     }
+    }
+   }
+  }
+ },
+ "Private_Idaho": {
+  "mix_hoje": {
+   "bass_env": {
+    "corr": 0.258,
+    "auc": 0.528,
+    "lag": 0,
+    "corr_lag": 0.258
+   },
+   "lead_env": {
+    "corr": 0.651,
+    "auc": 0.777,
+    "lag": 1,
+    "corr_lag": 0.652
+   },
+   "vocal_env": {
+    "corr": 0.57,
+    "auc": 0.857,
+    "lag": 1,
+    "corr_lag": 0.57
+   },
+   "kick_env": {
+    "corr": 0.489,
+    "auc": 0.795,
+    "lag": 0,
+    "corr_lag": 0.489
+   },
+   "snare_env": {
+    "corr": 0.535,
+    "auc": 0.81,
+    "lag": 0,
+    "corr_lag": 0.535
+   },
+   "hat_env": {
+    "corr": 0.763,
+    "auc": 0.918,
+    "lag": 0,
+    "corr_lag": 0.763
+   }
+  },
+  "separado": {
+   "bass_env": {
+    "corr": 0.946,
+    "auc": 0.995,
+    "lag": 1,
+    "corr_lag": 0.946
+   },
+   "lead_env": {
+    "corr": 0.97,
+    "auc": 0.996,
+    "lag": 0,
+    "corr_lag": 0.97
+   },
+   "vocal_env": {
+    "corr": 0.967,
+    "auc": 0.997,
+    "lag": 0,
+    "corr_lag": 0.967
+   },
+   "kick_env": {
+    "corr": 0.945,
+    "auc": 0.996,
+    "lag": 0,
+    "corr_lag": 0.945
+   },
+   "snare_env": {
+    "corr": 0.917,
+    "auc": 0.97,
+    "lag": 0,
+    "corr_lag": 0.917
+   },
+   "hat_env": {
+    "corr": 0.953,
+    "auc": 0.979,
+    "lag": 0,
+    "corr_lag": 0.953
+   }
+  },
+  "eventos": {
+   "mix": {
+    "kick": {
+     "n_truth": 633,
+     "n_pred": 850,
+     "tp": 591,
+     "fp": 259,
+     "fn": 42,
+     "precision": 0.695,
+     "recall": 0.934,
+     "f1": 0.797,
+     "fp_per_min": 63.43,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -4.7,
+      "median": -5.0,
+      "mean_abs": 5.8,
+      "std": 6.3
+     }
+    },
+    "snare": {
+     "n_truth": 759,
+     "n_pred": 403,
+     "tp": 339,
+     "fp": 64,
+     "fn": 420,
+     "precision": 0.841,
+     "recall": 0.447,
+     "f1": 0.583,
+     "fp_per_min": 15.67,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 6.9,
+      "median": 8.3,
+      "mean_abs": 7.5,
+      "std": 5.3
+     }
+    },
+    "hat": {
+     "n_truth": 1547,
+     "n_pred": 590,
+     "tp": 566,
+     "fp": 24,
+     "fn": 981,
+     "precision": 0.959,
+     "recall": 0.366,
+     "f1": 0.53,
+     "fp_per_min": 5.88,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 0.3,
+      "median": -1.4,
+      "mean_abs": 6.5,
+      "std": 11.2
+     }
+    }
+   },
+   "separado": {
+    "kick": {
+     "n_truth": 633,
+     "n_pred": 573,
+     "tp": 496,
+     "fp": 77,
+     "fn": 137,
+     "precision": 0.866,
+     "recall": 0.784,
+     "f1": 0.823,
+     "fp_per_min": 18.86,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -12.5,
+      "median": -10.0,
+      "mean_abs": 12.5,
+      "std": 2.8
+     }
+    },
+    "snare": {
+     "n_truth": 759,
+     "n_pred": 560,
+     "tp": 455,
+     "fp": 105,
+     "fn": 304,
+     "precision": 0.812,
+     "recall": 0.599,
+     "f1": 0.69,
+     "fp_per_min": 25.72,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": 7.4,
+      "median": 8.3,
+      "mean_abs": 7.6,
+      "std": 4.5
+     }
+    },
+    "hat": {
+     "n_truth": 1547,
+     "n_pred": 1064,
+     "tp": 1001,
+     "fp": 63,
+     "fn": 546,
+     "precision": 0.941,
+     "recall": 0.647,
+     "f1": 0.767,
+     "fp_per_min": 15.43,
+     "tol_ms": 50.0,
+     "err_ms": {
+      "mean": -0.3,
+      "median": -1.4,
+      "mean_abs": 5.4,
+      "std": 9.0
+     }
+    }
+   }
+  }
+ },
+ "_media": {
+  "mix_hoje": {
+   "bass_env": {
+    "corr": 0.581,
+    "auc": 0.811,
+    "lag": -2.0
+   },
+   "lead_env": {
+    "corr": 0.447,
+    "auc": 0.698,
+    "lag": 1.833
+   },
+   "vocal_env": {
+    "corr": 0.43,
+    "auc": 0.762,
+    "lag": 0.5
+   },
+   "kick_env": {
+    "corr": 0.486,
+    "auc": 0.779,
+    "lag": 0.167
+   },
+   "snare_env": {
+    "corr": 0.543,
+    "auc": 0.81,
+    "lag": 0.333
+   },
+   "hat_env": {
+    "corr": 0.644,
+    "auc": 0.881,
+    "lag": 0.333
+   }
+  },
+  "separado": {
+   "bass_env": {
+    "corr": 0.815,
+    "auc": 0.935,
+    "lag": 0.167
+   },
+   "lead_env": {
+    "corr": 0.87,
+    "auc": 0.948,
+    "lag": -0.167
+   },
+   "vocal_env": {
+    "corr": 0.871,
+    "auc": 0.97,
+    "lag": 0.0
+   },
+   "kick_env": {
+    "corr": 0.894,
+    "auc": 0.962,
+    "lag": 0.0
+   },
+   "snare_env": {
+    "corr": 0.88,
+    "auc": 0.96,
+    "lag": 0.0
+   },
+   "hat_env": {
+    "corr": 0.91,
+    "auc": 0.975,
+    "lag": 0.0
+   }
+  },
+  "f1": {
+   "mix": {
+    "kick": 0.595,
+    "snare": 0.606,
+    "hat": 0.466
+   },
+   "separado": {
+    "kick": 0.756,
+    "snare": 0.692,
+    "hat": 0.676
+   }
+  }
+ }
+}

@@ -10,7 +10,9 @@ SENSOR_MM = 36.0            # sensor horizontal (sensor_fit HORIZONTAL)
 NEAR, FAR = 4.0, 45.0       # faixa de profundidade: teste = medida; produto = parametro artistico (a IA da profundidade RELATIVA)
 
 # malha de reconstrucao
-GRID_STEP = 2               # 1 vertice a cada N pixels
+GRID_STEP = 2               # 1 vertice a cada N pixels (minimo)
+GRID_COLS = 480             # no maximo ~480 vertices na largura (fotos grandes)
+WORK_W = 960                # largura de trabalho da profundidade e dos renders
 EDGE_RATIO = 1.2            # corta a face se z_max/z_min entre os 4 cantos passar disto (borda de objeto -> sem "lencol" esticado)
 FILL = 'esticar_fundo'      # borda de objeto: 'cortar' (buraco + cartao de fundo; iter01: fantasma do objeto) | 'esticar_fundo' (face mantida com a cor do lado distante)
 BACK_MULT = 1.12           # cartao de fundo (preenche buracos) a BACK_MULT * z maximo

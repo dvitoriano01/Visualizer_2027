@@ -88,3 +88,4 @@ Veto de kick por nota do baixo (Basic Pitch marca nota no próprio kick); decaim
 ## ACRÉSCIMO FINAL (~22:40Z, uso 92%)
 - Packs liberados (só leitura, Vandalism/Vengeance) e seleção feita: `2026-12-05_PACKS_SELECAO.md`. O brief do GT2 é o 1º da fila.
 - **C1 — cenário a partir de imagem** (nova frente, EXPERIMENT): `2026-12-05_C1_CENARIO_IMAGEM.md`. Blender 100% procedural, des-projeção pela câmera da foto; erro 0,01–0,04 em câmera movida. **Decisão aberta:** fonte de profundidade (DA V2 Small local, licença Apache-2.0 / MiDaS / profundidade do usuário). Instalação só com dupla confirmação.
+- C1 iter03–05: profundidade procedural "túnel" (sem IA) para fotos de ponto de fuga único; vídeo de prova `c1_iter05_caverna_dolly.mp4` (local). Fotos de teste em `assets/images/` (ignoradas pelo Git). Retomar pela seção Iter03–05 do doc C1.

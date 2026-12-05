@@ -56,3 +56,6 @@ renders/**/*.mp4
 renders/**/*.mov
 assets/audio/**/*.wav
 assets/audio/**/*.mp3
+
+# imagens de teste de terceiros (Pexels), so locais (CLAUDE.md: fontes de terceiros fora do Git)
+assets/images/

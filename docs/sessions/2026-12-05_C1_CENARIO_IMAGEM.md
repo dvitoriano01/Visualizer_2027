@@ -33,3 +33,11 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
 3. Câmera audio-reativa: kick = empurrão de dolly; tempo 1 = troca de pose; frase = movimento lento, dentro dos limites acima. Ligar a `AUDIO_BANDS`/export v0.2.
 4. Variante "túnel": a imagem vira o interior de um cilindro (espelhada/tileável). Não precisa de profundidade e é 100% procedural.
 5. Teste com foto real (do usuário ou nossa) assim que houver profundidade.
+
+## Iter03–05 (fotos de teste do usuário, `assets/images/`, 15 imagens Pexels; LOCAIS, fora do Git)
+- iter03: folha de contato. Quase todas são de **ponto de fuga único** (becos, corredores, cavernas, estradas); várias em retrato (o clipe 16:9 exige recorte).
+- **Profundidade procedural "túnel", SEM IA** (`04_profundidade_tunel.py`): a imagem vira uma caixa-túnel vista de dentro, z = k / max(|dx|/a, |dy|/b) a partir do ponto de fuga. Parâmetros: ponto de fuga e proporção do túnel.
+- iter04 (caverna, `mehmet-dusun`, ponto de fuga 0,45/0,50): a aproximação convence ("entra" no túnel). Deslocar para o lado estica a borda direita.
+- iter05: vídeo de 6 s (`render_c1_video.py`: aproximação de 2,5 m + balanço lateral de 0,25 m), `renders/iterations/c1_iter05_caverna_dolly.mp4` (local). Render em ~1 min (emissão, 8 amostras, GPU).
+- Uso: `build_c1.py -- imagem <foto> tunel <iter> [vp_x vp_y]`, depois `render_c1_video.py -- <saida.mp4> [s]` sobre `blender/lab_c1_imagem.blend`.
+- Próximo: ponto de fuga automático (linhas), câmera dirigida pelo áudio (kick = empurrão, tempo 1 = troca de pose), recorte 16:9 de fotos em retrato. Para fotos que não são túnel (praça, paisagem), continua valendo a decisão da fonte de profundidade por IA.

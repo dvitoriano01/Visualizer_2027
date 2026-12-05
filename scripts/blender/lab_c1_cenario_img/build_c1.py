@@ -63,13 +63,26 @@ def clean():
 
 def main():
     a = sys.argv[sys.argv.index('--') + 1:]; mode = a[0]; t0 = time.time(); os.makedirs(P.LAB, exist_ok=True); clean(); sc = bpy.context.scene
-    if mode == 'imagem':
-        src_img, disp, out = a[1], a[2], a[3]
+    if mode == 'imagem':   # imagem <foto> <disparidade.png|exr|tunel> <iter_n> [vp_x vp_y]
+        src_img, disp, it = a[1], a[2], int(a[3]); vp = (float(a[4]), float(a[5])) if len(a) > 5 else (0.5, 0.5)
         cd = bpy.data.cameras.new('C1_cam_fonte'); cd.lens = P.FOCAL_MM; cd.sensor_width = P.SENSOR_MM; cd.sensor_fit = 'HORIZONTAL'
         cam = bpy.data.objects.new('C1_cam_fonte', cd); sc.collection.objects.link(cam); sc.camera = cam
-        im = bpy.data.images.load(src_img); sc.render.resolution_x, sc.render.resolution_y = im.size
-        _, info = F02.build_mesh(sc, cam, src_img, disp); F03.make_pose_cameras(sc, cam); setup_render(sc)
-        bpy.ops.wm.save_as_mainfile(filepath=out); print('C1 imagem', info, 'em %.1fs' % (time.time() - t0)); return
+        im = bpy.data.images.load(src_img); W, H = im.size; ww, wh = P.WORK_W, int(round(P.WORK_W * H / W / 2)) * 2
+        sc.render.resolution_x, sc.render.resolution_y = ww, wh
+        if disp == 'tunel':
+            F04 = _mod('04_profundidade_tunel.py'); d = F04.tunnel_disparity(ww, wh, vp); disp = P.LAB + '/disp_tunel.exr'
+            F01.save_gray(d, disp, True); F01.save_gray(d, P.LAB + '/disp_tunel.png', False)
+        rec, info = F02.build_mesh(sc, cam, src_img, disp); print('C1 malha', info, flush=True); setup_render(sc)
+        cams = F03.make_pose_cameras(sc, cam); tiles = []
+        for name, c in cams:
+            pr = P.LAB + '/img_rec_%s.png' % name; render(sc, c, pr, P.VT_REC, P.SPP_REC, P.TILE_PCT, [rec], []); tiles.append(load_rgb(pr))
+        dprev = disp[:-4] + '.png'
+        dimg = np.repeat(load_rgb(dprev, 2)[..., :1], 3, -1) if os.path.exists(dprev) else np.zeros_like(tiles[0])
+        rows = [[tiles[0], dimg]] + [tiles[i:i + 2] for i in range(1, len(tiles), 2)]
+        rows = [r + [np.zeros_like(tiles[0])] * (2 - len(r)) for r in rows]
+        out = P.ITER + '/c1_iter%02d_%s.png' % (it, os.path.splitext(os.path.basename(src_img))[0][:24])
+        save_montage(rows, out); bpy.ops.wm.save_as_mainfile(filepath=P.ROOT + '/blender/lab_c1_imagem.blend')
+        print('C1 FIM', out, info, 'em %.1fs' % (time.time() - t0), flush=True); return
     it = int(a[1]) if len(a) > 1 else 1
     gt = F01.build_gt(sc); cam = F01.build_source_camera(sc); dev = setup_render(sc)
     fonte = P.LAB + '/fonte.png'; render(sc, cam, fonte, P.VT_GT, P.SPP_GT, 100, [gt], [])

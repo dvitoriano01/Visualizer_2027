@@ -33,7 +33,7 @@ def build_mesh(sc, cam, img_path, disp_path, col_name='C1_REC'):
     D = load_gray(disp_path)
     if D.shape != (H, W):   # mapa em outra resolucao: amostra pelo vizinho mais proximo
         ry = (np.arange(H) * D.shape[0] / H).astype(int); rx = (np.arange(W) * D.shape[1] / W).astype(int); D = D[ry][:, rx]
-    s = P.GRID_STEP; cols = np.unique(np.r_[np.arange(0, W, s), W - 1]); rows = np.unique(np.r_[np.arange(0, H, s), H - 1])
+    s = max(P.GRID_STEP, W // P.GRID_COLS); cols = np.unique(np.r_[np.arange(0, W, s), W - 1]); rows = np.unique(np.r_[np.arange(0, H, s), H - 1])
     Z = disp_to_z(D[np.ix_(rows, cols)])
     sh = P.SENSOR_MM * H / W; lens = cam.data.lens
     X = (((cols + 0.5) / W - 0.5) * P.SENSOR_MM / lens)[None, :] * Z; Y = (((rows + 0.5) / H - 0.5) * sh / lens)[:, None] * Z

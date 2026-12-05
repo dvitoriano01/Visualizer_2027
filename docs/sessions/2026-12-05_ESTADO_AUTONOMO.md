@@ -6,7 +6,7 @@
 - **≥ 6 h de trabalho** (até ≥ 14:16 UTC), **2 janelas de 5 h** autorizadas, tentar 100% de cada uma.
 - **Commits a cada progresso; PUSH a cada 3 h** (autorizado pelo usuário): push 1 = 08:16 UTC (`c12bc30..fb966dc`); **push 2 ≈ 11:15 UTC; push 3 ≈ 14:15 UTC**. Antes de cada push: medir arquivos (> 50 MB nunca; mp4/.blend grandes ficam locais).
 - Não perder contexto: este arquivo + memória (`mandato-autonomo-2026-12-05`, `fechar-antes-de-95`).
-- **REGRA (usuário, 08:30 UTC): antes de a janela chegar a 95%, atualizar docs + handoff, agentes fecharem com commit e fazer PUSH.** Começar o fechamento a ~85%. Checar `get_usage` a cada marco.
+- **REGRA (usuário, 08:30 e 12:50 UTC): a janela PODE chegar a 100%; a ~95% é a margem de segurança para docs + handoff + commit + PUSH; depois disso segue trabalhando até 100%.** Checar `get_usage` a cada marco.
 - Limites que continuam: nada instalado; separação por modelo (Demucs etc.) só com autorização dupla (CLAUDE.md META E LIMITE); Blender só headless (MCP do Blender desconectado; reconectar é do usuário; a porta 9876 é do Space & Time).
 
 ## Metas "nível stems" (gabarito = stems Sweet + 5 faixas do usuário; escuta do usuário)

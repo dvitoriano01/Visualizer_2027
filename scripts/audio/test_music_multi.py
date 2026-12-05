@@ -51,8 +51,8 @@ for g in SETS:
     for i, p_ in enumerate(bpc):
         if p_ >= 0: bc[p_, i] = bvf[i]
     kn = music.estimate_key([Cb, bc + 1e-6], [1.0, 0.5]); y22 = librosa.resample(x, orig_sr=sr, target_sr=22050)
-    Cf = librosa.feature.chroma_cqt(y=y22, sr=22050, hop_length=512); kb = music.estimate_key([Cf]); kf = music.estimate_key([Cb, bc + 1e-6, Cf], [1.0, 0.5, 1.0]); r['key_full_mix'] = kf['key']; r['key_full_rel'] = key_rel(kf['key'], g['key'])
-    r['key_label'] = g['key']; r['key_base'] = kb['key']; r['key_new'] = kn['key']; r['key_base_rel'] = key_rel(kb['key'], g['key']); r['key_new_rel'] = key_rel(kn['key'], g['key'])
+    Cf = librosa.feature.chroma_cqt(y=y22, sr=22050, hop_length=512); kb = music.estimate_key([Cf]); kf = music.estimate_key([Cb, bc + 1e-6, Cf], [1.0, 0.5, 1.0]); r['key_full_mix'] = kf['key']; r['key_full_rel'] = key_rel(kf['key'], g.get('key_verified', g['key']))
+    r['key_label'] = g.get('key_verified', g['key']); r['key_base'] = kb['key']; r['key_new'] = kn['key']; r['key_base_rel'] = key_rel(kb['key'], r['key_label']); r['key_new_rel'] = key_rel(kn['key'], r['key_label'])
     tun = float(librosa.estimate_tuning(y=y22, sr=22050)); th = float(librosa.estimate_tuning(y=librosa.effects.harmonic(y22, margin=2.0), sr=22050, resolution=0.005)); r['tuning_hz_harm'] = round(440 * 2 ** (th / 12), 2); r['tuning_hz'] = round(440 * 2 ** (tun / 12), 2); r['tuning_label'] = g['tuning_label']; r['tuning_err_hz'] = round(r['tuning_hz'] - g['tuning_label'], 2)
     out[g['name']] = r; print('MULTI %-13s %s' % (g['name'], r))
 S = list(out.values()); dbv = [v for v in S if v['db_eval']]

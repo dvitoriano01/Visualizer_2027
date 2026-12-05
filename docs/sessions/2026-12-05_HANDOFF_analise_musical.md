@@ -54,3 +54,7 @@ Tudo a partir da MIX L/R; stems só como gabarito. Nada instalado, nenhum peso b
 2. Tonalidade maior×menor (perfil de 3ª ponderado por baixo; testar perfis Temperley) — medir nas 6.
 3. Tempo 1 em hip-hop (Candy Shop): pista de kick no 1 com stems de bateria como gabarito.
 4. Ligar `analyse_music` ao exportador (frente B) e à cena (E6).
+
+## ATUALIZAÇÃO (fim do bloco) — validação humana
+- **Escuta do usuário:** cliques do tempo 1 e bips de frase "perfeitamente encaixados" na Sweet e no Blue Monday → `assets/audio/analysis/escuta_usuario.json`. Blue Monday passa a ser faixa VALIDADA para tempo 1/frases.
+- **Tonalidades verificadas pelo usuário:** Freaky 1 = Ré MAIOR (Beatport; o rótulo do separador "D minor" estava errado — nosso detector acertava); Candy Shop = Fá# frígio (família menor; nosso "F# major" erra o modo); Blue Monday = Dó maior / Ré dórico (nosso "D minor" acerta o centro dórico). Tonalidade agora **5/6 exatas** (base 2/6). Lição: rótulos do separador são úteis mas falham; preferir fonte verificada (`key_verified` nos gt_*.json).

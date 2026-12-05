@@ -21,3 +21,4 @@ Formato: `data hora | janela 5h % | semana % | trava atacada | métrica (antes �
 2026-12-05 ~10:45 | D1 | gabarito de bateria do stem (NMF fixa, sem descarte de coincidentes; sintético solo 0,945/0,942/0,963) + BASE da mix tuned4: ajuste kick/snare/hat 0,62/0,56/0,35, teste 0,63/0,58/0,51 | (commit seguinte)
 2026-12-05 ~11:30 | D1 | detector nmf_flux (tuned5) na mix: ajuste kick/snare/hat 0,62/0,56/0,35 → 0,64/0,82/0,89; teste 0,63/0,58/0,51 → 0,60/0,80/0,86; erro 0–5 ms; teto Demucs kick 0,78/0,89 (FP do kick = baixo) | (commit seguinte)
 2026-12-05 ~12:00 | D1 | pipeline: perfil do snare automático (só tuned4); checagens Mambo/Sweet/Candy ok com tuned5; kick×baixo: 3 NEGATIVOS DSP, limite medido ~0,62 (teto separado 0,78/0,89) | (commit seguinte)
+2026-12-05 ~12:30 | D1 | tuned5_sep (drums Demucs): ajuste 0,78/0,92/0,97, teste 0,89/0,90/0,93; ALERTA: stems de referência ≈ saída do Demucs (corr 0,98–0,99) → teto inflado | (commit seguinte)

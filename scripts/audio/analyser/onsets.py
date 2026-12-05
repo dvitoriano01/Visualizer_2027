@@ -117,6 +117,13 @@ def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
         if q.get('gate'):          # portao de banda nucleo: ataque observado na banda propria da classe
             cv = V[(edges[:-1] >= NMF_CORE[cl][0]) & (edges[1:] <= NMF_CORE[cl][1])].sum(0); ref = np.percentile(cv, 99.5) + 1e-9
             pk = np.array([k for k in pk if cv[max(0, k - 2):k + 3].max() >= q['gate'] * ref], int)
+        if q.get('decay'):         # portao de decaimento: energia da banda nucleo a +ms / pico <= razao (sibilantes/sustentados ficam fora)
+            ms, rmax = q['decay']; d = int(round(ms / 1000 * fps)); eb = B[:, (edges[:-1] >= NMF_CORE[cl][0]) & (edges[1:] <= NMF_CORE[cl][1])].sum(1)
+            pk = np.array([k for k in pk if eb[min(len(eb) - 1, k + d)] <= rmax * eb[k:k + 5].max()], int)
+        if cl == 'snare' and q.get('mid_ratio'):   # snare x prato: fluxo 1,5-6 kHz / fluxo 6-16 kHz (cada um normalizado pela faixa) >= razao
+            def _nb(lo, hi): v = V[(edges[:-1] >= lo) & (edges[1:] <= hi)].sum(0); return v / (np.percentile(v, 99.5) + 1e-9)
+            vm, vh = _nb(*NMF_CORE['snare']), _nb(*NMF_CORE['hat'])
+            pk = np.array([k for k in pk if vm[max(0, k - 2):k + 3].max() >= q['mid_ratio'] * vh[max(0, k - 2):k + 3].max()], int)
         if cl == 'kick' and P.get('click_gate'):
             pk = np.array([k for k in pk if dh[max(0, k - 2):k + 3].max() >= P['click_gate']], int)
         t = (pk * P['hop'] + P['n'] / 2) / sr - q['lat_ms'] / 1000.0

@@ -18,7 +18,7 @@ def crop_bins(n_bins, sr, fmax, kperc):
     f = np.fft.rfftfreq(2 * (n_bins - 1), 1.0 / sr)
     return int(min(n_bins, np.searchsorted(f, fmax) + int(kperc) // 2 + 1))
 
-FAST_MEDIAN = False   # mediana 1D rapida do scipy (ver _med_axis); False = scipy generico 2D (como o librosa)
+FAST_MEDIAN = True   # mediana 1D rapida do scipy (ver _med_axis); False = scipy generico 2D (como o librosa)
 
 def _med_axis(S, k, axis):
     """Mediana movel de tamanho k (impar) ao longo de `axis` de uma matriz 2D, modo 'reflect' do scipy (= np.pad 'symmetric').

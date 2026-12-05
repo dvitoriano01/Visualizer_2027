@@ -17,3 +17,17 @@ Trava de qualidade: `test_export_envelopes.py -- fe2_pN` (6 faixas) e `test_perf
 - A exportação cria um `fe` por faixa: o espectro mono, o HPSS, o chroma harmônico (que antes passava por `_sh`), os reamostrados de 22,05/12 kHz e a STFT L/R do estéreo vêm dele, e `drop()` é chamado depois do bloco mono e do estéreo.
 - **Tempo: 172,8 s (0,705×), igual ao do passo 1**: depois do FE1 quase não sobra trabalho repetido; o `FrontEnd` é o gancho para paralelizar. **JSON idêntico ao do passo 1 (0 diferenças).**
 - Commit dos passos 1–2 juntos (os dois foram medidos em separado; o código do passo 3 entrou no mesmo arquivo com `FAST_MEDIAN = False`).
+
+## Passo 3: mediana rápida (no lugar do corte de hop do estéreo)
+- Achado: o scipy 1.18 só usa o algoritmo rápido de mediana (O(n log k)) com **entrada 1D**. O filtro 2D com pegada (1,k) ou (k,1), que é o que o `librosa.decompose.hpss` usa, cai no caminho genérico O(n·k).
+- `frontend._med_axis`: estende cada linha por reflexão (k//2 de cada lado; `np.pad 'symmetric'` = modo `reflect` do scipy), concatena as linhas num vetor 1D e roda a mediana 1D. Nenhuma janela cruza linhas, e a mediana é um dos próprios valores da janela, então o resultado é **idêntico bit a bit**. `frontend.hpss` replica o `librosa.decompose.hpss` (mesmas máscaras e mesma ordem de operações; aceita espectro complexo). Ele volta ao librosa quando a entrada não é 2D, o kernel é par ou maior que a matriz, ou com `FAST_MEDIAN = False`.
+- Usado por `hpss_crop` e, portanto, por todos os HPSS da exportação, por `stereo._hp_mask` e por `bass.bass_activity`.
+- `test_perf_median.py` (7 configurações, incluindo complexo, (31,5) e (61,31)): **idêntico em todas (erro 0)**, de 3,6× a 7,8× mais rápido.
+- **Tempo: 172,8 s (0,705×) → 84,0 s (0,343×).** Os HPSS somavam 103 s e agora somam 14,7 s. `_lean` 68 → 22 s; estéreo 56 → 26 s.
+- **JSON idêntico ao do passo 2 (0 diferenças). Envelopes `fe2_p3` = `fe1_p3` em todas as chaves e faixas (queda 0,0000); o RTF nas 6 faixas fica entre 0,30 e 0,35.** Bateria (`test_drums_eval.py -- pipeline tuned6.json fe2_tuned6`): agregados iguais aos de `drums_tuned6_eval.json` (kick/snare/hat no ajuste 0,641/0,817/0,885, no teste 0,719/0,796/0,856).
+- O corte de hop do estéreo (PERF1 item 6) **não foi feito**: a meta já foi batida, e ele mudaria o resultado.
+
+## Estado final e riscos
+- Exportação (Idaho): 1,20× (FE1) → 0,70× (passo 1) → 0,34× (passo 3), com métricas e eventos iguais. O que sobra: estéreo 26 s (`_coh_weight` com `apply_along_axis` e `_accumulate` sobre a matriz inteira; dá para ganhar ~15 s sem mudar o resultado), `analyse_v02` 26 s (estrutura, notas, onsets: fora deste escopo), `_lean` 22 s.
+- Paralelismo por processos: não feito. Não é necessário para a meta, e o `multiprocessing` com spawn no Python do Blender precisa de teste próprio. O `FrontEnd` é o gancho para isso.
+- Riscos: (1) a mediana rápida depende do caminho 1D do scipy; se o scipy mudar, o resultado continua idêntico, só fica lento (o fallback é o librosa). (2) NaN no espectro: os dois caminhos de mediana podem tratar NaN de forma diferente (um espectro normal não tem NaN). (3) `two_stage` e chroma não são bit a bit iguais: erro relativo de ≤1e-4 e ≤3e-4, sem efeito nas métricas. (4) `frontend.CROP` e `FAST_MEDIAN` são estado global do módulo (servem para A/B; não alternar durante uma exportação). (5) A medição de tempo rodou junto com outros processos e numa faixa só.

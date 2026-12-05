@@ -27,7 +27,8 @@ def image_material(img_path, name='C1_img'):
     return m, img.size
 
 
-def build_mesh(sc, cam, img_path, disp_path, col_name='C1_REC'):
+def build_mesh(sc, cam, img_path, disp_path, col_name='C1_REC', fill=None, back_card=True):
+    fill = fill or P.FILL
     col = bpy.data.collections.new(col_name); sc.collection.children.link(col)
     mat, (W, H) = image_material(img_path)
     D = load_gray(disp_path)
@@ -41,17 +42,18 @@ def build_mesh(sc, cam, img_path, disp_path, col_name='C1_REC'):
     Pc = np.stack([X, Y, -Z], -1).reshape(-1, 3); Pw = Pc @ R.T + t
     nr, nc = len(rows), len(cols); idx = np.arange(nr * nc).reshape(nr, nc)
     a, b, c, d = idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]
-    zq = np.stack([Z[:-1, :-1], Z[:-1, 1:], Z[1:, 1:], Z[1:, :-1]], -1).reshape(-1, 4); edge = (zq.max(-1) / zq.min(-1)) > P.EDGE_RATIO
+    zq = np.stack([Z[:-1, :-1], Z[:-1, 1:], Z[1:, 1:], Z[1:, :-1]], -1).reshape(-1, 4); edge = (zq.max(-1) / zq.min(-1)) > (P.EDGE_CUT if fill == 'cortar' else P.EDGE_RATIO)
     F = np.stack([a, b, c, d], -1).reshape(-1, 4)
-    keep = ~edge if P.FILL == 'cortar' else np.ones(len(F), bool)
+    keep = ~edge if fill == 'cortar' else np.ones(len(F), bool)
     uv = np.stack([((cols + 0.5) / W)[None, :].repeat(nr, 0), ((rows + 0.5) / H)[:, None].repeat(nc, 1)], -1).reshape(-1, 2)
     UVl = uv[F]                                   # (faces, 4 cantos, 2)
-    if P.FILL == 'esticar_fundo':                 # face de borda: os 4 cantos leem a cor do canto MAIS DISTANTE (fundo esticado, sem fantasma do objeto)
+    if fill == 'esticar_fundo':                 # face de borda: os 4 cantos leem a cor do canto MAIS DISTANTE (fundo esticado, sem fantasma do objeto)
         far = zq.argmax(-1); UVl[edge] = UVl[edge, far[edge]][:, None, :]
     F, UVl = F[keep], UVl[keep]; keep = keep.reshape(nr - 1, nc - 1)
     me = bpy.data.meshes.new('C1_cenario'); me.from_pydata(Pw.tolist(), [], F.tolist()); me.update()
     me.uv_layers.new(name='UV').data.foreach_set('uv', UVl.reshape(-1).astype(np.float32)); me.materials.append(mat)
     o = bpy.data.objects.new('C1_cenario', me); col.objects.link(o)
+    if not back_card: return col, dict(verts=len(Pw), faces=int(keep.sum()), cut=int((~keep).sum()), z_max=float(Z.max()))
     # cartao de fundo: imagem projetada da camera da foto num plano atras do ponto mais distante
     zb = float(Z.max()) * P.BACK_MULT; hx = 0.5 * P.SENSOR_MM / lens * zb * P.BACK_OVERSCAN; hy = 0.5 * sh / lens * zb * P.BACK_OVERSCAN
     cpts = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]

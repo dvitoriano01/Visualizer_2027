@@ -48,3 +48,15 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
 - Modo `horizonte` (planos abertos) já está no script; ainda não foi testado.
 - iter02 (Hey Ya + plano aberto `darren-lawrence`, modo horizonte 0,42): fica fraco, a poeira volumétrica e a gradação roxa do T1 lavam a foto.
 - iter03 (igual, sem `T1_Poeira`, emissão 1,0; variáveis `C2_HIDE_OBJ`/`C2_GAIN`): palmeira, casa e mar leem bem. O roxo restante vem da pós do T1. **Próximo:** gradação/poeira por foto (tirar a cor média da foto para tingir o mundo e as luzes de rebatimento), vídeo do trecho inteiro, mais fotos abertas.
+
+## C2 v2 — EXTRUSOR PROCEDURAL para qualquer imagem (pós-reset, diretriz "animação DENTRO da imagem")
+`05_extrusor.py` (sem IA, numpy + scipy do laboratório):
+1. **Ponto de fuga automático:** votação das retas pelo gradiente, ignorando as quase verticais/horizontais. Confiança < 0,07 (rocha, folhas) → centro.
+2. **Céu:** liso e claro, azul (valor > 0,45, para não pegar fachada azul-marinho) ou da cor da faixa de cima (nuvens/pôr do sol, lisura frouxa), ligado ao topo e acima do horizonte → FAR. Cena aberta (céu > 12%) → sem teto, paredes longe, horizonte = base do céu.
+3. **Caixa:** z = min(chão, teto, paredes) a partir do ponto de fuga.
+4. **Objetos em pé:** superpixels (k-means cor+posição); segmento sobre o chão e alto (ou passando do horizonte) → cartão na profundidade de contato.
+5. **Micro-relevo** pela luminância.
+6. **CAMADAS** (`layers`): a frente é cortada só em saltos grandes (`EDGE_CUT` 1,5). O fundo usa a profundidade "afastada" (máximo local) e a foto SEM os objetos (inpainting por convolução normalizada). Sem fantasma e com menos borrão.
+- Erros corrigidos no caminho: o fechamento binário apagava a borda de cima (o céu nunca tocava o topo); a fachada azul virava céu; nuvens texturizadas não entravam.
+- iter05–09 (`c2_iterNN_extrusor.png`, LOCAIS, contêm as fotos). A vista de origem fica idêntica. Com a câmera entrando ~0,4 × near, o resultado é limpo; com movimentos grandes (0,9 de 1,3–2,6) sobram esticões em rochas e palmeiras. Limite prático da câmera: ~0,4 × near de deslocamento e ±4° de órbita.
+- Próximo: elementos do T1 DENTRO do volume (entre as camadas, com oclusão), luz do núcleo sobre o relevo, névoa por profundidade.

@@ -1,0 +1,162 @@
+{
+ "Sweet": {
+  "voz_ativa_frac": 0.41,
+  "harm": {
+   "corr": 0.582,
+   "auc": 0.789
+  },
+  "mid_side": {
+   "corr": 0.673,
+   "auc": 0.834
+  },
+  "centro": {
+   "corr": 0.648,
+   "auc": 0.827
+  },
+  "silabico": {
+   "corr": -0.584,
+   "auc": 0.203
+  },
+  "ms_x_silab": {
+   "corr": 0.393,
+   "auc": 0.713
+  }
+ },
+ "Candy Shop": {
+  "voz_ativa_frac": 0.51,
+  "harm": {
+   "corr": 0.228,
+   "auc": 0.619
+  },
+  "mid_side": {
+   "corr": 0.198,
+   "auc": 0.58
+  },
+  "centro": {
+   "corr": 0.254,
+   "auc": 0.62
+  },
+  "silabico": {
+   "corr": 0.342,
+   "auc": 0.649
+  },
+  "ms_x_silab": {
+   "corr": 0.245,
+   "auc": 0.593
+  }
+ },
+ "Freaky 1": {
+  "voz_ativa_frac": 0.6,
+  "harm": {
+   "corr": -0.024,
+   "auc": 0.488
+  },
+  "mid_side": {
+   "corr": 0.103,
+   "auc": 0.539
+  },
+  "centro": {
+   "corr": -0.012,
+   "auc": 0.493
+  },
+  "silabico": {
+   "corr": 0.116,
+   "auc": 0.507
+  },
+  "ms_x_silab": {
+   "corr": 0.195,
+   "auc": 0.552
+  }
+ },
+ "Love Missile": {
+  "voz_ativa_frac": 0.49,
+  "harm": {
+   "corr": 0.323,
+   "auc": 0.652
+  },
+  "mid_side": {
+   "corr": 0.324,
+   "auc": 0.645
+  },
+  "centro": {
+   "corr": 0.315,
+   "auc": 0.648
+  },
+  "silabico": {
+   "corr": 0.282,
+   "auc": 0.649
+  },
+  "ms_x_silab": {
+   "corr": 0.321,
+   "auc": 0.645
+  }
+ },
+ "Mambo": {
+  "voz_ativa_frac": 0.75,
+  "harm": {
+   "corr": 0.316,
+   "auc": 0.611
+  },
+  "mid_side": {
+   "corr": 0.609,
+   "auc": 0.727
+  },
+  "centro": {
+   "corr": 0.53,
+   "auc": 0.706
+  },
+  "silabico": {
+   "corr": -0.072,
+   "auc": 0.467
+  },
+  "ms_x_silab": {
+   "corr": 0.57,
+   "auc": 0.715
+  }
+ },
+ "Private Idaho": {
+  "voz_ativa_frac": 0.52,
+  "harm": {
+   "corr": 0.576,
+   "auc": 0.769
+  },
+  "mid_side": {
+   "corr": 0.66,
+   "auc": 0.823
+  },
+  "centro": {
+   "corr": 0.648,
+   "auc": 0.811
+  },
+  "silabico": {
+   "corr": -0.274,
+   "auc": 0.368
+  },
+  "ms_x_silab": {
+   "corr": 0.541,
+   "auc": 0.782
+  }
+ },
+ "RESUMO": {
+  "harm": {
+   "corr": 0.333,
+   "auc": 0.655
+  },
+  "mid_side": {
+   "corr": 0.428,
+   "auc": 0.691
+  },
+  "centro": {
+   "corr": 0.397,
+   "auc": 0.684
+  },
+  "silabico": {
+   "corr": -0.032,
+   "auc": 0.474
+  },
+  "ms_x_silab": {
+   "corr": 0.377,
+   "auc": 0.667
+  }
+ }
+}

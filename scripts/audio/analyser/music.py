@@ -137,11 +137,28 @@ def to_v02(base, m, source=None, leads_fps=LEADS_FPS, params=None):
     return dict(schema=SCHEMA, source=source or {}, meta=dict(analyser_version='0.2-music', params=params or {}, status=st,
                 bar_pos16_ref='tempo 1 da analise musical (tempo.downbeats_s)'), tempo=tm, events=ev, curves=curves, music=m['music'])
 
-def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS):
+def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS, x_lr=None):
     """Atalho ponta a ponta: pipeline.analyse (bateria) + tempo.track + analyse_music -> dict v0.2. x mono float, sr Hz, params = tuned4.json."""
     from . import pipeline, tempo as T
     base = pipeline.analyse(x, sr, params); tr = T.track(x, sr)
     drums = {c: [dict(t=e['t'], strength=e['strength']) for e in base['events'][c]] for c in base['events']}
     m = analyse_music(x, sr, tr, None, drums)
     src = dict(source or {}); src.setdefault('duration_s', round(len(x) / sr, 3)); src.setdefault('sample_rate', sr)
-    return to_v02(base, m, src, leads_fps, params)
+    J = to_v02(base, m, src, leads_fps, params)
+    if x_lr is not None:   # canal de voz (precisa do estereo original 2 x n); EXPERIMENT fraco (ver vocal_env)
+        J['curves']['vocal_env'] = [round(float(v), 3) for v in vocal_env(x_lr, sr, J['curves']['fps'])]; J['meta']['status']['vocal_env'] = 'experimental (corr 0,43 / AUC 0,69 vs stems)'
+    return J
+
+# ---------------- canal de VOZ (EXPERIMENT 2026-12-05; test_music_vocal.py) ----------------
+def vocal_env(x_lr, sr, fps=100):
+    """Envelope de VOZ 0..1 a 'fps' a partir da MIX ESTEREO (2 x n): energia HARMONICA (HPSS) do MID em 300-3400 Hz menos a do SIDE (a voz costuma
+    estar no centro; pads/synths largos se cancelam). Medido contra o stem Vocals em 6 faixas: correlacao 0,43, AUC de atividade 0,69 (FRACO:
+    bom na Sweet/Mambo/Idaho, ruim em Candy/Freaky). NEGATIVO: modulacao silabica 3-8 Hz (AUC 0,47). Sem estereo real (mono duplicado) o side e zero."""
+    librosa = _lr(); x_lr = np.asarray(x_lr, np.float32)
+    if x_lr.ndim == 1: x_lr = np.vstack([x_lr, x_lr])
+    SRv = 22050; y = librosa.resample(x_lr, orig_sr=sr, target_sr=SRv) if sr != SRv else x_lr; hop = int(round(SRv / fps))
+    SL, SRr = librosa.stft(y[0], n_fft=2048, hop_length=hop), librosa.stft(y[1], n_fft=2048, hop_length=hop); f = librosa.fft_frequencies(sr=SRv, n_fft=2048); bb = (f >= 300) & (f < 3400)
+    Hm, _ = librosa.decompose.hpss(np.abs((SL + SRr) / 2), margin=2.0); Hs, _ = librosa.decompose.hpss(np.abs((SL - SRr) / 2), margin=2.0)
+    e = np.maximum(np.sqrt((Hm[bb] ** 2).sum(0)) - np.sqrt((Hs[bb] ** 2).sum(0)), 0); e = np.convolve(e, np.ones(5) / 5, 'same')
+    n = int(round(y.shape[1] / SRv * fps)); e = np.r_[e, np.zeros(max(0, n - len(e)))][:n]
+    return np.clip(e / (np.percentile(e, 99.5) + 1e-9), 0, 1)

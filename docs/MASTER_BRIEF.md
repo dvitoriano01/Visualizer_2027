@@ -32,6 +32,7 @@ Guarda só o que muda raramente: protocolo, visão, decisões CANON, arquitetura
 - **Inspiração ≠ cópia (2026-12-03):** referências de terceiros ensinam técnica; reproduzimos o mecanismo em qualquer mundo/história, com assets e estética próprios e temáveis.
 - **Unreal PRÓPRIO** para o laboratório (2026-12-02); caminho/versão a definir. **ZENTRAW paralisado**: documentação virá do usuário quando for a hora.
 - **Documentos de ligação entre projetos** (`PROJETOS_IRMAOS.md`) existem nos dois lados, cada um com sua competência.
+- **Audio Analyser: meta é DETECTAR elementos em mix L/R para animar em nível pro, não entregar stems limpos nem buscar precisão máxima de stem (2026-12-04, usuário).** Não travar o projeto nisso. Critério "bom o bastante": ≤ 1 quadro a 30 fps (~33 ms), F1 ≥ 0,85 em kick/snare/hat reais. Separação por modelo só com medição que a justifique + autorização dupla. Detalhe em `CLAUDE.md` (seção Audio Analyser).
 
 ## 4. Arquitetura
 **Fluxo:** Blender (`scripts/blender/**`, `.blend` em `blender/`) → render (Cycles/EEVEE) para vídeos; ou → FBX/JSON → Unreal 5.8.x (`scripts/unreal/**`) para tempo real. Tudo é script; nada só no `.blend`.

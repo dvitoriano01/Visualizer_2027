@@ -28,6 +28,12 @@ Regra: **referências antigas NÃO se duplicam.** O que já existe no Space & Ti
 7. **Trocar o áudio não muda nenhum material/cena:** todas as reações são procedurais, lidas de sinais de controle (`AUDIO_BANDS`). Ver `docs/PARAMETROS_ANIMACAO.md`.
 8. **Nem tudo reage:** o elemento principal manda; o resto reage de forma seletiva e com intensidade controlável.
 
+## Audio Analyser — META E LIMITE (CANON, usuário, 2026-12-04)
+- **Meta:** DETECTAR os elementos da música (kick, snare, hat, baixo, leads, vocal, estrutura) com precisão suficiente para animar em **nível profissional**, a partir de áudio **L/R (mix)** enviado pelo usuário final. Stems só existem como gabarito de medição, nunca como entrada do produto.
+- **NÃO é meta** entregar stems limpos (como Virtual DJ, Serato ou Moises) nem perseguir a precisão máxima de stem. **Não travar o projeto nessa busca.** Separação de fontes por modelo só entra se uma medição mostrar que o DSP não alcança o nível abaixo, e só com autorização expressa e dupla confirmação do usuário (a licença dos pesos do Demucs é incerta/provavelmente não comercial).
+- **"Bom o bastante para animar" (proposto, aceito pelo usuário):** erro de tempo ≤ 1 quadro a 30 fps (~33 ms, ideal metade); kick/snare/hat com F1 ≥ 0,85 em música real; baixo, leads e vocal como curvas de atividade e notas, com exigência menor. Atingida a meta, parar de refinar aquele detector.
+- **Kick/snare são a base, não o avançado:** modelos/agentes mais caros (ex.: Fable) vão para análise musical (baixo/notas, leads/acordes, estrutura, dinâmica, contrato de dados), não para refinar kick/snare. Estado e números: `docs/sessions/2026-12-04_HANDOFF_audio_analyser.md`.
+
 ## Preferências do usuário (valem sempre)
 - Idioma: português do Brasil.
 - **Imagens no desktop (sempre):** a cada passo visual, salvar em `renders/iterations/` e mostrar no app (link clicável, comparação, closes), dizendo o nome do arquivo. **No celular só sob pedido** ("ACC remotamente", "ACC celular", "envie no celular"), com SendUserFile, destino só dispositivos do próprio usuário.

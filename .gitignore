@@ -38,3 +38,6 @@ reference/audio_stems/
 assets/audio/stems/
 reference/Videos Tutoriais/
 assets/audio/sweet_clip_*.wav
+
+# Musicas comerciais de referencia: so locais, nunca no Git
+reference/Audio Reference/

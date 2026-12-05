@@ -164,7 +164,8 @@ def vocal_env(x_lr, sr, fps=100):
     bom na Sweet/Mambo/Idaho, ruim em Candy/Freaky). NEGATIVO: modulacao silabica 3-8 Hz (AUC 0,47). Sem estereo real (mono duplicado) o side e zero."""
     librosa = _lr(); x_lr = np.asarray(x_lr, np.float32)
     if x_lr.ndim == 1: x_lr = np.vstack([x_lr, x_lr])
-    SRv = 22050; y = librosa.resample(x_lr, orig_sr=sr, target_sr=SRv) if sr != SRv else x_lr; hop = int(round(SRv / fps))
+    hop = 220; SRv = hop * fps   # taxa multipla exata do fps (22,05 kHz com hop 220 dava 100,23 qps: a curva derivava ~0,5 s em 4 min; lag +5 vs stems)
+    y = librosa.resample(x_lr, orig_sr=sr, target_sr=SRv) if sr != SRv else x_lr
     SL, SRr = librosa.stft(y[0], n_fft=2048, hop_length=hop), librosa.stft(y[1], n_fft=2048, hop_length=hop); f = librosa.fft_frequencies(sr=SRv, n_fft=2048); bb = (f >= 300) & (f < 3400)
     Hm, _ = librosa.decompose.hpss(np.abs((SL + SRr) / 2), margin=2.0); Hs, _ = librosa.decompose.hpss(np.abs((SL - SRr) / 2), margin=2.0)
     e = np.maximum(np.sqrt((Hm[bb] ** 2).sum(0)) - np.sqrt((Hs[bb] ** 2).sum(0)), 0); e = np.convolve(e, np.ones(5) / 5, 'same')

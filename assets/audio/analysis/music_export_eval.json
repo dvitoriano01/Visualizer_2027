@@ -1,0 +1,318 @@
+{
+ "SWEET_DISPOSITION__AUDIO_TEST__EDIT": {
+  "duration_s": 75.0,
+  "elapsed_s": 12.4,
+  "x_realtime": 0.166,
+  "json_kb": 206.8,
+  "kb_por_bloco": {
+   "schema": 0.0,
+   "source": 0.1,
+   "meta": 0.8,
+   "tempo": 1.3,
+   "events": 44.4,
+   "curves": 158.7,
+   "music": 1.4
+  },
+  "kb_curvas": {
+   "bass_midi": 34.3,
+   "bass_active": 14.6,
+   "leads_chroma": 109.7
+  },
+  "leads_chroma_kb_se_100qps": 439.0,
+  "n_events": {
+   "kick": 233,
+   "snare": 85,
+   "hat": 155,
+   "bass_note": 369,
+   "downbeat": 40,
+   "phrase_4": 10,
+   "phrase_8": 5,
+   "phrase_16": 2
+  },
+  "bpm": 128.91,
+  "key": "B minor",
+  "phase_jumps": 0,
+  "checks": {
+   "events_sorted": true,
+   "bass_len_ok": true,
+   "leads_len_ok": true,
+   "leads_range_ok": true,
+   "pos16_none": 3
+  },
+  "pos16_hist": {
+   "kick": [
+    33,
+    3,
+    5,
+    13,
+    22,
+    4,
+    17,
+    11,
+    29,
+    12,
+    4,
+    17,
+    25,
+    7,
+    21,
+    9
+   ],
+   "snare": [
+    22,
+    0,
+    0,
+    14,
+    7,
+    0,
+    2,
+    0,
+    18,
+    0,
+    0,
+    0,
+    18,
+    0,
+    3,
+    0
+   ]
+  }
+ },
+ "New_Order___Blue_Monday": {
+  "duration_s": 449.2,
+  "elapsed_s": 75.2,
+  "x_realtime": 0.168,
+  "json_kb": 1239.9,
+  "kb_por_bloco": {
+   "schema": 0.0,
+   "source": 0.1,
+   "meta": 0.8,
+   "tempo": 8.1,
+   "events": 276.2,
+   "curves": 948.6,
+   "music": 6.0
+  },
+  "kb_curvas": {
+   "bass_midi": 204.1,
+   "bass_active": 87.7,
+   "leads_chroma": 656.7
+  },
+  "leads_chroma_kb_se_100qps": 2626.9,
+  "n_events": {
+   "kick": 1951,
+   "snare": 658,
+   "hat": 545,
+   "bass_note": 2084,
+   "downbeat": 244,
+   "phrase_4": 61,
+   "phrase_8": 31,
+   "phrase_16": 16
+  },
+  "bpm": 130.4,
+  "key": "D minor",
+  "phase_jumps": 0,
+  "checks": {
+   "events_sorted": true,
+   "bass_len_ok": true,
+   "leads_len_ok": true,
+   "leads_range_ok": true,
+   "pos16_none": 1
+  },
+  "pos16_hist": {
+   "kick": [
+    229,
+    26,
+    135,
+    58,
+    229,
+    28,
+    131,
+    75,
+    226,
+    65,
+    142,
+    80,
+    222,
+    77,
+    147,
+    80
+   ],
+   "snare": [
+    136,
+    0,
+    2,
+    3,
+    153,
+    2,
+    1,
+    4,
+    148,
+    15,
+    10,
+    11,
+    143,
+    8,
+    10,
+    12
+   ]
+  }
+ },
+ "The_B_52S___Private_Idaho__Remix": {
+  "duration_s": 245.0,
+  "elapsed_s": 37.2,
+  "x_realtime": 0.152,
+  "json_kb": 682.8,
+  "kb_por_bloco": {
+   "schema": 0.0,
+   "source": 0.1,
+   "meta": 0.8,
+   "tempo": 5.5,
+   "events": 151.6,
+   "curves": 520.5,
+   "music": 4.2
+  },
+  "kb_curvas": {
+   "bass_midi": 114.6,
+   "bass_active": 47.8,
+   "leads_chroma": 358.1
+  },
+  "leads_chroma_kb_se_100qps": 1432.2,
+  "n_events": {
+   "kick": 850,
+   "snare": 352,
+   "hat": 590,
+   "bass_note": 1092,
+   "downbeat": 170,
+   "phrase_4": 43,
+   "phrase_8": 22,
+   "phrase_16": 11
+  },
+  "bpm": 166.23,
+  "key": "E minor",
+  "phase_jumps": 0,
+  "checks": {
+   "events_sorted": true,
+   "bass_len_ok": true,
+   "leads_len_ok": true,
+   "leads_range_ok": true,
+   "pos16_none": 0
+  },
+  "pos16_hist": {
+   "kick": [
+    167,
+    30,
+    34,
+    31,
+    48,
+    25,
+    138,
+    29,
+    161,
+    23,
+    30,
+    24,
+    45,
+    19,
+    29,
+    17
+   ],
+   "snare": [
+    72,
+    0,
+    2,
+    3,
+    68,
+    0,
+    60,
+    3,
+    62,
+    0,
+    3,
+    7,
+    58,
+    3,
+    10,
+    1
+   ]
+  }
+ },
+ "Candy_Shop__Sample": {
+  "duration_s": 54.8,
+  "elapsed_s": 7.5,
+  "x_realtime": 0.138,
+  "json_kb": 143.0,
+  "kb_por_bloco": {
+   "schema": 0.0,
+   "source": 0.1,
+   "meta": 0.8,
+   "tempo": 0.8,
+   "events": 24.9,
+   "curves": 115.2,
+   "music": 1.1
+  },
+  "kb_curvas": {
+   "bass_midi": 24.2,
+   "bass_active": 10.7,
+   "leads_chroma": 80.2
+  },
+  "leads_chroma_kb_se_100qps": 321.0,
+  "n_events": {
+   "kick": 81,
+   "snare": 43,
+   "hat": 167,
+   "bass_note": 186,
+   "downbeat": 23,
+   "phrase_4": 6,
+   "phrase_8": 3,
+   "phrase_16": 2
+  },
+  "bpm": 98.05,
+  "key": "F# major",
+  "phase_jumps": 0,
+  "checks": {
+   "events_sorted": true,
+   "bass_len_ok": true,
+   "leads_len_ok": true,
+   "leads_range_ok": true,
+   "pos16_none": 5
+  },
+  "pos16_hist": {
+   "kick": [
+    21,
+    3,
+    2,
+    1,
+    1,
+    0,
+    9,
+    1,
+    19,
+    2,
+    1,
+    19,
+    1,
+    1,
+    0,
+    0
+   ],
+   "snare": [
+    0,
+    0,
+    0,
+    0,
+    18,
+    1,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    19,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

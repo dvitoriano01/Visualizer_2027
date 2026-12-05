@@ -101,3 +101,47 @@ def analyse_music(x, sr, tempo, grid=None, drums=None, curves_fps=100):
         music=dict(key=key, bass_beat_pc=[(NOTE[p] if p >= 0 else None) for p in bpc], sections=[dict(t0=s['t0'], t1=s['t1'], label=s['label'], bar0=s['bar0'], bar1=s['bar1']) for s in st['sections']],
                    phrase_len=st['phrase_len'], phrase_offset_bars=st['phrase_offset_bars'],
                    status=dict(downbeat='experimental (4 faixas c/ stems F 0,75; Sweet 1,00)', bass='experimental (altura/batida 0,84 em 6 faixas)', key='experimental (tonica 6/6, modo 4/6)', sections='experimental (Sweet rotulo/compasso 0,90; faixas longas fracas)')))
+
+# ---------------- exportacao no contrato v0.2 (ponto de ligacao com a frente B; nao muda pipeline.py) ----------------
+SCHEMA = '3dv.audio_analysis.v0.2'; LEADS_FPS = 25   # leads_chroma a 25 qps: 12 valores por quadro a 100 qps pesam ~3 MB numa faixa de 7 min (medido em test_music_export.py)
+
+def _bar_pos16(t, beats, db):
+    """Posicao de semicolcheia (0..15) no compasso, contada a partir do TEMPO 1 da analise musical (nao do grid.bar_phase antigo). None fora das batidas."""
+    beats = np.asarray(beats); bidx = np.searchsorted(beats, np.asarray(db) - 1e-3); bpos = np.full(len(beats), -1)
+    for k, i0 in enumerate(bidx):
+        i1 = bidx[k + 1] if k + 1 < len(bidx) else len(beats); bpos[i0:i1] = np.arange(i1 - i0)
+    out = []
+    for tt in t:
+        i = int(np.searchsorted(beats, tt + 1e-4, 'right') - 1)
+        if i < 0 or i >= len(beats) - 1 or bpos[i] < 0: out.append(None); continue
+        q = bpos[i] * 4 + int(round(4 * (tt - beats[i]) / (beats[i + 1] - beats[i]))); out.append(int(q % 16))
+    return out
+
+def to_v02(base, m, source=None, leads_fps=LEADS_FPS, params=None):
+    """Junta a saida de pipeline.analyse (bateria: kick/snare/hat) e a de analyse_music num dict do contrato v0.2 (docs/DATA_ENGINE_CONTRATO.md).
+    - tempo: o da analise musical (oitava decidida, tempo 1 local); bpm_comb do pipeline preservado.
+    - events: kick/snare/hat do pipeline com bar_pos16 RECALCULADO pelo tempo 1 da analise musical (o do pipeline usa grid.bar_phase, que erra 1x3)
+      + bass_note, downbeat, phrase_4/8/16.
+    - curves: bass_midi/bass_active a curves.fps; leads_chroma reamostrado a leads_fps (curves.leads_chroma_fps).
+    O exportador da frente B acrescenta as curvas de energia/bandas (energy, sub, ..., kick_env) e grava o arquivo."""
+    tm = dict(m['tempo']); tm['bpm_comb'] = base.get('bpm_comb'); beats, db = tm['beats_s'], tm['downbeats_s']
+    ev = {}
+    for c in ('kick', 'snare', 'hat'):
+        e = base['events'].get(c, []); p16 = _bar_pos16([d['t'] for d in e], beats, db)
+        ev[c] = [dict(t=d['t'], strength=d['strength'], bar_pos16=p) for d, p in zip(e, p16)]
+    ev.update(m['events'])
+    cv = m['curves']; fps = cv['fps']; lc = np.asarray(cv['leads_chroma']); step = max(1, int(round(fps / leads_fps)))
+    lc = lc[::step] if len(lc) else lc
+    curves = dict(fps=fps, bass_midi=cv['bass_midi'], bass_active=cv['bass_active'], leads_chroma_fps=fps / step, leads_chroma=[[round(float(v), 2) for v in r] for r in lc])
+    st = dict(m['music']['status']); st.update(kick='experimental', snare='experimental', hat='experimental')
+    return dict(schema=SCHEMA, source=source or {}, meta=dict(analyser_version='0.2-music', params=params or {}, status=st,
+                bar_pos16_ref='tempo 1 da analise musical (tempo.downbeats_s)'), tempo=tm, events=ev, curves=curves, music=m['music'])
+
+def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS):
+    """Atalho ponta a ponta: pipeline.analyse (bateria) + tempo.track + analyse_music -> dict v0.2. x mono float, sr Hz, params = tuned4.json."""
+    from . import pipeline, tempo as T
+    base = pipeline.analyse(x, sr, params); tr = T.track(x, sr)
+    drums = {c: [dict(t=e['t'], strength=e['strength']) for e in base['events'][c]] for c in base['events']}
+    m = analyse_music(x, sr, tr, None, drums)
+    src = dict(source or {}); src.setdefault('duration_s', round(len(x) / sr, 3)); src.setdefault('sample_rate', sr)
+    return to_v02(base, m, src, leads_fps, params)

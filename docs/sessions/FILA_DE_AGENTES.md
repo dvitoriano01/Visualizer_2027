@@ -28,3 +28,4 @@ Demucs como limite superior (nunca produto). Antes: pedir ao usuário nome/orige
 3. (Sonnet) SNARE2: refazer a caixa com o gabarito escolhido pela escuta4.
 4. (Sonnet) LEAD4 Love Missile / VOZ5 Freaky (atributos novos, sempre com estimativa sem contaminação).
 5. (Opus) mais gabaritos independentes (bench sintético com acompanhamento real) para reduzir o sobreajuste de 3 faixas.
+- **SNARE2 (Sonnet, prioridade 1 junto com tempo 1) — REGRA DO USUÁRIO (2026-12-05):** em 4x4, caixa/clap = FREQUÊNCIA primeiro + LÓGICA DE BARRA: fica no contratempo do kick (entre um kick e outro) ou sobre o kick 2 (tempos 2 e 4). Usar a posição relativa aos kicks já detectados (tuned9) como critério FORTE (não prior fraco de 0,3 como na SNARE1); independe do tempo 1. Refazer primeiro o GABARITO da caixa com essa regra (v1 e v2 reprovados na escuta4: "muitas notas misturadas"), gerar escuta com bip agudo, e só depois o detector. Não quebrar faixas fora do 4x4.

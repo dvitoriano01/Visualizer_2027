@@ -156,6 +156,7 @@ def sections(B, nov, q, L, min_gap=4):
         if k + 1 < len(out) and out[k + 1]['label'] == 'drop' and out[k]['loud'] > out[k - 1]['loud'] + 0.1: out[k]['label'] = 'build'
     return out
 
+JUMP_MAX_PER_BAR = 0.4   # mais de 1 salto a cada 2,5 compassos -> descarta o local (Turn The Lights Off: 20 saltos em 16 compassos; Hey Ya 5 em ~20 e legitimo: compassos de 2/4)
 METER_MARGIN = 0.3   # 3/4 so se a autocorrelacao (harm+baixo+kick) em 3 batidas superar a de 4 por esta folga (test_music_meter.py: 4/4 reais folga 0,60..1,14 p/ 4; 3/4 editadas 0,82..1,35 p/ 3)
 
 def meter_estimate(F, margin=None):
@@ -175,12 +176,14 @@ def analyse_structure(x, sr, beats, meter=None):
     """-> dict(downbeats_s, bar_phase, bar_phase_confidence, cues, phrases{4,8,16: inicios em s}, phrase_offset_bars, phrase_len, sections)."""
     F = beat_features(x, sr, beats); msc = None
     if meter is None: meter, msc = meter_estimate(F)
-    ph, conf, cues = downbeat_phase(F, meter); dbi, pos, jumps = downbeat_track(F, meter)
+    ph, conf, cues = downbeat_phase(F, meter); dbi, pos, jumps = downbeat_track(F, meter); fallback = False
+    if jumps > JUMP_MAX_PER_BAR * len(pos) / meter:   # salvaguarda: saltos demais = rastreamento local perdido -> fase global (tempo 1 regular)
+        pos = (np.arange(len(pos)) - ph) % meter; dbi = np.where(pos == 0)[0]; jumps = 0; fallback = True
     B = bar_features(F, dbi, meter); nov = bar_novelty(B)
     q, Ld, contrast = phrase_grid(nov); bt = B['t']; P = float(np.median(np.diff(bt))) if len(bt) > 1 else 0
     tb = lambda i: float(bt[i]) if i < len(bt) else float(bt[-1] + (i - len(bt) + 1) * P)
     secs = sections(B, nov, q, Ld)
     for s in secs: s['t0'] = round(tb(s['bar0']), 4); s['t1'] = round(tb(s['bar1']), 4)
-    return dict(meter=int(meter), meter_scores=msc, downbeats_s=[round(float(t), 4) for t in bt], bar_phase=ph, bar_phase_confidence=round(conf, 3), cues=cues, phase_jumps=jumps, phase_dominance=round(float(np.bincount((np.arange(len(pos)) - pos) % meter).max() / len(pos)), 3),
+    return dict(meter=int(meter), meter_scores=msc, downbeat_fallback=fallback, downbeats_s=[round(float(t), 4) for t in bt], bar_phase=ph, bar_phase_confidence=round(conf, 3), cues=cues, phase_jumps=jumps, phase_dominance=round(float(np.bincount((np.arange(len(pos)) - pos) % meter).max() / len(pos)), 3),
                 bar_novelty=[round(float(v), 3) for v in nov], phrase_offset_bars=int(q), phrase_len=int(Ld), phrase_contrast={str(k): round(v, 3) for k, v in contrast.items()},
                 phrases={str(L): [round(tb(i), 4) for i in range(q % L, B['nb'], L)] for L in (4, 8, 16)}, sections=secs)

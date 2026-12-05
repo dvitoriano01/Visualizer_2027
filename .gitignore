@@ -50,3 +50,9 @@ lab/
 
 # Datasets baixados (MIDI/audio de terceiros): so locais
 reference/datasets/
+
+# Musica de terceiros nunca no Git (usuario, 2026-12-05): videos de render com audio e clipes de audio ficam so locais
+renders/**/*.mp4
+renders/**/*.mov
+assets/audio/**/*.wav
+assets/audio/**/*.mp3

@@ -46,3 +46,5 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
 - `c2_bg_template.py` abre `blender/lab_t1_anim1_*.blend`, esconde T1_Tunel/T1_Terreno e põe o cenário C1 atrás, alinhado à câmera do T1 no quadro do meio. near = 1,6 × distância ao núcleo; far = 14 ×; emissão do BG 0,7. Elementos, animação, luzes e áudio intactos.
 - iter01 (Sweet + caverna, modo túnel, quadros 30/150/270), imagem LOCAL (contém a foto): a caverna lê bem atrás do núcleo, das fraturas e das runas. A poeira e a gradação roxa do T1 tingem a foto (ajustar a gradação por tema).
 - Modo `horizonte` (planos abertos) já está no script; ainda não foi testado.
+- iter02 (Hey Ya + plano aberto `darren-lawrence`, modo horizonte 0,42): fica fraco, a poeira volumétrica e a gradação roxa do T1 lavam a foto.
+- iter03 (igual, sem `T1_Poeira`, emissão 1,0; variáveis `C2_HIDE_OBJ`/`C2_GAIN`): palmeira, casa e mar leem bem. O roxo restante vem da pós do T1. **Próximo:** gradação/poeira por foto (tirar a cor média da foto para tingir o mundo e as luzes de rebatimento), vídeo do trecho inteiro, mais fotos abertas.

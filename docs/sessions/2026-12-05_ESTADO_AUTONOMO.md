@@ -146,3 +146,4 @@ Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de parida
 - 22:49 UTC: C1 iter03-05: fotos do usuário (Pexels, locais e ignoradas); profundidade procedural 'túnel' sem IA; vídeo de prova da caverna. Fechamento a 95% por ordem do usuário: docs + commit + push.
 - 22:53 UTC (heartbeat): uso 95% (36 min), semana 61%; 0 agentes; sem lançamento; tudo enviado (push 47cd54d). Próxima janela: GT2 (packs) primeiro.
 - 22:55 UTC: pedido do usuário registrado na FILA (C2: foto como BG do template T1/ANIM1, após o reset); +6 fotos de planos abertos (21 no total).
+- 23:00 UTC: C2 iter01-03 (caverna no Sweet; plano aberto no Hey Ya, com e sem poeira). Imagens locais (contêm fotos de terceiros), enviadas ao celular.

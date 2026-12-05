@@ -10,6 +10,7 @@ if HERE not in sys.path: sys.path.insert(0, HERE)
 import c1_params as P
 
 C2 = dict(hide=('T1_Tunel', 'T1_Terreno'), near_mult=1.6, far_mult=14.0, bg_gain=0.7, pct=50, spp=16)   # parametros do BG
+C2['bg_gain'] = float(os.environ.get('C2_GAIN', C2['bg_gain'])); C2_HIDE_OBJ = [s for s in os.environ.get('C2_HIDE_OBJ', '').split(',') if s]   # variacoes de teste (ex.: T1_Poeira)
 
 
 def _mod(fn):
@@ -27,6 +28,9 @@ sc = bpy.context.scene; cam = sc.camera
 for cn in C2['hide']:
     c = bpy.data.collections.get(cn)
     if c: c.hide_render = True
+for on in C2_HIDE_OBJ:
+    o = bpy.data.objects.get(on)
+    if o: o.hide_render = True
 mid = (sc.frame_start + sc.frame_end) // 2; sc.frame_set(mid)
 src = bpy.data.objects.new('C2_cam_foto', cam.data.copy()); sc.collection.objects.link(src); src.matrix_world = cam.matrix_world.copy()
 nuc = bpy.data.objects.get('T1_Nucleo'); d = (nuc.matrix_world.translation - src.matrix_world.translation).length if nuc else 5.0

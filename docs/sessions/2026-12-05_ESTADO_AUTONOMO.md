@@ -23,7 +23,7 @@
 | Frente | Modelo | Arquivos (único escritor) | Estado |
 |---|---|---|---|
 | Coordenador (A) | Opus | `analyser/music.py`, `notes.py`, `structure.py`, `scripts/audio/test_music*.py`, docs | ativo |
-| B2 envelopes | Sonnet | `analyser/export.py`, `test_export*.py`, `assets/audio/analysis/export_*` | rodando (lag + corr vs stems) |
+| B2 envelopes | Sonnet | `analyser/export.py`, `test_export*.py`, `assets/audio/analysis/export_*` | CONCLUÍDO (0adfc99): lag de kick/snare/hat corrigido; corr/AUC médias kick .486/.779, snare .543/.810, hat .644/.881, bass .581/.811, lead .447/.698. Fracos: lead Mambo, bass Private Idaho, kick Freaky 1. Propostas: kick por fluxo 30–150 Hz; lead por HPSS − baixo − voz |
 | S cena T1 | Opus | `scripts/blender/lab_t1_tunel/**` | PAUSADO 08:25 (cena completa, sem clipes; handoff frente_S_T1) |
 | S2 cena T2 | Opus | `scripts/blender/lab_t2_monolitos/**` | PAUSADO 08:20 (params/carregador; handoff frente_S2_T2) |
 | D1 bateria nível stems | Opus | `analyser/onsets.py`, `pipeline.py`, `scripts/audio/test_drums*.py`, `assets/audio/bench/tuned5*.json` | RODANDO desde 08:20 |
@@ -38,4 +38,5 @@ Escuta "inusitado" (8 faixas, `ESCUTA_PENDENTE.md`); formato compacto das curvas
 ## Registro de horas
 - 08:16 UTC: mandato recebido; push 1; cenas mandadas encerrar; plano de detecção.
 - 08:20 UTC: lançados D1 (bateria nível stems, Opus) e V1 (voz/leads, Opus); S e S2 pausados com handoff. Crons da sessão: push 2 às 11:13 UTC, push 3 às 14:13 UTC, heartbeat a cada hora no minuto :47 (apagar ao fim do mandato). Pistas da cena para D1: Mambo sem hat após 3,9 s do trecho; Candy 9 kicks/10 s; Sweet sem snare antes do drop.
+- ~08:40 UTC: B2 concluído (ver tabela de agentes). **Limite de uso da conta atingido**: D1 e V1 receberam ordem de fechar com commit + handoff. Ao retomar: ler os handoffs de D1/V1, integrar no `analyse_v02`/`export.py`, reexportar, push 2.
 - Fila depois de D1/V1/B2: (1) coordenador integra `vocal.py` e `tuned5` no `music.analyse_v02`/`export.py` e reexporta; (2) "L/R": panorama por instrumento (posição estéreo de kick/snare/hat/baixo/voz/leads) como curva do contrato; (3) leads: melodia principal; (4) tempo 1 em hip-hop de sample (Shoop 1×3) com mais escuta.

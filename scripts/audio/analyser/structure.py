@@ -55,15 +55,37 @@ def downbeat_phase(F, meter=4, weights=CUE_W):
     o = np.sort(tot); conf = float((o[-1] - o[-2]) / (np.abs(tot).sum() + 1e-9))
     return int(np.argmax(tot)), conf, {c: [round(float(u), 3) for u in cues[c][0]] + [round(cues[c][1], 3)] for c in cues} | {'total': [round(float(u), 3) for u in tot]}
 
-def bar_features(F, phase, meter=4):
-    """Agrega features por compasso (a partir da fase). Retorna dict com matriz de features normalizadas (n_compassos x d) e tempos de inicio."""
-    nb = (len(F['rms']) - phase) // meter; sl = lambda v, i: v[phase + i * meter: phase + (i + 1) * meter]
-    ch = np.array([F['chroma'][:, phase + i * meter: phase + (i + 1) * meter].mean(1) for i in range(nb)])
-    bc = np.array([F['bchroma'][:, phase + i * meter: phase + (i + 1) * meter].mean(1) for i in range(nb)])
-    lv = lambda v: np.array([np.log1p(sl(v, i).mean() / (np.median(v) + 1e-9)) for i in range(nb)])
+def downbeat_track(F, meter=4, weights=CUE_W, eps=0.03):   # eps=0,03: recupera 3/3 cortes controlados na Sweet sem saltos espurios (test_music_structure)
+    """Tempo 1 LOCAL (Viterbi): estado = posicao da batida no compasso (0 = tempo 1); avanca 1 por batida, salto raro (eps) para absorver batida
+    pulada pelo rastreador ou edicao (compasso cortado). Evidencia por batida = pistas z-normalizadas, pesadas pela separabilidade GLOBAL de cada
+    pista (a mesma de downbeat_phase), para que uma pista que nao separa fases nesta faixa (ex.: bateria na Sweet) nao mande.
+    Retorna (indices das batidas que sao tempo 1, posicao por batida, n_saltos)."""
+    ph, conf, cues = downbeat_phase(F, meter, weights); rel = {c: min(1.0, cues[c][-1]) for c in ('harm', 'bass', 'nov', 'drum')}
+    harm = _change(F['chroma']); bass = _change(F['bchroma']) * (F['bass_e'] / (np.percentile(F['bass_e'], 95) + 1e-9)).clip(0, 1)
+    k = F['low'] / (F['low'].std() + 1e-9); sn = F['mid'] / (F['mid'].std() + 1e-9); drum_b = k - sn
+    e = np.log1p(F['rms'] / (np.median(F['rms']) + 1e-9)); nov = np.array([abs(e[i:i + 4].mean() - e[max(0, i - 4):i].mean()) if i >= 4 and i + 4 <= len(e) else 0 for i in range(len(e))])
+    z = lambda v: (v - np.median(v)) / (v.std() + 1e-9)
+    db = weights['harm'] * rel['harm'] * z(harm) + weights['bass'] * rel['bass'] * z(bass) + weights['nov'] * rel['nov'] * z(nov); dr = weights['drum'] * rel['drum'] * z(drum_b)
+    n = len(db); E = np.zeros((n, meter))
+    E[:, 0] = db + dr
+    if meter == 4: E[:, 2] = dr; E[:, 1] = -dr; E[:, 3] = -dr
+    la, lj = np.log(1 - eps), np.log(eps / (meter - 1)); D = np.zeros((n, meter)); Bk = np.zeros((n, meter), int); D[0] = E[0]
+    for i in range(1, n):
+        for s_ in range(meter):
+            prev = (s_ - 1) % meter; c = D[i - 1] + lj; c[prev] = D[i - 1, prev] + la; j = int(np.argmax(c)); D[i, s_] = c[j] + E[i, s_]; Bk[i, s_] = j
+    st = np.zeros(n, int); st[-1] = int(np.argmax(D[-1]))
+    for i in range(n - 1, 0, -1): st[i - 1] = Bk[i, st[i]]
+    jumps = int(np.sum(st[1:] != (st[:-1] + 1) % meter)); return np.where(st == 0)[0], st, jumps
+
+def bar_features(F, db_idx):
+    """Agrega features por compasso; compasso k = batidas [db_idx[k], db_idx[k+1]) (aceita compassos irregulares apos salto)."""
+    ed = list(db_idx) + [min(len(F['rms']), db_idx[-1] + 4)] if len(db_idx) else []
+    seg = [(a, b) for a, b in zip(ed[:-1], ed[1:]) if b > a]; nb = len(seg)
+    ch = np.array([F['chroma'][:, a:b].mean(1) for a, b in seg]); bc = np.array([F['bchroma'][:, a:b].mean(1) for a, b in seg])
+    lv = lambda v: np.array([np.log1p(v[a:b].mean() / (np.median(v) + 1e-9)) for a, b in seg])
     en = np.c_[lv(F['rms']), lv(F['bass_e']), lv(F['hi_e']), lv(F['low']), lv(F['mid']), lv(F['high'])]
     nz = lambda M: M / (np.linalg.norm(M, axis=1, keepdims=True) + 1e-9)
-    return dict(t=F['beats'][phase::meter][:nb], chroma=nz(ch), bchroma=nz(bc), energy=en, nb=nb)
+    return dict(t=F['beats'][[a for a, _ in seg]], chroma=nz(ch), bchroma=nz(bc), energy=en, nb=nb)
 
 def bar_novelty(B, k=4):
     """Novidade por compasso (kernel xadrez de Foote, meia-largura k compassos) sobre energia + chroma. Valor no compasso i = mudanca entre [i-k,i) e [i,i+k)."""
@@ -73,17 +95,24 @@ def bar_novelty(B, k=4):
         if len(a) and len(b): nov[i] = np.linalg.norm(a.mean(0) - b.mean(0))
     return nov / (nov.max() + 1e-9)
 
+def _peaks(nov):
+    """So os picos locais (+-1 compasso) da novidade; o resto vira 0 (evita que o 'borrado' depois de uma mudanca puxe a grade)."""
+    p = np.zeros_like(nov)
+    for i in range(len(nov)):
+        if nov[i] >= nov[max(0, i - 1):i + 2].max(): p[i] = nov[i]
+    return p
+
 def phrase_grid(nov, max_l=16):
-    """Melhor deslocamento q da grade de frases (compassos) supondo hierarquia 4 < 8 < 16: pontua novidade nas fronteiras com pesos 1/2/3.
-    Retorna (q, L dominante, pontuacoes). L dominante = comprimento cujas fronteiras tem novidade media mais acima do resto."""
-    n = len(nov); best = (-1e9, 0); idx = np.arange(n)
+    """Melhor deslocamento q da grade de frases (compassos) supondo hierarquia 4 < 8 < 16: pontua os PICOS de novidade nas fronteiras com pesos 1/2/3.
+    Retorna (q, L dominante, contrastes). L dominante = comprimento cujas fronteiras tem novidade (picos) media mais acima do resto."""
+    pk = _peaks(nov); n = len(nov); best = (-1e9, 0); idx = np.arange(n)
     for q in range(max_l):
-        r = (idx - q) % 16; s = sum(w * nov[(r % L) == 0].mean() for L, w in ((4, 1.0), (8, 2.0), (16, 3.0)) if ((r % L) == 0).any()) - 6 * nov.mean()
-        if s > best[0]: best = (s, q)
+        r = (idx - q) % 16; s = sum(w * pk[(r % L) == 0].mean() for L, w in ((4, 1.0), (8, 2.0), (16, 3.0)) if ((r % L) == 0).any())
+        if s > best[0] + 1e-9: best = (s, q)
     q = best[1]; contrast = {}
     for L in (4, 8, 16):
         on = ((idx - q) % L) == 0
-        contrast[L] = float(nov[on].mean() - nov[~on].mean()) if on.any() and (~on).any() and n >= 2 * L else -1
+        contrast[L] = float(pk[on].mean() - pk[~on].mean()) if on.any() and (~on).any() and n >= 2 * L else -1
     Ld = max(contrast, key=lambda L: contrast[L] + 0.02 * (L == 8)); return q, Ld, contrast
 
 def sections(B, nov, q, L, min_gap=4):
@@ -92,7 +121,7 @@ def sections(B, nov, q, L, min_gap=4):
     n = len(nov); pk = [i for i in range(1, n - 1) if nov[i] >= nov[i - 1] and nov[i] >= nov[i + 1] and nov[i] >= 0.35]
     snapped = []
     for i in sorted(pk, key=lambda i: -nov[i]):
-        g = q + 4 * round((i - q) / 4); j = g if abs(g - i) <= 1 and 0 < g < n else i
+        g = q + 4 * round((i - q) / 4); j = g if abs(g - i) <= 1 and 0 < g < n and nov[g] >= 0.7 * nov[i] else i
         if all(abs(j - s) >= min_gap for s in snapped): snapped.append(j)
     bd = [0] + sorted(snapped) + [n]; E = B['energy']; low = E[:, 1] + E[:, 3]; loud = E[:, 0]; out = []
     for a, b in zip(bd[:-1], bd[1:]): out.append(dict(bar0=int(a), bar1=int(b), low=float(low[a:b].mean()), loud=float(loud[a:b].mean())))
@@ -106,11 +135,12 @@ def sections(B, nov, q, L, min_gap=4):
 
 def analyse_structure(x, sr, beats, meter=4):
     """-> dict(downbeats_s, bar_phase, bar_phase_confidence, cues, phrases{4,8,16: inicios em s}, phrase_offset_bars, phrase_len, sections)."""
-    F = beat_features(x, sr, beats); ph, conf, cues = downbeat_phase(F, meter); B = bar_features(F, ph, meter); nov = bar_novelty(B)
+    F = beat_features(x, sr, beats); ph, conf, cues = downbeat_phase(F, meter); dbi, pos, jumps = downbeat_track(F, meter)
+    B = bar_features(F, dbi); nov = bar_novelty(B)
     q, Ld, contrast = phrase_grid(nov); bt = B['t']; P = float(np.median(np.diff(bt))) if len(bt) > 1 else 0
     tb = lambda i: float(bt[i]) if i < len(bt) else float(bt[-1] + (i - len(bt) + 1) * P)
     secs = sections(B, nov, q, Ld)
     for s in secs: s['t0'] = round(tb(s['bar0']), 4); s['t1'] = round(tb(s['bar1']), 4)
-    return dict(downbeats_s=[round(float(t), 4) for t in bt], bar_phase=ph, bar_phase_confidence=round(conf, 3), cues=cues,
+    return dict(downbeats_s=[round(float(t), 4) for t in bt], bar_phase=ph, bar_phase_confidence=round(conf, 3), cues=cues, phase_jumps=jumps, phase_dominance=round(float(np.bincount((np.arange(len(pos)) - pos) % meter).max() / len(pos)), 3),
                 bar_novelty=[round(float(v), 3) for v in nov], phrase_offset_bars=int(q), phrase_len=int(Ld), phrase_contrast={str(k): round(v, 3) for k, v in contrast.items()},
                 phrases={str(L): [round(tb(i), 4) for i in range(q % L, B['nb'], L)] for L in (4, 8, 16)}, sections=secs)

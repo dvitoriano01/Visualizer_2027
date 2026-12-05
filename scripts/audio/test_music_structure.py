@@ -26,6 +26,7 @@ def run(path, gt=None):
         win.append((structure.downbeat_phase(Fw)[0] + s0) % 4)
     r = dict(bpm=round(tr['bpm'], 2), base_phase=ph0, base_conf=round(c0, 3), new_phase=S['bar_phase'], new_conf=S['bar_phase_confidence'], cues=S['cues'],
              window_phases=[int(w) for w in win], stability=round(float(np.mean(np.array(win) == S['bar_phase'])) if win else 0, 3),
+             phase_jumps=S['phase_jumps'], track_dominant=S['phase_dominance'],
              phrase_offset=S['phrase_offset_bars'], phrase_len=S['phrase_len'], phrase_contrast=S['phrase_contrast'],
              sections=[(s['bar0'], s['bar1'], s['label']) for s in S['sections']], secs=round(time.time() - t0, 1))
     if gt:
@@ -47,7 +48,24 @@ def run(path, gt=None):
     return r
 
 out['sweet'] = run(MIX, GT); print('SWEET', json.dumps(out['sweet']))
+
+# Sweet EDITADA (gabarito controlado de salto de fase): remove 1 batida em ~23 s e 2 batidas em ~51 s (cortes na grade do gabarito, crossfade 5 ms).
+def edited():
+    x, sr = librosa.load(MIX, sr=44100, mono=True); bt = np.array(GT['beats_s']); db = np.array(GT['downbeats_s']); cuts = [(50, 1), (110, 2)]; segs = []; last = 0; removed = []
+    for i, nb in cuts: a, c = int(bt[i] * sr), int(bt[i + nb] * sr); segs.append(x[last:a]); removed.append((bt[i], bt[i + nb])); last = c
+    segs.append(x[last:]); f = 220
+    y = segs[0]
+    for sg in segs[1:]: r = np.linspace(0, 1, f); y = np.r_[y[:-f], y[-f:] * (1 - r) + sg[:f] * r, sg[f:]]
+    ref = []
+    for t in db:
+        if any(a <= t < c for a, c in removed): continue
+        ref.append(t - sum(c - a for a, c in removed if c <= t))
+    dur = len(y) / sr; tr = tempo.track(y, sr); b = grid.extend_beats(tr['beats'], dur); F = structure.beat_features(y, sr, b)
+    ph, _, _ = structure.downbeat_phase(F); dbi, pos, jumps = structure.downbeat_track(F); ref = np.array(ref)
+    fg = mir_eval.beat.f_measure(ref, b[ph::4], 0.07); fl = mir_eval.beat.f_measure(ref, b[dbi], 0.07)
+    return dict(F_global=round(fg, 3), F_local=round(fl, 3), jumps=jumps, removed_beats=[1, 2])
+out['sweet_editada'] = edited(); print('SWEET_EDITADA', out['sweet_editada'])
 for f in OTHERS:
     nm = os.path.basename(f)[:40]; out[nm] = run(f); r = out[nm]
-    print('%-40s bpm %6.2f base %d(%.2f) new %d(%.2f) stab %.2f win %s phr q%d L%d %s' % (nm, r['bpm'], r['base_phase'], r['base_conf'], r['new_phase'], r['new_conf'], r['stability'], ''.join(map(str, r['window_phases'])), r['phrase_offset'], r['phrase_len'], r['cues']['total']))
+    print('%-40s bpm %6.2f base %d new %d(%.2f) stab %.2f jumps %d dom %.2f win %s phr q%d L%d secs %s' % (nm, r['bpm'], r['base_phase'], r['new_phase'], r['new_conf'], r['stability'], r['phase_jumps'], r['track_dominant'], ''.join(map(str, r['window_phases'])), r['phrase_offset'], r['phrase_len'], [(a_, l[0]) for a_, _, l in r['sections']]))
 json.dump(out, open(ROOT + 'assets/audio/analysis/music_structure_eval.json', 'w'), indent=1)

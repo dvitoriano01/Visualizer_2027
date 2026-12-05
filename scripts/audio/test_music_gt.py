@@ -40,15 +40,33 @@ bounds = [i for i in range(1, len(sig)) if sig[i] != sig[i - 1]]
 
 y = st['Bass']; f0, vf, vp = librosa.pyin(y, fmin=30, fmax=400, sr=SR, frame_length=2048, hop_length=HOP)
 tt = librosa.frames_to_time(np.arange(len(f0)), sr=SR, hop_length=HOP); m = np.where(vf & np.isfinite(f0), np.round(librosa.hz_to_midi(np.nan_to_num(f0, nan=1.0))), -1).astype(int)
-notes = []; i = 0
-while i < len(m):
-    if m[i] < 0: i += 1; continue
-    j = i
-    while j + 1 < len(m) and m[j + 1] == m[i]: j += 1
-    if tt[j] - tt[i] >= 0.07: notes.append([round(float(tt[i]), 4), round(float(tt[j] + HOP / SR), 4), int(m[i])])
-    i = j + 1
+# v2: segmentacao pelos ATAQUES do stem (monofonico e limpo -> ataque confiavel); altura = mediana do pYIN nos quadros com voz do trecho
+# (v1 segmentava pelo proprio pYIN e fragmentava: ate o decodificador no stem dava F1 de onset ~0,4).
+ons = librosa.onset.onset_detect(y=y, sr=SR, hop_length=HOP, backtrack=False, units='frames'); ons = np.r_[ons, len(m)]
+notes = []
+for i0, i1 in zip(ons[:-1], ons[1:]):
+    seg = m[i0:i1]; v = seg >= 0
+    if i1 - i0 < 2 or v.mean() < 0.5: continue
+    head = seg[:max(2, int(0.6 * len(seg)))]; head = head[head >= 0]; last = i0 + np.where(v)[0][-1]
+    if len(head) and tt[last] - tt[i0] >= 0.05: notes.append([round(float(tt[i0]), 4), round(float(tt[last] + HOP / SR), 4), int(np.median(head))])
 
-res = dict(source='stems Sweet Disposition (Bass/Leads/Vocals/Drums/Metronome)', method=__doc__ if __doc__ else 'ver cabecalho', bpm=round(60 / P, 3),
+# v3: altura do baixo POR BATIDA = consenso (>= 2 de 3) entre pYIN (notas acima), chroma CQT grave e Basic Pitch, todos rodando no STEM de baixo;
+# atividade por batida = RMS do stem > 15% do p95. (Concordancia medida entre os 3 no stem: 0,89-0,94.) Usado como gabarito principal do baixo.
+from analyser import notes as Nn
+T = np.arange(0, dur, 0.01); gm = -np.ones(len(T), int)
+for t0_, t1_, m_ in notes: gm[(T >= t0_) & (T < t1_)] = m_
+e1, _ = Nn.beat_pitch_class(T, gm, beats)
+Cq = np.abs(librosa.cqt(y, sr=SR, hop_length=HOP, fmin=librosa.note_to_hz('B0'), n_bins=24)); tq = librosa.frames_to_time(np.arange(Cq.shape[1]), sr=SR, hop_length=HOP)
+e2 = np.array([(35 + int(np.argmax(np.median(Cq[:, (tq >= beats[i]) & (tq < beats[i + 1])], axis=1)))) % 12 for i in range(len(beats) - 1)])
+Bb = Nn.transcribe_bass(y, SR); e3, _ = Nn.beat_pitch_class(Bb['frame_t'], Bb['frame_midi'], beats)
+rq = librosa.feature.rms(y=y, hop_length=HOP)[0]; rb_ = np.array([rq[(tq[:len(rq)] >= beats[i]) & (tq[:len(rq)] < beats[i + 1])].mean() for i in range(len(beats) - 1)])
+active = rb_ > 0.15 * np.percentile(rb_, 95); bpc = -np.ones(len(beats) - 1, int)
+for i in range(len(beats) - 1):
+    if not active[i]: continue
+    v = [p for p in (e1[i], e2[i], e3[i]) if p >= 0]; c = np.bincount(v, minlength=12) if v else np.zeros(12)
+    if c.max() >= 2: bpc[i] = int(c.argmax())
+res = dict(bass_beat_active=active.astype(int).tolist(), bass_beat_pc=bpc.tolist(), bass_beat_pc_method='consenso>=2/3 (pYIN, CQT, BasicPitch) no stem; -1 = sem nota ou sem consenso',
+source='stems Sweet Disposition (Bass/Leads/Vocals/Drums/Metronome)', method=__doc__ if __doc__ else 'ver cabecalho', bpm=round(60 / P, 3),
            beats_s=[round(float(b), 4) for b in beats], downbeat_phase_in_beats_s=ph, bar_phase_evidence=[round(v, 4) for v in ev],
            downbeats_s=[round(float(b), 4) for b in downbeats], bar_activity={n: act[n] for n in st}, section_bounds_bar=bounds,
            section_bounds_s=[round(float(bars[i]), 4) for i in bounds], bass_notes=notes, key='B minor', key_source='nome do arquivo dos stems')

@@ -148,3 +148,5 @@ Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de parida
 - 22:55 UTC: pedido do usuário registrado na FILA (C2: foto como BG do template T1/ANIM1, após o reset); +6 fotos de planos abertos (21 no total).
 - 23:00 UTC: C2 iter01-03 (caverna no Sweet; plano aberto no Hey Ya, com e sem poeira). Imagens locais (contêm fotos de terceiros), enviadas ao celular.
 - 23:09 UTC: fechamento final do dia (handoff atualizado), commit + PUSH por ordem do usuário. Aguardando o reset das 23:30Z.
+- 23:31 UTC: RETOMADA pós-reset (janela 0%, semana 62%). C2 v2: profundidade para qualquer imagem (diretriz: animação DENTRO da imagem). Sem agentes (trabalho visual sequencial, eu mesmo).
+- 23:53 UTC (heartbeat): uso 11% (4h36), semana 63%; 0 agentes. Sem lançamento: diretriz do usuário = profundidade/animação na foto antes do analisador (eu mesmo, sequencial); vídeo C2 iter13 renderizando.

@@ -40,7 +40,7 @@ def _export_full(x, sr, params, source, x_lr, legacy, fe=None):
     fe = fe or FrontEnd(x_lr, sr, x=x)
     F = None
     if x_lr is not None:   # INT1: atributos de voz/leads calculados UMA vez e compartilhados
-        from . import vocal as _V; F = _V._lean(x_lr, sr, fe=fe)
+        from . import vocal as _V; F = _V._lean_v3(x_lr, sr, fe=fe)   # VOZ3 2026-12-05: superconjunto de _lean (mesmas chaves) com os atributos da voz v3
     J = music.analyse_v02(x, sr, params, source, x_lr=x_lr, _F=F, fe=fe)   # FE2: chroma harmonico via fe.harm_chroma() (FE1 usava _sh)
     dur = len(x) / sr; n = int(round(dur * FPS)); cv = J['curves']; cv['fps'] = FPS
     hop = int(round(sr / FPS)); S = fe.mag('x', sr, 2048, hop); f = np.fft.rfftfreq(2048, 1.0 / sr)   # = _spec(x, sr), guardado no fe

@@ -161,7 +161,7 @@ def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS, x_lr=None, _F=N
     J = to_v02(base, m, src, leads_fps, params)
     if x_lr is not None:   # canal de VOZ (precisa do estereo original): vocal.vocal_activity (V2 2026-12-05, so DSP, ridge+logistica)
         from . import vocal as V
-        fps = J['curves']['fps']; va = V.vocal_activity(x_lr, sr, fps, _F=_F); nn = int(round(len(x) / sr * fps))
+        fps = J['curves']['fps']; va = V.vocal_activity(x_lr, sr, fps, _F=_F, variant='v3mix'); nn = int(round(len(x) / sr * fps))   # VOZ3 2026-12-05: real 0,740->0,762, VOZ2 0,755->0,766 (estimativa sem contaminacao v3mix_adj 0,763)
         fit = lambda v: np.r_[np.asarray(v, float), np.zeros(max(0, nn - len(v)))][:nn]
         J['curves']['vocal_env'] = [round(float(v), 3) for v in fit(va['env'])]
         J['curves']['vocal_conf'] = [round(float(v), 3) for v in fit(va['conf'])]

@@ -77,3 +77,10 @@ Veto de kick por nota do baixo (Basic Pitch marca nota no próprio kick); decaim
 - **ANIM1**: T1 reage a batida/tempo 1/frases; clipes anim1_sweet_1.mp4 e anim1_heyya_1.mp4 enviados; pergunta aberta: baixar section_flash 0,5→0,3 (Hey Ya quadro 210). Após a reexportação v13 (com T1F), apagar lab/anim1/*.tempo_overlay.json.
 - Exportação: tuned4, KICK_SUB=False, voz v3mix, leads lead3all; v13 rodando (lab/run_export_v13.log).
 - Heartbeat de gestão b3fa4bf3 (a cada 30 min, ~20%/h, até 2 agentes, 1 Opus). Fechar antes de 95% com push (pedir ao usuário).
+
+## FECHAMENTO DA JANELA 4 (~21:55Z, uso 84%, semana 60%) — LER PRIMEIRO
+- Tempo 1 APROVADO por escuta em 9 faixas (Turn the Lights após T1H; slip_fix ligado). Exportação v15 = tuned4 + T1F/T1G/T1H + voz v3mix + leads lead3all, KICK_SUB=False.
+- Bateria sobre o GT1 (não integrada): kick2 0,603; snare2 camada 1 0,738 / fills 0,670; **hat2 0,888 (meta atingida no GT1)** — escuta10 enviada, aguarda resposta (ok/sobra/falta).
+- ANIM1 aprovado pelo usuário ("grande salto, bem fluida"; falta qualidade cinemática — conversar antes de mudar). Pergunta aberta: section_flash 0,5→0,3.
+- Pendências do usuário: packs (samples/loops/MIDI) em preparo → registrar a pasta no CLAUDE.md (leitura) e regerar o GT1 com timbres reais; escuta10 (hat); vídeos VAL; push.
+- Próxima sessão: (1) GT1 com packs → KICK/SNARE/HAT de novo; (2) integrar hat2 se a escuta aprovar; (3) qualidade cinemática do ANIM (conversar antes).

@@ -111,7 +111,7 @@ def hat_roll(A, b, beat, div, vel, pan, beats=1.0):
     for i in range(n): A.add(t0 + i * A.T / div, 'hat_closed', vel * (.75 + .25 * i / n), 'hat_roll', pan, jit=.001)
 
 def gen_house(A, v, B):
-    r = np.random.default_rng(5000 + v); sw = float(r.choice([0, 0, .08, .14])); hat16 = r.random() < .5; soft_intro = r.random() < .5
+    r = np.random.default_rng(5000 + v); sw = float(r.choice([0, 0, .08, .14])); hat16 = r.random() < .5; soft_intro = A.rng.random() < .5
     roll_piece = 'clap' if r.random() < .4 else 'snare'; offp = r.uniform(.12, .35); ph = A.rng.uniform(-.3, .3); pc = A.rng.uniform(-.15, .15)
     nA = 8; nI = 4; nBu = 4 if B >= 20 else 2; nB = max(2, B - nI - nA - nBu)
     def bar(b, kick=True, kp='kick', off=False):
@@ -173,7 +173,7 @@ def gen_trap(A, v, B):
 
 def gen_pop(A, v, B):
     r = np.random.default_rng(7000 + v); pats = ['1000000010100000', '1000001000100000', '1000000110000000', '1000000010000100', '1000000010100100']
-    kp = pats[int(r.integers(len(pats)))]; gp = r.uniform(.15, .35); soft_intro = r.random() < .3; ph = A.rng.uniform(-.3, .3); oh = int(r.choice([6, 14]))
+    kp = pats[int(r.integers(len(pats)))]; gp = r.uniform(.15, .35); soft_intro = A.rng.random() < .4; ph = A.rng.uniform(-.3, .3); oh = int(r.choice([6, 14]))
     nI = 2; nA = 8; nBu = 2; nB = max(2, B - nI - nA - nBu)
     def bar(b, hat16=False):
         for s, c in enumerate(kp):
@@ -291,11 +291,13 @@ def gen_gmd(A, split, B, rng, br, FI, lay):
     tk, q = gmd_take(ev, T0, start + nA + nBu, nB); tl.append(q); place(tk, b0 + nBu); A.section('groove', b0 + nBu, b0 + nBu + nB)
     tend = A.tb(b0 + nBu + nB); A.ev = [e for e in A.ev if e[0] < tend]
     # rotulos do GMD (anotacao simbolica exata: peca pelo MIDI; papel pela posicao na grade e pela secao)
-    ph = rng.uniform(-.3, .3); last_hat = -1
+    ph = rng.uniform(-.3, .3); soft = rng.random() < .3   # 30%: kicks dos 4 primeiros compassos viram kick_soft (grave sem ataque, como Mambo 8-23 s)
     for e in sorted(A.ev, key=lambda e: e[0]):
         if not (isinstance(e[3], tuple) and e[3][0] == 'gmd'): continue
         t, p, v, sect = e[0], e[1], e[2], e[3][1]
-        if p == 'kick': e[3] = 'kick'
+        if p == 'kick':
+            e[3] = 'kick'
+            if soft and t < A.tb(4): e[1] = e[3] = 'kick_soft'
         elif p == 'snare':
             q = (t - A.t0) / A.T; d = abs(q - round(q)); bi = int(round(q)) % 4
             e[3] = 'ghost' if v < GHOST_VN else ('snare_fill' if sect == 'virada' else ('snare_backbeat' if d <= .2 and bi in (1, 3) else 'snare_fill'))
@@ -402,8 +404,8 @@ def main():
         N = N_PER_TRACK[split] if not limit else min(limit, N_PER_TRACK[split])
         for i in range(N):
             fid = 'gt1_%s_%s_%02d%s' % (split, tname, i, tag); rng = np.random.default_rng(int(rng_t.integers(2 ** 31)))
-            genre = cycle[i % len(cycle)]; lvl = LEVELS[(i * 5 + len(tname)) % len(LEVELS)]
-            kid = KITS[split][i % len(KITS[split])]; kit = pack or kits.setdefault(kid, SynthKit(kid))
+            genre = cycle[i % len(cycle)]; rd = i // len(cycle); lvl = LEVELS[(i * 5 + rd + len(tname)) % len(LEVELS)]   # rd: desfaz a confusao genero x nivel x kit
+            kid = KITS[split][(i + rd) % len(KITS[split])]; kit = pack or kits.setdefault(kid, SynthKit(kid))
             L_seg = MAX_DRUM_S + 3.5; o = float(rng.uniform(4, max(5, len(acc) / SR - L_seg - 4)))
             score, abpm, aph = align(env, fps, o, L_seg, bpm0)
             if genre == 'gmd':
@@ -423,7 +425,7 @@ def main():
                 A = Arr(dbpm, t0, rng, B); nbars, info = gen_gmd(A, split, B, rng, br, FI, lay)
                 fonte = 'GMD:' + info['groove']; gid = 'gmd:' + info['groove']
             else:
-                B = int(MAX_DRUM_S / (240 / dbpm)); A = Arr(dbpm, t0, rng, B); v = PROG_VAR[split][i % len(PROG_VAR[split])]
+                B = int(MAX_DRUM_S / (240 / dbpm)); A = Arr(dbpm, t0, rng, B); v = PROG_VAR[split][rd % len(PROG_VAR[split])]
                 nbars = {'house': gen_house, 'trap': gen_trap, 'pop': gen_pop, 'dnb': gen_dnb}[genre](A, v, B); info = dict(variante=v)
                 fonte = 'programado'; gid = '%s:v%d' % (genre, v)
             dur_d = A.tb(nbars); n = int((dur_d + 2.0) * SR)

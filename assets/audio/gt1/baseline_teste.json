@@ -1,0 +1,4996 @@
+{
+ "tuned4": {
+  "todos|tol50": {
+   "grupo_kick": {
+    "prec": 0.245,
+    "rec": 0.846,
+    "f1": 0.38,
+    "n": 2950,
+    "fp": 7689,
+    "err_med_ms": -2.1
+   },
+   "grupo_snare": {
+    "prec": 0.543,
+    "rec": 0.29,
+    "f1": 0.378,
+    "n": 2714,
+    "fp": 662,
+    "err_med_ms": 2.2
+   },
+   "grupo_hat": {
+    "prec": 0.809,
+    "rec": 0.335,
+    "f1": 0.474,
+    "n": 8512,
+    "fp": 675,
+    "err_med_ms": 3.2
+   },
+   "caixa_backbeat": {
+    "prec": 0.492,
+    "rec": 0.54,
+    "f1": 0.515,
+    "n": 1095,
+    "fp": 609,
+    "err_med_ms": 2.1
+   },
+   "fills_rolls": {
+    "prec": 0.762,
+    "rec": 0.128,
+    "f1": 0.219,
+    "n": 1332,
+    "fp": 53,
+    "err_med_ms": 2.2
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 425,
+     "rec": 0.541,
+     "err_med_ms": 3.9
+    },
+    "clap_offbeat": {
+     "n": 287,
+     "rec": 0.094,
+     "err_med_ms": 21.2
+    },
+    "ghost": {
+     "n": 636,
+     "rec": 0.038,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 6782,
+     "rec": 0.36,
+     "err_med_ms": 2.9
+    },
+    "hat_open": {
+     "n": 948,
+     "rec": 0.284,
+     "err_med_ms": 5.2
+    },
+    "hat_roll": {
+     "n": 782,
+     "rec": 0.182,
+     "err_med_ms": 4.3
+    },
+    "kick": {
+     "n": 2131,
+     "rec": 0.854,
+     "err_med_ms": -2.2
+    },
+    "kick_808": {
+     "n": 748,
+     "rec": 0.826,
+     "err_med_ms": -2.2
+    },
+    "kick_soft": {
+     "n": 71,
+     "rec": 0.817,
+     "err_med_ms": -1.3
+    },
+    "snare_backbeat": {
+     "n": 670,
+     "rec": 0.539,
+     "err_med_ms": 1.8
+    },
+    "snare_fill": {
+     "n": 464,
+     "rec": 0.224,
+     "err_med_ms": 1.5
+    },
+    "snare_roll": {
+     "n": 868,
+     "rec": 0.076,
+     "err_med_ms": 9.3
+    }
+   }
+  },
+  "genero:gmd|tol50": {
+   "grupo_kick": {
+    "prec": 0.18,
+    "rec": 0.829,
+    "f1": 0.296,
+    "n": 1037,
+    "fp": 3917,
+    "err_med_ms": -3.8
+   },
+   "grupo_snare": {
+    "prec": 0.517,
+    "rec": 0.337,
+    "f1": 0.408,
+    "n": 1014,
+    "fp": 319,
+    "err_med_ms": 1.5
+   },
+   "grupo_hat": {
+    "prec": 0.67,
+    "rec": 0.433,
+    "f1": 0.526,
+    "n": 2182,
+    "fp": 465,
+    "err_med_ms": 2.8
+   },
+   "caixa_backbeat": {
+    "prec": 0.446,
+    "rec": 0.515,
+    "f1": 0.478,
+    "n": 441,
+    "fp": 282,
+    "err_med_ms": 1.5
+   },
+   "fills_rolls": {
+    "prec": 0.757,
+    "rec": 0.201,
+    "f1": 0.317,
+    "n": 573,
+    "fp": 37,
+    "err_med_ms": 1.7
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 502,
+     "rec": 0.04,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 2002,
+     "rec": 0.438,
+     "err_med_ms": 2.8
+    },
+    "hat_open": {
+     "n": 130,
+     "rec": 0.423,
+     "err_med_ms": 3.9
+    },
+    "hat_roll": {
+     "n": 50,
+     "rec": 0.26,
+     "err_med_ms": 2.7
+    },
+    "kick": {
+     "n": 1010,
+     "rec": 0.832,
+     "err_med_ms": -4.0
+    },
+    "kick_soft": {
+     "n": 27,
+     "rec": 0.741,
+     "err_med_ms": 0.5
+    },
+    "snare_backbeat": {
+     "n": 441,
+     "rec": 0.515,
+     "err_med_ms": 1.5
+    },
+    "snare_fill": {
+     "n": 321,
+     "rec": 0.287,
+     "err_med_ms": 1.4
+    },
+    "snare_roll": {
+     "n": 252,
+     "rec": 0.091,
+     "err_med_ms": 4.7
+    }
+   }
+  },
+  "nivel:-12|tol50": {
+   "grupo_kick": {
+    "prec": 0.225,
+    "rec": 0.763,
+    "f1": 0.348,
+    "n": 426,
+    "fp": 1117,
+    "err_med_ms": -2.0
+   },
+   "grupo_snare": {
+    "prec": 0.259,
+    "rec": 0.11,
+    "f1": 0.154,
+    "n": 438,
+    "fp": 137,
+    "err_med_ms": 2.0
+   },
+   "grupo_hat": {
+    "prec": 0.576,
+    "rec": 0.314,
+    "f1": 0.407,
+    "n": 808,
+    "fp": 187,
+    "err_med_ms": 2.9
+   },
+   "caixa_backbeat": {
+    "prec": 0.162,
+    "rec": 0.138,
+    "f1": 0.149,
+    "n": 160,
+    "fp": 114,
+    "err_med_ms": 2.0
+   },
+   "fills_rolls": {
+    "prec": 0.521,
+    "rec": 0.096,
+    "f1": 0.162,
+    "n": 261,
+    "fp": 23,
+    "err_med_ms": 1.8
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 37,
+     "rec": 0.054,
+     "err_med_ms": -4.2
+    },
+    "clap_offbeat": {
+     "n": 17,
+     "rec": 0.059,
+     "err_med_ms": 36.7
+    },
+    "ghost": {
+     "n": 58,
+     "rec": 0.052,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 644,
+     "rec": 0.315,
+     "err_med_ms": 2.4
+    },
+    "hat_open": {
+     "n": 139,
+     "rec": 0.345,
+     "err_med_ms": 4.7
+    },
+    "hat_roll": {
+     "n": 25,
+     "rec": 0.12,
+     "err_med_ms": 0.4
+    },
+    "kick": {
+     "n": 426,
+     "rec": 0.763,
+     "err_med_ms": -2.0
+    },
+    "snare_backbeat": {
+     "n": 123,
+     "rec": 0.163,
+     "err_med_ms": 2.6
+    },
+    "snare_fill": {
+     "n": 125,
+     "rec": 0.096,
+     "err_med_ms": -6.8
+    },
+    "snare_roll": {
+     "n": 136,
+     "rec": 0.096,
+     "err_med_ms": 5.3
+    }
+   }
+  },
+  "acc:Freaky|tol50": {
+   "grupo_kick": {
+    "prec": 0.242,
+    "rec": 0.842,
+    "f1": 0.375,
+    "n": 1357,
+    "fp": 3584,
+    "err_med_ms": -5.1
+   },
+   "grupo_snare": {
+    "prec": 0.429,
+    "rec": 0.26,
+    "f1": 0.324,
+    "n": 1227,
+    "fp": 424,
+    "err_med_ms": 1.7
+   },
+   "grupo_hat": {
+    "prec": 0.722,
+    "rec": 0.374,
+    "f1": 0.493,
+    "n": 3711,
+    "fp": 534,
+    "err_med_ms": 3.3
+   },
+   "caixa_backbeat": {
+    "prec": 0.38,
+    "rec": 0.453,
+    "f1": 0.413,
+    "n": 530,
+    "fp": 391,
+    "err_med_ms": 1.8
+   },
+   "fills_rolls": {
+    "prec": 0.686,
+    "rec": 0.117,
+    "f1": 0.2,
+    "n": 616,
+    "fp": 33,
+    "err_med_ms": 1.4
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 134,
+     "rec": 0.343,
+     "err_med_ms": 0.9
+    },
+    "clap_offbeat": {
+     "n": 81,
+     "rec": 0.086,
+     "err_med_ms": 0.2
+    },
+    "ghost": {
+     "n": 442,
+     "rec": 0.029,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 3034,
+     "rec": 0.386,
+     "err_med_ms": 3.1
+    },
+    "hat_open": {
+     "n": 367,
+     "rec": 0.409,
+     "err_med_ms": 4.9
+    },
+    "hat_roll": {
+     "n": 310,
+     "rec": 0.219,
+     "err_med_ms": 4.3
+    },
+    "kick": {
+     "n": 1049,
+     "rec": 0.843,
+     "err_med_ms": -5.6
+    },
+    "kick_808": {
+     "n": 284,
+     "rec": 0.827,
+     "err_med_ms": -3.5
+    },
+    "kick_soft": {
+     "n": 24,
+     "rec": 0.958,
+     "err_med_ms": -0.8
+    },
+    "snare_backbeat": {
+     "n": 396,
+     "rec": 0.49,
+     "err_med_ms": 2.1
+    },
+    "snare_fill": {
+     "n": 220,
+     "rec": 0.232,
+     "err_med_ms": 1.3
+    },
+    "snare_roll": {
+     "n": 396,
+     "rec": 0.053,
+     "err_med_ms": 1.7
+    }
+   }
+  },
+  "todos|tol33": {
+   "grupo_kick": {
+    "prec": 0.217,
+    "rec": 0.754,
+    "f1": 0.337,
+    "n": 2950,
+    "fp": 8031,
+    "err_med_ms": -2.0
+   },
+   "grupo_snare": {
+    "prec": 0.527,
+    "rec": 0.283,
+    "f1": 0.369,
+    "n": 2714,
+    "fp": 690,
+    "err_med_ms": 2.2
+   },
+   "grupo_hat": {
+    "prec": 0.791,
+    "rec": 0.329,
+    "f1": 0.464,
+    "n": 8512,
+    "fp": 739,
+    "err_med_ms": 3.2
+   },
+   "caixa_backbeat": {
+    "prec": 0.478,
+    "rec": 0.53,
+    "f1": 0.503,
+    "n": 1095,
+    "fp": 633,
+    "err_med_ms": 2.1
+   },
+   "fills_rolls": {
+    "prec": 0.742,
+    "rec": 0.123,
+    "f1": 0.211,
+    "n": 1332,
+    "fp": 57,
+    "err_med_ms": 2.3
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 425,
+     "rec": 0.525,
+     "err_med_ms": 3.6
+    },
+    "clap_offbeat": {
+     "n": 287,
+     "rec": 0.087,
+     "err_med_ms": 21.1
+    },
+    "ghost": {
+     "n": 636,
+     "rec": 0.027,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 6782,
+     "rec": 0.354,
+     "err_med_ms": 3.0
+    },
+    "hat_open": {
+     "n": 948,
+     "rec": 0.28,
+     "err_med_ms": 5.2
+    },
+    "hat_roll": {
+     "n": 782,
+     "rec": 0.17,
+     "err_med_ms": 3.6
+    },
+    "kick": {
+     "n": 2131,
+     "rec": 0.755,
+     "err_med_ms": -2.2
+    },
+    "kick_808": {
+     "n": 748,
+     "rec": 0.745,
+     "err_med_ms": -1.7
+    },
+    "kick_soft": {
+     "n": 71,
+     "rec": 0.803,
+     "err_med_ms": -1.7
+    },
+    "snare_backbeat": {
+     "n": 670,
+     "rec": 0.533,
+     "err_med_ms": 1.8
+    },
+    "snare_fill": {
+     "n": 464,
+     "rec": 0.218,
+     "err_med_ms": 1.6
+    },
+    "snare_roll": {
+     "n": 868,
+     "rec": 0.073,
+     "err_med_ms": 9.8
+    }
+   }
+  },
+  "genero:gmd|tol33": {
+   "grupo_kick": {
+    "prec": 0.159,
+    "rec": 0.743,
+    "f1": 0.262,
+    "n": 1037,
+    "fp": 4074,
+    "err_med_ms": -3.3
+   },
+   "grupo_snare": {
+    "prec": 0.499,
+    "rec": 0.329,
+    "f1": 0.397,
+    "n": 1014,
+    "fp": 335,
+    "err_med_ms": 1.7
+   },
+   "grupo_hat": {
+    "prec": 0.652,
+    "rec": 0.424,
+    "f1": 0.514,
+    "n": 2182,
+    "fp": 493,
+    "err_med_ms": 2.9
+   },
+   "caixa_backbeat": {
+    "prec": 0.43,
+    "rec": 0.506,
+    "f1": 0.465,
+    "n": 441,
+    "fp": 296,
+    "err_med_ms": 1.6
+   },
+   "fills_rolls": {
+    "prec": 0.74,
+    "rec": 0.194,
+    "f1": 0.307,
+    "n": 573,
+    "fp": 39,
+    "err_med_ms": 1.7
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 502,
+     "rec": 0.028,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 2002,
+     "rec": 0.429,
+     "err_med_ms": 2.9
+    },
+    "hat_open": {
+     "n": 130,
+     "rec": 0.408,
+     "err_med_ms": 3.9
+    },
+    "hat_roll": {
+     "n": 50,
+     "rec": 0.26,
+     "err_med_ms": 2.7
+    },
+    "kick": {
+     "n": 1010,
+     "rec": 0.744,
+     "err_med_ms": -3.5
+    },
+    "kick_soft": {
+     "n": 27,
+     "rec": 0.704,
+     "err_med_ms": 0.1
+    },
+    "snare_backbeat": {
+     "n": 441,
+     "rec": 0.506,
+     "err_med_ms": 1.6
+    },
+    "snare_fill": {
+     "n": 321,
+     "rec": 0.277,
+     "err_med_ms": 1.4
+    },
+    "snare_roll": {
+     "n": 252,
+     "rec": 0.087,
+     "err_med_ms": 5.0
+    }
+   }
+  },
+  "nivel:-12|tol33": {
+   "grupo_kick": {
+    "prec": 0.202,
+    "rec": 0.69,
+    "f1": 0.312,
+    "n": 426,
+    "fp": 1162,
+    "err_med_ms": -1.9
+   },
+   "grupo_snare": {
+    "prec": 0.231,
+    "rec": 0.098,
+    "f1": 0.138,
+    "n": 438,
+    "fp": 143,
+    "err_med_ms": 2.3
+   },
+   "grupo_hat": {
+    "prec": 0.542,
+    "rec": 0.297,
+    "f1": 0.384,
+    "n": 808,
+    "fp": 203,
+    "err_med_ms": 3.0
+   },
+   "caixa_backbeat": {
+    "prec": 0.144,
+    "rec": 0.125,
+    "f1": 0.134,
+    "n": 160,
+    "fp": 119,
+    "err_med_ms": 2.6
+   },
+   "fills_rolls": {
+    "prec": 0.489,
+    "rec": 0.088,
+    "f1": 0.149,
+    "n": 261,
+    "fp": 24,
+    "err_med_ms": 2.2
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 37,
+     "rec": 0.054,
+     "err_med_ms": -4.2
+    },
+    "clap_offbeat": {
+     "n": 17,
+     "rec": 0.0,
+     "err_med_ms": null
+    },
+    "ghost": {
+     "n": 58,
+     "rec": 0.034,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 644,
+     "rec": 0.298,
+     "err_med_ms": 2.6
+    },
+    "hat_open": {
+     "n": 139,
+     "rec": 0.324,
+     "err_med_ms": 4.6
+    },
+    "hat_roll": {
+     "n": 25,
+     "rec": 0.12,
+     "err_med_ms": 0.4
+    },
+    "kick": {
+     "n": 426,
+     "rec": 0.69,
+     "err_med_ms": -1.9
+    },
+    "snare_backbeat": {
+     "n": 123,
+     "rec": 0.146,
+     "err_med_ms": 3.0
+    },
+    "snare_fill": {
+     "n": 125,
+     "rec": 0.088,
+     "err_med_ms": -5.2
+    },
+    "snare_roll": {
+     "n": 136,
+     "rec": 0.088,
+     "err_med_ms": 5.4
+    }
+   }
+  },
+  "acc:Freaky|tol33": {
+   "grupo_kick": {
+    "prec": 0.218,
+    "rec": 0.769,
+    "f1": 0.34,
+    "n": 1357,
+    "fp": 3739,
+    "err_med_ms": -4.8
+   },
+   "grupo_snare": {
+    "prec": 0.418,
+    "rec": 0.255,
+    "f1": 0.317,
+    "n": 1227,
+    "fp": 435,
+    "err_med_ms": 1.7
+   },
+   "grupo_hat": {
+    "prec": 0.697,
+    "rec": 0.362,
+    "f1": 0.477,
+    "n": 3711,
+    "fp": 585,
+    "err_med_ms": 3.3
+   },
+   "caixa_backbeat": {
+    "prec": 0.37,
+    "rec": 0.445,
+    "f1": 0.404,
+    "n": 530,
+    "fp": 402,
+    "err_med_ms": 1.9
+   },
+   "fills_rolls": {
+    "prec": 0.683,
+    "rec": 0.115,
+    "f1": 0.197,
+    "n": 616,
+    "fp": 33,
+    "err_med_ms": 1.4
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 134,
+     "rec": 0.343,
+     "err_med_ms": 0.9
+    },
+    "clap_offbeat": {
+     "n": 81,
+     "rec": 0.074,
+     "err_med_ms": -2.7
+    },
+    "ghost": {
+     "n": 442,
+     "rec": 0.025,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 3034,
+     "rec": 0.374,
+     "err_med_ms": 3.1
+    },
+    "hat_open": {
+     "n": 367,
+     "rec": 0.398,
+     "err_med_ms": 4.9
+    },
+    "hat_roll": {
+     "n": 310,
+     "rec": 0.203,
+     "err_med_ms": 3.6
+    },
+    "kick": {
+     "n": 1049,
+     "rec": 0.767,
+     "err_med_ms": -5.4
+    },
+    "kick_808": {
+     "n": 284,
+     "rec": 0.757,
+     "err_med_ms": -3.2
+    },
+    "kick_soft": {
+     "n": 24,
+     "rec": 0.958,
+     "err_med_ms": -0.8
+    },
+    "snare_backbeat": {
+     "n": 396,
+     "rec": 0.48,
+     "err_med_ms": 2.1
+    },
+    "snare_fill": {
+     "n": 220,
+     "rec": 0.227,
+     "err_med_ms": 1.4
+    },
+    "snare_roll": {
+     "n": 396,
+     "rec": 0.053,
+     "err_med_ms": 1.7
+    }
+   }
+  },
+  "genero:house|tol50": {
+   "grupo_kick": {
+    "prec": 0.329,
+    "rec": 0.871,
+    "f1": 0.477,
+    "n": 900,
+    "fp": 1600,
+    "err_med_ms": 3.5
+   },
+   "grupo_snare": {
+    "prec": 0.618,
+    "rec": 0.22,
+    "f1": 0.325,
+    "n": 1035,
+    "fp": 141,
+    "err_med_ms": 10.3
+   },
+   "grupo_hat": {
+    "prec": 0.914,
+    "rec": 0.261,
+    "f1": 0.406,
+    "n": 2680,
+    "fp": 66,
+    "err_med_ms": 3.4
+   },
+   "caixa_backbeat": {
+    "prec": 0.574,
+    "rec": 0.494,
+    "f1": 0.531,
+    "n": 346,
+    "fp": 127,
+    "err_med_ms": 4.6
+   },
+   "fills_rolls": {
+    "prec": 0.72,
+    "rec": 0.075,
+    "f1": 0.136,
+    "n": 480,
+    "fp": 14,
+    "err_med_ms": 13.2
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 346,
+     "rec": 0.494,
+     "err_med_ms": 4.6
+    },
+    "clap_offbeat": {
+     "n": 209,
+     "rec": 0.1,
+     "err_med_ms": 22.3
+    },
+    "ghost": {
+     "n": 0,
+     "rec": 0.0,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1972,
+     "rec": 0.267,
+     "err_med_ms": 2.6
+    },
+    "hat_open": {
+     "n": 708,
+     "rec": 0.246,
+     "err_med_ms": 5.4
+    },
+    "kick": {
+     "n": 868,
+     "rec": 0.873,
+     "err_med_ms": 4.4
+    },
+    "kick_soft": {
+     "n": 32,
+     "rec": 0.812,
+     "err_med_ms": -1.3
+    },
+    "snare_fill": {
+     "n": 64,
+     "rec": 0.047,
+     "err_med_ms": 13.1
+    },
+    "snare_roll": {
+     "n": 416,
+     "rec": 0.079,
+     "err_med_ms": 13.3
+    }
+   }
+  },
+  "nivel:+3|tol50": {
+   "grupo_kick": {
+    "prec": 0.255,
+    "rec": 0.889,
+    "f1": 0.397,
+    "n": 639,
+    "fp": 1656,
+    "err_med_ms": -4.9
+   },
+   "grupo_snare": {
+    "prec": 0.639,
+    "rec": 0.412,
+    "f1": 0.501,
+    "n": 480,
+    "fp": 112,
+    "err_med_ms": 1.8
+   },
+   "grupo_hat": {
+    "prec": 0.928,
+    "rec": 0.387,
+    "f1": 0.546,
+    "n": 2283,
+    "fp": 69,
+    "err_med_ms": 3.6
+   },
+   "caixa_backbeat": {
+    "prec": 0.602,
+    "rec": 0.801,
+    "f1": 0.688,
+    "n": 206,
+    "fp": 109,
+    "err_med_ms": 1.8
+   },
+   "fills_rolls": {
+    "prec": 0.893,
+    "rec": 0.126,
+    "f1": 0.221,
+    "n": 198,
+    "fp": 3,
+    "err_med_ms": 1.7
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 93,
+     "rec": 0.796,
+     "err_med_ms": 2.7
+    },
+    "clap_offbeat": {
+     "n": 76,
+     "rec": 0.105,
+     "err_med_ms": 11.6
+    },
+    "ghost": {
+     "n": 149,
+     "rec": 0.06,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1853,
+     "rec": 0.416,
+     "err_med_ms": 3.4
+    },
+    "hat_open": {
+     "n": 119,
+     "rec": 0.437,
+     "err_med_ms": 4.9
+    },
+    "hat_roll": {
+     "n": 311,
+     "rec": 0.196,
+     "err_med_ms": 4.6
+    },
+    "kick": {
+     "n": 307,
+     "rec": 0.912,
+     "err_med_ms": -5.6
+    },
+    "kick_808": {
+     "n": 332,
+     "rec": 0.867,
+     "err_med_ms": -2.9
+    },
+    "snare_backbeat": {
+     "n": 113,
+     "rec": 0.805,
+     "err_med_ms": 1.2
+    },
+    "snare_fill": {
+     "n": 62,
+     "rec": 0.371,
+     "err_med_ms": 1.2
+    },
+    "snare_roll": {
+     "n": 136,
+     "rec": 0.015,
+     "err_med_ms": 3.0
+    }
+   }
+  },
+  "genero:house|tol33": {
+   "grupo_kick": {
+    "prec": 0.288,
+    "rec": 0.763,
+    "f1": 0.418,
+    "n": 900,
+    "fp": 1698,
+    "err_med_ms": 1.6
+   },
+   "grupo_snare": {
+    "prec": 0.588,
+    "rec": 0.21,
+    "f1": 0.309,
+    "n": 1035,
+    "fp": 152,
+    "err_med_ms": 5.9
+   },
+   "grupo_hat": {
+    "prec": 0.898,
+    "rec": 0.257,
+    "f1": 0.399,
+    "n": 2680,
+    "fp": 78,
+    "err_med_ms": 3.4
+   },
+   "caixa_backbeat": {
+    "prec": 0.547,
+    "rec": 0.474,
+    "f1": 0.508,
+    "n": 346,
+    "fp": 136,
+    "err_med_ms": 3.3
+   },
+   "fills_rolls": {
+    "prec": 0.68,
+    "rec": 0.071,
+    "f1": 0.128,
+    "n": 480,
+    "fp": 16,
+    "err_med_ms": 13.5
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 346,
+     "rec": 0.474,
+     "err_med_ms": 3.3
+    },
+    "clap_offbeat": {
+     "n": 209,
+     "rec": 0.091,
+     "err_med_ms": 20.5
+    },
+    "ghost": {
+     "n": 0,
+     "rec": 0.0,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1972,
+     "rec": 0.262,
+     "err_med_ms": 2.6
+    },
+    "hat_open": {
+     "n": 708,
+     "rec": 0.243,
+     "err_med_ms": 5.4
+    },
+    "kick": {
+     "n": 868,
+     "rec": 0.762,
+     "err_med_ms": 2.2
+    },
+    "kick_soft": {
+     "n": 32,
+     "rec": 0.812,
+     "err_med_ms": -1.3
+    },
+    "snare_fill": {
+     "n": 64,
+     "rec": 0.047,
+     "err_med_ms": 13.1
+    },
+    "snare_roll": {
+     "n": 416,
+     "rec": 0.075,
+     "err_med_ms": 13.7
+    }
+   }
+  },
+  "nivel:+3|tol33": {
+   "grupo_kick": {
+    "prec": 0.234,
+    "rec": 0.815,
+    "f1": 0.363,
+    "n": 639,
+    "fp": 1709,
+    "err_med_ms": -4.4
+   },
+   "grupo_snare": {
+    "prec": 0.635,
+    "rec": 0.412,
+    "f1": 0.5,
+    "n": 480,
+    "fp": 114,
+    "err_med_ms": 1.8
+   },
+   "grupo_hat": {
+    "prec": 0.918,
+    "rec": 0.384,
+    "f1": 0.541,
+    "n": 2283,
+    "fp": 78,
+    "err_med_ms": 3.5
+   },
+   "caixa_backbeat": {
+    "prec": 0.598,
+    "rec": 0.801,
+    "f1": 0.685,
+    "n": 206,
+    "fp": 111,
+    "err_med_ms": 1.8
+   },
+   "fills_rolls": {
+    "prec": 0.893,
+    "rec": 0.126,
+    "f1": 0.221,
+    "n": 198,
+    "fp": 3,
+    "err_med_ms": 1.7
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 93,
+     "rec": 0.796,
+     "err_med_ms": 2.7
+    },
+    "clap_offbeat": {
+     "n": 76,
+     "rec": 0.105,
+     "err_med_ms": 11.6
+    },
+    "ghost": {
+     "n": 149,
+     "rec": 0.04,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1853,
+     "rec": 0.415,
+     "err_med_ms": 3.4
+    },
+    "hat_open": {
+     "n": 119,
+     "rec": 0.437,
+     "err_med_ms": 4.9
+    },
+    "hat_roll": {
+     "n": 311,
+     "rec": 0.177,
+     "err_med_ms": 4.0
+    },
+    "kick": {
+     "n": 307,
+     "rec": 0.827,
+     "err_med_ms": -5.4
+    },
+    "kick_808": {
+     "n": 332,
+     "rec": 0.804,
+     "err_med_ms": -2.5
+    },
+    "snare_backbeat": {
+     "n": 113,
+     "rec": 0.805,
+     "err_med_ms": 1.2
+    },
+    "snare_fill": {
+     "n": 62,
+     "rec": 0.371,
+     "err_med_ms": 1.2
+    },
+    "snare_roll": {
+     "n": 136,
+     "rec": 0.015,
+     "err_med_ms": 3.0
+    }
+   }
+  },
+  "nivel:+0|tol50": {
+   "grupo_kick": {
+    "prec": 0.308,
+    "rec": 0.855,
+    "f1": 0.453,
+    "n": 560,
+    "fp": 1075,
+    "err_med_ms": -2.6
+   },
+   "grupo_snare": {
+    "prec": 0.685,
+    "rec": 0.329,
+    "f1": 0.445,
+    "n": 601,
+    "fp": 91,
+    "err_med_ms": 2.5
+   },
+   "grupo_hat": {
+    "prec": 0.87,
+    "rec": 0.262,
+    "f1": 0.403,
+    "n": 1831,
+    "fp": 72,
+    "err_med_ms": 3.5
+   },
+   "caixa_backbeat": {
+    "prec": 0.613,
+    "rec": 0.683,
+    "f1": 0.646,
+    "n": 199,
+    "fp": 86,
+    "err_med_ms": 2.7
+   },
+   "fills_rolls": {
+    "prec": 0.902,
+    "rec": 0.167,
+    "f1": 0.281,
+    "n": 276,
+    "fp": 5,
+    "err_med_ms": 1.9
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 164,
+     "rec": 0.652,
+     "err_med_ms": 3.3
+    },
+    "clap_offbeat": {
+     "n": 126,
+     "rec": 0.127,
+     "err_med_ms": 23.1
+    },
+    "ghost": {
+     "n": 101,
+     "rec": 0.04,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1370,
+     "rec": 0.276,
+     "err_med_ms": 3.1
+    },
+    "hat_open": {
+     "n": 309,
+     "rec": 0.223,
+     "err_med_ms": 5.5
+    },
+    "hat_roll": {
+     "n": 152,
+     "rec": 0.217,
+     "err_med_ms": 4.1
+    },
+    "kick": {
+     "n": 428,
+     "rec": 0.867,
+     "err_med_ms": -2.3
+    },
+    "kick_808": {
+     "n": 100,
+     "rec": 0.82,
+     "err_med_ms": -4.5
+    },
+    "kick_soft": {
+     "n": 32,
+     "rec": 0.812,
+     "err_med_ms": -1.3
+    },
+    "snare_backbeat": {
+     "n": 35,
+     "rec": 0.829,
+     "err_med_ms": 2.4
+    },
+    "snare_fill": {
+     "n": 68,
+     "rec": 0.412,
+     "err_med_ms": 0.8
+    },
+    "snare_roll": {
+     "n": 208,
+     "rec": 0.087,
+     "err_med_ms": 6.9
+    }
+   }
+  },
+  "nivel:+0|tol33": {
+   "grupo_kick": {
+    "prec": 0.271,
+    "rec": 0.764,
+    "f1": 0.4,
+    "n": 560,
+    "fp": 1153,
+    "err_med_ms": -2.6
+   },
+   "grupo_snare": {
+    "prec": 0.666,
+    "rec": 0.324,
+    "f1": 0.436,
+    "n": 601,
+    "fp": 98,
+    "err_med_ms": 2.4
+   },
+   "grupo_hat": {
+    "prec": 0.858,
+    "rec": 0.26,
+    "f1": 0.399,
+    "n": 1831,
+    "fp": 79,
+    "err_med_ms": 3.6
+   },
+   "caixa_backbeat": {
+    "prec": 0.592,
+    "rec": 0.678,
+    "f1": 0.632,
+    "n": 199,
+    "fp": 93,
+    "err_med_ms": 2.7
+   },
+   "fills_rolls": {
+    "prec": 0.9,
+    "rec": 0.163,
+    "f1": 0.276,
+    "n": 276,
+    "fp": 5,
+    "err_med_ms": 2.1
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 164,
+     "rec": 0.646,
+     "err_med_ms": 3.2
+    },
+    "clap_offbeat": {
+     "n": 126,
+     "rec": 0.119,
+     "err_med_ms": 22.3
+    },
+    "ghost": {
+     "n": 101,
+     "rec": 0.04,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1370,
+     "rec": 0.274,
+     "err_med_ms": 3.2
+    },
+    "hat_open": {
+     "n": 309,
+     "rec": 0.22,
+     "err_med_ms": 5.5
+    },
+    "hat_roll": {
+     "n": 152,
+     "rec": 0.217,
+     "err_med_ms": 4.1
+    },
+    "kick": {
+     "n": 428,
+     "rec": 0.762,
+     "err_med_ms": -2.6
+    },
+    "kick_808": {
+     "n": 100,
+     "rec": 0.76,
+     "err_med_ms": -3.4
+    },
+    "kick_soft": {
+     "n": 32,
+     "rec": 0.812,
+     "err_med_ms": -1.3
+    },
+    "snare_backbeat": {
+     "n": 35,
+     "rec": 0.829,
+     "err_med_ms": 2.4
+    },
+    "snare_fill": {
+     "n": 68,
+     "rec": 0.397,
+     "err_med_ms": 0.9
+    },
+    "snare_roll": {
+     "n": 208,
+     "rec": 0.087,
+     "err_med_ms": 6.9
+    }
+   }
+  },
+  "genero:trap|tol50": {
+   "grupo_kick": {
+    "prec": 0.28,
+    "rec": 0.826,
+    "f1": 0.418,
+    "n": 748,
+    "fp": 1588,
+    "err_med_ms": -2.2
+   },
+   "grupo_snare": {
+    "prec": 0.474,
+    "rec": 0.303,
+    "f1": 0.37,
+    "n": 445,
+    "fp": 150,
+    "err_med_ms": 2.8
+   },
+   "grupo_hat": {
+    "prec": 0.895,
+    "rec": 0.319,
+    "f1": 0.47,
+    "n": 2677,
+    "fp": 100,
+    "err_med_ms": 3.5
+   },
+   "caixa_backbeat": {
+    "prec": 0.444,
+    "rec": 0.682,
+    "f1": 0.538,
+    "n": 173,
+    "fp": 148,
+    "err_med_ms": 2.7
+   },
+   "fills_rolls": {
+    "prec": 0.846,
+    "rec": 0.057,
+    "f1": 0.106,
+    "n": 194,
+    "fp": 2,
+    "err_med_ms": 11.3
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 79,
+     "rec": 0.747,
+     "err_med_ms": 3.6
+    },
+    "clap_offbeat": {
+     "n": 78,
+     "rec": 0.077,
+     "err_med_ms": 21.1
+    },
+    "ghost": {
+     "n": 0,
+     "rec": 0.0,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1902,
+     "rec": 0.373,
+     "err_med_ms": 3.4
+    },
+    "hat_open": {
+     "n": 43,
+     "rec": 0.349,
+     "err_med_ms": 5.8
+    },
+    "hat_roll": {
+     "n": 732,
+     "rec": 0.176,
+     "err_med_ms": 4.5
+    },
+    "kick_808": {
+     "n": 748,
+     "rec": 0.826,
+     "err_med_ms": -2.2
+    },
+    "snare_backbeat": {
+     "n": 94,
+     "rec": 0.628,
+     "err_med_ms": 2.2
+    },
+    "snare_fill": {
+     "n": 66,
+     "rec": 0.091,
+     "err_med_ms": 1.7
+    },
+    "snare_roll": {
+     "n": 128,
+     "rec": 0.039,
+     "err_med_ms": 16.7
+    }
+   }
+  },
+  "nivel:-3|tol50": {
+   "grupo_kick": {
+    "prec": 0.195,
+    "rec": 0.818,
+    "f1": 0.315,
+    "n": 335,
+    "fp": 1131,
+    "err_med_ms": -3.9
+   },
+   "grupo_snare": {
+    "prec": 0.589,
+    "rec": 0.477,
+    "f1": 0.527,
+    "n": 264,
+    "fp": 88,
+    "err_med_ms": 1.5
+   },
+   "grupo_hat": {
+    "prec": 0.791,
+    "rec": 0.427,
+    "f1": 0.555,
+    "n": 911,
+    "fp": 103,
+    "err_med_ms": 2.9
+   },
+   "caixa_backbeat": {
+    "prec": 0.568,
+    "rec": 0.732,
+    "f1": 0.639,
+    "n": 149,
+    "fp": 83,
+    "err_med_ms": 1.6
+   },
+   "fills_rolls": {
+    "prec": 0.773,
+    "rec": 0.148,
+    "f1": 0.248,
+    "n": 115,
+    "fp": 5,
+    "err_med_ms": 1.4
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 123,
+     "rec": 0.024,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 798,
+     "rec": 0.446,
+     "err_med_ms": 2.8
+    },
+    "hat_open": {
+     "n": 44,
+     "rec": 0.5,
+     "err_med_ms": 5.0
+    },
+    "hat_roll": {
+     "n": 69,
+     "rec": 0.159,
+     "err_med_ms": 37.2
+    },
+    "kick": {
+     "n": 224,
+     "rec": 0.83,
+     "err_med_ms": -4.8
+    },
+    "kick_808": {
+     "n": 92,
+     "rec": 0.815,
+     "err_med_ms": -1.8
+    },
+    "kick_soft": {
+     "n": 19,
+     "rec": 0.684,
+     "err_med_ms": -2.5
+    },
+    "snare_backbeat": {
+     "n": 149,
+     "rec": 0.732,
+     "err_med_ms": 1.6
+    },
+    "snare_fill": {
+     "n": 59,
+     "rec": 0.271,
+     "err_med_ms": 1.4
+    },
+    "snare_roll": {
+     "n": 56,
+     "rec": 0.018,
+     "err_med_ms": -1.7
+    }
+   }
+  },
+  "genero:trap|tol33": {
+   "grupo_kick": {
+    "prec": 0.252,
+    "rec": 0.745,
+    "f1": 0.377,
+    "n": 748,
+    "fp": 1650,
+    "err_med_ms": -1.7
+   },
+   "grupo_snare": {
+    "prec": 0.474,
+    "rec": 0.303,
+    "f1": 0.37,
+    "n": 445,
+    "fp": 150,
+    "err_med_ms": 2.8
+   },
+   "grupo_hat": {
+    "prec": 0.884,
+    "rec": 0.315,
+    "f1": 0.464,
+    "n": 2677,
+    "fp": 111,
+    "err_med_ms": 3.5
+   },
+   "caixa_backbeat": {
+    "prec": 0.444,
+    "rec": 0.682,
+    "f1": 0.538,
+    "n": 173,
+    "fp": 148,
+    "err_med_ms": 2.7
+   },
+   "fills_rolls": {
+    "prec": 0.846,
+    "rec": 0.057,
+    "f1": 0.106,
+    "n": 194,
+    "fp": 2,
+    "err_med_ms": 11.3
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 79,
+     "rec": 0.747,
+     "err_med_ms": 3.6
+    },
+    "clap_offbeat": {
+     "n": 78,
+     "rec": 0.077,
+     "err_med_ms": 21.1
+    },
+    "ghost": {
+     "n": 0,
+     "rec": 0.0,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1902,
+     "rec": 0.372,
+     "err_med_ms": 3.4
+    },
+    "hat_open": {
+     "n": 43,
+     "rec": 0.349,
+     "err_med_ms": 5.8
+    },
+    "hat_roll": {
+     "n": 732,
+     "rec": 0.164,
+     "err_med_ms": 3.7
+    },
+    "kick_808": {
+     "n": 748,
+     "rec": 0.745,
+     "err_med_ms": -1.7
+    },
+    "snare_backbeat": {
+     "n": 94,
+     "rec": 0.628,
+     "err_med_ms": 2.2
+    },
+    "snare_fill": {
+     "n": 66,
+     "rec": 0.091,
+     "err_med_ms": 1.7
+    },
+    "snare_roll": {
+     "n": 128,
+     "rec": 0.039,
+     "err_med_ms": 16.7
+    }
+   }
+  },
+  "nivel:-3|tol33": {
+   "grupo_kick": {
+    "prec": 0.177,
+    "rec": 0.743,
+    "f1": 0.285,
+    "n": 335,
+    "fp": 1161,
+    "err_med_ms": -3.5
+   },
+   "grupo_snare": {
+    "prec": 0.589,
+    "rec": 0.477,
+    "f1": 0.527,
+    "n": 264,
+    "fp": 88,
+    "err_med_ms": 1.5
+   },
+   "grupo_hat": {
+    "prec": 0.77,
+    "rec": 0.416,
+    "f1": 0.54,
+    "n": 911,
+    "fp": 113,
+    "err_med_ms": 2.9
+   },
+   "caixa_backbeat": {
+    "prec": 0.568,
+    "rec": 0.732,
+    "f1": 0.639,
+    "n": 149,
+    "fp": 83,
+    "err_med_ms": 1.6
+   },
+   "fills_rolls": {
+    "prec": 0.773,
+    "rec": 0.148,
+    "f1": 0.248,
+    "n": 115,
+    "fp": 5,
+    "err_med_ms": 1.4
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 123,
+     "rec": 0.016,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 798,
+     "rec": 0.436,
+     "err_med_ms": 2.9
+    },
+    "hat_open": {
+     "n": 44,
+     "rec": 0.5,
+     "err_med_ms": 5.0
+    },
+    "hat_roll": {
+     "n": 69,
+     "rec": 0.13,
+     "err_med_ms": 2.2
+    },
+    "kick": {
+     "n": 224,
+     "rec": 0.754,
+     "err_med_ms": -4.1
+    },
+    "kick_808": {
+     "n": 92,
+     "rec": 0.739,
+     "err_med_ms": -1.7
+    },
+    "kick_soft": {
+     "n": 19,
+     "rec": 0.632,
+     "err_med_ms": -2.6
+    },
+    "snare_backbeat": {
+     "n": 149,
+     "rec": 0.732,
+     "err_med_ms": 1.6
+    },
+    "snare_fill": {
+     "n": 59,
+     "rec": 0.271,
+     "err_med_ms": 1.4
+    },
+    "snare_roll": {
+     "n": 56,
+     "rec": 0.018,
+     "err_med_ms": -1.7
+    }
+   }
+  },
+  "nivel:-6|tol50": {
+   "grupo_kick": {
+    "prec": 0.207,
+    "rec": 0.845,
+    "f1": 0.332,
+    "n": 504,
+    "fp": 1633,
+    "err_med_ms": 0.5
+   },
+   "grupo_snare": {
+    "prec": 0.48,
+    "rec": 0.267,
+    "f1": 0.343,
+    "n": 445,
+    "fp": 129,
+    "err_med_ms": 2.4
+   },
+   "grupo_hat": {
+    "prec": 0.728,
+    "rec": 0.322,
+    "f1": 0.447,
+    "n": 1402,
+    "fp": 169,
+    "err_med_ms": 2.9
+   },
+   "caixa_backbeat": {
+    "prec": 0.41,
+    "rec": 0.48,
+    "f1": 0.442,
+    "n": 175,
+    "fp": 121,
+    "err_med_ms": 2.2
+   },
+   "fills_rolls": {
+    "prec": 0.814,
+    "rec": 0.13,
+    "f1": 0.224,
+    "n": 270,
+    "fp": 8,
+    "err_med_ms": 3.7
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 123,
+     "rec": 0.024,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1131,
+     "rec": 0.358,
+     "err_med_ms": 2.8
+    },
+    "hat_open": {
+     "n": 46,
+     "rec": 0.283,
+     "err_med_ms": 1.9
+    },
+    "hat_roll": {
+     "n": 225,
+     "rec": 0.151,
+     "err_med_ms": 3.6
+    },
+    "kick": {
+     "n": 276,
+     "rec": 0.902,
+     "err_med_ms": -1.5
+    },
+    "kick_808": {
+     "n": 224,
+     "rec": 0.772,
+     "err_med_ms": 1.4
+    },
+    "kick_soft": {
+     "n": 4,
+     "rec": 1.0,
+     "err_med_ms": -0.8
+    },
+    "snare_backbeat": {
+     "n": 175,
+     "rec": 0.48,
+     "err_med_ms": 2.2
+    },
+    "snare_fill": {
+     "n": 118,
+     "rec": 0.195,
+     "err_med_ms": 2.3
+    },
+    "snare_roll": {
+     "n": 152,
+     "rec": 0.079,
+     "err_med_ms": 12.7
+    }
+   }
+  },
+  "nivel:-6|tol33": {
+   "grupo_kick": {
+    "prec": 0.179,
+    "rec": 0.736,
+    "f1": 0.288,
+    "n": 504,
+    "fp": 1705,
+    "err_med_ms": 0.6
+   },
+   "grupo_snare": {
+    "prec": 0.472,
+    "rec": 0.265,
+    "f1": 0.34,
+    "n": 445,
+    "fp": 132,
+    "err_med_ms": 2.5
+   },
+   "grupo_hat": {
+    "prec": 0.709,
+    "rec": 0.315,
+    "f1": 0.437,
+    "n": 1402,
+    "fp": 181,
+    "err_med_ms": 2.9
+   },
+   "caixa_backbeat": {
+    "prec": 0.406,
+    "rec": 0.48,
+    "f1": 0.44,
+    "n": 175,
+    "fp": 123,
+    "err_med_ms": 2.2
+   },
+   "fills_rolls": {
+    "prec": 0.791,
+    "rec": 0.126,
+    "f1": 0.217,
+    "n": 270,
+    "fp": 9,
+    "err_med_ms": 3.7
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 123,
+     "rec": 0.008,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1131,
+     "rec": 0.35,
+     "err_med_ms": 2.8
+    },
+    "hat_open": {
+     "n": 46,
+     "rec": 0.283,
+     "err_med_ms": 1.9
+    },
+    "hat_roll": {
+     "n": 225,
+     "rec": 0.147,
+     "err_med_ms": 3.5
+    },
+    "kick": {
+     "n": 276,
+     "rec": 0.801,
+     "err_med_ms": -1.5
+    },
+    "kick_808": {
+     "n": 224,
+     "rec": 0.652,
+     "err_med_ms": 1.5
+    },
+    "kick_soft": {
+     "n": 4,
+     "rec": 1.0,
+     "err_med_ms": -0.8
+    },
+    "snare_backbeat": {
+     "n": 175,
+     "rec": 0.48,
+     "err_med_ms": 2.2
+    },
+    "snare_fill": {
+     "n": 118,
+     "rec": 0.186,
+     "err_med_ms": 2.6
+    },
+    "snare_roll": {
+     "n": 152,
+     "rec": 0.079,
+     "err_med_ms": 12.7
+    }
+   }
+  },
+  "genero:pop|tol50": {
+   "grupo_kick": {
+    "prec": 0.285,
+    "rec": 0.879,
+    "f1": 0.431,
+    "n": 265,
+    "fp": 584,
+    "err_med_ms": -4.7
+   },
+   "grupo_snare": {
+    "prec": 0.615,
+    "rec": 0.377,
+    "f1": 0.468,
+    "n": 220,
+    "fp": 52,
+    "err_med_ms": 1.9
+   },
+   "grupo_hat": {
+    "prec": 0.89,
+    "rec": 0.365,
+    "f1": 0.517,
+    "n": 973,
+    "fp": 44,
+    "err_med_ms": 2.9
+   },
+   "caixa_backbeat": {
+    "prec": 0.591,
+    "rec": 0.556,
+    "f1": 0.573,
+    "n": 135,
+    "fp": 52,
+    "err_med_ms": 2.1
+   },
+   "fills_rolls": {
+    "prec": 1.0,
+    "rec": 0.094,
+    "f1": 0.172,
+    "n": 85,
+    "fp": 0,
+    "err_med_ms": -0.6
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 134,
+     "rec": 0.03,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 906,
+     "rec": 0.364,
+     "err_med_ms": 2.9
+    },
+    "hat_open": {
+     "n": 67,
+     "rec": 0.373,
+     "err_med_ms": 5.2
+    },
+    "kick": {
+     "n": 253,
+     "rec": 0.874,
+     "err_med_ms": -4.8
+    },
+    "kick_soft": {
+     "n": 12,
+     "rec": 1.0,
+     "err_med_ms": -2.3
+    },
+    "snare_backbeat": {
+     "n": 135,
+     "rec": 0.556,
+     "err_med_ms": 2.1
+    },
+    "snare_fill": {
+     "n": 13,
+     "rec": 0.231,
+     "err_med_ms": -10.8
+    },
+    "snare_roll": {
+     "n": 72,
+     "rec": 0.069,
+     "err_med_ms": 0.6
+    }
+   }
+  },
+  "nivel:-9|tol50": {
+   "grupo_kick": {
+    "prec": 0.282,
+    "rec": 0.87,
+    "f1": 0.426,
+    "n": 486,
+    "fp": 1077,
+    "err_med_ms": 11.3
+   },
+   "grupo_snare": {
+    "prec": 0.485,
+    "rec": 0.204,
+    "f1": 0.287,
+    "n": 486,
+    "fp": 105,
+    "err_med_ms": 5.1
+   },
+   "grupo_hat": {
+    "prec": 0.84,
+    "rec": 0.309,
+    "f1": 0.451,
+    "n": 1277,
+    "fp": 75,
+    "err_med_ms": 2.7
+   },
+   "caixa_backbeat": {
+    "prec": 0.439,
+    "rec": 0.364,
+    "f1": 0.398,
+    "n": 206,
+    "fp": 96,
+    "err_med_ms": 3.7
+   },
+   "fills_rolls": {
+    "prec": 0.71,
+    "rec": 0.104,
+    "f1": 0.181,
+    "n": 212,
+    "fp": 9,
+    "err_med_ms": 13.4
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 131,
+     "rec": 0.359,
+     "err_med_ms": 21.8
+    },
+    "clap_offbeat": {
+     "n": 68,
+     "rec": 0.029,
+     "err_med_ms": 13.3
+    },
+    "ghost": {
+     "n": 82,
+     "rec": 0.024,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 986,
+     "rec": 0.334,
+     "err_med_ms": 2.3
+    },
+    "hat_open": {
+     "n": 291,
+     "rec": 0.223,
+     "err_med_ms": 5.7
+    },
+    "kick": {
+     "n": 470,
+     "rec": 0.868,
+     "err_med_ms": 12.5
+    },
+    "kick_soft": {
+     "n": 16,
+     "rec": 0.938,
+     "err_med_ms": 1.0
+    },
+    "snare_backbeat": {
+     "n": 75,
+     "rec": 0.373,
+     "err_med_ms": 2.1
+    },
+    "snare_fill": {
+     "n": 32,
+     "rec": 0.062,
+     "err_med_ms": 14.5
+    },
+    "snare_roll": {
+     "n": 180,
+     "rec": 0.111,
+     "err_med_ms": 13.3
+    }
+   }
+  },
+  "genero:pop|tol33": {
+   "grupo_kick": {
+    "prec": 0.256,
+    "rec": 0.789,
+    "f1": 0.386,
+    "n": 265,
+    "fp": 609,
+    "err_med_ms": -4.7
+   },
+   "grupo_snare": {
+    "prec": 0.61,
+    "rec": 0.377,
+    "f1": 0.466,
+    "n": 220,
+    "fp": 53,
+    "err_med_ms": 1.9
+   },
+   "grupo_hat": {
+    "prec": 0.857,
+    "rec": 0.351,
+    "f1": 0.499,
+    "n": 973,
+    "fp": 57,
+    "err_med_ms": 2.9
+   },
+   "caixa_backbeat": {
+    "prec": 0.586,
+    "rec": 0.556,
+    "f1": 0.57,
+    "n": 135,
+    "fp": 53,
+    "err_med_ms": 2.1
+   },
+   "fills_rolls": {
+    "prec": 1.0,
+    "rec": 0.094,
+    "f1": 0.172,
+    "n": 85,
+    "fp": 0,
+    "err_med_ms": -0.6
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 134,
+     "rec": 0.022,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 906,
+     "rec": 0.35,
+     "err_med_ms": 2.9
+    },
+    "hat_open": {
+     "n": 67,
+     "rec": 0.373,
+     "err_med_ms": 5.2
+    },
+    "kick": {
+     "n": 253,
+     "rec": 0.779,
+     "err_med_ms": -4.8
+    },
+    "kick_soft": {
+     "n": 12,
+     "rec": 1.0,
+     "err_med_ms": -2.3
+    },
+    "snare_backbeat": {
+     "n": 135,
+     "rec": 0.556,
+     "err_med_ms": 2.1
+    },
+    "snare_fill": {
+     "n": 13,
+     "rec": 0.231,
+     "err_med_ms": -10.8
+    },
+    "snare_roll": {
+     "n": 72,
+     "rec": 0.069,
+     "err_med_ms": 0.6
+    }
+   }
+  },
+  "nivel:-9|tol33": {
+   "grupo_kick": {
+    "prec": 0.24,
+    "rec": 0.741,
+    "f1": 0.362,
+    "n": 486,
+    "fp": 1141,
+    "err_med_ms": 10.6
+   },
+   "grupo_snare": {
+    "prec": 0.436,
+    "rec": 0.183,
+    "f1": 0.258,
+    "n": 486,
+    "fp": 115,
+    "err_med_ms": 4.7
+   },
+   "grupo_hat": {
+    "prec": 0.819,
+    "rec": 0.301,
+    "f1": 0.44,
+    "n": 1277,
+    "fp": 85,
+    "err_med_ms": 2.7
+   },
+   "caixa_backbeat": {
+    "prec": 0.392,
+    "rec": 0.325,
+    "f1": 0.355,
+    "n": 206,
+    "fp": 104,
+    "err_med_ms": 3.3
+   },
+   "fills_rolls": {
+    "prec": 0.645,
+    "rec": 0.094,
+    "f1": 0.165,
+    "n": 212,
+    "fp": 11,
+    "err_med_ms": 14.0
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 131,
+     "rec": 0.313,
+     "err_med_ms": 20.8
+    },
+    "clap_offbeat": {
+     "n": 68,
+     "rec": 0.029,
+     "err_med_ms": 13.3
+    },
+    "ghost": {
+     "n": 82,
+     "rec": 0.024,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 986,
+     "rec": 0.324,
+     "err_med_ms": 2.3
+    },
+    "hat_open": {
+     "n": 291,
+     "rec": 0.223,
+     "err_med_ms": 5.7
+    },
+    "kick": {
+     "n": 470,
+     "rec": 0.734,
+     "err_med_ms": 11.5
+    },
+    "kick_soft": {
+     "n": 16,
+     "rec": 0.938,
+     "err_med_ms": 1.0
+    },
+    "snare_backbeat": {
+     "n": 75,
+     "rec": 0.347,
+     "err_med_ms": 2.2
+    },
+    "snare_fill": {
+     "n": 32,
+     "rec": 0.062,
+     "err_med_ms": 14.5
+    },
+    "snare_roll": {
+     "n": 180,
+     "rec": 0.1,
+     "err_med_ms": 14.0
+    }
+   }
+  },
+  "acc:Mambo|tol50": {
+   "grupo_kick": {
+    "prec": 0.248,
+    "rec": 0.849,
+    "f1": 0.384,
+    "n": 1593,
+    "fp": 4105,
+    "err_med_ms": 1.4
+   },
+   "grupo_snare": {
+    "prec": 0.663,
+    "rec": 0.315,
+    "f1": 0.428,
+    "n": 1487,
+    "fp": 238,
+    "err_med_ms": 2.7
+   },
+   "grupo_hat": {
+    "prec": 0.912,
+    "rec": 0.305,
+    "f1": 0.457,
+    "n": 4801,
+    "fp": 141,
+    "err_med_ms": 3.2
+   },
+   "caixa_backbeat": {
+    "prec": 0.617,
+    "rec": 0.621,
+    "f1": 0.619,
+    "n": 565,
+    "fp": 218,
+    "err_med_ms": 2.7
+   },
+   "fills_rolls": {
+    "prec": 0.831,
+    "rec": 0.137,
+    "f1": 0.235,
+    "n": 716,
+    "fp": 20,
+    "err_med_ms": 3.5
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 291,
+     "rec": 0.632,
+     "err_med_ms": 19.4
+    },
+    "clap_offbeat": {
+     "n": 206,
+     "rec": 0.097,
+     "err_med_ms": 23.9
+    },
+    "ghost": {
+     "n": 194,
+     "rec": 0.057,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 3748,
+     "rec": 0.339,
+     "err_med_ms": 2.9
+    },
+    "hat_open": {
+     "n": 581,
+     "rec": 0.205,
+     "err_med_ms": 5.5
+    },
+    "hat_roll": {
+     "n": 472,
+     "rec": 0.157,
+     "err_med_ms": 4.3
+    },
+    "kick": {
+     "n": 1082,
+     "rec": 0.864,
+     "err_med_ms": 7.4
+    },
+    "kick_808": {
+     "n": 464,
+     "rec": 0.825,
+     "err_med_ms": -1.2
+    },
+    "kick_soft": {
+     "n": 47,
+     "rec": 0.745,
+     "err_med_ms": -2.4
+    },
+    "snare_backbeat": {
+     "n": 274,
+     "rec": 0.609,
+     "err_med_ms": 1.5
+    },
+    "snare_fill": {
+     "n": 244,
+     "rec": 0.217,
+     "err_med_ms": 1.6
+    },
+    "snare_roll": {
+     "n": 472,
+     "rec": 0.095,
+     "err_med_ms": 13.6
+    }
+   }
+  },
+  "acc:Mambo|tol33": {
+   "grupo_kick": {
+    "prec": 0.216,
+    "rec": 0.741,
+    "f1": 0.334,
+    "n": 1593,
+    "fp": 4292,
+    "err_med_ms": 1.3
+   },
+   "grupo_snare": {
+    "prec": 0.641,
+    "rec": 0.307,
+    "f1": 0.415,
+    "n": 1487,
+    "fp": 255,
+    "err_med_ms": 2.7
+   },
+   "grupo_hat": {
+    "prec": 0.904,
+    "rec": 0.302,
+    "f1": 0.453,
+    "n": 4801,
+    "fp": 154,
+    "err_med_ms": 3.2
+   },
+   "caixa_backbeat": {
+    "prec": 0.598,
+    "rec": 0.609,
+    "f1": 0.604,
+    "n": 565,
+    "fp": 231,
+    "err_med_ms": 2.5
+   },
+   "fills_rolls": {
+    "prec": 0.795,
+    "rec": 0.13,
+    "f1": 0.223,
+    "n": 716,
+    "fp": 24,
+    "err_med_ms": 3.8
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 291,
+     "rec": 0.608,
+     "err_med_ms": 14.1
+    },
+    "clap_offbeat": {
+     "n": 206,
+     "rec": 0.092,
+     "err_med_ms": 23.7
+    },
+    "ghost": {
+     "n": 194,
+     "rec": 0.031,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 3748,
+     "rec": 0.337,
+     "err_med_ms": 2.9
+    },
+    "hat_open": {
+     "n": 581,
+     "rec": 0.205,
+     "err_med_ms": 5.5
+    },
+    "hat_roll": {
+     "n": 472,
+     "rec": 0.148,
+     "err_med_ms": 3.6
+    },
+    "kick": {
+     "n": 1082,
+     "rec": 0.743,
+     "err_med_ms": 5.9
+    },
+    "kick_808": {
+     "n": 464,
+     "rec": 0.737,
+     "err_med_ms": -0.9
+    },
+    "kick_soft": {
+     "n": 47,
+     "rec": 0.723,
+     "err_med_ms": -2.4
+    },
+    "snare_backbeat": {
+     "n": 274,
+     "rec": 0.609,
+     "err_med_ms": 1.5
+    },
+    "snare_fill": {
+     "n": 244,
+     "rec": 0.209,
+     "err_med_ms": 1.6
+    },
+    "snare_roll": {
+     "n": 472,
+     "rec": 0.089,
+     "err_med_ms": 13.8
+    }
+   }
+  },
+  "_proc_por_duracao": 0.035
+ },
+ "tuned9": {
+  "todos|tol50": {
+   "grupo_kick": {
+    "prec": 0.629,
+    "rec": 0.299,
+    "f1": 0.405,
+    "n": 2950,
+    "fp": 520,
+    "err_med_ms": 7.6
+   },
+   "grupo_snare": {
+    "prec": 0.359,
+    "rec": 0.613,
+    "f1": 0.453,
+    "n": 2714,
+    "fp": 2971,
+    "err_med_ms": 2.9
+   },
+   "grupo_hat": {
+    "prec": 0.685,
+    "rec": 0.814,
+    "f1": 0.744,
+    "n": 8512,
+    "fp": 3186,
+    "err_med_ms": 3.1
+   },
+   "caixa_backbeat": {
+    "prec": 0.238,
+    "rec": 0.799,
+    "f1": 0.367,
+    "n": 1095,
+    "fp": 2795,
+    "err_med_ms": 1.9
+   },
+   "fills_rolls": {
+    "prec": 0.774,
+    "rec": 0.453,
+    "f1": 0.572,
+    "n": 1332,
+    "fp": 176,
+    "err_med_ms": 2.1
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 425,
+     "rec": 0.859,
+     "err_med_ms": 21.1
+    },
+    "clap_offbeat": {
+     "n": 287,
+     "rec": 0.641,
+     "err_med_ms": 20.4
+    },
+    "ghost": {
+     "n": 636,
+     "rec": 0.176,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 6782,
+     "rec": 0.826,
+     "err_med_ms": 2.4
+    },
+    "hat_open": {
+     "n": 948,
+     "rec": 0.855,
+     "err_med_ms": 6.0
+    },
+    "hat_roll": {
+     "n": 782,
+     "rec": 0.666,
+     "err_med_ms": 6.0
+    },
+    "kick": {
+     "n": 2131,
+     "rec": 0.362,
+     "err_med_ms": 7.0
+    },
+    "kick_808": {
+     "n": 748,
+     "rec": 0.104,
+     "err_med_ms": 14.2
+    },
+    "kick_soft": {
+     "n": 71,
+     "rec": 0.451,
+     "err_med_ms": 8.5
+    },
+    "snare_backbeat": {
+     "n": 670,
+     "rec": 0.761,
+     "err_med_ms": -0.7
+    },
+    "snare_fill": {
+     "n": 464,
+     "rec": 0.55,
+     "err_med_ms": 0.4
+    },
+    "snare_roll": {
+     "n": 868,
+     "rec": 0.402,
+     "err_med_ms": 4.0
+    }
+   }
+  },
+  "genero:gmd|tol50": {
+   "grupo_kick": {
+    "prec": 0.499,
+    "rec": 0.337,
+    "f1": 0.402,
+    "n": 1037,
+    "fp": 350,
+    "err_med_ms": 4.2
+   },
+   "grupo_snare": {
+    "prec": 0.323,
+    "rec": 0.644,
+    "f1": 0.43,
+    "n": 1014,
+    "fp": 1368,
+    "err_med_ms": 0.1
+   },
+   "grupo_hat": {
+    "prec": 0.498,
+    "rec": 0.775,
+    "f1": 0.606,
+    "n": 2182,
+    "fp": 1704,
+    "err_med_ms": 1.4
+   },
+   "caixa_backbeat": {
+    "prec": 0.206,
+    "rec": 0.741,
+    "f1": 0.322,
+    "n": 441,
+    "fp": 1260,
+    "err_med_ms": -0.7
+   },
+   "fills_rolls": {
+    "prec": 0.751,
+    "rec": 0.569,
+    "f1": 0.647,
+    "n": 573,
+    "fp": 108,
+    "err_med_ms": 1.5
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 502,
+     "rec": 0.167,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 2002,
+     "rec": 0.775,
+     "err_med_ms": 1.3
+    },
+    "hat_open": {
+     "n": 130,
+     "rec": 0.862,
+     "err_med_ms": 1.5
+    },
+    "hat_roll": {
+     "n": 50,
+     "rec": 0.54,
+     "err_med_ms": 2.9
+    },
+    "kick": {
+     "n": 1010,
+     "rec": 0.336,
+     "err_med_ms": 3.9
+    },
+    "kick_soft": {
+     "n": 27,
+     "rec": 0.37,
+     "err_med_ms": 7.5
+    },
+    "snare_backbeat": {
+     "n": 441,
+     "rec": 0.741,
+     "err_med_ms": -0.7
+    },
+    "snare_fill": {
+     "n": 321,
+     "rec": 0.62,
+     "err_med_ms": 0.4
+    },
+    "snare_roll": {
+     "n": 252,
+     "rec": 0.504,
+     "err_med_ms": 3.6
+    }
+   }
+  },
+  "nivel:-12|tol50": {
+   "grupo_kick": {
+    "prec": 0.483,
+    "rec": 0.232,
+    "f1": 0.314,
+    "n": 426,
+    "fp": 106,
+    "err_med_ms": 9.2
+   },
+   "grupo_snare": {
+    "prec": 0.239,
+    "rec": 0.345,
+    "f1": 0.282,
+    "n": 438,
+    "fp": 481,
+    "err_med_ms": 0.6
+   },
+   "grupo_hat": {
+    "prec": 0.466,
+    "rec": 0.668,
+    "f1": 0.549,
+    "n": 808,
+    "fp": 620,
+    "err_med_ms": 0.5
+   },
+   "caixa_backbeat": {
+    "prec": 0.145,
+    "rec": 0.456,
+    "f1": 0.221,
+    "n": 160,
+    "fp": 429,
+    "err_med_ms": -0.1
+   },
+   "fills_rolls": {
+    "prec": 0.594,
+    "rec": 0.291,
+    "f1": 0.391,
+    "n": 261,
+    "fp": 52,
+    "err_med_ms": 2.5
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 37,
+     "rec": 0.486,
+     "err_med_ms": 16.5
+    },
+    "clap_offbeat": {
+     "n": 17,
+     "rec": 0.118,
+     "err_med_ms": 15.5
+    },
+    "ghost": {
+     "n": 58,
+     "rec": 0.207,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 644,
+     "rec": 0.682,
+     "err_med_ms": -0.2
+    },
+    "hat_open": {
+     "n": 139,
+     "rec": 0.647,
+     "err_med_ms": 4.7
+    },
+    "hat_roll": {
+     "n": 25,
+     "rec": 0.44,
+     "err_med_ms": 4.7
+    },
+    "kick": {
+     "n": 426,
+     "rec": 0.232,
+     "err_med_ms": 9.2
+    },
+    "snare_backbeat": {
+     "n": 123,
+     "rec": 0.447,
+     "err_med_ms": -0.4
+    },
+    "snare_fill": {
+     "n": 125,
+     "rec": 0.312,
+     "err_med_ms": 0.2
+    },
+    "snare_roll": {
+     "n": 136,
+     "rec": 0.272,
+     "err_med_ms": 3.8
+    }
+   }
+  },
+  "acc:Freaky|tol50": {
+   "grupo_kick": {
+    "prec": 0.618,
+    "rec": 0.366,
+    "f1": 0.459,
+    "n": 1357,
+    "fp": 307,
+    "err_med_ms": 5.1
+   },
+   "grupo_snare": {
+    "prec": 0.311,
+    "rec": 0.576,
+    "f1": 0.404,
+    "n": 1227,
+    "fp": 1564,
+    "err_med_ms": 0.7
+   },
+   "grupo_hat": {
+    "prec": 0.626,
+    "rec": 0.781,
+    "f1": 0.695,
+    "n": 3711,
+    "fp": 1730,
+    "err_med_ms": 2.8
+   },
+   "caixa_backbeat": {
+    "prec": 0.209,
+    "rec": 0.738,
+    "f1": 0.326,
+    "n": 530,
+    "fp": 1479,
+    "err_med_ms": -0.0
+   },
+   "fills_rolls": {
+    "prec": 0.765,
+    "rec": 0.45,
+    "f1": 0.566,
+    "n": 616,
+    "fp": 85,
+    "err_med_ms": 1.4
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 134,
+     "rec": 0.716,
+     "err_med_ms": 20.4
+    },
+    "clap_offbeat": {
+     "n": 81,
+     "rec": 0.481,
+     "err_med_ms": 25.4
+    },
+    "ghost": {
+     "n": 442,
+     "rec": 0.206,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 3034,
+     "rec": 0.799,
+     "err_med_ms": 2.2
+    },
+    "hat_open": {
+     "n": 367,
+     "rec": 0.757,
+     "err_med_ms": 5.5
+    },
+    "hat_roll": {
+     "n": 310,
+     "rec": 0.629,
+     "err_med_ms": 5.6
+    },
+    "kick": {
+     "n": 1049,
+     "rec": 0.423,
+     "err_med_ms": 4.4
+    },
+    "kick_808": {
+     "n": 284,
+     "rec": 0.13,
+     "err_med_ms": 9.7
+    },
+    "kick_soft": {
+     "n": 24,
+     "rec": 0.625,
+     "err_med_ms": 8.2
+    },
+    "snare_backbeat": {
+     "n": 396,
+     "rec": 0.745,
+     "err_med_ms": -0.7
+    },
+    "snare_fill": {
+     "n": 220,
+     "rec": 0.573,
+     "err_med_ms": 0.8
+    },
+    "snare_roll": {
+     "n": 396,
+     "rec": 0.381,
+     "err_med_ms": 1.6
+    }
+   }
+  },
+  "todos|tol33": {
+   "grupo_kick": {
+    "prec": 0.55,
+    "rec": 0.264,
+    "f1": 0.356,
+    "n": 2950,
+    "fp": 637,
+    "err_med_ms": 6.2
+   },
+   "grupo_snare": {
+    "prec": 0.339,
+    "rec": 0.585,
+    "f1": 0.429,
+    "n": 2714,
+    "fp": 3099,
+    "err_med_ms": 3.2
+   },
+   "grupo_hat": {
+    "prec": 0.666,
+    "rec": 0.794,
+    "f1": 0.725,
+    "n": 8512,
+    "fp": 3389,
+    "err_med_ms": 3.3
+   },
+   "caixa_backbeat": {
+    "prec": 0.225,
+    "rec": 0.767,
+    "f1": 0.348,
+    "n": 1095,
+    "fp": 2894,
+    "err_med_ms": 2.0
+   },
+   "fills_rolls": {
+    "prec": 0.734,
+    "rec": 0.426,
+    "f1": 0.539,
+    "n": 1332,
+    "fp": 205,
+    "err_med_ms": 2.2
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 425,
+     "rec": 0.838,
+     "err_med_ms": 21.1
+    },
+    "clap_offbeat": {
+     "n": 287,
+     "rec": 0.627,
+     "err_med_ms": 20.5
+    },
+    "ghost": {
+     "n": 636,
+     "rec": 0.135,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 6782,
+     "rec": 0.807,
+     "err_med_ms": 2.7
+    },
+    "hat_open": {
+     "n": 948,
+     "rec": 0.839,
+     "err_med_ms": 6.0
+    },
+    "hat_roll": {
+     "n": 782,
+     "rec": 0.632,
+     "err_med_ms": 5.4
+    },
+    "kick": {
+     "n": 2131,
+     "rec": 0.315,
+     "err_med_ms": 5.6
+    },
+    "kick_808": {
+     "n": 748,
+     "rec": 0.099,
+     "err_med_ms": 12.4
+    },
+    "kick_soft": {
+     "n": 71,
+     "rec": 0.451,
+     "err_med_ms": 8.5
+    },
+    "snare_backbeat": {
+     "n": 670,
+     "rec": 0.722,
+     "err_med_ms": -0.7
+    },
+    "snare_fill": {
+     "n": 464,
+     "rec": 0.513,
+     "err_med_ms": 0.6
+    },
+    "snare_roll": {
+     "n": 868,
+     "rec": 0.379,
+     "err_med_ms": 4.1
+    }
+   }
+  },
+  "genero:gmd|tol33": {
+   "grupo_kick": {
+    "prec": 0.434,
+    "rec": 0.298,
+    "f1": 0.353,
+    "n": 1037,
+    "fp": 403,
+    "err_med_ms": 3.5
+   },
+   "grupo_snare": {
+    "prec": 0.299,
+    "rec": 0.61,
+    "f1": 0.402,
+    "n": 1014,
+    "fp": 1450,
+    "err_med_ms": 0.2
+   },
+   "grupo_hat": {
+    "prec": 0.483,
+    "rec": 0.757,
+    "f1": 0.589,
+    "n": 2182,
+    "fp": 1770,
+    "err_med_ms": 1.8
+   },
+   "caixa_backbeat": {
+    "prec": 0.19,
+    "rec": 0.707,
+    "f1": 0.3,
+    "n": 441,
+    "fp": 1330,
+    "err_med_ms": -0.6
+   },
+   "fills_rolls": {
+    "prec": 0.719,
+    "rec": 0.536,
+    "f1": 0.614,
+    "n": 573,
+    "fp": 120,
+    "err_med_ms": 1.6
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 502,
+     "rec": 0.124,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 2002,
+     "rec": 0.758,
+     "err_med_ms": 1.8
+    },
+    "hat_open": {
+     "n": 130,
+     "rec": 0.838,
+     "err_med_ms": 1.7
+    },
+    "hat_roll": {
+     "n": 50,
+     "rec": 0.5,
+     "err_med_ms": 2.3
+    },
+    "kick": {
+     "n": 1010,
+     "rec": 0.296,
+     "err_med_ms": 3.4
+    },
+    "kick_soft": {
+     "n": 27,
+     "rec": 0.37,
+     "err_med_ms": 7.5
+    },
+    "snare_backbeat": {
+     "n": 441,
+     "rec": 0.707,
+     "err_med_ms": -0.6
+    },
+    "snare_fill": {
+     "n": 321,
+     "rec": 0.579,
+     "err_med_ms": 0.4
+    },
+    "snare_roll": {
+     "n": 252,
+     "rec": 0.48,
+     "err_med_ms": 3.7
+    }
+   }
+  },
+  "nivel:-12|tol33": {
+   "grupo_kick": {
+    "prec": 0.445,
+    "rec": 0.218,
+    "f1": 0.293,
+    "n": 426,
+    "fp": 116,
+    "err_med_ms": 8.8
+   },
+   "grupo_snare": {
+    "prec": 0.191,
+    "rec": 0.279,
+    "f1": 0.227,
+    "n": 438,
+    "fp": 517,
+    "err_med_ms": 2.0
+   },
+   "grupo_hat": {
+    "prec": 0.434,
+    "rec": 0.63,
+    "f1": 0.514,
+    "n": 808,
+    "fp": 663,
+    "err_med_ms": 1.2
+   },
+   "caixa_backbeat": {
+    "prec": 0.114,
+    "rec": 0.369,
+    "f1": 0.174,
+    "n": 160,
+    "fp": 458,
+    "err_med_ms": 0.5
+   },
+   "fills_rolls": {
+    "prec": 0.512,
+    "rec": 0.238,
+    "f1": 0.325,
+    "n": 261,
+    "fp": 59,
+    "err_med_ms": 2.5
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 37,
+     "rec": 0.405,
+     "err_med_ms": 17.9
+    },
+    "clap_offbeat": {
+     "n": 17,
+     "rec": 0.059,
+     "err_med_ms": -2.2
+    },
+    "ghost": {
+     "n": 58,
+     "rec": 0.155,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 644,
+     "rec": 0.638,
+     "err_med_ms": 0.5
+    },
+    "hat_open": {
+     "n": 139,
+     "rec": 0.633,
+     "err_med_ms": 5.0
+    },
+    "hat_roll": {
+     "n": 25,
+     "rec": 0.4,
+     "err_med_ms": 2.4
+    },
+    "kick": {
+     "n": 426,
+     "rec": 0.218,
+     "err_med_ms": 8.8
+    },
+    "snare_backbeat": {
+     "n": 123,
+     "rec": 0.358,
+     "err_med_ms": 0.0
+    },
+    "snare_fill": {
+     "n": 125,
+     "rec": 0.232,
+     "err_med_ms": -0.0
+    },
+    "snare_roll": {
+     "n": 136,
+     "rec": 0.243,
+     "err_med_ms": 4.1
+    }
+   }
+  },
+  "acc:Freaky|tol33": {
+   "grupo_kick": {
+    "prec": 0.569,
+    "rec": 0.342,
+    "f1": 0.427,
+    "n": 1357,
+    "fp": 352,
+    "err_med_ms": 4.7
+   },
+   "grupo_snare": {
+    "prec": 0.289,
+    "rec": 0.544,
+    "f1": 0.378,
+    "n": 1227,
+    "fp": 1642,
+    "err_med_ms": 0.9
+   },
+   "grupo_hat": {
+    "prec": 0.596,
+    "rec": 0.747,
+    "f1": 0.663,
+    "n": 3711,
+    "fp": 1880,
+    "err_med_ms": 3.0
+   },
+   "caixa_backbeat": {
+    "prec": 0.19,
+    "rec": 0.687,
+    "f1": 0.298,
+    "n": 530,
+    "fp": 1550,
+    "err_med_ms": 0.3
+   },
+   "fills_rolls": {
+    "prec": 0.743,
+    "rec": 0.432,
+    "f1": 0.546,
+    "n": 616,
+    "fp": 92,
+    "err_med_ms": 1.4
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 134,
+     "rec": 0.672,
+     "err_med_ms": 21.9
+    },
+    "clap_offbeat": {
+     "n": 81,
+     "rec": 0.469,
+     "err_med_ms": 22.3
+    },
+    "ghost": {
+     "n": 442,
+     "rec": 0.163,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 3034,
+     "rec": 0.766,
+     "err_med_ms": 2.6
+    },
+    "hat_open": {
+     "n": 367,
+     "rec": 0.733,
+     "err_med_ms": 5.6
+    },
+    "hat_roll": {
+     "n": 310,
+     "rec": 0.584,
+     "err_med_ms": 5.2
+    },
+    "kick": {
+     "n": 1049,
+     "rec": 0.393,
+     "err_med_ms": 4.2
+    },
+    "kick_808": {
+     "n": 284,
+     "rec": 0.13,
+     "err_med_ms": 9.7
+    },
+    "kick_soft": {
+     "n": 24,
+     "rec": 0.625,
+     "err_med_ms": 8.2
+    },
+    "snare_backbeat": {
+     "n": 396,
+     "rec": 0.692,
+     "err_med_ms": -0.4
+    },
+    "snare_fill": {
+     "n": 220,
+     "rec": 0.541,
+     "err_med_ms": 0.8
+    },
+    "snare_roll": {
+     "n": 396,
+     "rec": 0.371,
+     "err_med_ms": 1.6
+    }
+   }
+  },
+  "genero:house|tol50": {
+   "grupo_kick": {
+    "prec": 0.831,
+    "rec": 0.371,
+    "f1": 0.513,
+    "n": 900,
+    "fp": 68,
+    "err_med_ms": 13.9
+   },
+   "grupo_snare": {
+    "prec": 0.462,
+    "rec": 0.56,
+    "f1": 0.506,
+    "n": 1035,
+    "fp": 676,
+    "err_med_ms": 17.0
+   },
+   "grupo_hat": {
+    "prec": 0.768,
+    "rec": 0.803,
+    "f1": 0.785,
+    "n": 2680,
+    "fp": 651,
+    "err_med_ms": 3.7
+   },
+   "caixa_backbeat": {
+    "prec": 0.315,
+    "rec": 0.829,
+    "f1": 0.457,
+    "n": 346,
+    "fp": 624,
+    "err_med_ms": 21.9
+   },
+   "fills_rolls": {
+    "prec": 0.763,
+    "rec": 0.348,
+    "f1": 0.478,
+    "n": 480,
+    "fp": 52,
+    "err_med_ms": 4.5
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 346,
+     "rec": 0.829,
+     "err_med_ms": 21.9
+    },
+    "clap_offbeat": {
+     "n": 209,
+     "rec": 0.603,
+     "err_med_ms": 20.7
+    },
+    "ghost": {
+     "n": 0,
+     "rec": 0.0,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1972,
+     "rec": 0.785,
+     "err_med_ms": 1.8
+    },
+    "hat_open": {
+     "n": 708,
+     "rec": 0.852,
+     "err_med_ms": 6.6
+    },
+    "kick": {
+     "n": 868,
+     "rec": 0.372,
+     "err_med_ms": 14.3
+    },
+    "kick_soft": {
+     "n": 32,
+     "rec": 0.344,
+     "err_med_ms": 11.6
+    },
+    "snare_fill": {
+     "n": 64,
+     "rec": 0.359,
+     "err_med_ms": 2.6
+    },
+    "snare_roll": {
+     "n": 416,
+     "rec": 0.346,
+     "err_med_ms": 5.0
+    }
+   }
+  },
+  "nivel:+3|tol50": {
+   "grupo_kick": {
+    "prec": 0.676,
+    "rec": 0.313,
+    "f1": 0.428,
+    "n": 639,
+    "fp": 96,
+    "err_med_ms": 5.5
+   },
+   "grupo_snare": {
+    "prec": 0.404,
+    "rec": 0.781,
+    "f1": 0.533,
+    "n": 480,
+    "fp": 553,
+    "err_med_ms": 2.4
+   },
+   "grupo_hat": {
+    "prec": 0.811,
+    "rec": 0.894,
+    "f1": 0.85,
+    "n": 2283,
+    "fp": 475,
+    "err_med_ms": 3.3
+   },
+   "caixa_backbeat": {
+    "prec": 0.275,
+    "rec": 0.981,
+    "f1": 0.429,
+    "n": 206,
+    "fp": 533,
+    "err_med_ms": 0.0
+   },
+   "fills_rolls": {
+    "prec": 0.844,
+    "rec": 0.545,
+    "f1": 0.663,
+    "n": 198,
+    "fp": 20,
+    "err_med_ms": 1.5
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 93,
+     "rec": 1.0,
+     "err_med_ms": 20.4
+    },
+    "clap_offbeat": {
+     "n": 76,
+     "rec": 0.855,
+     "err_med_ms": 19.4
+    },
+    "ghost": {
+     "n": 149,
+     "rec": 0.141,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1853,
+     "rec": 0.903,
+     "err_med_ms": 2.8
+    },
+    "hat_open": {
+     "n": 119,
+     "rec": 0.958,
+     "err_med_ms": 6.0
+    },
+    "hat_roll": {
+     "n": 311,
+     "rec": 0.81,
+     "err_med_ms": 6.2
+    },
+    "kick": {
+     "n": 307,
+     "rec": 0.515,
+     "err_med_ms": 4.9
+    },
+    "kick_808": {
+     "n": 332,
+     "rec": 0.127,
+     "err_med_ms": 13.7
+    },
+    "snare_backbeat": {
+     "n": 113,
+     "rec": 0.965,
+     "err_med_ms": -2.2
+    },
+    "snare_fill": {
+     "n": 62,
+     "rec": 0.839,
+     "err_med_ms": -0.4
+    },
+    "snare_roll": {
+     "n": 136,
+     "rec": 0.412,
+     "err_med_ms": 3.8
+    }
+   }
+  },
+  "genero:house|tol33": {
+   "grupo_kick": {
+    "prec": 0.697,
+    "rec": 0.311,
+    "f1": 0.43,
+    "n": 900,
+    "fp": 122,
+    "err_med_ms": 10.5
+   },
+   "grupo_snare": {
+    "prec": 0.441,
+    "rec": 0.535,
+    "f1": 0.484,
+    "n": 1035,
+    "fp": 702,
+    "err_med_ms": 17.3
+   },
+   "grupo_hat": {
+    "prec": 0.748,
+    "rec": 0.783,
+    "f1": 0.765,
+    "n": 2680,
+    "fp": 706,
+    "err_med_ms": 3.8
+   },
+   "caixa_backbeat": {
+    "prec": 0.306,
+    "rec": 0.806,
+    "f1": 0.443,
+    "n": 346,
+    "fp": 634,
+    "err_med_ms": 21.8
+   },
+   "fills_rolls": {
+    "prec": 0.689,
+    "rec": 0.315,
+    "f1": 0.432,
+    "n": 480,
+    "fp": 68,
+    "err_med_ms": 5.0
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 346,
+     "rec": 0.806,
+     "err_med_ms": 21.8
+    },
+    "clap_offbeat": {
+     "n": 209,
+     "rec": 0.593,
+     "err_med_ms": 20.7
+    },
+    "ghost": {
+     "n": 0,
+     "rec": 0.0,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1972,
+     "rec": 0.763,
+     "err_med_ms": 2.1
+    },
+    "hat_open": {
+     "n": 708,
+     "rec": 0.839,
+     "err_med_ms": 6.6
+    },
+    "kick": {
+     "n": 868,
+     "rec": 0.31,
+     "err_med_ms": 10.5
+    },
+    "kick_soft": {
+     "n": 32,
+     "rec": 0.344,
+     "err_med_ms": 11.6
+    },
+    "snare_fill": {
+     "n": 64,
+     "rec": 0.328,
+     "err_med_ms": 2.7
+    },
+    "snare_roll": {
+     "n": 416,
+     "rec": 0.312,
+     "err_med_ms": 5.6
+    }
+   }
+  },
+  "nivel:+3|tol33": {
+   "grupo_kick": {
+    "prec": 0.618,
+    "rec": 0.286,
+    "f1": 0.391,
+    "n": 639,
+    "fp": 113,
+    "err_med_ms": 5.0
+   },
+   "grupo_snare": {
+    "prec": 0.394,
+    "rec": 0.765,
+    "f1": 0.52,
+    "n": 480,
+    "fp": 565,
+    "err_med_ms": 3.0
+   },
+   "grupo_hat": {
+    "prec": 0.803,
+    "rec": 0.885,
+    "f1": 0.842,
+    "n": 2283,
+    "fp": 497,
+    "err_med_ms": 3.5
+   },
+   "caixa_backbeat": {
+    "prec": 0.267,
+    "rec": 0.961,
+    "f1": 0.418,
+    "n": 206,
+    "fp": 544,
+    "err_med_ms": 0.2
+   },
+   "fills_rolls": {
+    "prec": 0.835,
+    "rec": 0.535,
+    "f1": 0.652,
+    "n": 198,
+    "fp": 21,
+    "err_med_ms": 1.5
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 93,
+     "rec": 0.989,
+     "err_med_ms": 20.7
+    },
+    "clap_offbeat": {
+     "n": 76,
+     "rec": 0.829,
+     "err_med_ms": 20.0
+    },
+    "ghost": {
+     "n": 149,
+     "rec": 0.107,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1853,
+     "rec": 0.898,
+     "err_med_ms": 3.0
+    },
+    "hat_open": {
+     "n": 119,
+     "rec": 0.95,
+     "err_med_ms": 6.0
+    },
+    "hat_roll": {
+     "n": 311,
+     "rec": 0.781,
+     "err_med_ms": 5.6
+    },
+    "kick": {
+     "n": 307,
+     "rec": 0.466,
+     "err_med_ms": 4.4
+    },
+    "kick_808": {
+     "n": 332,
+     "rec": 0.12,
+     "err_med_ms": 12.2
+    },
+    "snare_backbeat": {
+     "n": 113,
+     "rec": 0.938,
+     "err_med_ms": -2.0
+    },
+    "snare_fill": {
+     "n": 62,
+     "rec": 0.823,
+     "err_med_ms": -0.4
+    },
+    "snare_roll": {
+     "n": 136,
+     "rec": 0.404,
+     "err_med_ms": 3.7
+    }
+   }
+  },
+  "nivel:+0|tol50": {
+   "grupo_kick": {
+    "prec": 0.767,
+    "rec": 0.329,
+    "f1": 0.46,
+    "n": 560,
+    "fp": 56,
+    "err_med_ms": 7.8
+   },
+   "grupo_snare": {
+    "prec": 0.53,
+    "rec": 0.755,
+    "f1": 0.623,
+    "n": 601,
+    "fp": 403,
+    "err_med_ms": 7.9
+   },
+   "grupo_hat": {
+    "prec": 0.806,
+    "rec": 0.794,
+    "f1": 0.8,
+    "n": 1831,
+    "fp": 350,
+    "err_med_ms": 4.2
+   },
+   "caixa_backbeat": {
+    "prec": 0.34,
+    "rec": 0.98,
+    "f1": 0.505,
+    "n": 199,
+    "fp": 379,
+    "err_med_ms": 18.3
+   },
+   "fills_rolls": {
+    "prec": 0.869,
+    "rec": 0.576,
+    "f1": 0.693,
+    "n": 276,
+    "fp": 24,
+    "err_med_ms": 2.7
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 164,
+     "rec": 0.976,
+     "err_med_ms": 21.1
+    },
+    "clap_offbeat": {
+     "n": 126,
+     "rec": 0.794,
+     "err_med_ms": 20.9
+    },
+    "ghost": {
+     "n": 101,
+     "rec": 0.188,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1370,
+     "rec": 0.789,
+     "err_med_ms": 3.3
+    },
+    "hat_open": {
+     "n": 309,
+     "rec": 0.916,
+     "err_med_ms": 6.4
+    },
+    "hat_roll": {
+     "n": 152,
+     "rec": 0.586,
+     "err_med_ms": 5.1
+    },
+    "kick": {
+     "n": 428,
+     "rec": 0.388,
+     "err_med_ms": 7.4
+    },
+    "kick_808": {
+     "n": 100,
+     "rec": 0.07,
+     "err_med_ms": 0.5
+    },
+    "kick_soft": {
+     "n": 32,
+     "rec": 0.344,
+     "err_med_ms": 11.6
+    },
+    "snare_backbeat": {
+     "n": 35,
+     "rec": 1.0,
+     "err_med_ms": 1.1
+    },
+    "snare_fill": {
+     "n": 68,
+     "rec": 0.765,
+     "err_med_ms": 1.4
+    },
+    "snare_roll": {
+     "n": 208,
+     "rec": 0.514,
+     "err_med_ms": 3.6
+    }
+   }
+  },
+  "nivel:+0|tol33": {
+   "grupo_kick": {
+    "prec": 0.692,
+    "rec": 0.305,
+    "f1": 0.424,
+    "n": 560,
+    "fp": 76,
+    "err_med_ms": 7.2
+   },
+   "grupo_snare": {
+    "prec": 0.504,
+    "rec": 0.734,
+    "f1": 0.598,
+    "n": 601,
+    "fp": 434,
+    "err_med_ms": 9.1
+   },
+   "grupo_hat": {
+    "prec": 0.786,
+    "rec": 0.778,
+    "f1": 0.782,
+    "n": 1831,
+    "fp": 388,
+    "err_med_ms": 4.3
+   },
+   "caixa_backbeat": {
+    "prec": 0.322,
+    "rec": 0.96,
+    "f1": 0.482,
+    "n": 199,
+    "fp": 402,
+    "err_med_ms": 18.3
+   },
+   "fills_rolls": {
+    "prec": 0.824,
+    "rec": 0.543,
+    "f1": 0.655,
+    "n": 276,
+    "fp": 32,
+    "err_med_ms": 2.8
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 164,
+     "rec": 0.957,
+     "err_med_ms": 21.1
+    },
+    "clap_offbeat": {
+     "n": 126,
+     "rec": 0.794,
+     "err_med_ms": 20.9
+    },
+    "ghost": {
+     "n": 101,
+     "rec": 0.129,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1370,
+     "rec": 0.774,
+     "err_med_ms": 3.5
+    },
+    "hat_open": {
+     "n": 309,
+     "rec": 0.913,
+     "err_med_ms": 6.4
+    },
+    "hat_roll": {
+     "n": 152,
+     "rec": 0.539,
+     "err_med_ms": 5.1
+    },
+    "kick": {
+     "n": 428,
+     "rec": 0.357,
+     "err_med_ms": 6.6
+    },
+    "kick_808": {
+     "n": 100,
+     "rec": 0.07,
+     "err_med_ms": 0.5
+    },
+    "kick_soft": {
+     "n": 32,
+     "rec": 0.344,
+     "err_med_ms": 11.6
+    },
+    "snare_backbeat": {
+     "n": 35,
+     "rec": 0.971,
+     "err_med_ms": 1.4
+    },
+    "snare_fill": {
+     "n": 68,
+     "rec": 0.75,
+     "err_med_ms": 1.7
+    },
+    "snare_roll": {
+     "n": 208,
+     "rec": 0.476,
+     "err_med_ms": 3.7
+    }
+   }
+  },
+  "genero:trap|tol50": {
+   "grupo_kick": {
+    "prec": 0.497,
+    "rec": 0.104,
+    "f1": 0.172,
+    "n": 748,
+    "fp": 79,
+    "err_med_ms": 14.2
+   },
+   "grupo_snare": {
+    "prec": 0.296,
+    "rec": 0.622,
+    "f1": 0.401,
+    "n": 445,
+    "fp": 659,
+    "err_med_ms": 5.7
+   },
+   "grupo_hat": {
+    "prec": 0.791,
+    "rec": 0.858,
+    "f1": 0.823,
+    "n": 2677,
+    "fp": 608,
+    "err_med_ms": 3.9
+   },
+   "caixa_backbeat": {
+    "prec": 0.188,
+    "rec": 0.867,
+    "f1": 0.308,
+    "n": 173,
+    "fp": 650,
+    "err_med_ms": 1.9
+   },
+   "fills_rolls": {
+    "prec": 0.885,
+    "rec": 0.356,
+    "f1": 0.507,
+    "n": 194,
+    "fp": 9,
+    "err_med_ms": 1.7
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 79,
+     "rec": 0.987,
+     "err_med_ms": 19.2
+    },
+    "clap_offbeat": {
+     "n": 78,
+     "rec": 0.744,
+     "err_med_ms": 20.0
+    },
+    "ghost": {
+     "n": 0,
+     "rec": 0.0,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1902,
+     "rec": 0.927,
+     "err_med_ms": 3.3
+    },
+    "hat_open": {
+     "n": 43,
+     "rec": 0.907,
+     "err_med_ms": 5.6
+    },
+    "hat_roll": {
+     "n": 732,
+     "rec": 0.675,
+     "err_med_ms": 6.0
+    },
+    "kick_808": {
+     "n": 748,
+     "rec": 0.104,
+     "err_med_ms": 14.2
+    },
+    "snare_backbeat": {
+     "n": 94,
+     "rec": 0.766,
+     "err_med_ms": -1.9
+    },
+    "snare_fill": {
+     "n": 66,
+     "rec": 0.394,
+     "err_med_ms": -0.1
+    },
+    "snare_roll": {
+     "n": 128,
+     "rec": 0.336,
+     "err_med_ms": 6.6
+    }
+   }
+  },
+  "nivel:-3|tol50": {
+   "grupo_kick": {
+    "prec": 0.611,
+    "rec": 0.328,
+    "f1": 0.427,
+    "n": 335,
+    "fp": 70,
+    "err_med_ms": 7.2
+   },
+   "grupo_snare": {
+    "prec": 0.336,
+    "rec": 0.761,
+    "f1": 0.466,
+    "n": 264,
+    "fp": 398,
+    "err_med_ms": -0.6
+   },
+   "grupo_hat": {
+    "prec": 0.631,
+    "rec": 0.842,
+    "f1": 0.722,
+    "n": 911,
+    "fp": 448,
+    "err_med_ms": 2.2
+   },
+   "caixa_backbeat": {
+    "prec": 0.264,
+    "rec": 0.913,
+    "f1": 0.409,
+    "n": 149,
+    "fp": 380,
+    "err_med_ms": -0.8
+   },
+   "fills_rolls": {
+    "prec": 0.783,
+    "rec": 0.565,
+    "f1": 0.657,
+    "n": 115,
+    "fp": 18,
+    "err_med_ms": 0.3
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 123,
+     "rec": 0.179,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 798,
+     "rec": 0.865,
+     "err_med_ms": 1.9
+    },
+    "hat_open": {
+     "n": 44,
+     "rec": 0.795,
+     "err_med_ms": 4.3
+    },
+    "hat_roll": {
+     "n": 69,
+     "rec": 0.609,
+     "err_med_ms": 9.6
+    },
+    "kick": {
+     "n": 224,
+     "rec": 0.371,
+     "err_med_ms": 5.2
+    },
+    "kick_808": {
+     "n": 92,
+     "rec": 0.185,
+     "err_med_ms": 12.3
+    },
+    "kick_soft": {
+     "n": 19,
+     "rec": 0.526,
+     "err_med_ms": 7.9
+    },
+    "snare_backbeat": {
+     "n": 149,
+     "rec": 0.913,
+     "err_med_ms": -0.8
+    },
+    "snare_fill": {
+     "n": 59,
+     "rec": 0.814,
+     "err_med_ms": 0.6
+    },
+    "snare_roll": {
+     "n": 56,
+     "rec": 0.304,
+     "err_med_ms": -0.1
+    }
+   }
+  },
+  "genero:trap|tol33": {
+   "grupo_kick": {
+    "prec": 0.471,
+    "rec": 0.099,
+    "f1": 0.164,
+    "n": 748,
+    "fp": 83,
+    "err_med_ms": 12.4
+   },
+   "grupo_snare": {
+    "prec": 0.286,
+    "rec": 0.602,
+    "f1": 0.388,
+    "n": 445,
+    "fp": 668,
+    "err_med_ms": 5.6
+   },
+   "grupo_hat": {
+    "prec": 0.775,
+    "rec": 0.842,
+    "f1": 0.807,
+    "n": 2677,
+    "fp": 655,
+    "err_med_ms": 3.9
+   },
+   "caixa_backbeat": {
+    "prec": 0.179,
+    "rec": 0.832,
+    "f1": 0.295,
+    "n": 173,
+    "fp": 659,
+    "err_med_ms": 1.9
+   },
+   "fills_rolls": {
+    "prec": 0.883,
+    "rec": 0.351,
+    "f1": 0.502,
+    "n": 194,
+    "fp": 9,
+    "err_med_ms": 1.5
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 79,
+     "rec": 0.975,
+     "err_med_ms": 19.3
+    },
+    "clap_offbeat": {
+     "n": 78,
+     "rec": 0.718,
+     "err_med_ms": 20.2
+    },
+    "ghost": {
+     "n": 0,
+     "rec": 0.0,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1902,
+     "rec": 0.917,
+     "err_med_ms": 3.4
+    },
+    "hat_open": {
+     "n": 43,
+     "rec": 0.907,
+     "err_med_ms": 5.6
+    },
+    "hat_roll": {
+     "n": 732,
+     "rec": 0.641,
+     "err_med_ms": 5.5
+    },
+    "kick_808": {
+     "n": 748,
+     "rec": 0.099,
+     "err_med_ms": 12.4
+    },
+    "snare_backbeat": {
+     "n": 94,
+     "rec": 0.713,
+     "err_med_ms": -2.1
+    },
+    "snare_fill": {
+     "n": 66,
+     "rec": 0.379,
+     "err_med_ms": -0.0
+    },
+    "snare_roll": {
+     "n": 128,
+     "rec": 0.336,
+     "err_med_ms": 5.9
+    }
+   }
+  },
+  "nivel:-3|tol33": {
+   "grupo_kick": {
+    "prec": 0.561,
+    "rec": 0.301,
+    "f1": 0.392,
+    "n": 335,
+    "fp": 79,
+    "err_med_ms": 5.6
+   },
+   "grupo_snare": {
+    "prec": 0.325,
+    "rec": 0.742,
+    "f1": 0.452,
+    "n": 264,
+    "fp": 408,
+    "err_med_ms": -0.7
+   },
+   "grupo_hat": {
+    "prec": 0.611,
+    "rec": 0.817,
+    "f1": 0.699,
+    "n": 911,
+    "fp": 473,
+    "err_med_ms": 2.5
+   },
+   "caixa_backbeat": {
+    "prec": 0.253,
+    "rec": 0.886,
+    "f1": 0.394,
+    "n": 149,
+    "fp": 389,
+    "err_med_ms": -1.0
+   },
+   "fills_rolls": {
+    "prec": 0.771,
+    "rec": 0.557,
+    "f1": 0.646,
+    "n": 115,
+    "fp": 19,
+    "err_med_ms": 0.2
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 123,
+     "rec": 0.138,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 798,
+     "rec": 0.846,
+     "err_med_ms": 2.2
+    },
+    "hat_open": {
+     "n": 44,
+     "rec": 0.727,
+     "err_med_ms": 4.8
+    },
+    "hat_roll": {
+     "n": 69,
+     "rec": 0.536,
+     "err_med_ms": 4.1
+    },
+    "kick": {
+     "n": 224,
+     "rec": 0.33,
+     "err_med_ms": 4.3
+    },
+    "kick_808": {
+     "n": 92,
+     "rec": 0.185,
+     "err_med_ms": 12.3
+    },
+    "kick_soft": {
+     "n": 19,
+     "rec": 0.526,
+     "err_med_ms": 7.9
+    },
+    "snare_backbeat": {
+     "n": 149,
+     "rec": 0.886,
+     "err_med_ms": -1.0
+    },
+    "snare_fill": {
+     "n": 59,
+     "rec": 0.797,
+     "err_med_ms": 0.7
+    },
+    "snare_roll": {
+     "n": 56,
+     "rec": 0.304,
+     "err_med_ms": -1.0
+    }
+   }
+  },
+  "nivel:-6|tol50": {
+   "grupo_kick": {
+    "prec": 0.536,
+    "rec": 0.264,
+    "f1": 0.354,
+    "n": 504,
+    "fp": 115,
+    "err_med_ms": 6.1
+   },
+   "grupo_snare": {
+    "prec": 0.287,
+    "rec": 0.584,
+    "f1": 0.385,
+    "n": 445,
+    "fp": 647,
+    "err_med_ms": 1.6
+   },
+   "grupo_hat": {
+    "prec": 0.592,
+    "rec": 0.785,
+    "f1": 0.675,
+    "n": 1402,
+    "fp": 759,
+    "err_med_ms": 2.8
+   },
+   "caixa_backbeat": {
+    "prec": 0.177,
+    "rec": 0.754,
+    "f1": 0.286,
+    "n": 175,
+    "fp": 615,
+    "err_med_ms": 0.9
+   },
+   "fills_rolls": {
+    "prec": 0.8,
+    "rec": 0.474,
+    "f1": 0.595,
+    "n": 270,
+    "fp": 32,
+    "err_med_ms": 3.5
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 123,
+     "rec": 0.163,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1131,
+     "rec": 0.821,
+     "err_med_ms": 2.4
+    },
+    "hat_open": {
+     "n": 46,
+     "rec": 0.978,
+     "err_med_ms": 3.6
+    },
+    "hat_roll": {
+     "n": 225,
+     "rec": 0.564,
+     "err_med_ms": 5.9
+    },
+    "kick": {
+     "n": 276,
+     "rec": 0.424,
+     "err_med_ms": 4.7
+    },
+    "kick_808": {
+     "n": 224,
+     "rec": 0.054,
+     "err_med_ms": 19.7
+    },
+    "kick_soft": {
+     "n": 4,
+     "rec": 1.0,
+     "err_med_ms": 10.8
+    },
+    "snare_backbeat": {
+     "n": 175,
+     "rec": 0.754,
+     "err_med_ms": 0.9
+    },
+    "snare_fill": {
+     "n": 118,
+     "rec": 0.475,
+     "err_med_ms": 0.5
+    },
+    "snare_roll": {
+     "n": 152,
+     "rec": 0.474,
+     "err_med_ms": 5.5
+    }
+   }
+  },
+  "nivel:-6|tol33": {
+   "grupo_kick": {
+    "prec": 0.468,
+    "rec": 0.232,
+    "f1": 0.31,
+    "n": 504,
+    "fp": 133,
+    "err_med_ms": 4.9
+   },
+   "grupo_snare": {
+    "prec": 0.271,
+    "rec": 0.562,
+    "f1": 0.366,
+    "n": 445,
+    "fp": 672,
+    "err_med_ms": 1.6
+   },
+   "grupo_hat": {
+    "prec": 0.576,
+    "rec": 0.765,
+    "f1": 0.657,
+    "n": 1402,
+    "fp": 791,
+    "err_med_ms": 2.9
+   },
+   "caixa_backbeat": {
+    "prec": 0.167,
+    "rec": 0.726,
+    "f1": 0.271,
+    "n": 175,
+    "fp": 634,
+    "err_med_ms": 0.8
+   },
+   "fills_rolls": {
+    "prec": 0.764,
+    "rec": 0.456,
+    "f1": 0.571,
+    "n": 270,
+    "fp": 38,
+    "err_med_ms": 3.7
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 123,
+     "rec": 0.13,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 1131,
+     "rec": 0.801,
+     "err_med_ms": 2.6
+    },
+    "hat_open": {
+     "n": 46,
+     "rec": 0.978,
+     "err_med_ms": 3.6
+    },
+    "hat_roll": {
+     "n": 225,
+     "rec": 0.542,
+     "err_med_ms": 5.3
+    },
+    "kick": {
+     "n": 276,
+     "rec": 0.373,
+     "err_med_ms": 4.1
+    },
+    "kick_808": {
+     "n": 224,
+     "rec": 0.045,
+     "err_med_ms": 18.4
+    },
+    "kick_soft": {
+     "n": 4,
+     "rec": 1.0,
+     "err_med_ms": 10.8
+    },
+    "snare_backbeat": {
+     "n": 175,
+     "rec": 0.726,
+     "err_med_ms": 0.8
+    },
+    "snare_fill": {
+     "n": 118,
+     "rec": 0.458,
+     "err_med_ms": 0.6
+    },
+    "snare_roll": {
+     "n": 152,
+     "rec": 0.454,
+     "err_med_ms": 5.7
+    }
+   }
+  },
+  "genero:pop|tol50": {
+   "grupo_kick": {
+    "prec": 0.84,
+    "rec": 0.457,
+    "f1": 0.592,
+    "n": 265,
+    "fp": 23,
+    "err_med_ms": 5.6
+   },
+   "grupo_snare": {
+    "prec": 0.363,
+    "rec": 0.695,
+    "f1": 0.477,
+    "n": 220,
+    "fp": 268,
+    "err_med_ms": 0.0
+   },
+   "grupo_hat": {
+    "prec": 0.781,
+    "rec": 0.817,
+    "f1": 0.799,
+    "n": 973,
+    "fp": 223,
+    "err_med_ms": 2.8
+   },
+   "caixa_backbeat": {
+    "prec": 0.298,
+    "rec": 0.822,
+    "f1": 0.438,
+    "n": 135,
+    "fp": 261,
+    "err_med_ms": 0.0
+   },
+   "fills_rolls": {
+    "prec": 0.857,
+    "rec": 0.494,
+    "f1": 0.627,
+    "n": 85,
+    "fp": 7,
+    "err_med_ms": 0.1
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 134,
+     "rec": 0.209,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 906,
+     "rec": 0.815,
+     "err_med_ms": 2.7
+    },
+    "hat_open": {
+     "n": 67,
+     "rec": 0.851,
+     "err_med_ms": 4.2
+    },
+    "kick": {
+     "n": 253,
+     "rec": 0.435,
+     "err_med_ms": 4.8
+    },
+    "kick_soft": {
+     "n": 12,
+     "rec": 0.917,
+     "err_med_ms": 8.2
+    },
+    "snare_backbeat": {
+     "n": 135,
+     "rec": 0.822,
+     "err_med_ms": 0.0
+    },
+    "snare_fill": {
+     "n": 13,
+     "rec": 0.538,
+     "err_med_ms": -0.4
+    },
+    "snare_roll": {
+     "n": 72,
+     "rec": 0.486,
+     "err_med_ms": 0.2
+    }
+   }
+  },
+  "nivel:-9|tol50": {
+   "grupo_kick": {
+    "prec": 0.67,
+    "rec": 0.321,
+    "f1": 0.434,
+    "n": 486,
+    "fp": 77,
+    "err_med_ms": 19.5
+   },
+   "grupo_snare": {
+    "prec": 0.312,
+    "rec": 0.457,
+    "f1": 0.371,
+    "n": 486,
+    "fp": 489,
+    "err_med_ms": 9.1
+   },
+   "grupo_hat": {
+    "prec": 0.659,
+    "rec": 0.808,
+    "f1": 0.726,
+    "n": 1277,
+    "fp": 534,
+    "err_med_ms": 2.4
+   },
+   "caixa_backbeat": {
+    "prec": 0.23,
+    "rec": 0.665,
+    "f1": 0.342,
+    "n": 206,
+    "fp": 459,
+    "err_med_ms": 15.8
+   },
+   "fills_rolls": {
+    "prec": 0.694,
+    "rec": 0.321,
+    "f1": 0.439,
+    "n": 212,
+    "fp": 30,
+    "err_med_ms": 3.6
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 131,
+     "rec": 0.718,
+     "err_med_ms": 22.3
+    },
+    "clap_offbeat": {
+     "n": 68,
+     "rec": 0.25,
+     "err_med_ms": 18.9
+    },
+    "ghost": {
+     "n": 82,
+     "rec": 0.22,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 986,
+     "rec": 0.799,
+     "err_med_ms": 0.5
+    },
+    "hat_open": {
+     "n": 291,
+     "rec": 0.838,
+     "err_med_ms": 6.5
+    },
+    "kick": {
+     "n": 470,
+     "rec": 0.317,
+     "err_med_ms": 22.1
+    },
+    "kick_soft": {
+     "n": 16,
+     "rec": 0.438,
+     "err_med_ms": 7.7
+    },
+    "snare_backbeat": {
+     "n": 75,
+     "rec": 0.573,
+     "err_med_ms": -0.7
+    },
+    "snare_fill": {
+     "n": 32,
+     "rec": 0.25,
+     "err_med_ms": 8.4
+    },
+    "snare_roll": {
+     "n": 180,
+     "rec": 0.333,
+     "err_med_ms": 2.6
+    }
+   }
+  },
+  "genero:pop|tol33": {
+   "grupo_kick": {
+    "prec": 0.799,
+    "rec": 0.434,
+    "f1": 0.562,
+    "n": 265,
+    "fp": 29,
+    "err_med_ms": 5.1
+   },
+   "grupo_snare": {
+    "prec": 0.344,
+    "rec": 0.664,
+    "f1": 0.453,
+    "n": 220,
+    "fp": 279,
+    "err_med_ms": 0.0
+   },
+   "grupo_hat": {
+    "prec": 0.747,
+    "rec": 0.781,
+    "f1": 0.763,
+    "n": 973,
+    "fp": 258,
+    "err_med_ms": 3.1
+   },
+   "caixa_backbeat": {
+    "prec": 0.279,
+    "rec": 0.778,
+    "f1": 0.411,
+    "n": 135,
+    "fp": 271,
+    "err_med_ms": -0.1
+   },
+   "fills_rolls": {
+    "prec": 0.837,
+    "rec": 0.482,
+    "f1": 0.612,
+    "n": 85,
+    "fp": 8,
+    "err_med_ms": 0.2
+   },
+   "recall_por_rotulo": {
+    "ghost": {
+     "n": 134,
+     "rec": 0.179,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 906,
+     "rec": 0.78,
+     "err_med_ms": 2.9
+    },
+    "hat_open": {
+     "n": 67,
+     "rec": 0.791,
+     "err_med_ms": 4.2
+    },
+    "kick": {
+     "n": 253,
+     "rec": 0.411,
+     "err_med_ms": 4.3
+    },
+    "kick_soft": {
+     "n": 12,
+     "rec": 0.917,
+     "err_med_ms": 8.2
+    },
+    "snare_backbeat": {
+     "n": 135,
+     "rec": 0.778,
+     "err_med_ms": -0.1
+    },
+    "snare_fill": {
+     "n": 13,
+     "rec": 0.462,
+     "err_med_ms": 10.5
+    },
+    "snare_roll": {
+     "n": 72,
+     "rec": 0.486,
+     "err_med_ms": 0.2
+    }
+   }
+  },
+  "nivel:-9|tol33": {
+   "grupo_kick": {
+    "prec": 0.485,
+    "rec": 0.233,
+    "f1": 0.314,
+    "n": 486,
+    "fp": 120,
+    "err_med_ms": 7.3
+   },
+   "grupo_snare": {
+    "prec": 0.296,
+    "rec": 0.434,
+    "f1": 0.352,
+    "n": 486,
+    "fp": 503,
+    "err_med_ms": 10.2
+   },
+   "grupo_hat": {
+    "prec": 0.632,
+    "rec": 0.776,
+    "f1": 0.697,
+    "n": 1277,
+    "fp": 577,
+    "err_med_ms": 2.6
+   },
+   "caixa_backbeat": {
+    "prec": 0.222,
+    "rec": 0.646,
+    "f1": 0.33,
+    "n": 206,
+    "fp": 467,
+    "err_med_ms": 15.8
+   },
+   "fills_rolls": {
+    "prec": 0.633,
+    "rec": 0.292,
+    "f1": 0.4,
+    "n": 212,
+    "fp": 36,
+    "err_med_ms": 5.4
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 131,
+     "rec": 0.702,
+     "err_med_ms": 22.3
+    },
+    "clap_offbeat": {
+     "n": 68,
+     "rec": 0.235,
+     "err_med_ms": 19.4
+    },
+    "ghost": {
+     "n": 82,
+     "rec": 0.183,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 986,
+     "rec": 0.767,
+     "err_med_ms": 0.9
+    },
+    "hat_open": {
+     "n": 291,
+     "rec": 0.808,
+     "err_med_ms": 6.5
+    },
+    "kick": {
+     "n": 470,
+     "rec": 0.226,
+     "err_med_ms": 7.1
+    },
+    "kick_soft": {
+     "n": 16,
+     "rec": 0.438,
+     "err_med_ms": 7.7
+    },
+    "snare_backbeat": {
+     "n": 75,
+     "rec": 0.547,
+     "err_med_ms": -0.5
+    },
+    "snare_fill": {
+     "n": 32,
+     "rec": 0.188,
+     "err_med_ms": 11.8
+    },
+    "snare_roll": {
+     "n": 180,
+     "rec": 0.311,
+     "err_med_ms": 4.2
+    }
+   }
+  },
+  "acc:Mambo|tol50": {
+   "grupo_kick": {
+    "prec": 0.644,
+    "rec": 0.242,
+    "f1": 0.352,
+    "n": 1593,
+    "fp": 213,
+    "err_med_ms": 14.5
+   },
+   "grupo_snare": {
+    "prec": 0.405,
+    "rec": 0.643,
+    "f1": 0.497,
+    "n": 1487,
+    "fp": 1407,
+    "err_med_ms": 5.8
+   },
+   "grupo_hat": {
+    "prec": 0.735,
+    "rec": 0.84,
+    "f1": 0.784,
+    "n": 4801,
+    "fp": 1456,
+    "err_med_ms": 3.3
+   },
+   "caixa_backbeat": {
+    "prec": 0.269,
+    "rec": 0.857,
+    "f1": 0.409,
+    "n": 565,
+    "fp": 1316,
+    "err_med_ms": 5.7
+   },
+   "fills_rolls": {
+    "prec": 0.782,
+    "rec": 0.457,
+    "f1": 0.577,
+    "n": 716,
+    "fp": 91,
+    "err_med_ms": 3.5
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 291,
+     "rec": 0.924,
+     "err_med_ms": 21.1
+    },
+    "clap_offbeat": {
+     "n": 206,
+     "rec": 0.704,
+     "err_med_ms": 20.4
+    },
+    "ghost": {
+     "n": 194,
+     "rec": 0.108,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 3748,
+     "rec": 0.847,
+     "err_med_ms": 2.5
+    },
+    "hat_open": {
+     "n": 581,
+     "rec": 0.917,
+     "err_med_ms": 6.3
+    },
+    "hat_roll": {
+     "n": 472,
+     "rec": 0.691,
+     "err_med_ms": 6.1
+    },
+    "kick": {
+     "n": 1082,
+     "rec": 0.303,
+     "err_med_ms": 14.5
+    },
+    "kick_808": {
+     "n": 464,
+     "rec": 0.088,
+     "err_med_ms": 16.3
+    },
+    "kick_soft": {
+     "n": 47,
+     "rec": 0.362,
+     "err_med_ms": 8.8
+    },
+    "snare_backbeat": {
+     "n": 274,
+     "rec": 0.785,
+     "err_med_ms": -0.9
+    },
+    "snare_fill": {
+     "n": 244,
+     "rec": 0.529,
+     "err_med_ms": 0.2
+    },
+    "snare_roll": {
+     "n": 472,
+     "rec": 0.419,
+     "err_med_ms": 5.9
+    }
+   }
+  },
+  "acc:Mambo|tol33": {
+   "grupo_kick": {
+    "prec": 0.524,
+    "rec": 0.197,
+    "f1": 0.286,
+    "n": 1593,
+    "fp": 285,
+    "err_med_ms": 9.2
+   },
+   "grupo_snare": {
+    "prec": 0.387,
+    "rec": 0.618,
+    "f1": 0.476,
+    "n": 1487,
+    "fp": 1457,
+    "err_med_ms": 6.1
+   },
+   "grupo_hat": {
+    "prec": 0.726,
+    "rec": 0.831,
+    "f1": 0.775,
+    "n": 4801,
+    "fp": 1509,
+    "err_med_ms": 3.4
+   },
+   "caixa_backbeat": {
+    "prec": 0.262,
+    "rec": 0.842,
+    "f1": 0.399,
+    "n": 565,
+    "fp": 1344,
+    "err_med_ms": 5.5
+   },
+   "fills_rolls": {
+    "prec": 0.727,
+    "rec": 0.42,
+    "f1": 0.533,
+    "n": 716,
+    "fp": 113,
+    "err_med_ms": 3.6
+   },
+   "recall_por_rotulo": {
+    "clap": {
+     "n": 291,
+     "rec": 0.914,
+     "err_med_ms": 21.1
+    },
+    "clap_offbeat": {
+     "n": 206,
+     "rec": 0.689,
+     "err_med_ms": 20.5
+    },
+    "ghost": {
+     "n": 194,
+     "rec": 0.072,
+     "err_med_ms": null
+    },
+    "hat_closed": {
+     "n": 3748,
+     "rec": 0.84,
+     "err_med_ms": 2.7
+    },
+    "hat_open": {
+     "n": 581,
+     "rec": 0.905,
+     "err_med_ms": 6.2
+    },
+    "hat_roll": {
+     "n": 472,
+     "rec": 0.663,
+     "err_med_ms": 5.6
+    },
+    "kick": {
+     "n": 1082,
+     "rec": 0.24,
+     "err_med_ms": 8.1
+    },
+    "kick_808": {
+     "n": 464,
+     "rec": 0.08,
+     "err_med_ms": 15.6
+    },
+    "kick_soft": {
+     "n": 47,
+     "rec": 0.362,
+     "err_med_ms": 8.8
+    },
+    "snare_backbeat": {
+     "n": 274,
+     "rec": 0.766,
+     "err_med_ms": -0.9
+    },
+    "snare_fill": {
+     "n": 244,
+     "rec": 0.488,
+     "err_med_ms": 0.4
+    },
+    "snare_roll": {
+     "n": 472,
+     "rec": 0.386,
+     "err_med_ms": 6.2
+    }
+   }
+  },
+  "_proc_por_duracao": 0.036
+ }
+}

@@ -34,13 +34,14 @@ def bass_activity(x_lr, sr, fps=100, center_p=4.0, kernel=(61, 31), fe=None, kic
         t = np.arange(int(round(n100 * fps / 100.0))) / float(fps); g = np.arange(n100) / 100.0; env, conf = np.interp(t, g, env), np.interp(t, g, conf)
     return dict(env=env, conf=conf)
 
-def kick_subtract(A, f, kick_times, q=0.25, L_s=0.8, pre=2, mode='abs', alpha=1.0, beta=0.05, fmax=250.0, conf=True, min_kicks=8):
+def kick_subtract(A, f, kick_times, q=0.25, L_s=0.8, pre=2, mode='abs', alpha=1.0, beta=0.05, fmax=250.0, conf=True, min_kicks=8, cons=0.0, mono=0.0, ref=0.0, ref_lag=0.15):
     """BAIXO2 (EXPERIMENT 2026-12-05): modelo do kick TRAVADO nos eventos detectados (onsets.detect_drums), por bin e por atraso.
     A: modulo (bins x quadros a 100 qps) do centro; f: frequencias dos bins; kick_times: s (lista de t ou de (t, forca)).
     Molde T(f, l) = percentil q (baixo) da potencia em t_k + l sobre todos os kicks (l = -pre .. L_s; cada janela cortada no kick seguinte):
     o que se repete em TODO kick (corpo/cauda/808) entra no molde; o baixo, que muda de nota e liga/desliga, fica acima do percentil.
     mode 'flat' subtrai so a parte do molde que VARIA com o atraso (T - min_l T): preserva baixo sustentado de nota fixa (pedal).
     Potencia limpa = max(P - alpha*T, beta*P) so nos bins <= fmax. Retorna (A_limpo, fracao removida 30-250 Hz por quadro).
+    cons>0 (BAIXO3): multiplica o molde por (T_q/T_mediana)^cons por (bin, atraso). Padrao 0 = identico ao BAIXO2.
     Eventos: use os do detector SEM o portao rise_db/dec_veto do tuned7 (ele descarta 808 longos; ver handoff BAIXO2)."""
     kt = np.asarray([k[0] if isinstance(k, (tuple, list)) else k for k in kick_times], float)
     n = A.shape[1]; kf = np.unique(np.round(kt * 100).astype(int)); kf = kf[(kf >= 0) & (kf < n)]
@@ -52,7 +53,14 @@ def kick_subtract(A, f, kick_times, q=0.25, L_s=0.8, pre=2, mode='abs', alpha=1.
     import warnings
     with warnings.catch_warnings():
         warnings.simplefilter('ignore'); T = np.nanpercentile(M, q * 100, axis=0)
+        Tm = np.nanpercentile(M, 50, axis=0) if cons > 0 else None
     T = np.nan_to_num(T)
+    if cons > 0: T = T * np.clip(T / (np.nan_to_num(Tm) + 1e-12), 0, 1) ** cons   # BAIXO3: peso de consistencia (T_q/mediana): trechos do molde que so aparecem em parte dos kicks (baixo absorvido) pesam menos
+    if ref > 0:   # BAIXO3: nos atrasos longos so conta o que excede o nivel TIPICO da faixa (mediana temporal do bin): molde absorvido de baixo ~ mediana vira 0, cauda de kick/808 (acima da mediana) fica
+        j = pre + int(round(ref_lag * 100)); T[:, j:] = np.maximum(T[:, j:] - ref * np.median(P, axis=1, keepdims=True), 0)
+    if mono > 0:   # BAIXO3: molde so decai (minimo corrente por bin a partir do atraso 0): nota de baixo que entra depois do kick nao vira molde
+        i0 = pre + np.argmax(T[:, pre:pre + 10], axis=1)   # a partir do pico do corpo (ate 0,1 s), por bin
+        for b in range(T.shape[0]): T[b, i0[b]:] = np.minimum.accumulate(T[b, i0[b]:])
     if mode == 'flat': T = np.maximum(T - T.min(1, keepdims=True), 0)
     R = np.zeros_like(P)
     for t0, t1 in zip(kf, nxt):

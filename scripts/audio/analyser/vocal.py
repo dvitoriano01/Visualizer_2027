@@ -189,6 +189,9 @@ def vocal_activity(x_lr, sr, fps=100, _F=None, fe=None, variant=None):
     if variant in ('v3mix', 'v3mix_adj'):   # VOZ3 RECOMENDADA: media (env e conf) do padrao e da logistica v3all (v3mix_adj: v3, ajuste so Sweet/Candy/Love). _F de _lean_v3.
         F, _, n = _F or _lean_v3(x_lr, sr, fe=fe); d0 = vocal_activity(x_lr, sr, fps, _F=(F, None, n)); d3 = _vocal_v3(F, n, fps, VOZ3_LOGIT_ALL if variant == 'v3mix' else VOZ3_LOGIT)
         conf = (d0['conf'] + d3['conf']) / 2; return dict(env=(d0['env'] + d3['env']) / 2, active=conf > 0.5, conf=conf)
+    if variant in ('v4mix', 'v4mix_adj'):   # VOZ4 (opt-in): media do padrao e da logistica v4 (v3 + tn_m/coh_lo/cohe_v1; v4mix_adj = fit so Sweet/Candy/Love). _F de _lean_v4.
+        F, _, n = _F or _lean_v4(x_lr, sr, fe=fe); cfg = _voz4_cfg(); d0 = vocal_activity(x_lr, sr, fps, _F=(F, None, n)); d4 = _vocal_v3(F, n, fps, cfg['v4all' if variant == 'v4mix' else 'v4'], cfg['keys'])
+        conf = (d0['conf'] + d4['conf']) / 2; return dict(env=(d0['env'] + d4['env']) / 2, active=conf > 0.5, conf=conf)
     if variant in ('v3', 'v3all'):   # VOZ3: variante opt-in (padrao inalterado). _F deve vir de _lean_v3 (superconjunto de _lean).
         F, _, n = _F or _lean_v3(x_lr, sr, fe=fe); return _vocal_v3(F, n, fps, VOZ3_LOGIT if variant == 'v3' else VOZ3_LOGIT_ALL)
     F, _, n = _F or _lean(x_lr, sr, fe=fe); X = _design(F, VOZ_KEYS); dur = n / FPS_AN
@@ -240,9 +243,9 @@ def _lean_v3(x_lr, sr, fe=None):
         F['l_h1_' + tag] = g(band_rms(T['H1'], T['f1'], *LB))
     return F, (y[0] + y[1]) / 2, n
 
-def _vocal_v3(F, n, fps, model):
+def _vocal_v3(F, n, fps, model, keys=None):
     """Variante v3: logistica unica. conf = sigmoide; env = escore (logit) suavizado, reescalado para 0..1 (p2..p99); active = conf > 0,5."""
-    X = _design(F, VOZ3_KEYS); dur = n / FPS_AN; raw = _lin(model, X); z = _sm(raw, 3); p = 1 / (1 + np.exp(-raw))
+    X = _design(F, keys or VOZ3_KEYS); dur = n / FPS_AN; raw = _lin(model, X); z = _sm(raw, 3); p = 1 / (1 + np.exp(-raw))
     zz = z - np.percentile(z, 2); env10 = np.clip(zz / (np.percentile(zz, 99) + 1e-9), 0, 1)
     conf = np.clip(_to_fps(p, fps, dur), 0, 1)
     return dict(env=_to_fps(env10, fps, dur), active=conf > 0.5, conf=conf)
@@ -260,3 +263,51 @@ def _lead3_z(F, tag):
     cfg, m = _lead3_model(tag)
     X = np.array([_sm(_lg(_pool10(F[k])), c) for k in cfg['keys'] for c in cfg['ctx']]).T
     zn = _lin(m, X); zb = _lin(LEAD_RIDGE, _design(F, LEAD_KEYS)); return _sm((1 - cfg['wbase']) * zn + cfg['wbase'] * zb, 3)
+
+# --- VOZ4 (EXPERIMENT 2026-12-05): atributos extras BARATOS de vibrato/jitter de f0 e coerencia L/R por banda. Opt-in (variant='v4mix'); padrao e v3mix INALTERADOS. ---
+# Rastreio do pico harmonico dominante (150-1000 Hz) do CENTRO e do MID por quadro (interpolacao parabolica em log-magnitude), jitter local (0,4 s) em cents,
+# energia de modulacao 4-7 Hz (vibrato de f0 e tremolo de amplitude) e coerencia L/R ponderada por energia em varias bandas. Custo: 1 STFT estereo extra + vetorizacao.
+VOZ4_EXTRA = ['j_c', 'j_m', 'jd_c', 'jd_m', 'vib_c', 'vib_m', 'am_c', 'am_m', 'tn_c', 'tn_m', 'coh_lo', 'coh_v1', 'coh_v2', 'coh_hi', 'coh_all', 'cohe_v1', 'cohe_v2']
+
+def _pk_track(A, f, lo=150, hi=1000):
+    """A: |STFT| (bins x quadros). Retorna (cents rel. a 440 Hz do pico dominante em [lo,hi), proeminencia do pico = pico/mediana da banda)."""
+    m = np.where((f >= lo) & (f < hi))[0]; B = np.log(A[m[0] - 1:m[-1] + 2] + 1e-9); Bc = B[1:-1]; k = Bc.argmax(0); t = np.arange(A.shape[1])
+    ym, y0, yp = B[k, t], B[k + 1, t], B[k + 2, t]; d = ym - 2 * y0 + yp; dl = 0.5 * (ym - yp) / np.where(np.abs(d) > 1e-9, d, np.inf)
+    fr = (m[0] + k + np.clip(dl, -0.5, 0.5)) * (f[1] - f[0]); pr = np.exp(y0 - np.log(np.median(A[m], 0) + 1e-9))
+    return 1200 * np.log2(np.maximum(fr, 1.0) / 440.0), pr
+
+def _bp47(v, fs=50.0):
+    from scipy.signal import butter, sosfiltfilt
+    return sosfiltfilt(butter(2, [4.0, 7.0], 'bandpass', fs=fs, output='sos'), v) if len(v) > 30 else np.zeros_like(v)
+
+def _voz4_extra(x_lr, sr, fe=None):
+    """-> dict (nome -> vetor n a 50 qps), chaves VOZ4_EXTRA."""
+    librosa = _lr(); y = fe.xs(SR_AN) if fe is not None else prep(x_lr, sr); n = int(round(y.shape[1] / SR_AN * FPS_AN)); g = lambda v: _fit(v, n)
+    SL, SRr = librosa.stft(y[0], n_fft=NFFT, hop_length=HOP), librosa.stft(y[1], n_fft=NFFT, hop_length=HOP); f = librosa.fft_frequencies(sr=SR_AN, n_fft=NFFT)
+    M = (SL + SRr) / 2; aM = np.abs(M); cmr = np.clip(2 * np.real(SL * np.conj(SRr)) / (np.abs(SL) ** 2 + np.abs(SRr) ** 2 + 1e-12), 0, 1)
+    E = {}; ker = np.ones(20) / 20.0   # janela de 0,4 s a 50 qps
+    for tag, A in (('c', aM * cmr ** 4), ('m', aM)):
+        c, pr = _pk_track(A, f); w = ((pr > 3.0) & (np.abs(np.diff(c, prepend=c[0])) < 120) & (np.abs(np.diff(c, append=c[-1])) < 120)).astype(float)   # continuidade (< ~1 semitom/quadro) e pico claro
+        dc = np.diff(c, prepend=c[0]); wd = w * (np.r_[0, w[:-1]] > 0)
+        num = np.convolve(wd * dc ** 2, ker, 'same'); den = np.convolve(wd, ker, 'same')
+        E['j_' + tag] = g(np.sqrt(num / (den + 0.1))); E['jd_' + tag] = g(den)
+        cd = np.where(wd > 0, c - np.convolve(c * wd, np.ones(25) / 25, 'same') / (np.convolve(wd, np.ones(25) / 25, 'same') + 1e-9), 0.0)   # f0 sem tendencia (so trechos continuos)
+        E['vib_' + tag] = g(np.sqrt(np.convolve(_bp47(cd) ** 2, ker, 'same')))
+        la = np.log(band_rms(A, f, 300, 3400) + 1e-6); E['am_' + tag] = g(np.sqrt(np.convolve(_bp47(la - np.convolve(la, np.ones(25) / 25, 'same')) ** 2, ker, 'same')))
+        E['tn_' + tag] = g(np.convolve(np.log(pr + 1e-9) * w, ker, 'same'))
+    Pm = aM ** 2
+    def coh(lo, hi): m_ = (f >= lo) & (f < hi); return (Pm[m_] * cmr[m_]).sum(0) / (Pm[m_].sum(0) + 1e-12)
+    E['coh_lo'] = g(coh(30, 250)); E['coh_v1'] = g(coh(300, 1000)); E['coh_v2'] = g(coh(1000, 3400)); E['coh_hi'] = g(coh(3400, 11000)); E['coh_all'] = g(coh(30, 11000))
+    E['cohe_v1'] = g(coh(300, 1000) * band_rms(aM, f, 300, 1000)); E['cohe_v2'] = g(coh(1000, 3400) * band_rms(aM, f, 1000, 3400))
+    return E
+
+VOZ4_USED = ['tn_m', 'coh_lo', 'cohe_v1']
+_VOZ4 = {}
+def _voz4_cfg():
+    if not _VOZ4:
+        import json, os; _VOZ4.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'assets', 'audio', 'analysis', 'voz4_coefs.json'))))
+    return _VOZ4
+
+def _lean_v4(x_lr, sr, fe=None):
+    """VOZ4: _lean_v3 + 3 atributos extras (tn_m, coh_lo, cohe_v1; _voz4_extra calcula todos, aqui so os usados ficam). Retorna (dict, mid_mono_22k, n)."""
+    F, mid, n = _lean_v3(x_lr, sr, fe=fe); E = _voz4_extra(x_lr, sr, fe=fe); F.update({k: E[k] for k in VOZ4_USED}); return F, mid, n

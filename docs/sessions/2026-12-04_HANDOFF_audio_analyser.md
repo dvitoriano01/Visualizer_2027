@@ -47,3 +47,9 @@ Medido (sintético exato, treino→teste):
 - **Perfil por posição no compasso (aprendido da própria faixa, θ no treino):** snare +0,05 F1 no TESTE (0,741→0,792); kick sem ganho; hat piora (−0,05). **Aplicado só ao snare** (`SNARE_THETA`=0.5).
 - **Limite conhecido:** `bar_phase` só separa tempo par×ímpar (confiança 0); distinguir tempo 1×3 exige pista de frase (4/8/16 compassos, `grid.phrases`, ainda NÃO validado) ou acento de baixo. Tercina: grade implementada, sem teste em música com tercinas (shuffle/swing).
 Próximos: (1) resolver tempo 1 via frases/energia e validar com a Sweet (BPM 129, 75 s = ~16 compassos) e Blue Monday; (2) detecção automática reto×tercina (qual grade explica melhor os eventos); (3) oitava do BPM (saída com alternativas ×2/÷2); (4) análise musical: baixo/notas, leads, estrutura.
+
+## ATUALIZAÇÃO 3 — ambiente, disco e bibliotecas (2026-12-05)
+- **Python do Analyser hoje:** só o Python 3.13 embutido do Blender 5.2 (numpy + `aud`). Nenhum pacote externo no Windows. Python do sistema não existe.
+- **WSL:** Ubuntu-22.04 (WSL2), Python 3.10.12 SEM pip, nenhuma lib de áudio/ML, sem ffmpeg; 24 núcleos, 15 GB RAM, GPU RTX 4060. O "952 GB livre" do `df` no WSL é o tamanho virtual do `ext4.vhdx`; o espaço real é o do disco que o hospeda (C:).
+- **Discos (2026-12-05):** C: 476 GB total, **21 GB livres**; F: **~7 GB livres** (usuário vai liberar mais). Medir antes de qualquer download; StemGMD completo (>1 TB) não cabe; só subconjuntos.
+- **Autorizado pelo usuário (2026-12-05, após duas confirmações anteriores):** instalar em F: numpy, PyTorch, librosa e Demucs, num diretório isolado (`lab/site`, ignorado pelo Git), usando o Python do Blender com `pip --target`. Uso PERMITIDO: laboratório/medição e referência de algoritmos. **Demucs NÃO entra no produto** (pesos com licença incerta/provável NC; meta CANON é detectar, não entregar stem limpo).

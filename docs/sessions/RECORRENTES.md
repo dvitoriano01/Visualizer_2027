@@ -12,3 +12,4 @@
 | Tempo 1 (fase do compasso) em faixas "inusitadas" (hip-hop de sample, remix, new wave) | 2026-12-04 | escutas 12-04 e 12-05 (Hey Ya, Falco, Turn the Lights, Psycho Killer, Shoop) | ALTA — próxima frente de alto nível |
 | Gabaritos derivados de NMF/heurística inflados (kick v1, caixa v1 e v2, kick v2 em Sweet/Love) | 2026-12-05 | 4 escutas | ALTA — gabarito por escuta/anotação, não por heurística |
 | **Ajustar bateria contra gabarito não independente** (ISSUE-2026-12-04-02 → repetido em 05/12: D1, QUAL1a, KICK3–6, SNARE1) | 2026-12-04 | 2 dias, ~8 frentes | MÁXIMA — ver ISSUE-2026-12-05-02; bloquear frentes de bateria sem gabarito E-GMD/escuta |
+| Grade de batidas em Turn the Lights (deslize → deriva; 3 tentativas T1F/T1G/T1H sem OK na escuta) | 2026-12-05 | 3 | ALTA — medir erro de fase por compasso contra onsets antes de nova correção |

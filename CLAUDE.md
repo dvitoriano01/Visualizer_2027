@@ -86,7 +86,7 @@ Antes de trabalhar, consulte `docs/SECURITY.md`.
 8. **Guia geral enxuto:** detalhes vão para `docs/sessions/`.
 9. **Separação de status:** **CANON** (usuário aprovou) / **PRODUCTION** (em uso) / **EXPERIMENTS** (não validado). Não promover experimento a CANON sem aprovação.
 
-**Pastas autorizadas (2026-12-02):** `F:\Projetos_2\Visualizer_2027` (leitura e escrita); `C:\Projetos\SpaceAndTime` (leitura, e escrita só em documentação de ligação entre projetos); pastas externas de materiais do Space & Time (`F:\FAB LIBRARY`, `H:\UNREAL ENGINE`, `Megascans Library\Downloaded\UAssets`, `F:\FREEPIK`), somente busca/leitura e cópia do que for usado. ZENTRAW: a definir.
+**Pastas autorizadas (2026-12-02):** `F:\Projetos_2\Visualizer_2027` (leitura e escrita); `C:\Projetos\SpaceAndTime` (leitura, e escrita só em documentação de ligação entre projetos); pastas externas de materiais do Space & Time (`F:\FAB LIBRARY`, `H:\UNREAL ENGINE`, `Megascans Library\Downloaded\UAssets`, `F:\FREEPIK`), somente busca/leitura e cópia do que for usado. Packs de áudio do usuário (2026-12-05): `E:\Banco de Samples\Vandalism` e `E:\Banco de Samples\Vengeance` (e subpastas) SOMENTE LEITURA, nenhuma outra pasta do E:; `reference\Audio Reference\Samples` (deste projeto) leitura, cópia e edição livres. Samples/loops de terceiros nunca no Git. ZENTRAW: a definir.
 
 ## REGRAS DE PUSH
 - `git push origin main` só com "PUSH"/"sim" do usuário (vale uma vez) **ou por agendamento do próprio usuário** (mesma regra do Space & Time, 2026-12-02). Se o classificador de permissões bloquear, não contornar: parar e avisar; quem altera regras de permissão é o usuário. Nunca push de outros repositórios a partir daqui (Space & Time: seguir o `CLAUDE.md` dele).

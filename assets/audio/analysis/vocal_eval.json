@@ -891,93 +891,125 @@
   "energia|ridge": {
    "teste": {
     "Sweet": {
-     "corr": 0.674,
-     "auc": 0.904
+     "corr": 0.739,
+     "auc": 0.932
     },
     "Candy_Shop": {
-     "corr": 0.521,
-     "auc": 0.723
+     "corr": 0.657,
+     "auc": 0.791
     },
     "Freaky_1": {
-     "corr": 0.593,
-     "auc": 0.762
+     "corr": 0.584,
+     "auc": 0.755
+    },
+    "Love_Missile": {
+     "corr": 0.612,
+     "auc": 0.793
     },
     "Mambo": {
-     "corr": 0.659,
-     "auc": 0.907
+     "corr": 0.633,
+     "auc": 0.879
+    },
+    "Private_Idaho": {
+     "corr": 0.898,
+     "auc": 0.965
     }
    },
    "ajuste": {
     "Sweet": {
-     "corr": 0.79,
-     "auc": 0.936
+     "corr": 0.786,
+     "auc": 0.942
     },
     "Candy_Shop": {
-     "corr": 0.773,
-     "auc": 0.852
+     "corr": 0.788,
+     "auc": 0.861
     },
     "Freaky_1": {
-     "corr": 0.68,
-     "auc": 0.8
+     "corr": 0.685,
+     "auc": 0.801
+    },
+    "Love_Missile": {
+     "corr": 0.674,
+     "auc": 0.825
     },
     "Mambo": {
-     "corr": 0.811,
-     "auc": 0.944
+     "corr": 0.768,
+     "auc": 0.927
+    },
+    "Private_Idaho": {
+     "corr": 0.915,
+     "auc": 0.968
     }
    },
    "teste_media": {
-    "corr": 0.612,
-    "auc": 0.824
+    "corr": 0.687,
+    "auc": 0.853
    },
    "ajuste_media": {
-    "corr": 0.764,
-    "auc": 0.883
+    "corr": 0.769,
+    "auc": 0.887
    }
   },
   "energia|logit": {
    "teste": {
     "Sweet": {
-     "corr": 0.602,
-     "auc": 0.887
+     "corr": 0.621,
+     "auc": 0.904
     },
     "Candy_Shop": {
-     "corr": 0.582,
-     "auc": 0.752
+     "corr": 0.681,
+     "auc": 0.808
     },
     "Freaky_1": {
-     "corr": 0.575,
-     "auc": 0.737
+     "corr": 0.552,
+     "auc": 0.768
+    },
+    "Love_Missile": {
+     "corr": 0.641,
+     "auc": 0.818
     },
     "Mambo": {
-     "corr": 0.676,
-     "auc": 0.877
+     "corr": 0.568,
+     "auc": 0.825
+    },
+    "Private_Idaho": {
+     "corr": 0.842,
+     "auc": 0.953
     }
    },
    "ajuste": {
     "Sweet": {
-     "corr": 0.806,
-     "auc": 0.947
+     "corr": 0.755,
+     "auc": 0.94
     },
     "Candy_Shop": {
-     "corr": 0.776,
-     "auc": 0.858
+     "corr": 0.802,
+     "auc": 0.873
     },
     "Freaky_1": {
-     "corr": 0.703,
-     "auc": 0.824
+     "corr": 0.7,
+     "auc": 0.836
+    },
+    "Love_Missile": {
+     "corr": 0.695,
+     "auc": 0.846
     },
     "Mambo": {
-     "corr": 0.796,
-     "auc": 0.92
+     "corr": 0.784,
+     "auc": 0.909
+    },
+    "Private_Idaho": {
+     "corr": 0.914,
+     "auc": 0.966
     }
    },
    "teste_media": {
-    "corr": 0.609,
-    "auc": 0.813
+    "corr": 0.651,
+    "auc": 0.846
    },
    "ajuste_media": {
-    "corr": 0.77,
-    "auc": 0.887
+    "corr": 0.775,
+    "auc": 0.895
    }
   },
   "energia+bp|ridge": {
@@ -1070,6 +1102,378 @@
    "ajuste_media": {
     "corr": 0.767,
     "auc": 0.883
+   }
+  },
+  "e2|ridge": {
+   "teste": {
+    "Sweet": {
+     "corr": 0.746,
+     "auc": 0.941
+    },
+    "Candy_Shop": {
+     "corr": 0.638,
+     "auc": 0.779
+    },
+    "Freaky_1": {
+     "corr": 0.544,
+     "auc": 0.732
+    },
+    "Love_Missile": {
+     "corr": 0.615,
+     "auc": 0.789
+    },
+    "Mambo": {
+     "corr": 0.649,
+     "auc": 0.884
+    },
+    "Private_Idaho": {
+     "corr": 0.895,
+     "auc": 0.959
+    }
+   },
+   "ajuste": {
+    "Sweet": {
+     "corr": 0.805,
+     "auc": 0.954
+    },
+    "Candy_Shop": {
+     "corr": 0.781,
+     "auc": 0.856
+    },
+    "Freaky_1": {
+     "corr": 0.615,
+     "auc": 0.764
+    },
+    "Love_Missile": {
+     "corr": 0.671,
+     "auc": 0.821
+    },
+    "Mambo": {
+     "corr": 0.704,
+     "auc": 0.906
+    },
+    "Private_Idaho": {
+     "corr": 0.907,
+     "auc": 0.963
+    }
+   },
+   "teste_media": {
+    "corr": 0.681,
+    "auc": 0.847
+   },
+   "ajuste_media": {
+    "corr": 0.747,
+    "auc": 0.877
+   }
+  },
+  "e2|logit": {
+   "teste": {
+    "Sweet": {
+     "corr": 0.626,
+     "auc": 0.905
+    },
+    "Candy_Shop": {
+     "corr": 0.644,
+     "auc": 0.79
+    },
+    "Freaky_1": {
+     "corr": 0.525,
+     "auc": 0.751
+    },
+    "Love_Missile": {
+     "corr": 0.633,
+     "auc": 0.815
+    },
+    "Mambo": {
+     "corr": 0.615,
+     "auc": 0.854
+    },
+    "Private_Idaho": {
+     "corr": 0.869,
+     "auc": 0.949
+    }
+   },
+   "ajuste": {
+    "Sweet": {
+     "corr": 0.773,
+     "auc": 0.947
+    },
+    "Candy_Shop": {
+     "corr": 0.791,
+     "auc": 0.865
+    },
+    "Freaky_1": {
+     "corr": 0.633,
+     "auc": 0.805
+    },
+    "Love_Missile": {
+     "corr": 0.687,
+     "auc": 0.843
+    },
+    "Mambo": {
+     "corr": 0.741,
+     "auc": 0.895
+    },
+    "Private_Idaho": {
+     "corr": 0.907,
+     "auc": 0.958
+    }
+   },
+   "teste_media": {
+    "corr": 0.652,
+    "auc": 0.844
+   },
+   "ajuste_media": {
+    "corr": 0.755,
+    "auc": 0.886
+   }
+  },
+  "e2_min|ridge": {
+   "teste": {
+    "Sweet": {
+     "corr": 0.726,
+     "auc": 0.937
+    },
+    "Candy_Shop": {
+     "corr": 0.733,
+     "auc": 0.832
+    },
+    "Freaky_1": {
+     "corr": 0.56,
+     "auc": 0.731
+    },
+    "Love_Missile": {
+     "corr": 0.633,
+     "auc": 0.805
+    },
+    "Mambo": {
+     "corr": 0.642,
+     "auc": 0.882
+    },
+    "Private_Idaho": {
+     "corr": 0.881,
+     "auc": 0.954
+    }
+   },
+   "ajuste": {
+    "Sweet": {
+     "corr": 0.749,
+     "auc": 0.938
+    },
+    "Candy_Shop": {
+     "corr": 0.784,
+     "auc": 0.86
+    },
+    "Freaky_1": {
+     "corr": 0.621,
+     "auc": 0.761
+    },
+    "Love_Missile": {
+     "corr": 0.675,
+     "auc": 0.828
+    },
+    "Mambo": {
+     "corr": 0.704,
+     "auc": 0.901
+    },
+    "Private_Idaho": {
+     "corr": 0.898,
+     "auc": 0.959
+    }
+   },
+   "teste_media": {
+    "corr": 0.696,
+    "auc": 0.857
+   },
+   "ajuste_media": {
+    "corr": 0.738,
+    "auc": 0.874
+   }
+  },
+  "e2_min|logit": {
+   "teste": {
+    "Sweet": {
+     "corr": 0.598,
+     "auc": 0.902
+    },
+    "Candy_Shop": {
+     "corr": 0.749,
+     "auc": 0.838
+    },
+    "Freaky_1": {
+     "corr": 0.581,
+     "auc": 0.766
+    },
+    "Love_Missile": {
+     "corr": 0.67,
+     "auc": 0.83
+    },
+    "Mambo": {
+     "corr": 0.627,
+     "auc": 0.854
+    },
+    "Private_Idaho": {
+     "corr": 0.856,
+     "auc": 0.94
+    }
+   },
+   "ajuste": {
+    "Sweet": {
+     "corr": 0.706,
+     "auc": 0.93
+    },
+    "Candy_Shop": {
+     "corr": 0.801,
+     "auc": 0.867
+    },
+    "Freaky_1": {
+     "corr": 0.654,
+     "auc": 0.809
+    },
+    "Love_Missile": {
+     "corr": 0.698,
+     "auc": 0.848
+    },
+    "Mambo": {
+     "corr": 0.733,
+     "auc": 0.89
+    },
+    "Private_Idaho": {
+     "corr": 0.897,
+     "auc": 0.952
+    }
+   },
+   "teste_media": {
+    "corr": 0.68,
+    "auc": 0.855
+   },
+   "ajuste_media": {
+    "corr": 0.748,
+    "auc": 0.883
+   }
+  },
+  "e2+lo|ridge": {
+   "teste": {
+    "Sweet": {
+     "corr": 0.729,
+     "auc": 0.928
+    },
+    "Candy_Shop": {
+     "corr": 0.684,
+     "auc": 0.808
+    },
+    "Freaky_1": {
+     "corr": 0.515,
+     "auc": 0.718
+    },
+    "Love_Missile": {
+     "corr": 0.633,
+     "auc": 0.802
+    },
+    "Mambo": {
+     "corr": 0.644,
+     "auc": 0.888
+    },
+    "Private_Idaho": {
+     "corr": 0.889,
+     "auc": 0.958
+    }
+   },
+   "ajuste": {
+    "Sweet": {
+     "corr": 0.803,
+     "auc": 0.949
+    },
+    "Candy_Shop": {
+     "corr": 0.808,
+     "auc": 0.871
+    },
+    "Freaky_1": {
+     "corr": 0.604,
+     "auc": 0.761
+    },
+    "Love_Missile": {
+     "corr": 0.685,
+     "auc": 0.83
+    },
+    "Mambo": {
+     "corr": 0.722,
+     "auc": 0.915
+    },
+    "Private_Idaho": {
+     "corr": 0.91,
+     "auc": 0.964
+    }
+   },
+   "teste_media": {
+    "corr": 0.682,
+    "auc": 0.85
+   },
+   "ajuste_media": {
+    "corr": 0.755,
+    "auc": 0.882
+   }
+  },
+  "e2+lo|logit": {
+   "teste": {
+    "Sweet": {
+     "corr": 0.596,
+     "auc": 0.892
+    },
+    "Candy_Shop": {
+     "corr": 0.691,
+     "auc": 0.816
+    },
+    "Freaky_1": {
+     "corr": 0.517,
+     "auc": 0.747
+    },
+    "Love_Missile": {
+     "corr": 0.652,
+     "auc": 0.823
+    },
+    "Mambo": {
+     "corr": 0.609,
+     "auc": 0.846
+    },
+    "Private_Idaho": {
+     "corr": 0.852,
+     "auc": 0.948
+    }
+   },
+   "ajuste": {
+    "Sweet": {
+     "corr": 0.774,
+     "auc": 0.944
+    },
+    "Candy_Shop": {
+     "corr": 0.811,
+     "auc": 0.876
+    },
+    "Freaky_1": {
+     "corr": 0.641,
+     "auc": 0.81
+    },
+    "Love_Missile": {
+     "corr": 0.705,
+     "auc": 0.851
+    },
+    "Mambo": {
+     "corr": 0.751,
+     "auc": 0.896
+    },
+    "Private_Idaho": {
+     "corr": 0.911,
+     "auc": 0.961
+    }
+   },
+   "teste_media": {
+    "corr": 0.653,
+    "auc": 0.845
+   },
+   "ajuste_media": {
+    "corr": 0.765,
+    "auc": 0.89
    }
   }
  }

@@ -121,3 +121,76 @@ def bp_chroma(post, tg, lo=48, hi=96):
     from . import notes as N
     midi = np.arange(post['note'].shape[1]) + N.MIDI0; sel = (midi >= lo) & (midi <= hi); P = post['note'][:, sel]; pc = midi[sel] % 12
     return np.array([np.interp(tg, post['t'], P[:, pc == k].sum(1)) for k in range(12)])
+
+# --- V2: coeficientes FIXOS (ajuste nas 6 faixas; assets/audio/analysis/vocal_coefs.json; teste deixa-uma-faixa-fora no handoff) ---
+VOZ_KEYS = ['v_cen2', 'v_2s_m', 'v_2s_c1', 'v_2s_s', 'ctx_mid', 'ctx_side']
+LEAD_KEYS = ['l_side_h', 'l_h1_s', 'l_h1_m', 'l_base', 'ctx_side', 'ctx_all']
+VOZ_RIDGE = dict(mu=[1.719502, 1.719494, 1.423366, 1.421605, 1.33631, 1.334202, 1.505509, 1.507101, 1.86208, 1.86214, 1.734996, 1.735572],
+    sd=[0.514493, 0.420529, 0.565944, 0.41339, 0.612257, 0.441581, 0.653044, 0.560827, 0.423791, 0.348074, 0.591265, 0.546684],
+    w=[1.198375, 0.063233, 0.422878, 0.17677, 0.328389, -0.105362, -0.096322, -0.004664, 0.062989, 0.002385, -0.107026, 0.028189, -0.289023])
+VOZ_LOGIT = dict(mu=[1.719502, 1.719494, 1.423366, 1.421605, 1.33631, 1.334202, 1.505509, 1.507101, 1.86208, 1.86214, 1.734996, 1.735572],
+    sd=[0.514493, 0.420529, 0.565944, 0.41339, 0.612257, 0.441581, 0.653044, 0.560827, 0.423791, 0.348074, 0.591265, 0.546684],
+    w=[0.719351, 0.031739, 0.696777, 0.911868, 0.596221, -0.260352, 0.096721, 0.285141, -0.066594, -0.011763, 0.181952, -0.090035, -0.956056])
+LEAD_RIDGE = dict(mu=[1.57904, 1.580044, 1.694555, 1.695049, 1.783969, 1.784819, 1.737595, 1.738181, 1.734996, 1.735572, 1.791637, 1.79417],
+    sd=[0.636592, 0.601657, 0.594789, 0.568374, 0.42402, 0.376103, 0.459597, 0.401053, 0.591265, 0.546684, 0.462756, 0.390295],
+    w=[1.399537, -0.212942, -0.093361, 0.412924, 0.849054, -0.0084, -0.106389, 0.00697, 0.175104, -0.041946, -0.34907, -0.032823, -0.082634])
+
+# --- V2: API final (so DSP; sem Basic Pitch; sem stems) ---
+def _lean(x_lr, sr):
+    """Atributos enxutos (50 qps) para voz e leads: so os usados pelos modelos fixos. Retorna (dict, mid_mono_22k, n)."""
+    librosa = _lr(); y = prep(x_lr, sr); n = int(round(y.shape[1] / SR_AN * FPS_AN)); g = lambda v: _fit(v, n); F = {}
+    SL, SRr = librosa.stft(y[0], n_fft=NFFT, hop_length=HOP), librosa.stft(y[1], n_fft=NFFT, hop_length=HOP); f = librosa.fft_frequencies(sr=SR_AN, n_fft=NFFT)
+    M, S = (SL + SRr) / 2, (SL - SRr) / 2; aM, aS = np.abs(M), np.abs(S)
+    Hs = librosa.decompose.hpss(aS, margin=2.0)[0]
+    F['ctx_mid'] = g(band_rms(aM, f, *VB)); F['ctx_side'] = g(band_rms(aS, f, *VB)); F['ctx_all'] = g(band_rms(aM, f, 30, 11000))
+    F['v_cen2'] = g(band_rms(aM * center_mask(SL, SRr, 2.0), f, *VB))
+    F['l_base'] = g(band_rms(librosa.decompose.hpss(aM, kernel_size=31, margin=1.0)[0], f, *LB)); F['l_side_h'] = g(band_rms(Hs, f, *LB))
+    yc1 = librosa.istft(M * center_mask(SL, SRr, 1.0), hop_length=HOP, length=y.shape[1])
+    for tag, sig in (('m', (y[0] + y[1]) / 2), ('c1', yc1), ('s', (y[0] - y[1]) / 2)):
+        T = two_stage(sig, librosa); F['v_2s_' + tag] = _to_grid(band_rms(T['H2'], T['f2'], *VB), T['h2'], n)
+        if tag != 'c1': F['l_h1_' + tag] = g(band_rms(T['H1'], T['f1'], *LB))
+    return F, (y[0] + y[1]) / 2, n
+
+def _pool10(v):
+    v = np.asarray(v, float); k = len(v) // 5 * 5; return np.sqrt((v[:k].reshape(-1, 5) ** 2).mean(1))
+
+def _lg(v): return np.log1p(np.maximum(v, 0) / (np.percentile(v, 95) + 1e-9) * 10)
+
+def _sm(v, k): return np.convolve(v, np.ones(k) / k, 'same') if k > 1 else v
+
+def _design(F, keys):
+    cols = []
+    for k in keys:
+        z = _lg(_pool10(F[k]))
+        for c in (1, 5): cols.append(_sm(z, c))
+    return np.array(cols).T
+
+def _lin(m, X): return np.c_[np.ones(len(X)), (X - np.array(m['mu'])) / np.array(m['sd'])] @ np.array(m['w'])
+
+def _to_fps(v10, fps, dur):
+    """Curva a 10 qps (centros em (i+0.5)/10 s) -> fps, interpolacao linear."""
+    t = np.arange(int(round(dur * fps))) / fps; return np.interp(t, (np.arange(len(v10)) + 0.5) / 10.0, v10)
+
+def _norm01(z):
+    z = np.maximum(z, 0); return np.clip(z / (np.percentile(z, 99) + 1e-9), 0, 1)
+
+def _core(x_lr, sr):
+    F, mid, n = _lean(x_lr, sr); return F, mid, n
+
+def vocal_activity(x_lr, sr, fps=100, _F=None):
+    """VOZ a partir da mix estereo (x_lr: n x 2 ou 2 x n, ou mono). Retorna dict: env (0..1, fps, regressao ridge do envelope da voz),
+    active (bool, fps, logistica > 0,5), conf (0..1, probabilidade da logistica). Resolucao efetiva ~100 ms (modelo a 10 qps, interpolado)."""
+    F, _, n = _F or _lean(x_lr, sr); X = _design(F, VOZ_KEYS); dur = n / FPS_AN
+    z = _sm(_lin(VOZ_RIDGE, X), 3); p = 1 / (1 + np.exp(-_lin(VOZ_LOGIT, X)))
+    conf = np.clip(_to_fps(p, fps, dur), 0, 1)
+    return dict(env=_to_fps(_norm01(z), fps, dur), active=conf > 0.5, conf=conf)
+
+def lead_activity(x_lr, sr, fps=100, _F=None):
+    """LEADS/harmonia a partir da mix estereo. Retorna dict: env (0..1, fps, ridge sobre side harmonico + estabilidade + contexto) e
+    chroma (12 x n, C=0, fps, normalizado por quadro; CQT do harmonico do mid, a melhor classe medida: acerto da dominante ~0,58, top-3 ~0,86)."""
+    librosa = _lr(); F, mid, n = _F or _lean(x_lr, sr); dur = n / FPS_AN
+    z = _sm(_lin(LEAD_RIDGE, _design(F, LEAD_KEYS)), 3); env = _to_fps(_norm01(z), fps, dur)
+    C = librosa.feature.chroma_cqt(y=librosa.effects.harmonic(mid, margin=2.0), sr=SR_AN, hop_length=512, fmin=librosa.note_to_hz('C3'), n_octaves=5)
+    tc = librosa.frames_to_time(np.arange(C.shape[1]), sr=SR_AN, hop_length=512); tg = np.arange(len(env)) / fps
+    chroma = np.array([np.interp(tg, tc, r) for r in C]); chroma = chroma / (chroma.sum(0, keepdims=True) + 1e-9)
+    return dict(env=env, chroma=chroma)

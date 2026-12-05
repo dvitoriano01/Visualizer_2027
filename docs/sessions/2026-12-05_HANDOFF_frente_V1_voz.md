@@ -43,3 +43,47 @@ Status: EXPERIMENT, **PAUSADO** pelo coordenador (economia da janela). Nada inte
 
 ## Commits
 - (este) V1: vocal.py (atributos) + test_vocal_feats/test_vocal/test_vocal_leads + handoff (pausa).
+
+# V2 (Sonnet, modo econômico) — FRENTE FECHADA — 2026-12-05
+Status: EXPERIMENT, pronto para o coordenador integrar (`music.py`/`export.py` intocados). Cache v2 das 6 faixas sobreviveu e foi copiado para `lab/v2/cache` (fora do Git); logs em `lab/v2/*.log`.
+
+## Escolhas (menor conjunto com melhor TESTE deixa-uma-faixa-fora)
+- **Voz** = `e2_min` (v_cen2, v_2s_m, v_2s_c1, v_2s_s, ctx_mid, ctx_side): ridge teste 0,696/0,857 (maior que `energia` 0,687/0,853 e `e2` 0,681/0,847, com só 6 atributos); logística (atividade) teste 0,680/0,855.
+- **Leads** = ridge `l_side+mid` (l_side_h, l_h1_s, l_h1_m, l_base, ctx_side, ctx_all): teste 0,768/0,906 (só o side harmônico: 0,733/0,890).
+- **Chroma dos leads** = `chroma_base` (CQT do harmônico do mid): acerto 0,577, top-3 0,861. Os chromas do side (`chroma_h1s`/`chroma_hs`) mediram PIOR (0,52/0,51) e Basic Pitch pior ainda (0,41): hipótese do V1 refutada.
+- Coeficientes FIXOS em `analyser/vocal.py` (`VOZ_RIDGE`, `VOZ_LOGIT`, `LEAD_RIDGE`; também `assets/audio/analysis/vocal_coefs.json`, gerado por `test_vocal_fit.py`).
+
+## API (`analyser/vocal.py`, só DSP, sem Basic Pitch/stems)
+- `vocal_activity(x_lr, sr, fps=100) -> dict(env, active, conf)`: env 0..1 (ridge), conf = prob. logística, active = conf > 0,5. Resolução efetiva ~100 ms (modelo a 10 qps, interpolado).
+- `lead_activity(x_lr, sr, fps=100) -> dict(env, chroma)`: env 0..1; chroma 12 × n (C=0) normalizado por quadro.
+- Parâmetro privado `_F` permite compartilhar os atributos (`_lean`) entre as duas chamadas (evita calcular duas vezes).
+- NÃO há `pitch_midi` (era do plano V1): Basic Pitch na voz foi negativo.
+
+## Medida ponta a ponta (`test_vocal_final.py`, a partir da mix; corr/AUC; = ajuste nas 6 faixas) e TESTE (deixa-uma-fora)
+| faixa | voz atual `v_ms` | voz novo (ajuste) | leads atual `l_side_h` | leads novo (ajuste) |
+|---|---|---|---|---|
+| Sweet | 0,74/0,88 | 0,77/0,94 | 0,60/0,84 | 0,72/0,89 |
+| Candy | 0,29/0,62 | 0,78/0,86 | 0,86/0,91 | 0,87/0,90 |
+| Freaky 1 | 0,10/0,55 | 0,61/0,75 | 0,78/0,91 | 0,86/0,95 |
+| Love Missile | 0,43/0,69 | 0,68/0,83 | 0,54/0,76 | 0,63/0,81 |
+| Mambo | 0,76/0,96 | 0,70/0,90 | 0,89/0,97 | 0,88/0,96 |
+| Private Idaho | 0,74/0,87 | 0,91/0,96 | 0,73/0,95 | 0,74/0,97 |
+| **média ajuste** | 0,51/0,76 | **0,74/0,87** | 0,73/0,89 | **0,78/0,91** |
+| **média TESTE** | — | **0,70/0,86** | — | **0,77/0,91** |
+- Referência da exportação atual (medida na sessão do coordenador): vocal_env 0,43/0,76; lead_env2 0,65/0,85. A coluna "atual" acima é o mesmo atributo no cache a 50 qps (v_ms 0,51/0,76; l_side_h 0,73/0,89): a normalização/lag da exportação rebaixa um pouco, então o ganho sobre a EXPORTAÇÃO é maior que o da tabela.
+- Teste por faixa (voz ridge): Sweet 0,73/0,94, Candy 0,73/0,83, Freaky 0,56/0,73, Love 0,63/0,81, Mambo 0,64/0,88, Idaho 0,88/0,95. Leads: 0,72/0,89, 0,86/0,91, 0,85/0,95, 0,60/0,80, 0,85/0,95, 0,72/0,94.
+- `active` (voz): acerto de quadros 0,67–0,91 (Sweet 0,67 o pior).
+- Tempo (CPU, atributos + voz + leads + chroma, 1 chamada): **0,67–0,73× tempo real** (Love Missile 289 s → 206 s; Idaho 245 s → 171 s). Cumpre ≤ 1×.
+
+## Ressalvas
+- Stems de referência ≈ saída do Demucs (corr 0,98–0,99): métricas APROXIMADAS (gabarito herda erros do separador). Teto/viés desconhecidos; o ganho relativo (novo × atual) é mais confiável que o valor absoluto.
+- Freaky 1 (voz 0,56/0,73) e Love Missile (leads 0,60/0,80) seguem abaixo de "animável"; Mambo piora levemente na voz vs. `v_ms` (voz no centro: 0,76 → 0,64 em teste).
+- Ganho em leads é pequeno vs. `l_side_h` puro (+0,035 corr no teste): o grosso do ganho de leads (0,45 → 0,73) já veio de `lead_env2` na integração anterior.
+
+## Recomendação de integração (coordenador)
+1. Trocar `vocal_env` por `vocal.vocal_activity(...)['env']` e adicionar `vocal_active`/`vocal_conf` (ganho grande: 0,43/0,76 → ~0,70/0,86 em teste).
+2. Leads: trocar `lead_env2` por `lead_activity(...)['env']` só se o custo valer (ganho pequeno, mas os atributos já são compartilhados com a voz via `_F`); `leads_chroma` fica como está (`chroma_base` ≈ a do `lead_activity`).
+3. Chamar `_lean` uma vez e passar `_F` às duas funções. Custo ~0,7× tempo real em CPU, a somar ao pipeline.
+
+## Arquivos
+`analyser/vocal.py` (+ constantes e 2 funções), `test_vocal_fit.py`, `test_vocal_final.py`, `assets/audio/analysis/vocal_coefs.json`, `vocal_eval.json`, `vocal_leads_eval.json`, `vocal_final_eval.json`; `lab/v2/` (cache, logs, fora do Git).

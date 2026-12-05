@@ -2,8 +2,8 @@
  "single": {
   "v_ms": {
    "media": {
-    "corr": 0.083,
-    "auc": 0.567
+    "corr": 0.127,
+    "auc": 0.579
    },
    "Sweet": {
     "corr": 0.149,
@@ -17,15 +17,23 @@
     "corr": 0.176,
     "auc": 0.586
    },
+   "Love_Missile": {
+    "corr": 0.151,
+    "auc": 0.508
+   },
    "Mambo": {
     "corr": -0.449,
     "auc": 0.289
+   },
+   "Private_Idaho": {
+    "corr": 0.278,
+    "auc": 0.696
    }
   },
   "ctx_mid": {
    "media": {
-    "corr": 0.311,
-    "auc": 0.674
+    "corr": 0.351,
+    "auc": 0.687
    },
    "Sweet": {
     "corr": 0.484,
@@ -39,15 +47,23 @@
     "corr": 0.316,
     "auc": 0.632
    },
+   "Love_Missile": {
+    "corr": 0.343,
+    "auc": 0.593
+   },
    "Mambo": {
     "corr": 0.202,
     "auc": 0.614
+   },
+   "Private_Idaho": {
+    "corr": 0.518,
+    "auc": 0.833
    }
   },
   "ctx_side": {
    "media": {
-    "corr": 0.724,
-    "auc": 0.873
+    "corr": 0.708,
+    "auc": 0.872
    },
    "Sweet": {
     "corr": 0.651,
@@ -61,15 +77,23 @@
     "corr": 0.636,
     "auc": 0.82
    },
+   "Love_Missile": {
+    "corr": 0.538,
+    "auc": 0.758
+   },
    "Mambo": {
     "corr": 0.901,
     "auc": 0.948
+   },
+   "Private_Idaho": {
+    "corr": 0.813,
+    "auc": 0.98
    }
   },
   "ctx_all": {
    "media": {
-    "corr": -0.114,
-    "auc": 0.457
+    "corr": 0.084,
+    "auc": 0.557
    },
    "Sweet": {
     "corr": 0.16,
@@ -83,15 +107,23 @@
     "corr": -0.6,
     "auc": 0.134
    },
+   "Love_Missile": {
+    "corr": 0.353,
+    "auc": 0.589
+   },
    "Mambo": {
     "corr": 0.046,
     "auc": 0.382
+   },
+   "Private_Idaho": {
+    "corr": 0.609,
+    "auc": 0.921
    }
   },
   "ctx_low": {
    "media": {
-    "corr": -0.217,
-    "auc": 0.427
+    "corr": -0.012,
+    "auc": 0.536
    },
    "Sweet": {
     "corr": -0.148,
@@ -105,15 +137,23 @@
     "corr": -0.677,
     "auc": 0.121
    },
+   "Love_Missile": {
+    "corr": 0.344,
+    "auc": 0.581
+   },
    "Mambo": {
     "corr": 0.126,
     "auc": 0.379
+   },
+   "Private_Idaho": {
+    "corr": 0.452,
+    "auc": 0.923
    }
   },
   "ctx_hi": {
    "media": {
-    "corr": 0.137,
-    "auc": 0.621
+    "corr": 0.173,
+    "auc": 0.653
    },
    "Sweet": {
     "corr": 0.308,
@@ -127,15 +167,23 @@
     "corr": 0.117,
     "auc": 0.53
    },
+   "Love_Missile": {
+    "corr": 0.231,
+    "auc": 0.569
+   },
    "Mambo": {
     "corr": 0.219,
     "auc": 0.676
+   },
+   "Private_Idaho": {
+    "corr": 0.255,
+    "auc": 0.866
    }
   },
   "v_cen2": {
    "media": {
-    "corr": 0.004,
-    "auc": 0.547
+    "corr": 0.095,
+    "auc": 0.584
    },
    "Sweet": {
     "corr": 0.277,
@@ -149,15 +197,23 @@
     "corr": 0.1,
     "auc": 0.512
    },
+   "Love_Missile": {
+    "corr": 0.224,
+    "auc": 0.537
+   },
    "Mambo": {
     "corr": -0.357,
     "auc": 0.386
+   },
+   "Private_Idaho": {
+    "corr": 0.328,
+    "auc": 0.777
    }
   },
   "v_cen4": {
    "media": {
-    "corr": -0.067,
-    "auc": 0.513
+    "corr": 0.035,
+    "auc": 0.558
    },
    "Sweet": {
     "corr": 0.231,
@@ -171,15 +227,23 @@
     "corr": 0.031,
     "auc": 0.472
    },
+   "Love_Missile": {
+    "corr": 0.195,
+    "auc": 0.528
+   },
    "Mambo": {
     "corr": -0.451,
     "auc": 0.335
+   },
+   "Private_Idaho": {
+    "corr": 0.287,
+    "auc": 0.77
    }
   },
   "v_cen8": {
    "media": {
-    "corr": -0.132,
-    "auc": 0.479
+    "corr": -0.018,
+    "auc": 0.533
    },
    "Sweet": {
     "corr": 0.192,
@@ -193,14 +257,22 @@
     "corr": -0.042,
     "auc": 0.431
    },
+   "Love_Missile": {
+    "corr": 0.16,
+    "auc": 0.516
+   },
    "Mambo": {
     "corr": -0.526,
     "auc": 0.285
+   },
+   "Private_Idaho": {
+    "corr": 0.256,
+    "auc": 0.766
    }
   },
   "v_cen_h": {
    "media": {
-    "corr": 0.265,
+    "corr": 0.285,
     "auc": 0.681
    },
    "Sweet": {
@@ -215,15 +287,23 @@
     "corr": 0.48,
     "auc": 0.73
    },
+   "Love_Missile": {
+    "corr": 0.314,
+    "auc": 0.59
+   },
    "Mambo": {
     "corr": -0.237,
     "auc": 0.455
+   },
+   "Private_Idaho": {
+    "corr": 0.336,
+    "auc": 0.77
    }
   },
   "v_cen_sib": {
    "media": {
-    "corr": -0.092,
-    "auc": 0.502
+    "corr": 0.005,
+    "auc": 0.57
    },
    "Sweet": {
     "corr": 0.015,
@@ -237,15 +317,23 @@
     "corr": -0.1,
     "auc": 0.426
    },
+   "Love_Missile": {
+    "corr": 0.15,
+    "auc": 0.53
+   },
    "Mambo": {
     "corr": -0.005,
     "auc": 0.569
+   },
+   "Private_Idaho": {
+    "corr": 0.245,
+    "auc": 0.882
    }
   },
   "v_cen_flux": {
    "media": {
-    "corr": 0.052,
-    "auc": 0.55
+    "corr": 0.121,
+    "auc": 0.566
    },
    "Sweet": {
     "corr": 0.302,
@@ -259,15 +347,23 @@
     "corr": 0.059,
     "auc": 0.506
    },
+   "Love_Missile": {
+    "corr": 0.157,
+    "auc": 0.443
+   },
    "Mambo": {
     "corr": 0.06,
     "auc": 0.538
+   },
+   "Private_Idaho": {
+    "corr": 0.357,
+    "auc": 0.754
    }
   },
   "v_2s_c": {
    "media": {
-    "corr": -0.058,
-    "auc": 0.492
+    "corr": -0.013,
+    "auc": 0.539
    },
    "Sweet": {
     "corr": 0.164,
@@ -281,15 +377,23 @@
     "corr": 0.037,
     "auc": 0.508
    },
+   "Love_Missile": {
+    "corr": 0.049,
+    "auc": 0.504
+   },
    "Mambo": {
     "corr": -0.288,
     "auc": 0.396
+   },
+   "Private_Idaho": {
+    "corr": 0.102,
+    "auc": 0.764
    }
   },
   "v_2s_lo_c": {
    "media": {
-    "corr": -0.073,
-    "auc": 0.482
+    "corr": -0.029,
+    "auc": 0.534
    },
    "Sweet": {
     "corr": 0.151,
@@ -303,15 +407,23 @@
     "corr": -0.019,
     "auc": 0.482
    },
+   "Love_Missile": {
+    "corr": 0.03,
+    "auc": 0.496
+   },
    "Mambo": {
     "corr": -0.334,
     "auc": 0.37
+   },
+   "Private_Idaho": {
+    "corr": 0.083,
+    "auc": 0.779
    }
   },
   "v_2s_hi_c": {
    "media": {
-    "corr": 0.007,
-    "auc": 0.516
+    "corr": 0.034,
+    "auc": 0.556
    },
    "Sweet": {
     "corr": 0.193,
@@ -325,15 +437,23 @@
     "corr": 0.205,
     "auc": 0.591
    },
+   "Love_Missile": {
+    "corr": 0.062,
+    "auc": 0.514
+   },
    "Mambo": {
     "corr": -0.193,
     "auc": 0.427
+   },
+   "Private_Idaho": {
+    "corr": 0.114,
+    "auc": 0.757
    }
   },
   "l_h1_c": {
    "media": {
-    "corr": 0.074,
-    "auc": 0.602
+    "corr": 0.147,
+    "auc": 0.618
    },
    "Sweet": {
     "corr": 0.224,
@@ -347,15 +467,23 @@
     "corr": 0.281,
     "auc": 0.638
    },
+   "Love_Missile": {
+    "corr": 0.259,
+    "auc": 0.55
+   },
    "Mambo": {
     "corr": -0.417,
     "auc": 0.345
+   },
+   "Private_Idaho": {
+    "corr": 0.326,
+    "auc": 0.749
    }
   },
   "ctx_p2_c": {
    "media": {
-    "corr": -0.313,
-    "auc": 0.374
+    "corr": -0.186,
+    "auc": 0.452
    },
    "Sweet": {
     "corr": -0.12,
@@ -369,15 +497,23 @@
     "corr": -0.506,
     "auc": 0.196
    },
+   "Love_Missile": {
+    "corr": -0.007,
+    "auc": 0.418
+   },
    "Mambo": {
     "corr": -0.18,
     "auc": 0.435
+   },
+   "Private_Idaho": {
+    "corr": 0.145,
+    "auc": 0.796
    }
   },
   "v_2s_m": {
    "media": {
-    "corr": 0.139,
-    "auc": 0.578
+    "corr": 0.132,
+    "auc": 0.599
    },
    "Sweet": {
     "corr": 0.366,
@@ -391,15 +527,23 @@
     "corr": 0.043,
     "auc": 0.515
    },
+   "Love_Missile": {
+    "corr": 0.061,
+    "auc": 0.491
+   },
    "Mambo": {
     "corr": 0.123,
     "auc": 0.585
+   },
+   "Private_Idaho": {
+    "corr": 0.174,
+    "auc": 0.789
    }
   },
   "v_2s_lo_m": {
    "media": {
-    "corr": 0.108,
-    "auc": 0.56
+    "corr": 0.096,
+    "auc": 0.587
    },
    "Sweet": {
     "corr": 0.317,
@@ -413,15 +557,23 @@
     "corr": 0.026,
     "auc": 0.51
    },
+   "Love_Missile": {
+    "corr": 0.014,
+    "auc": 0.48
+   },
    "Mambo": {
     "corr": 0.034,
     "auc": 0.53
+   },
+   "Private_Idaho": {
+    "corr": 0.131,
+    "auc": 0.804
    }
   },
   "v_2s_hi_m": {
    "media": {
-    "corr": 0.222,
-    "auc": 0.625
+    "corr": 0.204,
+    "auc": 0.636
    },
    "Sweet": {
     "corr": 0.424,
@@ -435,15 +587,23 @@
     "corr": 0.26,
     "auc": 0.633
    },
+   "Love_Missile": {
+    "corr": 0.132,
+    "auc": 0.535
+   },
    "Mambo": {
     "corr": 0.192,
     "auc": 0.632
+   },
+   "Private_Idaho": {
+    "corr": 0.199,
+    "auc": 0.779
    }
   },
   "l_h1_m": {
    "media": {
-    "corr": 0.444,
-    "auc": 0.734
+    "corr": 0.466,
+    "auc": 0.735
    },
    "Sweet": {
     "corr": 0.5,
@@ -457,15 +617,23 @@
     "corr": 0.582,
     "auc": 0.785
    },
+   "Love_Missile": {
+    "corr": 0.441,
+    "auc": 0.644
+   },
    "Mambo": {
     "corr": 0.125,
     "auc": 0.541
+   },
+   "Private_Idaho": {
+    "corr": 0.581,
+    "auc": 0.83
    }
   },
   "ctx_p2_m": {
    "media": {
-    "corr": -0.053,
-    "auc": 0.507
+    "corr": 0.053,
+    "auc": 0.573
    },
    "Sweet": {
     "corr": 0.165,
@@ -479,15 +647,323 @@
     "corr": -0.312,
     "auc": 0.305
    },
+   "Love_Missile": {
+    "corr": 0.237,
+    "auc": 0.566
+   },
    "Mambo": {
     "corr": 0.24,
     "auc": 0.64
+   },
+   "Private_Idaho": {
+    "corr": 0.294,
+    "auc": 0.846
+   }
+  },
+  "v_2s_c1": {
+   "media": {
+    "corr": 0.046,
+    "auc": 0.564
+   },
+   "Sweet": {
+    "corr": 0.25,
+    "auc": 0.586
+   },
+   "Candy_Shop": {
+    "corr": -0.064,
+    "auc": 0.538
+   },
+   "Freaky_1": {
+    "corr": 0.017,
+    "auc": 0.504
+   },
+   "Love_Missile": {
+    "corr": 0.062,
+    "auc": 0.501
+   },
+   "Mambo": {
+    "corr": -0.12,
+    "auc": 0.481
+   },
+   "Private_Idaho": {
+    "corr": 0.128,
+    "auc": 0.774
+   }
+  },
+  "v_2s_lo_c1": {
+   "media": {
+    "corr": 0.022,
+    "auc": 0.555
+   },
+   "Sweet": {
+    "corr": 0.226,
+    "auc": 0.57
+   },
+   "Candy_Shop": {
+    "corr": -0.023,
+    "auc": 0.549
+   },
+   "Freaky_1": {
+    "corr": -0.018,
+    "auc": 0.488
+   },
+   "Love_Missile": {
+    "corr": 0.027,
+    "auc": 0.49
+   },
+   "Mambo": {
+    "corr": -0.183,
+    "auc": 0.442
+   },
+   "Private_Idaho": {
+    "corr": 0.104,
+    "auc": 0.791
+   }
+  },
+  "v_2s_hi_c1": {
+   "media": {
+    "corr": 0.112,
+    "auc": 0.592
+   },
+   "Sweet": {
+    "corr": 0.28,
+    "auc": 0.601
+   },
+   "Candy_Shop": {
+    "corr": -0.079,
+    "auc": 0.52
+   },
+   "Freaky_1": {
+    "corr": 0.251,
+    "auc": 0.621
+   },
+   "Love_Missile": {
+    "corr": 0.102,
+    "auc": 0.528
+   },
+   "Mambo": {
+    "corr": -0.027,
+    "auc": 0.522
+   },
+   "Private_Idaho": {
+    "corr": 0.144,
+    "auc": 0.763
+   }
+  },
+  "l_h1_c1": {
+   "media": {
+    "corr": 0.277,
+    "auc": 0.661
+   },
+   "Sweet": {
+    "corr": 0.324,
+    "auc": 0.834
+   },
+   "Candy_Shop": {
+    "corr": 0.403,
+    "auc": 0.67
+   },
+   "Freaky_1": {
+    "corr": 0.433,
+    "auc": 0.71
+   },
+   "Love_Missile": {
+    "corr": 0.329,
+    "auc": 0.579
+   },
+   "Mambo": {
+    "corr": -0.249,
+    "auc": 0.41
+   },
+   "Private_Idaho": {
+    "corr": 0.421,
+    "auc": 0.764
+   }
+  },
+  "ctx_p2_c1": {
+   "media": {
+    "corr": -0.092,
+    "auc": 0.497
+   },
+   "Sweet": {
+    "corr": -0.004,
+    "auc": 0.553
+   },
+   "Candy_Shop": {
+    "corr": -0.395,
+    "auc": 0.397
+   },
+   "Freaky_1": {
+    "corr": -0.435,
+    "auc": 0.234
+   },
+   "Love_Missile": {
+    "corr": 0.086,
+    "auc": 0.451
+   },
+   "Mambo": {
+    "corr": 0.001,
+    "auc": 0.533
+   },
+   "Private_Idaho": {
+    "corr": 0.197,
+    "auc": 0.814
+   }
+  },
+  "v_2s_s": {
+   "media": {
+    "corr": 0.472,
+    "auc": 0.759
+   },
+   "Sweet": {
+    "corr": 0.438,
+    "auc": 0.775
+   },
+   "Candy_Shop": {
+    "corr": 0.418,
+    "auc": 0.745
+   },
+   "Freaky_1": {
+    "corr": 0.248,
+    "auc": 0.601
+   },
+   "Love_Missile": {
+    "corr": 0.279,
+    "auc": 0.615
+   },
+   "Mambo": {
+    "corr": 0.878,
+    "auc": 0.92
+   },
+   "Private_Idaho": {
+    "corr": 0.57,
+    "auc": 0.901
+   }
+  },
+  "v_2s_lo_s": {
+   "media": {
+    "corr": 0.395,
+    "auc": 0.739
+   },
+   "Sweet": {
+    "corr": 0.28,
+    "auc": 0.709
+   },
+   "Candy_Shop": {
+    "corr": 0.308,
+    "auc": 0.706
+   },
+   "Freaky_1": {
+    "corr": 0.287,
+    "auc": 0.623
+   },
+   "Love_Missile": {
+    "corr": 0.203,
+    "auc": 0.594
+   },
+   "Mambo": {
+    "corr": 0.872,
+    "auc": 0.929
+   },
+   "Private_Idaho": {
+    "corr": 0.417,
+    "auc": 0.874
+   }
+  },
+  "v_2s_hi_s": {
+   "media": {
+    "corr": 0.536,
+    "auc": 0.79
+   },
+   "Sweet": {
+    "corr": 0.586,
+    "auc": 0.833
+   },
+   "Candy_Shop": {
+    "corr": 0.545,
+    "auc": 0.781
+   },
+   "Freaky_1": {
+    "corr": 0.311,
+    "auc": 0.65
+   },
+   "Love_Missile": {
+    "corr": 0.358,
+    "auc": 0.652
+   },
+   "Mambo": {
+    "corr": 0.856,
+    "auc": 0.909
+   },
+   "Private_Idaho": {
+    "corr": 0.559,
+    "auc": 0.914
+   }
+  },
+  "l_h1_s": {
+   "media": {
+    "corr": 0.762,
+    "auc": 0.904
+   },
+   "Sweet": {
+    "corr": 0.668,
+    "auc": 0.866
+   },
+   "Candy_Shop": {
+    "corr": 0.824,
+    "auc": 0.907
+   },
+   "Freaky_1": {
+    "corr": 0.785,
+    "auc": 0.91
+   },
+   "Love_Missile": {
+    "corr": 0.597,
+    "auc": 0.792
+   },
+   "Mambo": {
+    "corr": 0.904,
+    "auc": 0.969
+   },
+   "Private_Idaho": {
+    "corr": 0.792,
+    "auc": 0.982
+   }
+  },
+  "ctx_p2_s": {
+   "media": {
+    "corr": 0.411,
+    "auc": 0.748
+   },
+   "Sweet": {
+    "corr": 0.448,
+    "auc": 0.783
+   },
+   "Candy_Shop": {
+    "corr": 0.231,
+    "auc": 0.687
+   },
+   "Freaky_1": {
+    "corr": 0.162,
+    "auc": 0.558
+   },
+   "Love_Missile": {
+    "corr": 0.419,
+    "auc": 0.718
+   },
+   "Mambo": {
+    "corr": 0.753,
+    "auc": 0.855
+   },
+   "Private_Idaho": {
+    "corr": 0.452,
+    "auc": 0.886
    }
   },
   "l_base": {
    "media": {
-    "corr": 0.454,
-    "auc": 0.734
+    "corr": 0.461,
+    "auc": 0.731
    },
    "Sweet": {
     "corr": 0.476,
@@ -501,15 +977,23 @@
     "corr": 0.579,
     "auc": 0.776
    },
+   "Love_Missile": {
+    "corr": 0.402,
+    "auc": 0.629
+   },
    "Mambo": {
     "corr": 0.089,
     "auc": 0.537
+   },
+   "Private_Idaho": {
+    "corr": 0.545,
+    "auc": 0.822
    }
   },
   "l_side_h": {
    "media": {
-    "corr": 0.782,
-    "auc": 0.91
+    "corr": 0.733,
+    "auc": 0.89
    },
    "Sweet": {
     "corr": 0.597,
@@ -523,15 +1007,23 @@
     "corr": 0.779,
     "auc": 0.91
    },
+   "Love_Missile": {
+    "corr": 0.542,
+    "auc": 0.756
+   },
    "Mambo": {
     "corr": 0.894,
     "auc": 0.975
+   },
+   "Private_Idaho": {
+    "corr": 0.731,
+    "auc": 0.947
    }
   },
   "l_mid_h": {
    "media": {
-    "corr": 0.434,
-    "auc": 0.727
+    "corr": 0.447,
+    "auc": 0.728
    },
    "Sweet": {
     "corr": 0.386,
@@ -545,15 +1037,23 @@
     "corr": 0.599,
     "auc": 0.796
    },
+   "Love_Missile": {
+    "corr": 0.421,
+    "auc": 0.648
+   },
    "Mambo": {
     "corr": -0.004,
     "auc": 0.487
+   },
+   "Private_Idaho": {
+    "corr": 0.523,
+    "auc": 0.812
    }
   },
   "v_repet_m": {
    "media": {
-    "corr": 0.287,
-    "auc": 0.644
+    "corr": 0.304,
+    "auc": 0.665
    },
    "Sweet": {
     "corr": 0.459,
@@ -567,15 +1067,23 @@
     "corr": 0.096,
     "auc": 0.507
    },
+   "Love_Missile": {
+    "corr": 0.341,
+    "auc": 0.609
+   },
    "Mambo": {
     "corr": 0.317,
     "auc": 0.648
+   },
+   "Private_Idaho": {
+    "corr": 0.339,
+    "auc": 0.805
    }
   },
   "v_repet_c": {
    "media": {
-    "corr": -0.05,
-    "auc": 0.52
+    "corr": 0.032,
+    "auc": 0.562
    },
    "Sweet": {
     "corr": 0.169,
@@ -589,15 +1097,23 @@
     "corr": 0.064,
     "auc": 0.522
    },
+   "Love_Missile": {
+    "corr": 0.17,
+    "auc": 0.534
+   },
    "Mambo": {
     "corr": -0.366,
     "auc": 0.385
+   },
+   "Private_Idaho": {
+    "corr": 0.22,
+    "auc": 0.76
    }
   },
   "v_bp_max_c": {
    "media": {
-    "corr": 0.269,
-    "auc": 0.642
+    "corr": 0.251,
+    "auc": 0.647
    },
    "Sweet": {
     "corr": 0.069,
@@ -611,15 +1127,23 @@
     "corr": 0.652,
     "auc": 0.869
    },
+   "Love_Missile": {
+    "corr": 0.151,
+    "auc": 0.544
+   },
    "Mambo": {
     "corr": -0.188,
     "auc": 0.455
+   },
+   "Private_Idaho": {
+    "corr": 0.281,
+    "auc": 0.769
    }
   },
   "v_bp_sum_c": {
    "media": {
-    "corr": 0.236,
-    "auc": 0.636
+    "corr": 0.261,
+    "auc": 0.666
    },
    "Sweet": {
     "corr": 0.141,
@@ -633,15 +1157,23 @@
     "corr": 0.527,
     "auc": 0.875
    },
+   "Love_Missile": {
+    "corr": 0.273,
+    "auc": 0.584
+   },
    "Mambo": {
     "corr": -0.17,
     "auc": 0.424
+   },
+   "Private_Idaho": {
+    "corr": 0.348,
+    "auc": 0.866
    }
   },
   "v_bp_cmax_c": {
    "media": {
-    "corr": 0.245,
-    "auc": 0.647
+    "corr": 0.221,
+    "auc": 0.62
    },
    "Sweet": {
     "corr": 0.052,
@@ -655,15 +1187,23 @@
     "corr": 0.628,
     "auc": 0.858
    },
+   "Love_Missile": {
+    "corr": 0.163,
+    "auc": 0.535
+   },
    "Mambo": {
     "corr": -0.26,
     "auc": 0.426
+   },
+   "Private_Idaho": {
+    "corr": 0.185,
+    "auc": 0.594
    }
   },
   "v_bp_off_c": {
    "media": {
-    "corr": 0.231,
-    "auc": 0.643
+    "corr": 0.224,
+    "auc": 0.579
    },
    "Sweet": {
     "corr": 0.229,
@@ -677,15 +1217,23 @@
     "corr": 0.617,
     "auc": 0.868
    },
+   "Love_Missile": {
+    "corr": 0.287,
+    "auc": 0.628
+   },
    "Mambo": {
     "corr": -0.414,
     "auc": 0.391
+   },
+   "Private_Idaho": {
+    "corr": 0.133,
+    "auc": 0.274
    }
   },
   "v_bp_glide_c": {
    "media": {
-    "corr": 0.048,
-    "auc": 0.336
+    "corr": 0.004,
+    "auc": 0.385
    },
    "Sweet": {
     "corr": -0.086,
@@ -699,15 +1247,23 @@
     "corr": 0.203,
     "auc": 0.301
    },
+   "Love_Missile": {
+    "corr": -0.076,
+    "auc": 0.388
+   },
    "Mambo": {
     "corr": -0.103,
     "auc": 0.381
+   },
+   "Private_Idaho": {
+    "corr": -0.089,
+    "auc": 0.581
    }
   },
   "v_bp_n_c": {
    "media": {
-    "corr": 0.25,
-    "auc": 0.624
+    "corr": 0.223,
+    "auc": 0.639
    },
    "Sweet": {
     "corr": 0.15,
@@ -721,15 +1277,23 @@
     "corr": 0.578,
     "auc": 0.835
    },
+   "Love_Missile": {
+    "corr": 0.1,
+    "auc": 0.547
+   },
    "Mambo": {
     "corr": -0.125,
     "auc": 0.517
+   },
+   "Private_Idaho": {
+    "corr": 0.24,
+    "auc": 0.79
    }
   },
   "v_bp_max_m": {
    "media": {
-    "corr": 0.336,
-    "auc": 0.673
+    "corr": 0.319,
+    "auc": 0.656
    },
    "Sweet": {
     "corr": 0.193,
@@ -743,15 +1307,23 @@
     "corr": 0.689,
     "auc": 0.894
    },
+   "Love_Missile": {
+    "corr": 0.249,
+    "auc": 0.628
+   },
    "Mambo": {
     "corr": -0.173,
     "auc": 0.454
+   },
+   "Private_Idaho": {
+    "corr": 0.319,
+    "auc": 0.617
    }
   },
   "v_bp_sum_m": {
    "media": {
-    "corr": 0.346,
-    "auc": 0.684
+    "corr": 0.371,
+    "auc": 0.715
    },
    "Sweet": {
     "corr": 0.47,
@@ -765,15 +1337,23 @@
     "corr": 0.561,
     "auc": 0.888
    },
+   "Love_Missile": {
+    "corr": 0.393,
+    "auc": 0.713
+   },
    "Mambo": {
     "corr": -0.185,
     "auc": 0.399
+   },
+   "Private_Idaho": {
+    "corr": 0.448,
+    "auc": 0.838
    }
   },
   "v_bp_cmax_m": {
    "media": {
-    "corr": 0.282,
-    "auc": 0.654
+    "corr": 0.267,
+    "auc": 0.596
    },
    "Sweet": {
     "corr": 0.144,
@@ -787,15 +1367,23 @@
     "corr": 0.669,
     "auc": 0.887
    },
+   "Love_Missile": {
+    "corr": 0.251,
+    "auc": 0.614
+   },
    "Mambo": {
     "corr": -0.329,
     "auc": 0.371
+   },
+   "Private_Idaho": {
+    "corr": 0.224,
+    "auc": 0.344
    }
   },
   "v_bp_off_m": {
    "media": {
-    "corr": 0.312,
-    "auc": 0.661
+    "corr": 0.297,
+    "auc": 0.598
    },
    "Sweet": {
     "corr": 0.327,
@@ -809,15 +1397,23 @@
     "corr": 0.679,
     "auc": 0.906
    },
+   "Love_Missile": {
+    "corr": 0.289,
+    "auc": 0.678
+   },
    "Mambo": {
     "corr": -0.406,
     "auc": 0.36
+   },
+   "Private_Idaho": {
+    "corr": 0.247,
+    "auc": 0.262
    }
   },
   "v_bp_glide_m": {
    "media": {
-    "corr": -0.03,
-    "auc": 0.312
+    "corr": -0.074,
+    "auc": 0.342
    },
    "Sweet": {
     "corr": -0.035,
@@ -831,15 +1427,23 @@
     "corr": 0.163,
     "auc": 0.183
    },
+   "Love_Missile": {
+    "corr": -0.135,
+    "auc": 0.225
+   },
    "Mambo": {
     "corr": -0.153,
     "auc": 0.31
+   },
+   "Private_Idaho": {
+    "corr": -0.19,
+    "auc": 0.577
    }
   },
   "v_bp_n_m": {
    "media": {
-    "corr": 0.351,
-    "auc": 0.652
+    "corr": 0.323,
+    "auc": 0.657
    },
    "Sweet": {
     "corr": 0.333,
@@ -853,9 +1457,17 @@
     "corr": 0.6,
     "auc": 0.842
    },
+   "Love_Missile": {
+    "corr": 0.186,
+    "auc": 0.625
+   },
    "Mambo": {
     "corr": -0.079,
     "auc": 0.448
+   },
+   "Private_Idaho": {
+    "corr": 0.35,
+    "auc": 0.713
    }
   }
  },
@@ -863,148 +1475,320 @@
   "l_h1": {
    "teste": {
     "Sweet": {
-     "corr": 0.572,
-     "auc": 0.827
+     "corr": 0.568,
+     "auc": 0.823
     },
     "Candy_Shop": {
-     "corr": 0.752,
-     "auc": 0.815
+     "corr": 0.732,
+     "auc": 0.814
     },
     "Freaky_1": {
      "corr": 0.773,
-     "auc": 0.887
+     "auc": 0.889
+    },
+    "Love_Missile": {
+     "corr": 0.506,
+     "auc": 0.766
     },
     "Mambo": {
-     "corr": 0.753,
-     "auc": 0.909
+     "corr": 0.767,
+     "auc": 0.911
+    },
+    "Private_Idaho": {
+     "corr": 0.731,
+     "auc": 0.967
     }
    },
    "ajuste": {
     "Sweet": {
-     "corr": 0.588,
-     "auc": 0.833
+     "corr": 0.585,
+     "auc": 0.832
     },
     "Candy_Shop": {
-     "corr": 0.739,
-     "auc": 0.818
+     "corr": 0.735,
+     "auc": 0.816
     },
     "Freaky_1": {
-     "corr": 0.773,
-     "auc": 0.885
+     "corr": 0.774,
+     "auc": 0.887
+    },
+    "Love_Missile": {
+     "corr": 0.518,
+     "auc": 0.773
     },
     "Mambo": {
-     "corr": 0.772,
+     "corr": 0.771,
      "auc": 0.913
+    },
+    "Private_Idaho": {
+     "corr": 0.722,
+     "auc": 0.967
     }
    },
    "teste_media": {
-    "corr": 0.713,
-    "auc": 0.859
+    "corr": 0.679,
+    "auc": 0.862
    },
    "ajuste_media": {
-    "corr": 0.718,
-    "auc": 0.862
+    "corr": 0.684,
+    "auc": 0.865
    }
   },
   "l_todos": {
    "teste": {
     "Sweet": {
-     "corr": 0.616,
-     "auc": 0.817
+     "corr": 0.659,
+     "auc": 0.855
     },
     "Candy_Shop": {
-     "corr": 0.845,
-     "auc": 0.851
+     "corr": 0.831,
+     "auc": 0.858
     },
     "Freaky_1": {
-     "corr": 0.846,
-     "auc": 0.952
+     "corr": 0.851,
+     "auc": 0.954
+    },
+    "Love_Missile": {
+     "corr": 0.528,
+     "auc": 0.769
     },
     "Mambo": {
-     "corr": 0.787,
-     "auc": 0.946
+     "corr": 0.877,
+     "auc": 0.966
+    },
+    "Private_Idaho": {
+     "corr": 0.722,
+     "auc": 0.929
     }
    },
    "ajuste": {
     "Sweet": {
-     "corr": 0.665,
-     "auc": 0.851
+     "corr": 0.684,
+     "auc": 0.868
     },
     "Candy_Shop": {
-     "corr": 0.853,
+     "corr": 0.842,
      "auc": 0.863
     },
     "Freaky_1": {
-     "corr": 0.874,
-     "auc": 0.964
+     "corr": 0.865,
+     "auc": 0.96
+    },
+    "Love_Missile": {
+     "corr": 0.554,
+     "auc": 0.78
     },
     "Mambo": {
-     "corr": 0.868,
-     "auc": 0.968
+     "corr": 0.892,
+     "auc": 0.971
+    },
+    "Private_Idaho": {
+     "corr": 0.747,
+     "auc": 0.953
     }
    },
    "teste_media": {
-    "corr": 0.773,
-    "auc": 0.891
+    "corr": 0.745,
+    "auc": 0.889
    },
    "ajuste_media": {
-    "corr": 0.815,
-    "auc": 0.911
+    "corr": 0.764,
+    "auc": 0.899
    }
   },
   "l_todos+voz": {
    "teste": {
     "Sweet": {
-     "corr": 0.564,
+     "corr": 0.556,
      "auc": 0.833
     },
     "Candy_Shop": {
-     "corr": 0.842,
-     "auc": 0.859
+     "corr": 0.844,
+     "auc": 0.863
     },
     "Freaky_1": {
-     "corr": 0.845,
-     "auc": 0.952
+     "corr": 0.856,
+     "auc": 0.953
+    },
+    "Love_Missile": {
+     "corr": 0.571,
+     "auc": 0.792
     },
     "Mambo": {
-     "corr": 0.808,
-     "auc": 0.95
+     "corr": 0.864,
+     "auc": 0.958
+    },
+    "Private_Idaho": {
+     "corr": 0.7,
+     "auc": 0.93
     }
    },
    "ajuste": {
     "Sweet": {
-     "corr": 0.651,
-     "auc": 0.887
+     "corr": 0.62,
+     "auc": 0.87
     },
     "Candy_Shop": {
-     "corr": 0.854,
-     "auc": 0.875
+     "corr": 0.855,
+     "auc": 0.873
     },
     "Freaky_1": {
-     "corr": 0.88,
-     "auc": 0.969
+     "corr": 0.871,
+     "auc": 0.96
+    },
+    "Love_Missile": {
+     "corr": 0.634,
+     "auc": 0.829
     },
     "Mambo": {
-     "corr": 0.88,
+     "corr": 0.885,
+     "auc": 0.963
+    },
+    "Private_Idaho": {
+     "corr": 0.731,
+     "auc": 0.956
+    }
+   },
+   "teste_media": {
+    "corr": 0.732,
+    "auc": 0.888
+   },
+   "ajuste_media": {
+    "corr": 0.766,
+    "auc": 0.909
+   }
+  },
+  "l_side": {
+   "teste": {
+    "Sweet": {
+     "corr": 0.651,
+     "auc": 0.857
+    },
+    "Candy_Shop": {
+     "corr": 0.81,
+     "auc": 0.891
+    },
+    "Freaky_1": {
+     "corr": 0.804,
+     "auc": 0.918
+    },
+    "Love_Missile": {
+     "corr": 0.6,
+     "auc": 0.792
+    },
+    "Mambo": {
+     "corr": 0.898,
+     "auc": 0.962
+    },
+    "Private_Idaho": {
+     "corr": 0.784,
+     "auc": 0.978
+    }
+   },
+   "ajuste": {
+    "Sweet": {
+     "corr": 0.65,
+     "auc": 0.856
+    },
+    "Candy_Shop": {
+     "corr": 0.813,
+     "auc": 0.893
+    },
+    "Freaky_1": {
+     "corr": 0.806,
+     "auc": 0.919
+    },
+    "Love_Missile": {
+     "corr": 0.602,
+     "auc": 0.794
+    },
+    "Mambo": {
+     "corr": 0.901,
+     "auc": 0.969
+    },
+    "Private_Idaho": {
+     "corr": 0.789,
+     "auc": 0.98
+    }
+   },
+   "teste_media": {
+    "corr": 0.758,
+    "auc": 0.9
+   },
+   "ajuste_media": {
+    "corr": 0.76,
+    "auc": 0.902
+   }
+  },
+  "l_side+mid": {
+   "teste": {
+    "Sweet": {
+     "corr": 0.723,
+     "auc": 0.89
+    },
+    "Candy_Shop": {
+     "corr": 0.861,
+     "auc": 0.907
+    },
+    "Freaky_1": {
+     "corr": 0.852,
+     "auc": 0.952
+    },
+    "Love_Missile": {
+     "corr": 0.596,
+     "auc": 0.795
+    },
+    "Mambo": {
+     "corr": 0.851,
+     "auc": 0.949
+    },
+    "Private_Idaho": {
+     "corr": 0.722,
+     "auc": 0.943
+    }
+   },
+   "ajuste": {
+    "Sweet": {
+     "corr": 0.733,
+     "auc": 0.895
+    },
+    "Candy_Shop": {
+     "corr": 0.875,
+     "auc": 0.909
+    },
+    "Freaky_1": {
+     "corr": 0.859,
+     "auc": 0.953
+    },
+    "Love_Missile": {
+     "corr": 0.626,
+     "auc": 0.814
+    },
+    "Mambo": {
+     "corr": 0.865,
+     "auc": 0.957
+    },
+    "Private_Idaho": {
+     "corr": 0.745,
      "auc": 0.968
     }
    },
    "teste_media": {
-    "corr": 0.765,
-    "auc": 0.899
+    "corr": 0.768,
+    "auc": 0.906
    },
    "ajuste_media": {
-    "corr": 0.816,
-    "auc": 0.925
+    "corr": 0.784,
+    "auc": 0.916
    }
   }
  },
  "chroma": {
   "chroma_base": {
    "media": {
-    "acc": 0.611,
-    "top3": 0.865,
-    "cos": 0.84
+    "acc": 0.577,
+    "top3": 0.861,
+    "cos": 0.842
    },
    "Sweet": {
     "acc": 0.47,
@@ -1024,18 +1808,30 @@
     "cos": 0.832,
     "frames": 318
    },
+   "Love_Missile": {
+    "acc": 0.518,
+    "top3": 0.862,
+    "cos": 0.833,
+    "frames": 1683
+   },
    "Mambo": {
     "acc": 0.589,
     "top3": 0.864,
     "cos": 0.834,
     "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.496,
+    "top3": 0.839,
+    "cos": 0.858,
+    "frames": 2391
    }
   },
   "chroma_base-voz": {
    "media": {
-    "acc": 0.531,
-    "top3": 0.826,
-    "cos": 0.823
+    "acc": 0.51,
+    "top3": 0.822,
+    "cos": 0.828
    },
    "Sweet": {
     "acc": 0.405,
@@ -1055,18 +1851,30 @@
     "cos": 0.793,
     "frames": 318
    },
+   "Love_Missile": {
+    "acc": 0.468,
+    "top3": 0.834,
+    "cos": 0.823,
+    "frames": 1683
+   },
    "Mambo": {
     "acc": 0.528,
     "top3": 0.864,
     "cos": 0.825,
     "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.47,
+    "top3": 0.794,
+    "cos": 0.853,
+    "frames": 2391
    }
   },
   "chroma_h1": {
    "media": {
-    "acc": 0.556,
-    "top3": 0.861,
-    "cos": 0.789
+    "acc": 0.542,
+    "top3": 0.855,
+    "cos": 0.794
    },
    "Sweet": {
     "acc": 0.42,
@@ -1086,18 +1894,30 @@
     "cos": 0.793,
     "frames": 318
    },
+   "Love_Missile": {
+    "acc": 0.538,
+    "top3": 0.863,
+    "cos": 0.784,
+    "frames": 1683
+   },
    "Mambo": {
     "acc": 0.563,
     "top3": 0.858,
     "cos": 0.823,
     "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.487,
+    "top3": 0.822,
+    "cos": 0.827,
+    "frames": 2391
    }
   },
   "chroma_h1-voz": {
    "media": {
     "acc": 0.464,
-    "top3": 0.748,
-    "cos": 0.759
+    "top3": 0.745,
+    "cos": 0.765
    },
    "Sweet": {
     "acc": 0.366,
@@ -1117,80 +1937,288 @@
     "cos": 0.747,
     "frames": 318
    },
+   "Love_Missile": {
+    "acc": 0.483,
+    "top3": 0.743,
+    "cos": 0.748,
+    "frames": 1683
+   },
    "Mambo": {
     "acc": 0.487,
     "top3": 0.785,
     "cos": 0.805,
     "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.446,
+    "top3": 0.735,
+    "cos": 0.808,
+    "frames": 2391
    }
   },
-  "chroma_bp_c": {
+  "chroma_h1s": {
    "media": {
-    "acc": 0.28,
-    "top3": 0.63,
-    "cos": 0.696
+    "acc": 0.521,
+    "top3": 0.861,
+    "cos": 0.8
    },
    "Sweet": {
-    "acc": 0.28,
-    "top3": 0.631,
-    "cos": 0.732,
+    "acc": 0.317,
+    "top3": 0.769,
+    "cos": 0.798,
     "frames": 726
    },
    "Candy_Shop": {
-    "acc": 0.259,
-    "top3": 0.633,
-    "cos": 0.59,
+    "acc": 0.624,
+    "top3": 0.942,
+    "cos": 0.73,
     "frames": 452
    },
    "Freaky_1": {
+    "acc": 0.616,
+    "top3": 0.871,
+    "cos": 0.795,
+    "frames": 318
+   },
+   "Love_Missile": {
+    "acc": 0.497,
+    "top3": 0.85,
+    "cos": 0.79,
+    "frames": 1683
+   },
+   "Mambo": {
+    "acc": 0.627,
+    "top3": 0.93,
+    "cos": 0.847,
+    "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.445,
+    "top3": 0.806,
+    "cos": 0.838,
+    "frames": 2391
+   }
+  },
+  "chroma_h1s-voz": {
+   "media": {
+    "acc": 0.455,
+    "top3": 0.753,
+    "cos": 0.769
+   },
+   "Sweet": {
+    "acc": 0.3,
+    "top3": 0.693,
+    "cos": 0.767,
+    "frames": 726
+   },
+   "Candy_Shop": {
+    "acc": 0.555,
+    "top3": 0.858,
+    "cos": 0.703,
+    "frames": 452
+   },
+   "Freaky_1": {
+    "acc": 0.472,
+    "top3": 0.667,
+    "cos": 0.75,
+    "frames": 318
+   },
+   "Love_Missile": {
+    "acc": 0.456,
+    "top3": 0.741,
+    "cos": 0.753,
+    "frames": 1683
+   },
+   "Mambo": {
+    "acc": 0.541,
+    "top3": 0.839,
+    "cos": 0.827,
+    "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.407,
+    "top3": 0.719,
+    "cos": 0.813,
+    "frames": 2391
+   }
+  },
+  "chroma_hs": {
+   "media": {
+    "acc": 0.506,
+    "top3": 0.833,
+    "cos": 0.821
+   },
+   "Sweet": {
+    "acc": 0.314,
+    "top3": 0.713,
+    "cos": 0.79,
+    "frames": 726
+   },
+   "Candy_Shop": {
+    "acc": 0.637,
+    "top3": 0.94,
+    "cos": 0.76,
+    "frames": 452
+   },
+   "Freaky_1": {
+    "acc": 0.594,
+    "top3": 0.836,
+    "cos": 0.821,
+    "frames": 318
+   },
+   "Love_Missile": {
+    "acc": 0.455,
+    "top3": 0.824,
+    "cos": 0.818,
+    "frames": 1683
+   },
+   "Mambo": {
+    "acc": 0.604,
+    "top3": 0.892,
+    "cos": 0.886,
+    "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.433,
+    "top3": 0.792,
+    "cos": 0.852,
+    "frames": 2391
+   }
+  },
+  "chroma_hs-voz": {
+   "media": {
+    "acc": 0.443,
+    "top3": 0.73,
+    "cos": 0.791
+   },
+   "Sweet": {
+    "acc": 0.304,
+    "top3": 0.638,
+    "cos": 0.762,
+    "frames": 726
+   },
+   "Candy_Shop": {
+    "acc": 0.566,
+    "top3": 0.861,
+    "cos": 0.733,
+    "frames": 452
+   },
+   "Freaky_1": {
+    "acc": 0.447,
+    "top3": 0.635,
+    "cos": 0.775,
+    "frames": 318
+   },
+   "Love_Missile": {
     "acc": 0.421,
-    "top3": 0.72,
-    "cos": 0.737,
-    "frames": 318
+    "top3": 0.737,
+    "cos": 0.783,
+    "frames": 1683
    },
    "Mambo": {
-    "acc": 0.161,
-    "top3": 0.535,
-    "cos": 0.725,
+    "acc": 0.522,
+    "top3": 0.801,
+    "cos": 0.865,
     "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.396,
+    "top3": 0.708,
+    "cos": 0.828,
+    "frames": 2391
    }
   },
-  "chroma_bp_c-voz": {
+  "chroma_hm": {
    "media": {
-    "acc": 0.189,
-    "top3": 0.507,
-    "cos": 0.665
+    "acc": 0.545,
+    "top3": 0.839,
+    "cos": 0.82
    },
    "Sweet": {
-    "acc": 0.264,
-    "top3": 0.51,
-    "cos": 0.7,
+    "acc": 0.404,
+    "top3": 0.785,
+    "cos": 0.811,
     "frames": 726
    },
    "Candy_Shop": {
-    "acc": 0.175,
-    "top3": 0.535,
-    "cos": 0.563,
+    "acc": 0.69,
+    "top3": 0.909,
+    "cos": 0.784,
     "frames": 452
    },
    "Freaky_1": {
-    "acc": 0.248,
-    "top3": 0.519,
-    "cos": 0.69,
+    "acc": 0.604,
+    "top3": 0.874,
+    "cos": 0.829,
     "frames": 318
    },
+   "Love_Missile": {
+    "acc": 0.524,
+    "top3": 0.84,
+    "cos": 0.82,
+    "frames": 1683
+   },
    "Mambo": {
-    "acc": 0.07,
-    "top3": 0.462,
-    "cos": 0.706,
+    "acc": 0.573,
+    "top3": 0.813,
+    "cos": 0.835,
     "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.477,
+    "top3": 0.812,
+    "cos": 0.84,
+    "frames": 2391
+   }
+  },
+  "chroma_hm-voz": {
+   "media": {
+    "acc": 0.469,
+    "top3": 0.741,
+    "cos": 0.793
+   },
+   "Sweet": {
+    "acc": 0.34,
+    "top3": 0.668,
+    "cos": 0.788,
+    "frames": 726
+   },
+   "Candy_Shop": {
+    "acc": 0.606,
+    "top3": 0.863,
+    "cos": 0.755,
+    "frames": 452
+   },
+   "Freaky_1": {
+    "acc": 0.475,
+    "top3": 0.664,
+    "cos": 0.782,
+    "frames": 318
+   },
+   "Love_Missile": {
+    "acc": 0.462,
+    "top3": 0.756,
+    "cos": 0.789,
+    "frames": 1683
+   },
+   "Mambo": {
+    "acc": 0.491,
+    "top3": 0.766,
+    "cos": 0.818,
+    "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.44,
+    "top3": 0.73,
+    "cos": 0.823,
+    "frames": 2391
    }
   },
   "chroma_bp_m": {
    "media": {
-    "acc": 0.396,
-    "top3": 0.803,
-    "cos": 0.72
+    "acc": 0.409,
+    "top3": 0.794,
+    "cos": 0.734
    },
    "Sweet": {
     "acc": 0.368,
@@ -1210,18 +2238,30 @@
     "cos": 0.753,
     "frames": 318
    },
+   "Love_Missile": {
+    "acc": 0.443,
+    "top3": 0.787,
+    "cos": 0.727,
+    "frames": 1683
+   },
    "Mambo": {
     "acc": 0.234,
     "top3": 0.718,
     "cos": 0.738,
     "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.43,
+    "top3": 0.761,
+    "cos": 0.795,
+    "frames": 2391
    }
   },
   "chroma_bp_m-voz": {
    "media": {
-    "acc": 0.318,
+    "acc": 0.338,
     "top3": 0.679,
-    "cos": 0.689
+    "cos": 0.703
    },
    "Sweet": {
     "acc": 0.379,
@@ -1241,11 +2281,23 @@
     "cos": 0.705,
     "frames": 318
    },
+   "Love_Missile": {
+    "acc": 0.371,
+    "top3": 0.684,
+    "cos": 0.688,
+    "frames": 1683
+   },
    "Mambo": {
     "acc": 0.161,
     "top3": 0.658,
     "cos": 0.719,
     "frames": 316
+   },
+   "Private_Idaho": {
+    "acc": 0.387,
+    "top3": 0.673,
+    "cos": 0.773,
+    "frames": 2391
    }
   }
  }

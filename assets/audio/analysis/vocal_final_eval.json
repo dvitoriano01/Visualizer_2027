@@ -1,0 +1,136 @@
+{
+ "Sweet": {
+  "dur_s": 75.0,
+  "tempo_s": 52.4,
+  "rtf": 0.699,
+  "voz": {
+   "corr": 0.766,
+   "auc": 0.942
+  },
+  "voz_active_acc": 0.666,
+  "lead": {
+   "corr": 0.721,
+   "auc": 0.891
+  },
+  "chroma": {
+   "acc": 0.47,
+   "top3": 0.84,
+   "cos": 0.828,
+   "frames": 726
+  }
+ },
+ "Candy_Shop": {
+  "dur_s": 54.8,
+  "tempo_s": 37.0,
+  "rtf": 0.676,
+  "voz": {
+   "corr": 0.782,
+   "auc": 0.862
+  },
+  "voz_active_acc": 0.79,
+  "lead": {
+   "corr": 0.867,
+   "auc": 0.896
+  },
+  "chroma": {
+   "acc": 0.768,
+   "top3": 0.956,
+   "cos": 0.866,
+   "frames": 452
+  }
+ },
+ "Freaky_1": {
+  "dur_s": 54.9,
+  "tempo_s": 36.9,
+  "rtf": 0.672,
+  "voz": {
+   "corr": 0.607,
+   "auc": 0.75
+  },
+  "voz_active_acc": 0.761,
+  "lead": {
+   "corr": 0.864,
+   "auc": 0.955
+  },
+  "chroma": {
+   "acc": 0.619,
+   "top3": 0.802,
+   "cos": 0.832,
+   "frames": 318
+  }
+ },
+ "Love_Missile": {
+  "dur_s": 289.3,
+  "tempo_s": 206.1,
+  "rtf": 0.712,
+  "voz": {
+   "corr": 0.68,
+   "auc": 0.826
+  },
+  "voz_active_acc": 0.761,
+  "lead": {
+   "corr": 0.63,
+   "auc": 0.815
+  },
+  "chroma": {
+   "acc": 0.518,
+   "top3": 0.862,
+   "cos": 0.833,
+   "frames": 1683
+  }
+ },
+ "Mambo": {
+  "dur_s": 55.1,
+  "tempo_s": 37.2,
+  "rtf": 0.675,
+  "voz": {
+   "corr": 0.7,
+   "auc": 0.899
+  },
+  "voz_active_acc": 0.915,
+  "lead": {
+   "corr": 0.876,
+   "auc": 0.958
+  },
+  "chroma": {
+   "acc": 0.589,
+   "top3": 0.864,
+   "cos": 0.834,
+   "frames": 316
+  }
+ },
+ "Private_Idaho": {
+  "dur_s": 245.0,
+  "tempo_s": 170.7,
+  "rtf": 0.697,
+  "voz": {
+   "corr": 0.905,
+   "auc": 0.958
+  },
+  "voz_active_acc": 0.878,
+  "lead": {
+   "corr": 0.745,
+   "auc": 0.97
+  },
+  "chroma": {
+   "acc": 0.496,
+   "top3": 0.839,
+   "cos": 0.858,
+   "frames": 2391
+  }
+ },
+ "_media": {
+  "voz": {
+   "corr": 0.74,
+   "auc": 0.873
+  },
+  "lead": {
+   "corr": 0.784,
+   "auc": 0.914
+  },
+  "chroma": {
+   "acc": 0.577,
+   "top3": 0.861
+  }
+ }
+}

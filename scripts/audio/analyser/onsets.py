@@ -196,6 +196,41 @@ def kick_lr(x, sr, P, q, edges, c, B, V, H, h, top, cv, ref, fps):
         keep[idx[drop]] = False
     return pk[keep]
 
+def snare_feats(x, sr, P, q, edges, c, B, V, H, h, top, fps, L):
+    """SNARE1 (atributos fisicos da caixa na mix, por candidato do pool frouxo de H[1]). body = subida da energia 150-300 Hz (dB, min dos 60 ms antes -> max ate +80 ms);
+    bodyabs = pico 150-300 Hz acima da mediana local (+-2 s); tilt = dB(1,5-5 kHz) - dB(8-16 kHz) no pico (hat tem tilt negativo); nb = fracao das bandas de 1/4 de oitava em 1-8 kHz que
+    sobem >= 6 dB (ruido de banda larga); sus = energia 1,5-8 kHz a +200 ms menos o pico (dB); kk/hh = ativacao NMF de kick/hat junto; gridc = distancia a meia-batida (teto 0,3)."""
+    from .tempo import track
+    thr = np.maximum(local_thresh(h, fps, L.get('k_pool', 1.0)), L.get('f_pool', 0.06) * top); pk = pick_peaks(h, thr, fps, q['gap'])
+    if not len(pk): return pk, {}
+    n = B.shape[0]; t = (pk * P['hop'] + P['n'] / 2) / sr - q['lat_ms'] / 1000.0; Fk = kick_feats(B, V, edges, pk, fps, t, None, track(x, sr)['beats'])
+    E = lambda lo, hi: 10 * np.log10((B[:, (edges[:-1] >= lo) & (edges[1:] <= hi)] ** 2).sum(1) + 1e-12)
+    eb, em, e1, e2 = E(150, 300), E(1500, 8000), E(1500, 5000), E(8000, 16000)
+    i60, i80, i200, w2 = int(round(.06 * fps)), int(round(.08 * fps)), int(round(.2 * fps)), int(2 * fps); i5 = 5
+    bb = [E(a, b) for a, b in zip(edges[:-1], edges[1:]) if a >= 1000 and b <= 8000]
+    cv = V[(edges[:-1] >= NMF_CORE['snare'][0]) & (edges[1:] <= NMF_CORE['snare'][1])].sum(0); ref = np.percentile(cv, 99.5) + 1e-9
+    kx, kt = H[0], np.percentile(H[0], 99.5) + 1e-9; hx, ht = H[2], np.percentile(H[2], 99.5) + 1e-9
+    body = np.array([eb[k:k + i80 + 1].max() - eb[max(0, k - i60):k + 1].min() for k in pk]); babs = np.array([eb[k:k + i80 + 1].max() - np.median(eb[max(0, k - w2):k + w2]) for k in pk])
+    d = dict(act=np.clip(h[pk] / top, 0, 2), gv=np.clip(np.array([cv[max(0, k - 2):k + 3].max() / ref for k in pk]), 0, 2), body=np.clip(body, 0, 60) / 30, babs=np.clip(babs, -10, 60) / 30,
+             tilt=np.clip(np.array([e1[k:k + i5].max() - e2[k:k + i5].max() for k in pk]), -20, 40) / 20, sus=np.clip(np.array([em[min(n - 1, k + i200)] - em[k:k + i5].max() for k in pk]), -40, 10) / 20,
+             nb=np.array([np.mean([b[k:k + i5].max() - b[max(0, k - i60):k + 1].min() >= 6 for b in bb]) for k in pk]), kk=np.clip(np.array([kx[max(0, k - 3):k + 4].max() / kt for k in pk]), 0, 1.5),
+             hh=np.clip(np.array([hx[max(0, k - 3):k + 4].max() / ht for k in pk]), 0, 1.5), gridc=np.clip(Fk['grid'] * 4, 0, 0.3))
+    d['bodyXact'] = d['body'] * d['act']; return pk, d
+
+def snare_lr(x, sr, P, q, edges, c, B, V, H, h, top, fps):
+    """SNARE1 (caixa na mix por escore logistico; opcao q['lr'], desligada por padrao = tuned9 bit a bit): pool frouxo -> atributos (snare_feats) -> p = sigmoide(w.feats + bias) >= th -> supressao por vizinho mais forte (ns [W, R]) com p."""
+    L = q['lr']; pk, d = snare_feats(x, sr, P, q, edges, c, B, V, H, h, top, fps, L)
+    if not len(pk): return pk
+    wv = np.asarray(L['w'], float); p = 1 / (1 + np.exp(-(np.stack([d[k] for k in L['feats']], 1) @ wv[:-1] + wv[-1]))); keep = p >= L['th']; idx = np.where(keep)[0]
+    t = (pk * P['hop'] + P['n'] / 2) / sr - q['lat_ms'] / 1000.0
+    if L.get('ns') and len(idx):
+        W, Rr = L['ns']; tt, ss = t[idx], p[idx]; drop = np.zeros(len(idx), bool)
+        for k in range(len(idx)):
+            lo, hi = np.searchsorted(tt, tt[k] - W), np.searchsorted(tt, tt[k] + W); nb = np.r_[lo:k, k + 1:hi]
+            if len(nb) and (ss[nb] >= Rr * ss[k]).any(): drop[k] = True
+        keep[idx[drop]] = False
+    return pk[keep]
+
 def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
     edges, c, B, V, H = nmf_front(x, sr, P, x_lr)
     fps = sr / P['hop']; out = {}; cur = {}
@@ -205,6 +240,9 @@ def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
         h = H[i]; top = np.percentile(h, 99.5) + 1e-9; cur[cl] = h; q = P[cl]
         if cl == 'kick' and q.get('lr'):     # KICK3: caminho por escore logistico (substitui portao/limiar/vetos/precisao do kick)
             cv = V[(edges[:-1] >= NMF_CORE['kick'][0]) & (edges[1:] <= NMF_CORE['kick'][1])].sum(0); pk = kick_lr(x, sr, P, q, edges, c, B, V, H, h, top, cv, np.percentile(cv, 99.5) + 1e-9, fps)
+            t = (pk * P['hop'] + P['n'] / 2) / sr - q['lat_ms'] / 1000.0; out[cl] = [(float(a), float(min(1.0, h[k] / top))) for a, k in zip(t, pk)]; continue
+        if cl == 'snare' and q.get('lr'):     # SNARE1: caminho por escore logistico (substitui limiar/portao/decay/mid_ratio da caixa)
+            pk = snare_lr(x, sr, P, q, edges, c, B, V, H, h, top, fps)
             t = (pk * P['hop'] + P['n'] / 2) / sr - q['lat_ms'] / 1000.0; out[cl] = [(float(a), float(min(1.0, h[k] / top))) for a, k in zip(t, pk)]; continue
         thr = np.maximum(local_thresh(h, fps, q['k']), q['floor'] * top); pk = pick_peaks(h, thr, fps, q['gap'])
         if q.get('gate'):          # portao de banda nucleo: ataque observado na banda propria da classe

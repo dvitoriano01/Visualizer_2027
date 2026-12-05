@@ -5,3 +5,6 @@
 | Gabarito circular/viesado (convenção de tempo, exclusão de coincidentes) | 2026-12-04 | 2 | Alta | ISSUE-2026-12-04-01/02; frente D |
 | Kick vazando para bandas de snare/hat | 2026-12-04 | 3 | Média | competição assimétrica; só validar com gabarito independente |
 | Disco cheio (C: 21 GB, F: ~6 GB) | 2026-12-05 | 1 | Média | medir antes de baixar |
+| Pista de bateria contradiz harmonia no tempo 1 (Sweet: acento da bateria em 1/3) | 2026-12-05 | 2 | Média | pesar pistas pela separabilidade na faixa; base kick/snare errava 1×3 (frente A) |
+| Maior×menor paralela na tonalidade (Candy Shop, Freaky 1) | 2026-12-05 | 2 | Média | perfis KK; testar Temperley/terça ponderada pelo baixo (frente A) |
+| Seções em faixas longas: poucas fronteiras | 2026-12-05 | 3 | Média | limiar global; usar adaptativo por janela (frente A) |

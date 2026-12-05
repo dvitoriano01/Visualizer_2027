@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="300" font-family="sans-serif" font-size="12">
-<rect width="100%%" height="100%%" fill="#111"/>
+<rect width="100%" height="100%" fill="#111"/>
 <text x="20" y="18" fill="#eee" font-size="14">SWEET DISPOSITION [AUDIO TEST] EDIT | BPM 128.91 (alt [64.45, 257.82]) | tonalidade B minor | frase 16 compassos</text>
 <text x="20" y="42" fill="#aaa">secoes (estimado)</text>
 <rect x="31.2" y="46" width="154.8" height="26" fill="#4c78a8" stroke="#111"/><text x="34.2" y="63" fill="#fff">main c0</text>
 <rect x="186.1" y="46" width="465.6" height="26" fill="#9d9d9d" stroke="#111"/><text x="189.1" y="63" fill="#fff">breakdown c4</text>
-<rect x="651.7" y="46" width="309.7" height="26" fill="#9d9d9d" stroke="#111"/><text x="654.7" y="63" fill="#fff">breakdown c16</text>
+<rect x="651.7" y="46" width="309.7" height="26" fill="#f2a541" stroke="#111"/><text x="654.7" y="63" fill="#fff">build c16</text>
 <rect x="961.4" y="46" width="619.6" height="26" fill="#e4572e" stroke="#111"/><text x="964.4" y="63" fill="#fff">drop c24</text>
 <text x="20" y="92" fill="#aaa">tempo 1 (traco) | frases de 8 (traco alto) | baixo por batida (cor = classe de altura)</text>
 <line x1="31.2" x2="31.2" y1="96" y2="110" stroke="#ddd" stroke-width="1"/>
@@ -85,7 +85,7 @@
 <rect x="312.2" y="114" width="9.6" height="12" fill="#f58231"/>
 <rect x="321.8" y="114" width="9.6" height="12" fill="#f58231"/>
 <rect x="331.4" y="114" width="10.0" height="12" fill="#f58231"/>
-<rect x="341.4" y="114" width="9.6" height="12" fill="#3cb44b"/>
+<rect x="341.4" y="114" width="9.6" height="12" fill="#800000"/>
 <rect x="360.5" y="114" width="9.6" height="12" fill="#800000"/>
 <rect x="370.1" y="114" width="9.8" height="12" fill="#3cb44b"/>
 <rect x="379.9" y="114" width="9.8" height="12" fill="#800000"/>
@@ -137,6 +137,7 @@
 <rect x="1019.4" y="114" width="9.8" height="12" fill="#800000"/>
 <rect x="1029.2" y="114" width="9.6" height="12" fill="#800000"/>
 <rect x="1038.8" y="114" width="9.6" height="12" fill="#ffe119"/>
+<rect x="1048.4" y="114" width="9.8" height="12" fill="#ffe119"/>
 <rect x="1058.1" y="114" width="9.6" height="12" fill="#ffe119"/>
 <rect x="1067.7" y="114" width="9.8" height="12" fill="#ffe119"/>
 <rect x="1077.5" y="114" width="9.8" height="12" fill="#4363d8"/>
@@ -161,6 +162,7 @@
 <rect x="1271.1" y="114" width="9.8" height="12" fill="#800000"/>
 <rect x="1280.8" y="114" width="9.6" height="12" fill="#800000"/>
 <rect x="1290.4" y="114" width="9.8" height="12" fill="#800000"/>
+<rect x="1300.2" y="114" width="9.6" height="12" fill="#800000"/>
 <rect x="1309.8" y="114" width="9.8" height="12" fill="#800000"/>
 <rect x="1319.6" y="114" width="9.6" height="12" fill="#800000"/>
 <rect x="1329.1" y="114" width="9.8" height="12" fill="#800000"/>
@@ -176,11 +178,11 @@
 <rect x="1425.9" y="114" width="9.8" height="12" fill="#800000"/>
 <rect x="1435.7" y="114" width="9.6" height="12" fill="#800000"/>
 <rect x="1445.3" y="114" width="9.8" height="12" fill="#800000"/>
-<rect x="1455.0" y="114" width="9.6" height="12" fill="#911eb4"/>
+<rect x="1455.0" y="114" width="9.6" height="12" fill="#800000"/>
 <rect x="1464.6" y="114" width="9.8" height="12" fill="#800000"/>
 <rect x="1474.4" y="114" width="9.8" height="12" fill="#800000"/>
 <rect x="1484.2" y="114" width="9.6" height="12" fill="#800000"/>
-<rect x="1493.8" y="114" width="9.8" height="12" fill="#911eb4"/>
+<rect x="1493.8" y="114" width="9.8" height="12" fill="#800000"/>
 <rect x="1503.5" y="114" width="9.8" height="12" fill="#ffe119"/>
 <rect x="1513.3" y="114" width="9.6" height="12" fill="#ffe119"/>
 <rect x="1522.9" y="114" width="9.8" height="12" fill="#ffe119"/>

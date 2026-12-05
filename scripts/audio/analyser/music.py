@@ -153,8 +153,15 @@ def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS, x_lr=None):
     m = analyse_music(x, sr, tr, None, drums)
     src = dict(source or {}); src.setdefault('duration_s', round(len(x) / sr, 3)); src.setdefault('sample_rate', sr)
     J = to_v02(base, m, src, leads_fps, params)
-    if x_lr is not None:   # canal de voz (precisa do estereo original 2 x n); EXPERIMENT fraco (ver vocal_env)
-        J['curves']['vocal_env'] = [round(float(v), 3) for v in vocal_env(x_lr, sr, J['curves']['fps'])]; J['meta']['status']['vocal_env'] = 'experimental (corr 0,43 / AUC 0,76 vs stems, 6 faixas, deriva corrigida)'
+    if x_lr is not None:   # canal de VOZ (precisa do estereo original): vocal.vocal_activity (V2 2026-12-05, so DSP, ridge+logistica)
+        from . import vocal as V
+        fps = J['curves']['fps']; va = V.vocal_activity(x_lr, sr, fps); nn = int(round(len(x) / sr * fps))
+        fit = lambda v: np.r_[np.asarray(v, float), np.zeros(max(0, nn - len(v)))][:nn]
+        J['curves']['vocal_env'] = [round(float(v), 3) for v in fit(va['env'])]
+        J['curves']['vocal_conf'] = [round(float(v), 3) for v in fit(va['conf'])]
+        J['curves']['vocal_active'] = [int(v > 0.5) for v in fit(va['conf'])]
+        st = J['meta']['status']; st['vocal_env'] = 'experimental (vocal_activity: corr 0,70 / AUC 0,86 teste deixa-uma-fora, 6 faixas; stems ~ Demucs)'
+        st['vocal_conf'] = st['vocal_active'] = 'experimental (logistica; acerto de quadros 0,67-0,91)'
     return J
 
 # ---------------- canal de VOZ (EXPERIMENT 2026-12-05; test_music_vocal.py) ----------------

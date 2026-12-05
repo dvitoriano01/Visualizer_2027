@@ -1,0 +1,27 @@
+{
+ "Sweet": {
+  "F": 1.0,
+  "meter": 4,
+  "jumps": 0,
+  "fallback": false
+ },
+ "Candy Shop": {
+  "F": 0.87,
+  "meter": 4,
+  "jumps": 0,
+  "fallback": false
+ },
+ "Mambo": {
+  "F": 1.0,
+  "meter": 4,
+  "jumps": 0,
+  "fallback": false
+ },
+ "Private Idaho": {
+  "F": 0.991,
+  "meter": 4,
+  "jumps": 0,
+  "fallback": false
+ },
+ "F_medio": 0.965
+}

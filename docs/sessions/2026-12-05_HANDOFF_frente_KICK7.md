@@ -71,3 +71,44 @@ v1 (35 atributos, sem espectro da subida): 0,688 (limiar 0,8, 33/min). Linha de 
   `kick7_listen.py` (escuta8). Logs: `lab/kick7/*.log`; tabela da validação: `lab/kick7/val_report.json`; teste: `assets/audio/gt1/kick7_teste.json`.
 - Escuta: `lab/escuta8/sweet_kick2.wav`, `mambo_kick2.wav`, `candy_kick2.wav` (+ `info.json` com os tempos).
 - Nada de `onsets.py`, `pipeline.py`, `tuned*.json`, `export.py` e afins foi tocado; JSONs do GT1 só lidos.
+
+---
+## KICK8 (continuação, mesma data): validação cruzada, ramos por tipo, recuperação por grade
+**Protocolo:** VC em 4 dobras por faixa de acompanhamento em treino + validação (Sweet, Candy, Idaho, Love Missile; 120 mixes + acompanhamento
+sozinho). Só a Sweet gera trap/808 (BPM 129 no intervalo do trap); para cada dobra ter 808, os arquivos com 808 foram repartidos entre as 4
+dobras ("fatia 808"). **Vazamento declarado:** nas dobras ≠ Sweet, o baixo da Sweet aparece no treino da dobra → a VC do 808 é otimista.
+kick_soft existe nas 4 faixas. Modelo final = árvores (300 × prof. 4) em todos os 120; limiares escolhidos SÓ com p fora da dobra.
+**Ramos:** tipo do candidato = argmax de 3 logísticas um-contra-resto (kick / kick_808 / kick_soft) treinadas nos positivos; cada ramo tem o seu
+limiar. **Recuperação:** candidato abaixo do limiar entra se p ≥ rec_p E apoio de grade max(p em t ± 2T, t ± 4T) ≥ rec_sup E subida do
+grave `jump_low` ≥ rec_jump dB (nunca sem evidência de grave). Critério de escolha: maior F1 ±50 ms com ≤ 5 kicks/min no acompanhamento sozinho.
+
+**VC (fora da dobra, 120 arquivos):** limiar único 0,90 → F1 0,772 (P 0,97 / R 0,64; 4,5/min). Ramos escolhidos **kick 0,90 / 808 0,30 /
+soft 0,60** → **F1 0,784** (P 0,96 / R 0,66; 4,9/min); recall kick 0,70 / 808 0,57 / soft **0,15**. Recuperação por grade: nenhuma
+combinação (rec_p 0,2–0,5 × apoio 0,90–0,98 × grave 3–6 dB) melhorou o F1 dentro de ≤ 5/min → **desligada**. Por faixa: Candy 0,86, Sweet 0,78,
+Idaho 0,76, Love Missile 0,73; por nível: +3/0 dB 0,88, −6 0,80, −9 0,70, −12 **0,50**.
+
+**TESTE — 2ª LEITURA do teste do GT1** (a 1ª foi o KICK7; `assets/audio/gt1/kick8_teste.json`):
+| recorte | KICK8 F1 ±50 ms (P / R) | KICK7 (1ª leitura) |
+|---|---|---|
+| **geral** | **0,603** (0,92 / 0,45); ±33 ms 0,595; erro mediano +0,8 ms | 0,544 (0,90 / 0,39) |
+| GMD / house / pop / trap | 0,62 / 0,68 / 0,65 / **0,46** | 0,59 / 0,66 / 0,63 / 0,25 |
+| nível +3 / 0 / −3 / −6 / −9 / −12 dB | 0,75 / 0,74 / 0,60 / 0,50 / 0,54 / **0,29** | 0,63 / 0,68 / 0,57 / 0,47 / 0,51 / 0,28 |
+| recall kick / kick_808 / kick_soft | 0,50 / **0,31** / **0,31** | 0,48 / 0,15 / 0,24 |
+| kicks falsos/min no acompanhamento sozinho | **3,7** (Freaky 6,7 · Mambo 0,7) — meta ≤ 5 cumprida na média | 7,6 |
+
+**Onde trava (KICK8):**
+1. **Generalização para baixo NOVO:** a VC dá 0,78, o teste dá 0,60. As dobras deixam uma faixa de fora, mas o teste tem baixos (Freaky, Mambo)
+   diferentes dos 4 vistos; com só 4 faixas de acompanhamento, o modelo aprende "esses 4 baixos". É o gargalo nº 1: mais faixas de
+   acompanhamento (stems) no GT1, não mais atributos.
+2. **Bateria baixa (−9/−12 dB):** recall 0,18–0,38 em todas as versões; o kick fica abaixo do baixo e a forma não o distingue.
+3. **kick_soft:** 0,15 na VC / 0,31 no teste — o ramo próprio quase não dispara porque o p do estágio 1 é baixo para pulso sem ataque;
+   precisa de atributos próprios (envelope de 8–20 ms sem clique) ou modelo próprio, não só limiar.
+4. **Recuperação por grade:** sem ganho na VC (os perdidos em posição de grade não têm subida de grave suficiente ou já competem com o baixo).
+5. Meta CANON (F1 ≥ 0,85 a ≤ 33 ms): **não atingida (0,60 no teste)**. Ganho real sobre tuned4/tuned9 (0,38/0,41) com falsos ≤ 5/min.
+
+**Escuta (regenerada, sem ajuste por ela):** `lab/escuta8/sweet_kick2.wav` (12 kicks em 15 s; 48/min — a faixa é 4x4 a 129 BPM, faltam
+kicks), `mambo_kick2.wav` (6 kicks, 5 rotulados 808; antes 2), `candy_kick2.wav` (6 kicks). Tempos em `lab/escuta8/info.json`.
+
+**Arquivos KICK8:** `scripts/audio/kick8_cv.py` (`fold k` | `final` | `select` | `teste`), `kick2.py` (+ `RAMOS`, `tipo_probs`, `decide`;
+`detect_kick` usa ramos se `kick2.json` tiver `ramos`), `assets/audio/bench/kick2.json` (v3), `lab/kick8/` (OOF por dobra, modelo final, logs,
+`vc_report.json`), `assets/audio/gt1/kick8_teste.json`.

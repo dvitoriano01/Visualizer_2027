@@ -180,6 +180,29 @@ def score2(t, F, P):
     return score(np.hstack([F, context(t, p1)]), P['modelo2'])
 
 
+RAMOS = ('kick', 'kick_808', 'kick_soft')
+
+
+def tipo_probs(F, MT):
+    """KICK8: tipo do candidato (ramo) por 3 logisticas um-contra-resto treinadas nos positivos: kick normal / 808 / soft."""
+    Z = np.stack([logit_predict(F, MT[r]) for r in RAMOS], 1); Z -= Z.max(1, keepdims=True); E = np.exp(Z); return E / E.sum(1, keepdims=True)
+
+
+def decide(t, F, P, p=None, q=None, ctx=None):
+    """KICK8: aceita candidato se p >= limiar do SEU ramo (argmax do tipo); RECUPERACAO limitada: p >= rec_p E apoio de grade
+    (max(per2, per4) >= rec_sup) E evidencia de grave (jump_low >= rec_jump dB). Depois supressao de nao-maximos."""
+    p = score(F, P['modelo']) if p is None else p
+    R = P.get('ramos')
+    if not R: return nms(t, p, P['limiar'], P['gap_s'])
+    q = tipo_probs(F, P['modelo_tipo']) if q is None else q; b = np.argmax(q, 1)
+    th = np.array([R['limiar'][r] for r in RAMOS])[b]; ok = p >= th
+    rc = R.get('recuperacao')
+    if rc and rc.get('ativo'):
+        C = context(t, p) if ctx is None else ctx; sup = np.maximum(C[:, 2], C[:, 3]); jl = F[:, P['feat_names'].index('jump_low')]
+        ok |= (p >= rc['p']) & (sup >= rc['sup']) & (jl >= rc['jump'])
+    return nms(t, np.where(ok, p, -1.0), -.5, P['gap_s'])
+
+
 def nms(t, p, thr, gap_s):
     """Supressao de nao-maximos: maior p primeiro; descarta vizinhos a < gap_s (t ordenado)."""
     import bisect
@@ -202,11 +225,13 @@ def detect_kick(x, sr, x_lr=None, params=None):
     t, F, names, aux = features(x, sr, x_lr, P)
     if len(t) == 0: return []
     assert names == P['feat_names'], 'atributos mudaram: retreinar kick2.json'
-    p = score2(t, F, P); keep = nms(t, p, P['limiar'], P['gap_s'])
+    if P.get('ramos'):
+        p = score(F, P['modelo']); q = tipo_probs(F, P['modelo_tipo']); keep = decide(t, F, P, p, q)
+        lab = [RAMOS[k] for k in np.argmax(q, 1)]
+    else:
+        p = score2(t, F, P); keep = nms(t, p, P['limiar'], P['gap_s'])
+        M8 = P.get('modelo_808'); p8 = score(F, M8) if M8 else np.zeros(len(t)); lab = ['kick_808' if v >= P.get('limiar_808', .5) else 'kick' for v in p8]
     out = []; pk = aux['peak']; sc = np.percentile(pk[keep], 95) if len(keep) else 1.0
-    M8 = P.get('modelo_808')
-    p8 = score(F, M8) if M8 else np.zeros(len(t))
     for i in keep:
-        out.append(dict(t=float(t[i] - P.get('offset_s', 0.0)), p=float(p[i]), forca=float(np.clip(10 ** ((pk[i] - sc) / 20), 0, 1)),
-                        rotulo='kick_808' if p8[i] >= P.get('limiar_808', .5) else 'kick'))
+        out.append(dict(t=float(t[i] - P.get('offset_s', 0.0)), p=float(p[i]), forca=float(np.clip(10 ** ((pk[i] - sc) / 20), 0, 1)), rotulo=lab[i]))
     return out

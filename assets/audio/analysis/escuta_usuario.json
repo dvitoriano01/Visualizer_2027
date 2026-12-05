@@ -1,6 +1,27 @@
-{"data": "2026-12-05", "fonte": "escuta do usuario (lab/escuta/*_cliques.wav) + tonalidades informadas pelo usuario (pesquisa: Hooktheory/Cifra Club, Beatport)",
- "tempo1_e_frases": {"Sweet Disposition (edit)": "perfeitamente encaixado", "New Order - Blue Monday": "perfeitamente encaixado"},
+{
+ "data": "2026-12-05",
+ "fonte": "escuta do usuario (lab/escuta/*_cliques.wav) + tonalidades informadas pelo usuario (pesquisa: Hooktheory/Cifra Club, Beatport)",
+ "tempo1_e_frases": {
+  "Sweet Disposition (edit)": "perfeitamente encaixado",
+  "New Order - Blue Monday": "perfeitamente encaixado",
+  "Candy Shop": "opcao A (detector) com certeza; gabarito por chroma dos stems estava 1 batida antes (no snare). Escuta com bip so no tempo 1 (lab/escuta/Candy_Shop_tempo1_A_so1.wav); cliques forte/fraco 1,5/1 kHz nao foram distinguiveis"
+ },
  "tonalidade_verificada": {
-   "Freaky 1": {"key": "D major", "fonte": "Beatport (10B Camelot), 129 BPM", "nota": "rotulo do separador dizia D minor: ERRADO"},
-   "Candy Shop": {"key": "F# minor", "modo": "F# frigio (familia menor)", "fonte": "analise teorica informada pelo usuario"},
-   "Blue Monday": {"key": "C major", "alternativa": "D dorico (centro em Re)", "bpm": "~132 (referencia), 130,5 MixMeister", "fonte": "Hooktheory/Cifra Club/transcricao informadas pelo usuario"}}}
+  "Freaky 1": {
+   "key": "D major",
+   "fonte": "Beatport (10B Camelot), 129 BPM",
+   "nota": "rotulo do separador dizia D minor: ERRADO"
+  },
+  "Candy Shop": {
+   "key": "F# minor",
+   "modo": "F# frigio (familia menor)",
+   "fonte": "analise teorica informada pelo usuario"
+  },
+  "Blue Monday": {
+   "key": "C major",
+   "alternativa": "D dorico (centro em Re)",
+   "bpm": "~132 (referencia), 130,5 MixMeister",
+   "fonte": "Hooktheory/Cifra Club/transcricao informadas pelo usuario"
+  }
+ }
+}

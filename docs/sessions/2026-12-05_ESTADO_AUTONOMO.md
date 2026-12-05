@@ -28,7 +28,7 @@
 | S cena T1 | Opus | `scripts/blender/lab_t1_tunel/**` | PAUSADO 08:25 (cena completa, sem clipes; handoff frente_S_T1) |
 | S2 cena T2 | Opus | `scripts/blender/lab_t2_monolitos/**` | PAUSADO 08:20 (params/carregador; handoff frente_S2_T2) |
 | D1 bateria nível stems | Opus | `analyser/onsets.py`, `pipeline.py`, `scripts/audio/test_drums*.py`, `assets/audio/bench/tuned5*.json` | RODANDO desde 08:20 |
-| V1 voz/leads | Opus | `analyser/vocal.py` (novo), `scripts/audio/test_vocal*.py` | RODANDO desde 08:20 |
+| V1 voz/leads | Opus | `analyser/vocal.py` (novo), `scripts/audio/test_vocal*.py` | PAUSADO 08:36 por ritmo (handoff frente_V1_voz) |
 | L1 panorama L/R | Sonnet | `analyser/stereo.py` (novo), `test_stereo*.py`, `assets/audio/analysis/stereo_*` | RODANDO desde 08:33 |
 
 ## Feito hoje (resumo; números em PROGRESSO_FABLE_A.md)
@@ -43,3 +43,4 @@ Escuta "inusitado" (8 faixas, `ESCUTA_PENDENTE.md`); formato compacto das curvas
 - ~08:40 UTC: B2 concluído (ver tabela de agentes). **Limite de uso da conta atingido**: D1 e V1 receberam ordem de fechar com commit + handoff. Ao retomar: ler os handoffs de D1/V1, integrar no `analyse_v02`/`export.py`, reexportar, push 2.
 - Fila depois de D1/V1/B2: (1) coordenador integra `vocal.py` e `tuned5` no `music.analyse_v02`/`export.py` e reexporta; (2) "L/R": panorama por instrumento (posição estéreo de kick/snare/hat/baixo/voz/leads) como curva do contrato; (3) leads: melodia principal; (4) tempo 1 em hip-hop de sample (Shoop 1×3) com mais escuta.
 - 08:30 UTC: **janela 2 iniciada** (0%, reset 13:30 UTC; semana 23%). D1 e V1 tinham sido cortados pelo limite (sem commit; arquivos no disco: `analyser/vocal.py`, `test_drums_align/common/gt/gt_synth.py`) e foram RETOMADOS com a mesma memória, agora com commit + handoff a cada marco. Push 2 às 11:13 UTC; o push 3 (14:13 UTC) cai DEPOIS do reset das 13:30 → fazer o fechamento + push antes de 95% desta janela (~13:00 UTC no máximo).
+- 08:36 UTC: uso 12% em 5 min (alto demais; usuário pediu ritmo). **Ritmo-alvo ≈ 20%/h.** V1 mandado PAUSAR (commit + handoff `frente_V1_voz`, retomar depois); D1 (único Opus) e L1 (Sonnet) em modo econômico. Medir a cada ~15 min.

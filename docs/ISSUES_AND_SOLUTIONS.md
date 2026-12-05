@@ -17,3 +17,6 @@ Formato: `ISSUE-AAAA-MM-DD-NN — título` · sintoma · causa · solução · s
 
 ## ISSUE-2026-12-04-01 — viés de ~−50 ms no gabarito de stems
 Sintoma: detector de mix aparentava "+30 ms de atraso". Causa: `stem_analyzer.py` marcava o início da janela STFT e ainda recuava ao vale anterior. Solução: tempo = centro da janela, sem recuo; validar convenção contra gabarito sintético exato (`synth_bench.py`). Tolerâncias de ±50 ms mascaravam o problema; olhar a mediana do erro assinado.
+
+## ISSUE-2026-12-04-02 — gabarito de stems exclui eventos coincidentes
+`stem_analyzer.py` remove snares a ≤2 quadros de kicks e hats próximos de kick/snare. Medir FP contra esse gabarito penaliza detecções corretas de eventos simultâneos e leva a "corrigir" vazamentos que não existem. Solução: gabarito independente (MIDI/anotação) ou gerar o gabarito por classe sem exclusão cruzada, e nunca ajustar limiares contra ele.

@@ -31,3 +31,9 @@ O gabarito de stems tinha viés de ~−50 ms (marcava o INÍCIO da janela e aind
 
 ## Como reproduzir
 `blender -b --factory-startup --python scripts/audio/synth_bench.py -- "<stems Sweet>" <saida>`; `bench_run.py -- <pasta bench>`; `tune2.py -- <bench> <saida.json>`; `real_check.py -- <mix> <stems_analysis.json> <params.json>`.
+
+## ATUALIZAÇÃO (fim da noite) — LER
+- **Meta e limite registrados no CLAUDE.md/MASTER_BRIEF (CANON):** detectar para animar; NÃO perseguir stem limpo/máxima precisão; critério ≤33 ms e F1 ≥ 0,85. Demucs/PyTorch: instalado e **removido**; nada mais instalado.
+- **Competição assimétrica** (`rmat`, `tune3.py`, params em `assets/audio/bench/tuned4.json`): treino sintético kick/snare/hat 0,945/0,772/0,878; teste sintético 0,886/0,741/0,960; Sweet real 0,583/0,356/0,286 (hat subiu de 0,21; kick/snare iguais).
+- **ISSUE-2026-12-04-02 — o gabarito real da Sweet descarta snares coincidentes com kick e hats coincidentes com kick/snare** (`stem_analyzer.py` filtra por proximidade). Logo, os "falsos positivos do snare/hat em cima de kicks" que medimos na Sweet NÃO provam vazamento: podem ser eventos reais coincidentes. **Não ajustar mais limiares contra o gabarito real da Sweet.** Só a escuta dos cliques / MIDI (GMD/E-GMD) / anotação manual destravam a validação real.
+- Próximo passo de maior valor: gabarito independente (anotação por escuta ou MIDI + misturas controladas). Depois, análise musical (baixo/notas, leads/acordes, estrutura) e contrato Data Engine.

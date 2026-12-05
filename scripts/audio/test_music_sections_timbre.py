@@ -8,7 +8,7 @@ import numpy as np, librosa
 from analyser import tempo, grid, structure as S
 ROOT = r'F:/Projetos_2/Visualizer_2027/'; WS = [(0.0, 'all')] + [(w, d) for d in ('all', 'mfcc', 'contrast') for w in (0.25, 0.5)]
 SW = json.load(open(ROOT + 'assets/audio/analysis/sweet_music_gt.json'))
-SETS = [dict(name='Sweet', mix=r'C:/Projetos/SpaceAndTime/reference/audio_stems/SWEET DISPOSITION EDIT/SWEET DISPOSITION [AUDIO TEST] EDIT.wav')] + [json.load(open(f)) for f in sorted(glob.glob(ROOT + 'assets/audio/analysis/gt_*.json'))]
+SETS = [dict(name='Sweet', mix=r'C:/Projetos/SpaceAndTime/reference/audio_stems/SWEET DISPOSITION EDIT/SWEET DISPOSITION [AUDIO TEST] EDIT.wav')] + [json.load(open(f)) for f in [f for f in sorted(glob.glob(ROOT + 'assets/audio/analysis/gt_*.json')) if 'drums' not in f and 'escuta' not in f]]
 
 def secs_for(F, w, d):
     dbi, _, _ = S.downbeat_track(F); B = S.bar_features(F, dbi); nov = S.bar_novelty(B, timbre_w=w, timbre_sel=d); q, Ld, _ = S.phrase_grid(nov)

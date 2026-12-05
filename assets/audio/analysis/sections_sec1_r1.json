@@ -1,0 +1,1484 @@
+{
+ "base": {
+  "hit": 17,
+  "gt": 35,
+  "prec_hit": 17,
+  "est": 40,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    4
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    14
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    7,
+    16,
+    7,
+    16
+   ]
+  }
+ },
+ "diff k2 tw0.00": {
+  "hit": 23,
+  "gt": 35,
+  "prec_hit": 22,
+  "est": 51,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "Freaky_1": [
+    3,
+    4,
+    3,
+    5
+   ],
+   "Love_Missile": [
+    9,
+    13,
+    9,
+    18
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    9,
+    16,
+    8,
+    21
+   ]
+  }
+ },
+ "diff k3 tw0.00": {
+  "hit": 19,
+  "gt": 35,
+  "prec_hit": 18,
+  "est": 45,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    4
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    16
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    9,
+    16,
+    8,
+    18
+   ]
+  }
+ },
+ "diff k4 tw0.00": {
+  "hit": 15,
+  "gt": 35,
+  "prec_hit": 15,
+  "est": 41,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    4
+   ],
+   "Love_Missile": [
+    7,
+    13,
+    7,
+    16
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    5,
+    16,
+    5,
+    16
+   ]
+  }
+ },
+ "diff k6 tw0.00": {
+  "hit": 17,
+  "gt": 35,
+  "prec_hit": 17,
+  "est": 38,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    3,
+    4,
+    3,
+    4
+   ],
+   "Love_Missile": [
+    8,
+    13,
+    8,
+    15
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    5,
+    16,
+    5,
+    14
+   ]
+  }
+ },
+ "diff k8 tw0.00": {
+  "hit": 10,
+  "gt": 35,
+  "prec_hit": 10,
+  "est": 29,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    2
+   ],
+   "Love_Missile": [
+    5,
+    13,
+    5,
+    11
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    3,
+    16,
+    3,
+    11
+   ]
+  }
+ },
+ "diff k2 tw0.25": {
+  "hit": 22,
+  "gt": 35,
+  "prec_hit": 21,
+  "est": 49,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "Freaky_1": [
+    3,
+    4,
+    3,
+    5
+   ],
+   "Love_Missile": [
+    9,
+    13,
+    9,
+    18
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    9,
+    16,
+    8,
+    20
+   ]
+  }
+ },
+ "diff k3 tw0.25": {
+  "hit": 19,
+  "gt": 35,
+  "prec_hit": 18,
+  "est": 45,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    4
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    16
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    9,
+    16,
+    8,
+    18
+   ]
+  }
+ },
+ "diff k4 tw0.25": {
+  "hit": 17,
+  "gt": 35,
+  "prec_hit": 17,
+  "est": 40,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    4
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    14
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    7,
+    16,
+    7,
+    16
+   ]
+  }
+ },
+ "diff k6 tw0.25": {
+  "hit": 18,
+  "gt": 35,
+  "prec_hit": 18,
+  "est": 41,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    3,
+    4,
+    3,
+    4
+   ],
+   "Love_Missile": [
+    8,
+    13,
+    8,
+    16
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    5,
+    16,
+    5,
+    15
+   ]
+  }
+ },
+ "diff k8 tw0.25": {
+  "hit": 12,
+  "gt": 35,
+  "prec_hit": 12,
+  "est": 32,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    2
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    12
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    3,
+    16,
+    3,
+    12
+   ]
+  }
+ },
+ "ssm cos (4,) g1": {
+  "hit": 16,
+  "gt": 35,
+  "prec_hit": 16,
+  "est": 42,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    4
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    12
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    7,
+    16,
+    7,
+    19
+   ]
+  }
+ },
+ "ssm cos (4,) g0": {
+  "hit": 17,
+  "gt": 35,
+  "prec_hit": 16,
+  "est": 38,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    2
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    11
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    9,
+    16,
+    8,
+    19
+   ]
+  }
+ },
+ "ssm cos (8,) g1": {
+  "hit": 15,
+  "gt": 35,
+  "prec_hit": 15,
+  "est": 34,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    2
+   ],
+   "Love_Missile": [
+    5,
+    13,
+    5,
+    10
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    8,
+    16,
+    8,
+    16
+   ]
+  }
+ },
+ "ssm cos (8,) g0": {
+  "hit": 11,
+  "gt": 35,
+  "prec_hit": 11,
+  "est": 34,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    2
+   ],
+   "Love_Missile": [
+    3,
+    13,
+    3,
+    9
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    6,
+    16,
+    6,
+    16
+   ]
+  }
+ },
+ "ssm cos (2, 4) g1": {
+  "hit": 17,
+  "gt": 35,
+  "prec_hit": 17,
+  "est": 51,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    4
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    4
+   ],
+   "Love_Missile": [
+    7,
+    13,
+    7,
+    17
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    8,
+    16,
+    8,
+    22
+   ]
+  }
+ },
+ "ssm cos (2, 4) g0": {
+  "hit": 20,
+  "gt": 35,
+  "prec_hit": 19,
+  "est": 44,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    4
+   ],
+   "Love_Missile": [
+    7,
+    13,
+    7,
+    13
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    10,
+    16,
+    9,
+    20
+   ]
+  }
+ },
+ "ssm cos (4, 8) g1": {
+  "hit": 18,
+  "gt": 35,
+  "prec_hit": 17,
+  "est": 41,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    12
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    9,
+    16,
+    8,
+    19
+   ]
+  }
+ },
+ "ssm cos (4, 8) g0": {
+  "hit": 15,
+  "gt": 35,
+  "prec_hit": 15,
+  "est": 36,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    2
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    11
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    7,
+    16,
+    7,
+    17
+   ]
+  }
+ },
+ "ssm cos (2, 4, 8) g1": {
+  "hit": 17,
+  "gt": 35,
+  "prec_hit": 17,
+  "est": 45,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    3
+   ],
+   "Love_Missile": [
+    7,
+    13,
+    7,
+    15
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    8,
+    16,
+    8,
+    20
+   ]
+  }
+ },
+ "ssm cos (2, 4, 8) g0": {
+  "hit": 19,
+  "gt": 35,
+  "prec_hit": 18,
+  "est": 39,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    11
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    10,
+    16,
+    9,
+    18
+   ]
+  }
+ },
+ "ssm cos (4, 8, 16) g1": {
+  "hit": 18,
+  "gt": 35,
+  "prec_hit": 17,
+  "est": 40,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    13
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    9,
+    16,
+    8,
+    17
+   ]
+  }
+ },
+ "ssm cos (4, 8, 16) g0": {
+  "hit": 14,
+  "gt": 35,
+  "prec_hit": 14,
+  "est": 37,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    2
+   ],
+   "Love_Missile": [
+    5,
+    13,
+    5,
+    12
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    7,
+    16,
+    7,
+    16
+   ]
+  }
+ },
+ "ssm cos (8, 16) g1": {
+  "hit": 14,
+  "gt": 35,
+  "prec_hit": 14,
+  "est": 35,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    2
+   ],
+   "Love_Missile": [
+    5,
+    13,
+    5,
+    12
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    3
+   ],
+   "Private_Idaho": [
+    7,
+    16,
+    7,
+    15
+   ]
+  }
+ },
+ "ssm cos (8, 16) g0": {
+  "hit": 14,
+  "gt": 35,
+  "prec_hit": 13,
+  "est": 34,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    3
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    2
+   ],
+   "Love_Missile": [
+    4,
+    13,
+    4,
+    9
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    3
+   ],
+   "Private_Idaho": [
+    8,
+    16,
+    7,
+    17
+   ]
+  }
+ },
+ "ssm euc (4,) g1": {
+  "hit": 19,
+  "gt": 35,
+  "prec_hit": 18,
+  "est": 40,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    7,
+    13,
+    7,
+    14
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    8,
+    16,
+    7,
+    16
+   ]
+  }
+ },
+ "ssm euc (4,) g0": {
+  "hit": 16,
+  "gt": 35,
+  "prec_hit": 16,
+  "est": 37,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    14
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    6,
+    16,
+    6,
+    14
+   ]
+  }
+ },
+ "ssm euc (8,) g1": {
+  "hit": 12,
+  "gt": 35,
+  "prec_hit": 12,
+  "est": 30,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    15
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    2,
+    16,
+    2,
+    6
+   ]
+  }
+ },
+ "ssm euc (8,) g0": {
+  "hit": 8,
+  "gt": 35,
+  "prec_hit": 8,
+  "est": 24,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    4,
+    13,
+    4,
+    11
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    1,
+    16,
+    1,
+    5
+   ]
+  }
+ },
+ "ssm euc (2, 4) g1": {
+  "hit": 21,
+  "gt": 35,
+  "prec_hit": 20,
+  "est": 51,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    5
+   ],
+   "Love_Missile": [
+    7,
+    13,
+    7,
+    17
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    10,
+    16,
+    9,
+    22
+   ]
+  }
+ },
+ "ssm euc (2, 4) g0": {
+  "hit": 19,
+  "gt": 35,
+  "prec_hit": 18,
+  "est": 41,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    13
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    9,
+    16,
+    8,
+    18
+   ]
+  }
+ },
+ "ssm euc (4, 8) g1": {
+  "hit": 17,
+  "gt": 35,
+  "prec_hit": 16,
+  "est": 37,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    7,
+    13,
+    7,
+    14
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    6,
+    16,
+    5,
+    14
+   ]
+  }
+ },
+ "ssm euc (4, 8) g0": {
+  "hit": 14,
+  "gt": 35,
+  "prec_hit": 14,
+  "est": 31,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    14
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    4,
+    16,
+    4,
+    8
+   ]
+  }
+ },
+ "ssm euc (2, 4, 8) g1": {
+  "hit": 20,
+  "gt": 35,
+  "prec_hit": 19,
+  "est": 44,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    4
+   ],
+   "Love_Missile": [
+    7,
+    13,
+    7,
+    15
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    9,
+    16,
+    8,
+    18
+   ]
+  }
+ },
+ "ssm euc (2, 4, 8) g0": {
+  "hit": 17,
+  "gt": 35,
+  "prec_hit": 16,
+  "est": 37,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    14
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    7,
+    16,
+    6,
+    14
+   ]
+  }
+ },
+ "ssm euc (4, 8, 16) g1": {
+  "hit": 15,
+  "gt": 35,
+  "prec_hit": 15,
+  "est": 33,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    7,
+    13,
+    7,
+    14
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    4,
+    16,
+    4,
+    10
+   ]
+  }
+ },
+ "ssm euc (4, 8, 16) g0": {
+  "hit": 12,
+  "gt": 35,
+  "prec_hit": 12,
+  "est": 29,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    6,
+    13,
+    6,
+    14
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    2,
+    16,
+    2,
+    6
+   ]
+  }
+ },
+ "ssm euc (8, 16) g1": {
+  "hit": 9,
+  "gt": 35,
+  "prec_hit": 9,
+  "est": 26,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    2,
+    4,
+    2,
+    3
+   ],
+   "Love_Missile": [
+    4,
+    13,
+    4,
+    12
+   ],
+   "Mambo": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "Private_Idaho": [
+    1,
+    16,
+    1,
+    5
+   ]
+  }
+ },
+ "ssm euc (8, 16) g0": {
+  "hit": 5,
+  "gt": 35,
+  "prec_hit": 5,
+  "est": 18,
+  "per": {
+   "Candy_Shop": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "Freaky_1": [
+    1,
+    4,
+    1,
+    2
+   ],
+   "Love_Missile": [
+    3,
+    13,
+    3,
+    9
+   ],
+   "Mambo": [
+    1,
+    2,
+    1,
+    4
+   ],
+   "Private_Idaho": [
+    0,
+    16,
+    0,
+    2
+   ]
+  }
+ }
+}

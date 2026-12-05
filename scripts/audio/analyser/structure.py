@@ -9,6 +9,7 @@ SEC_PCT, SEC_FLOOR = 75, 0.12   # secoes: percentil local da novidade e piso (0 
 CUE_W = dict(harm=1.0, bass=1.0, drum=0.5, nov=0.5)   # pesos das pistas do tempo 1 (escolhidos a priori, nao ajustados no gabarito)
 TIMBRE_W = 0.25   # peso do TIMBRE por compasso na novidade das secoes (0 = desligado). Medido em test_music_sections_timbre.py: fronteiras 15/35 -> 17/35 (Idaho 0,31->0,44, Mambo 0,5->1,0, Love Missile 0,54->0,46; Sweet igual); escolhido entre 7 variantes NOS MESMOS dados (risco de sobreajuste)
 PARITY_SEP = 0.8   # trava de paridade no tempo 1 local: se a separabilidade da bateria (kick x snare) >= este valor, saltos de 1 ou 3 tempos sao proibidos (None = desligada). Medido (test_music_downbeat_variants.py): Ja Rule (escuta) 0,81 -> 1,00, 0 saltos; nenhuma outra faixa muda com 0,5/0,8/1,0 (Sweet 0,21 e Blue Monday 0,23 ficam livres p/ cortes)
+NOV_K = 2   # meia-largura (compassos) do kernel de novidade. SEC1 (test_music_sections_sec1.py): k=4 -> 17/35 fronteiras; k=2 -> 23/35 (+/-1 compasso; precisao 22/51 vs 17/40, mesma taxa), melhora em 3 de 4 faixas e nunca piora; k=3/6/8 piores
 TIMBRE_SEL = dict(all=slice(0, 20), mfcc=slice(0, 13), contrast=slice(13, 20)); TIMBRE_DIMS = 'contrast'   # contraste espectral (7); MFCC piora o Love Missile
 
 def _lr():
@@ -27,6 +28,9 @@ def beat_features(x, sr, beats):
     mf = librosa.feature.mfcc(S=librosa.power_to_db(librosa.feature.melspectrogram(S=S ** 2, sr=SR, n_mels=64)), n_mfcc=14)[1:]   # timbre (sem c0 = volume)
     sc = librosa.feature.spectral_contrast(S=S, sr=SR, fmin=100.0, n_bands=6)
     rms = librosa.feature.rms(S=S)[0]; bass_e = S[(f >= 30) & (f < 250)].sum(0); hi_e = S[(f >= 4000)].sum(0)
+    edges = [30, 150, 500, 1500, 4000, 8000, 11000]   # 6 bandas: nivel (dB) e fluxo (densidade de ataques) por banda -> presenca de bateria/baixo/voz por compasso
+    BL = np.array([L[(f >= lo) & (f < hi)].mean(0) for lo, hi in zip(edges[:-1], edges[1:])])
+    BF = np.array([np.maximum(np.diff(L[(f >= lo) & (f < hi)], axis=1, prepend=L[(f >= lo) & (f < hi), :1]), 0).sum(0) for lo, hi in zip(edges[:-1], edges[1:])])
     n = min(chroma.shape[1], C.shape[1], S.shape[1]); fr = librosa.time_to_frames(beats, sr=SR, hop_length=HOP); fr = np.clip(fr, 0, n - 1)
     def sync(M, agg=np.mean):
         M = np.atleast_2d(M)[:, :n]; out = np.zeros((M.shape[0], len(fr) - 1))
@@ -37,7 +41,7 @@ def beat_features(x, sr, beats):
         return np.array([v[max(0, k - w):k + w + 1].max() if k < len(v) else 0 for k in fr[:-1]])
     return dict(beats=np.asarray(beats), chroma=sync(chroma, np.median), bchroma=sync(bchroma, np.median), low=at_beat(low[:n]), mid=at_beat(mid[:n]),
                 high=at_beat(high[:n]), rms=sync(rms)[0], bass_e=sync(bass_e)[0], hi_e=sync(hi_e)[0], frame_t=librosa.frames_to_time(np.arange(n), sr=SR, hop_length=HOP),
-                frame_rms=rms[:n], frame_chroma=chroma[:, :n], timbre=sync(np.r_[mf, sc]))
+                frame_rms=rms[:n], frame_chroma=chroma[:, :n], timbre=sync(np.r_[mf, sc]), bands=sync(BL), bflux=sync(BF))
 
 def _change(M):
     M = M / (np.linalg.norm(M, axis=0, keepdims=True) + 1e-9); return np.r_[0, 1 - (M[:, 1:] * M[:, :-1]).sum(0)]
@@ -103,8 +107,9 @@ def bar_features(F, db_idx, meter=4):
     T = (T - T.mean(0)) / (T.std(0) + 1e-9)   # z por dimensao (13 MFCC + 7 contraste); bar_novelty escolhe as dimensoes e reescala
     return dict(t=F['beats'][[a for a, _ in seg]], chroma=nz(ch), bchroma=nz(bc), energy=en, timbre=T, nb=nb)
 
-def bar_novelty(B, k=4, timbre_w=None, timbre_sel=None):
+def bar_novelty(B, k=None, timbre_w=None, timbre_sel=None):
     """Novidade por compasso (kernel xadrez de Foote, meia-largura k compassos) sobre energia + chroma. Valor no compasso i = mudanca entre [i-k,i) e [i,i+k)."""
+    k = NOV_K if k is None else k
     E = (B['energy'] - B['energy'].mean(0)) / (B['energy'].std(0) + 1e-9); X = np.c_[E, 2 * B['chroma'], B['bchroma']]
     tw = TIMBRE_W if timbre_w is None else timbre_w
     if tw > 0 and B.get('timbre') is not None and B['timbre'].shape[1]:

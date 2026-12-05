@@ -1,39 +1,39 @@
 {
  "Sweet": {
   "all_0.0": {
-   "label_bar_acc": 0.9,
-   "main_recall": 2,
-   "n_est": 3
+   "label_bar_acc": 0.75,
+   "main_recall": 3,
+   "n_est": 7
   },
   "all_0.25": {
-   "label_bar_acc": 0.9,
-   "main_recall": 2,
-   "n_est": 3
+   "label_bar_acc": 0.75,
+   "main_recall": 3,
+   "n_est": 7
   },
   "all_0.5": {
-   "label_bar_acc": 0.9,
-   "main_recall": 2,
-   "n_est": 3
+   "label_bar_acc": 0.75,
+   "main_recall": 3,
+   "n_est": 7
   },
   "mfcc_0.25": {
-   "label_bar_acc": 0.9,
-   "main_recall": 2,
-   "n_est": 3
+   "label_bar_acc": 0.75,
+   "main_recall": 3,
+   "n_est": 7
   },
   "mfcc_0.5": {
-   "label_bar_acc": 0.9,
-   "main_recall": 2,
-   "n_est": 3
+   "label_bar_acc": 0.75,
+   "main_recall": 3,
+   "n_est": 7
   },
   "contrast_0.25": {
-   "label_bar_acc": 0.9,
-   "main_recall": 2,
-   "n_est": 3
+   "label_bar_acc": 0.95,
+   "main_recall": 3,
+   "n_est": 6
   },
   "contrast_0.5": {
-   "label_bar_acc": 0.9,
-   "main_recall": 2,
-   "n_est": 3
+   "label_bar_acc": 0.95,
+   "main_recall": 3,
+   "n_est": 6
   }
  },
  "Candy Shop": {
@@ -41,146 +41,146 @@
    "recall": null,
    "precision": null,
    "n_gt": 0,
-   "n_est": 1
+   "n_est": 2
   },
   "all_0.25": {
    "recall": null,
    "precision": null,
    "n_gt": 0,
-   "n_est": 1
+   "n_est": 2
   },
   "all_0.5": {
    "recall": null,
    "precision": null,
    "n_gt": 0,
-   "n_est": 1
+   "n_est": 2
   },
   "mfcc_0.25": {
    "recall": null,
    "precision": null,
    "n_gt": 0,
-   "n_est": 1
+   "n_est": 2
   },
   "mfcc_0.5": {
    "recall": null,
    "precision": null,
    "n_gt": 0,
-   "n_est": 1
+   "n_est": 2
   },
   "contrast_0.25": {
    "recall": null,
    "precision": null,
    "n_gt": 0,
-   "n_est": 1
+   "n_est": 2
   },
   "contrast_0.5": {
    "recall": null,
    "precision": null,
    "n_gt": 0,
-   "n_est": 1
+   "n_est": 2
   }
  },
  "Freaky 1": {
   "all_0.0": {
-   "recall": 0.5,
-   "precision": 0.5,
+   "recall": 0.75,
+   "precision": 0.6,
    "n_gt": 4,
-   "n_est": 4
+   "n_est": 5
   },
   "all_0.25": {
-   "recall": 0.5,
-   "precision": 0.5,
+   "recall": 0.75,
+   "precision": 0.6,
    "n_gt": 4,
-   "n_est": 4
+   "n_est": 5
   },
   "all_0.5": {
-   "recall": 0.5,
-   "precision": 0.5,
+   "recall": 0.75,
+   "precision": 0.6,
    "n_gt": 4,
-   "n_est": 4
+   "n_est": 5
   },
   "mfcc_0.25": {
-   "recall": 0.5,
-   "precision": 0.5,
+   "recall": 0.75,
+   "precision": 0.6,
    "n_gt": 4,
-   "n_est": 4
+   "n_est": 5
   },
   "mfcc_0.5": {
-   "recall": 0.5,
-   "precision": 0.5,
+   "recall": 0.75,
+   "precision": 0.6,
    "n_gt": 4,
-   "n_est": 4
+   "n_est": 5
   },
   "contrast_0.25": {
-   "recall": 0.5,
-   "precision": 0.5,
+   "recall": 0.75,
+   "precision": 0.6,
    "n_gt": 4,
-   "n_est": 4
+   "n_est": 5
   },
   "contrast_0.5": {
-   "recall": 0.5,
-   "precision": 0.5,
+   "recall": 0.75,
+   "precision": 0.6,
    "n_gt": 4,
-   "n_est": 4
+   "n_est": 5
   }
  },
  "Love Missile": {
   "all_0.0": {
-   "recall": 0.54,
-   "precision": 0.44,
+   "recall": 0.69,
+   "precision": 0.5,
    "n_gt": 13,
-   "n_est": 16
+   "n_est": 18
   },
   "all_0.25": {
-   "recall": 0.46,
-   "precision": 0.4,
+   "recall": 0.69,
+   "precision": 0.47,
    "n_gt": 13,
-   "n_est": 15
+   "n_est": 19
   },
   "all_0.5": {
-   "recall": 0.23,
-   "precision": 0.21,
+   "recall": 0.62,
+   "precision": 0.38,
    "n_gt": 13,
-   "n_est": 14
+   "n_est": 21
   },
   "mfcc_0.25": {
-   "recall": 0.38,
-   "precision": 0.36,
+   "recall": 0.69,
+   "precision": 0.47,
    "n_gt": 13,
-   "n_est": 14
+   "n_est": 19
   },
   "mfcc_0.5": {
-   "recall": 0.23,
-   "precision": 0.2,
+   "recall": 0.69,
+   "precision": 0.47,
    "n_gt": 13,
-   "n_est": 15
+   "n_est": 19
   },
   "contrast_0.25": {
-   "recall": 0.46,
-   "precision": 0.43,
+   "recall": 0.69,
+   "precision": 0.5,
    "n_gt": 13,
-   "n_est": 14
+   "n_est": 18
   },
   "contrast_0.5": {
-   "recall": 0.31,
-   "precision": 0.27,
+   "recall": 0.62,
+   "precision": 0.44,
    "n_gt": 13,
-   "n_est": 15
+   "n_est": 18
   }
  },
  "Mambo": {
   "all_0.0": {
+   "recall": 1.0,
+   "precision": 0.4,
+   "n_gt": 2,
+   "n_est": 5
+  },
+  "all_0.25": {
    "recall": 0.5,
    "precision": 0.25,
    "n_gt": 2,
    "n_est": 4
   },
-  "all_0.25": {
-   "recall": 1.0,
-   "precision": 0.4,
-   "n_gt": 2,
-   "n_est": 5
-  },
   "all_0.5": {
    "recall": 1.0,
    "precision": 0.4,
@@ -188,10 +188,10 @@
    "n_est": 5
   },
   "mfcc_0.25": {
-   "recall": 1.0,
-   "precision": 0.4,
+   "recall": 0.5,
+   "precision": 0.25,
    "n_gt": 2,
-   "n_est": 5
+   "n_est": 4
   },
   "mfcc_0.5": {
    "recall": 1.0,
@@ -200,10 +200,10 @@
    "n_est": 5
   },
   "contrast_0.25": {
-   "recall": 1.0,
-   "precision": 0.4,
+   "recall": 0.5,
+   "precision": 0.25,
    "n_gt": 2,
-   "n_est": 5
+   "n_est": 4
   },
   "contrast_0.5": {
    "recall": 1.0,
@@ -214,46 +214,46 @@
  },
  "Private Idaho": {
   "all_0.0": {
-   "recall": 0.31,
-   "precision": 0.31,
+   "recall": 0.56,
+   "precision": 0.38,
    "n_gt": 16,
-   "n_est": 16
+   "n_est": 21
   },
   "all_0.25": {
-   "recall": 0.44,
-   "precision": 0.41,
+   "recall": 0.56,
+   "precision": 0.38,
    "n_gt": 16,
-   "n_est": 17
+   "n_est": 21
   },
   "all_0.5": {
    "recall": 0.56,
-   "precision": 0.47,
+   "precision": 0.36,
    "n_gt": 16,
-   "n_est": 17
+   "n_est": 22
   },
   "mfcc_0.25": {
-   "recall": 0.44,
-   "precision": 0.41,
+   "recall": 0.56,
+   "precision": 0.38,
    "n_gt": 16,
-   "n_est": 17
+   "n_est": 21
   },
   "mfcc_0.5": {
-   "recall": 0.5,
-   "precision": 0.41,
+   "recall": 0.56,
+   "precision": 0.38,
    "n_gt": 16,
-   "n_est": 17
+   "n_est": 21
   },
   "contrast_0.25": {
-   "recall": 0.44,
-   "precision": 0.44,
+   "recall": 0.56,
+   "precision": 0.4,
    "n_gt": 16,
-   "n_est": 16
+   "n_est": 20
   },
   "contrast_0.5": {
    "recall": 0.56,
-   "precision": 0.5,
+   "precision": 0.42,
    "n_gt": 16,
-   "n_est": 16
+   "n_est": 19
   }
  }
 }

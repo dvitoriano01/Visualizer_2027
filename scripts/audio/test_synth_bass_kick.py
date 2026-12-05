@@ -16,18 +16,22 @@ ROOT = 'F:/Projetos_2/Visualizer_2027/'; SR = 22050; OUT = ROOT + 'lab/baixo2/';
 SD = 'C:/Projetos/SpaceAndTime/reference/audio_stems/SWEET DISPOSITION EDIT/'; DUR = 32.0
 P7 = json.load(open(ROOT + 'assets/audio/bench/tuned7.json'))
 TIPOS = ['808_longo', 'kick_cauda', 'sidechain', 'staccato', 'sem_baixo', '808_sint']
-VARIANTES = {   # nome -> kick_sub (None = saida atual)
-    'atual': None,
-    'abs_q25': dict(q=0.25, L_s=0.8, mode='abs'),
-    'flat_q25': dict(q=0.25, L_s=0.8, mode='flat'),
-    'abs_q15': dict(q=0.15, L_s=0.8, mode='abs'),
-    'abs_q40': dict(q=0.40, L_s=0.8, mode='abs'),
-    'abs_q25_L12': dict(q=0.25, L_s=1.2, mode='abs'),
-    'abs_q25_a15': dict(q=0.25, L_s=0.8, mode='abs', alpha=1.5),
-    'abs_q25_auto9': dict(q=0.25, L_s=0.8, mode='abs', auto_db=9.0),
-    'abs_q25_auto12': dict(q=0.25, L_s=0.8, mode='abs', auto_db=12.0),
-    'abs_q25_a15_auto12': dict(q=0.25, L_s=0.8, mode='abs', alpha=1.5, auto_db=12.0),
-    'abs_q40_auto12': dict(q=0.40, L_s=0.8, mode='abs', auto_db=12.0),
+import copy
+P7R = copy.deepcopy(P7); [P7R['kick'].pop(k, None) for k in ('dec_veto', 'rise_db')]   # 'relax': tuned7 sem os portoes que descartam 808 longos
+EVP = dict(t7=P7, relax=P7R)
+if os.path.exists(ROOT + 'assets/audio/bench/tuned8.json'): EVP['t8'] = json.load(open(ROOT + 'assets/audio/bench/tuned8.json'))   # KICK3 (escore logistico)
+if os.environ.get('B2_EVS'): EVP = {k: v for k, v in EVP.items() if k in os.environ['B2_EVS'].split(',')}
+VARIANTES = {   # nome -> (eventos, kick_sub); kick_sub None = saida atual
+    'atual': ('t7', None),
+    'abs_q25': ('t7', dict(q=0.25, L_s=0.8, mode='abs')),
+    'abs_q25_a15': ('t7', dict(q=0.25, L_s=0.8, mode='abs', alpha=1.5)),
+    'R_abs_q25': ('relax', dict(q=0.25, L_s=0.8, mode='abs')),
+    'R_abs_q25_pre8': ('relax', dict(q=0.25, L_s=0.8, mode='abs', pre=8)),
+    'R_abs_q25_a15': ('relax', dict(q=0.25, L_s=0.8, mode='abs', alpha=1.5)),
+    'R_abs_q40': ('relax', dict(q=0.40, L_s=0.8, mode='abs')),
+    'R_flat_q25': ('relax', dict(q=0.25, L_s=0.8, mode='flat')),
+    'T8_abs_q25': ('t8', dict(q=0.25, L_s=0.8, mode='abs')),
+    'T8_abs_q25_a15': ('t8', dict(q=0.25, L_s=0.8, mode='abs', alpha=1.5)),
 }
 if os.environ.get('B2_VARS'): VARIANTES = {k: v for k, v in VARIANTES.items() if k in os.environ['B2_VARS'].split(',') or k == 'atual'}
 
@@ -149,11 +153,11 @@ def build():
             print('build', cid, meta[cid], flush=True)
     json.dump(meta, open(OUT + 'meta.json', 'w'), indent=1)
 
-def kicks_for(key, xs, sr):
-    p = OUT + 'kicks_%s.json' % key
+def kicks_for(key, xs, sr, ev='t7'):
+    p = OUT + 'kicks_%s%s.json' % (key, '' if ev == 't7' else '_' + ev)
     if os.path.exists(p): return json.load(open(p))
     if sr != 44100: xs = librosa.resample(xs, orig_sr=sr, target_sr=44100)
-    out = onsets.detect_drums(xs.mean(0), 44100, P7, x_lr=xs); k = [[round(t, 4), round(a, 3)] for t, a in out['kick']]; json.dump(k, open(p, 'w')); return k
+    out = onsets.detect_drums(xs.mean(0), 44100, EVP[ev], x_lr=xs); k = [[round(t, 4), round(a, 3)] for t, a in out['kick']]; json.dump(k, open(p, 'w')); return k
 
 def score_synth(env, conf, gt, pres):
     k = 10; p = pool(env, k); g = prms(gt, k); n = min(len(p), len(g)); p, g = p[:n], g[:n]; pr = pool(pres, k)[:n] > 0.5; c = pool(conf, k)[:n]
@@ -171,19 +175,19 @@ def evaluate():
     for p in sorted(glob.glob(ROOT + 'lab/voz2/mix_*.wav')):
         cid = os.path.basename(p)[4:-4]; sets.append(('voz2', cid, p, ROOT + 'lab/voz2/truth_%s.npz' % cid))
     for st, cid, p, tp in sets:
-        xs, sr = librosa.load(p, sr=None, mono=False); kt = kicks_for(st + '_' + cid, xs, sr); tr = np.load(tp)
-        R[st][cid] = {'n_kicks_det': len(kt)}
-        for vn, ks in VARIANTES.items():
-            o = B.bass_activity(xs, sr, 100, kick_times=kt if ks else None, kick_sub=ks); R[st][cid][vn] = score_synth(o['env'], o['conf'], tr['gt_bass'], tr['pres_bass'])
-        print(st, cid, {vn: (R[st][cid][vn].get('corr'), R[st][cid][vn].get('falso_med')) for vn in VARIANTES}, flush=True)
+        xs, sr = librosa.load(p, sr=None, mono=False); KT = {e: kicks_for(st + '_' + cid, xs, sr, e) for e in EVP}; tr = np.load(tp)
+        R[st][cid] = {'n_kicks_det': {e: len(v) for e, v in KT.items()}}
+        for vn, (ev, ks) in VARIANTES.items():
+            o = B.bass_activity(xs, sr, 100, kick_times=KT[ev] if ks else None, kick_sub=ks); R[st][cid][vn] = score_synth(o['env'], o['conf'], tr['gt_bass'], tr['pres_bass'])
+        print(st, cid, R[st][cid]['n_kicks_det'], {vn: (R[st][cid][vn].get('corr'), R[st][cid][vn].get('falso_med'), R[st][cid][vn].get('conf_med')) for vn in VARIANTES}, flush=True)
     import test_bass_eval as E, test_bass_feats as T
     for nm in E.NAMES:
         mix, d = T.TR[nm]
         if nm != 'Sweet': mix = json.load(open(ROOT + 'assets/audio/analysis/gt_%s.json' % nm))['mix']
-        xs, sr = librosa.load(mix, sr=44100, mono=False); xs = xs if xs.ndim == 2 else np.vstack([xs, xs]); kt = kicks_for('real_' + nm, xs, sr)
-        gt = np.load(ROOT + 'lab/b3/%s.npz' % nm)['gt']; R['reais'][nm] = {'n_kicks_det': len(kt)}
-        for vn, ks in VARIANTES.items():
-            t0 = time.time(); o = B.bass_activity(xs, sr, kick_times=kt if ks else None, kick_sub=ks); dt = time.time() - t0
+        xs, sr = librosa.load(mix, sr=44100, mono=False); xs = xs if xs.ndim == 2 else np.vstack([xs, xs]); KT = {e: kicks_for('real_' + nm, xs, sr, e) for e in EVP}
+        gt = np.load(ROOT + 'lab/b3/%s.npz' % nm)['gt']; R['reais'][nm] = {'n_kicks_det': {e: len(v) for e, v in KT.items()}}
+        for vn, (ev, ks) in VARIANTES.items():
+            t0 = time.time(); o = B.bass_activity(xs, sr, kick_times=KT[ev] if ks else None, kick_sub=ks); dt = time.time() - t0
             r = E.comp_z(E.zlin(o['env']), gt); r.update(conf_med=round(float(np.median(o['conf'])), 2), t_s=round(dt, 1)); R['reais'][nm][vn] = r
         print('real', nm, {vn: (R['reais'][nm][vn]['corr'], R['reais'][nm][vn]['auc']) for vn in VARIANTES}, flush=True)
     med = {}
@@ -200,7 +204,7 @@ def evaluate():
         m['voz2_caso04_corr'] = R['voz2'].get('04', {}).get(vn, {}).get('corr')
         m['reais_corr'] = round(float(np.mean([R['reais'][nm][vn]['corr'] for nm in R['reais']])), 3); m['reais_auc'] = round(float(np.mean([R['reais'][nm][vn]['auc'] for nm in R['reais']])), 3)
         med[vn] = m
-    R['_media'] = med; R['_variantes'] = VARIANTES
+    R['_media'] = med; R['_variantes'] = {k: [e, v] for k, (e, v) in VARIANTES.items()}
     json.dump(R, open(ROOT + 'assets/audio/analysis/baixo2_eval%s.json' % os.environ.get('B2_TAG', ''), 'w'), indent=1); print(json.dumps(med, indent=1))
 
 if __name__ == '__main__':

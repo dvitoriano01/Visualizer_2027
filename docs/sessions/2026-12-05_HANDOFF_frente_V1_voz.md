@@ -36,7 +36,7 @@ Status: EXPERIMENT, **PAUSADO** pelo coordenador (economia da janela). Nada inte
 - Ainda NÃO medidos: `chroma_hs` / `chroma_h1s` (side) — hipótese forte, dado o envelope.
 
 ## Próximo passo exato (ao retomar)
-1. Esperar/refazer o cache v2 de Love Missile e Private Idaho: `blender -b --factory-startup --python scripts/audio/test_vocal_feats.py -- <vcache2> Love_Missile Private_Idaho` (se o scratchpad sumiu, refazer as 6; ~2 min cada curta, rodar em paralelo).
+1. Cache v2 COMPLETO nas 6 faixas (Love Missile 289 s e Private Idaho 245 s prontos, lag 0); se o scratchpad sumiu, refazer: `blender -b --factory-startup --python scripts/audio/test_vocal_feats.py -- <vcache2>` (curtas ~2 min, longas 7–8 min, em paralelo).
 2. `test_vocal.py <vcache2> single` e `fuse e2,e2_min,e2+lo,energia` (6 faixas) e `test_vocal_leads.py <vcache2>` (inclui chroma do side).
 3. Escolher o menor conjunto com melhor TESTE; gravar os coeficientes do ajuste em todas como constantes em `vocal.py` e escrever `vocal_activity(x_lr, sr, fps=100) -> dict(env, active, pitch_midi, conf)` e `lead_activity(x_lr, sr, fps=100) -> dict(env, chroma, pc)`; reavaliar a função final ponta a ponta.
 4. Proposta de contrato (coordenador integra): `curves.vocal_env`, `curves.vocal_active`, `curves.vocal_pitch` (MIDI, 0 = sem), `curves.lead_env2` (side harmônico/fusão), `curves.leads_chroma` trocável pelo chroma do side se medir melhor.

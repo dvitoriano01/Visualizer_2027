@@ -1,0 +1,109 @@
+{
+ "method": "nmf_flux",
+ "nota": "KICK4 2026-12-05: tuned8 + modelo B (lr2) em OU: aceita tambem candidatos com pB >= 0.7. B = logistico (L2 3) treinado em ajuste + 808 sinteticos *_0 do bench BAIXO2; atributos extras jump/jump2 (salto de energia do sub). Sem lr2 = tuned8 bit a bit. tuned4..8 intactos. KICK3 2026-12-05: tuned7 com o kick por ESCORE LOGISTICO (onsets.kick_lr): pool frouxo (k 1, piso 0,06, sem portao) + atributos (act, gv, clk, rise, rel, dcen = queda de altura do sub, cvar, grid, dec, sn) -> p >= 0,65 -> supressao por vizinho mais forte [0,2 s, 1,1x]. grid limitado a 0,3 (gridc) para nao depender do rastreador de batida no bench sintetico. Pesos treinados SO no ajuste (Sweet, Candy, Love Missile) contra o gabarito v2. Snare/hat identicos ao tuned7. tuned4..7 intactos.",
+ "n": 2048,
+ "hop": 220,
+ "lag": 2,
+ "g": 100.0,
+ "iters": 60,
+ "click": 0.3,
+ "kw": 0.6,
+ "body": 0.1,
+ "tom": 1,
+ "side_hat": 0,
+ "side_lo": 3000,
+ "click_gate": 0,
+ "kick": {
+  "k": 2.0,
+  "floor": 0.2,
+  "gate": 0.4,
+  "gap": 0.05,
+  "lat_ms": -10.0,
+  "lr": {
+   "k_pool": 1.0,
+   "f_pool": 0.06,
+   "th": 0.65,
+   "ns": [
+    0.2,
+    1.1
+   ],
+   "feats": [
+    "act",
+    "gv",
+    "clk",
+    "rise",
+    "rel",
+    "dcen",
+    "cvar",
+    "gridc",
+    "dec",
+    "sn"
+   ],
+   "w": [
+    0.639263646597269,
+    1.6209553662687999,
+    -0.21701682717698423,
+    1.451047250460723,
+    0.6955651036695646,
+    1.5370517102096592,
+    1.3442660295001536,
+    -7.156124099343284,
+    -0.5406218720308683,
+    0.35695532245867995,
+    -2.7983750261810965
+   ],
+   "lr2": {
+    "th": 0.7,
+    "feats": [
+     "act",
+     "gv",
+     "clk",
+     "risec",
+     "relc",
+     "dcen",
+     "cvar",
+     "gridc",
+     "dec",
+     "sn",
+     "dec20",
+     "dec36",
+     "c0",
+     "jump",
+     "jump2"
+    ],
+    "w": [
+     1.4043303965464868,
+     1.8900239719332703,
+     0.2370952701031478,
+     0.3562948615932293,
+     0.8844409907872199,
+     1.7611786200132127,
+     0.8306390509508362,
+     -4.860101272413686,
+     -0.2141377616728643,
+     0.3785573560832929,
+     -0.7830803498619663,
+     0.060251424015914185,
+     -0.3831388663858337,
+     0.46269503206375107,
+     -0.13030689979198845,
+     -3.0520785618283472
+    ]
+   }
+  }
+ },
+ "snare": {
+  "k": 2.0,
+  "floor": 0.12,
+  "gate": 0.4,
+  "gap": 0.05,
+  "lat_ms": 0.0
+ },
+ "hat": {
+  "k": 2.0,
+  "floor": 0.15,
+  "gate": 0.1,
+  "gap": 0.03,
+  "lat_ms": -4.0
+ }
+}

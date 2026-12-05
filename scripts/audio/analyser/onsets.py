@@ -180,7 +180,14 @@ def kick_lr(x, sr, P, q, edges, c, B, V, H, h, top, cv, ref, fps):
              cvar=np.clip(cen[:, ii(6):ii(24) + 1].std(1), 0, 0.6) * 3, grid=Fk['grid'] * 4, dec=np.clip(Fk['dec'], 0, 1.5), sn=np.clip(np.array([hs[max(0, k - 3):k + 4].max() / ts for k in pk]), 0, 1.5),
              dec20=np.clip(en[:, ii(0):ii(2) + 1].max(1) - en[:, ii(20)], -20, 30) / 15, dec36=np.clip(en[:, ii(0):ii(2) + 1].max(1) - en[:, ii(36)], -20, 30) / 15, c0=cen[:, ii(0)] - 6.5)
     d['gridc'] = np.clip(d['grid'], 0, 0.3); d['act2'] = d['act'] ** 2; d['dcenXact'] = d['dcen'] * d['act']
-    wv = np.asarray(L['w'], float); z = np.stack([d[k] for k in L['feats']], 1) @ wv[:-1] + wv[-1]; p = 1 / (1 + np.exp(-z)); keep = p >= L['th']; idx = np.where(keep)[0]
+    if L.get('lr2'):    # KICK4: atributos extras (so modelo B)
+        d['risec'] = np.minimum(d['rise'], 0.6); d['relc'] = np.minimum(d['rel'], 1.0); d['jump'] = np.clip(en[:, ii(0):ii(8) + 1].max(1) - en[:, ii(-4)], -5, 25) / 10
+        d['jump2'] = np.clip(en[:, ii(0):ii(4) + 1].max(1) - en[:, ii(-4):ii(-2) + 1].mean(1), -5, 25) / 10
+    wv = np.asarray(L['w'], float); z = np.stack([d[k] for k in L['feats']], 1) @ wv[:-1] + wv[-1]; p = 1 / (1 + np.exp(-z)); keep = p >= L['th']
+    if L.get('lr2'):     # KICK4 (modo OU, padrao ausente = tuned8 bit a bit): modelo B (feats/w/th proprios, treinado com 808) aceita tambem o que A rejeita; escore p = pA onde A aceita, senao pB
+        L2_ = L['lr2']; w2v = np.asarray(L2_['w'], float); pB = 1 / (1 + np.exp(-(np.stack([d[k] for k in L2_['feats']], 1) @ w2v[:-1] + w2v[-1])))
+        keep = keep | (pB >= L2_['th']); p = np.where(p >= L['th'], p, pB)
+    idx = np.where(keep)[0]
     if L.get('ns') and len(idx):
         W, Rr = L['ns']; tt, ss = t[idx], p[idx]; drop = np.zeros(len(idx), bool)
         for k in range(len(idx)):

@@ -144,3 +144,4 @@ Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de parida
 - 22:23 UTC (heartbeat): uso 89% (1h06), semana 60%; 0 agentes; sem lançamento (limite ~90%). Fechamento já feito (handoff § JANELA 4); GT2 é o 1º da próxima janela.
 - 22:37 UTC: C1 (cenário a partir de imagem) criado a pedido do usuário: protótipo procedural, iter01/02 (erro 0,04 na órbita de 6°). Profundidade por IA = decisão aberta (nada instalado). Doc docs/sessions/2026-12-05_C1_CENARIO_IMAGEM.md. Uso 92%.
 - 22:49 UTC: C1 iter03-05: fotos do usuário (Pexels, locais e ignoradas); profundidade procedural 'túnel' sem IA; vídeo de prova da caverna. Fechamento a 95% por ordem do usuário: docs + commit + push.
+- 22:53 UTC (heartbeat): uso 95% (36 min), semana 61%; 0 agentes; sem lançamento; tudo enviado (push 47cd54d). Próxima janela: GT2 (packs) primeiro.

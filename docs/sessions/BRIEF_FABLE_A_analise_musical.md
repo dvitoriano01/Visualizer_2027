@@ -22,8 +22,15 @@ Gabarito disponível: stems da Sweet em `C:\Projetos\SpaceAndTime\reference\audi
 4. **Integração:** função `analyse_music(x, sr, tempo, grid)` com saída no contrato; sem mudar `pipeline.py` (proponha o ponto de ligação no handoff).
 Relatório curto com números honestos, resultados negativos e limites (padrão do handoff de 2026-12-04).
 
-## Gestão de janela (obrigatória)
-- Commit local + atualização do handoff a cada marco (~15 pontos de janela). Push só com "sim" do usuário.
-- **Parar ao atingir ~45% da janela de 5 h** (limite duro 60%) ou ao fim de cada entrega, o que vier primeiro; deixar na fila (`FILA_DE_AGENTES.md`) o que sobrou. Custo alto sem necessidade: avisar e propor alternativa.
-- Sem subagentes, sem `/loop` curto, no máximo imagens decisivas.
-- Segurança: só pastas autorizadas; nada de rede além do já instalado; disco F: tem ~5,9 GB livres (medir antes de qualquer download).
+## Gestão de janela v2 (usuário, 2026-12-05) — ORÇAMENTO DE ATÉ 100% DA JANELA DE 5 H, LIBERADO POR PROGRESSO
+O usuário desativou créditos de uso extra: ao chegar a 100% da janela, tudo para. Você PODE usar a janela inteira, desde que evolua de forma MENSURÁVEL. Queimar janela sem evolução é inaceitável.
+**As travas a resolver (ataque nesta ordem):** (1) tempo 1 do compasso e frases de 4/8/16; (2) baixo separado do kick (notas/altura); (3) oitava do BPM como alternativas ×2/÷2 em conjunto com o ritmo; (4) chroma/tonalidade de leads; (5) drops/breakdowns.
+**Registro de progresso obrigatório:** arquivo `docs/sessions/PROGRESSO_FABLE_A.md`, UMA linha nova a cada ~10 pontos de janela (ou a cada marco, o que vier primeiro): `data hora | janela 5h % | semana % | trava atacada | métrica (valor antes → depois) | commit`. Faça `get_usage` antes de escrever a linha. Os primeiros ~5 pontos devem fixar os números BASE (linha "base") de cada trava que você for atacar.
+**Definição de progresso:** uma métrica da trava melhora de forma medida (com teste ou script reproduzível) E há commit; ou um resultado negativo documentado que evita repetir erro. Código sem medição NÃO conta como progresso.
+**Freios (você mesmo aplica; o monitor externo confere):**
+- Se gastar **20 pontos de janela sem nenhuma linha de progresso** → PARE, escreva o que travou e o que tentaria depois.
+- Se o ritmo passar de **15 pontos em 15 minutos** → desacelere (menos leituras grandes, menos execuções, sem imagens) e registre.
+- Ao atingir **100% de uma trava** (critério "bom o bastante para animar") → pare de refinar e passe à próxima.
+- Em **85% da janela** → feche: commit, handoff e atualização de `FILA_DE_AGENTES.md`; use o resto só para o que estiver quase pronto.
+- Sempre: commit local a cada marco; push só com "sim" do usuário; sem subagentes, sem `/loop` curto, sem baixar pesos nem instalar nada.
+**Monitor externo:** a sessão do usuário (Sonnet) lê `get_usage` e `PROGRESSO_FABLE_A.md` a cada ~20 minutos e avisa o usuário se (a) a janela passar de 35% sem progresso, (b) o ritmo passar do limite, ou (c) o arquivo de progresso não for atualizado.

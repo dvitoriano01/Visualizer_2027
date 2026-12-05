@@ -6,7 +6,7 @@ from . import music, onsets
 FPS = 100
 BANDS = dict(sub=(20, 60), bass=(60, 250), low_mid=(250, 500), mid=(500, 2000), high_mid=(2000, 6000), high=(6000, 16000))
 SHIFT = dict(kick=0.0, snare=0.0, hat=0.0)  # ajuste residual (s) medido contra stems (B2)
-NEW = ['energy'] + list(BANDS) + ['kick_env', 'snare_env', 'hat_env', 'bass_env', 'lead_env']
+NEW = ['energy'] + list(BANDS) + ['kick_env', 'snare_env', 'hat_env', 'bass_env', 'lead_env', 'lead_env2']
 
 def _norm(v, n):
     """Ajusta ao comprimento n, normaliza pelo percentil 99,5 da faixa, trunca em 1, 3 casas."""
@@ -27,9 +27,9 @@ def _resample_max(v, hop, sr, n, off=0.0):
     t = np.arange(len(v)) * hop / sr + off; idx = np.clip(np.round(t * FPS).astype(int), 0, n - 1)
     out = np.zeros(n); np.maximum.at(out, idx, np.maximum(v, 0)); return out
 
-def export_full(x, sr, params, source=None):
+def export_full(x, sr, params, source=None, x_lr=None):
     import librosa
-    J = music.analyse_v02(x, sr, params, source)
+    J = music.analyse_v02(x, sr, params, source, x_lr=x_lr)
     dur = len(x) / sr; n = int(round(dur * FPS)); cv = J['curves']; cv['fps'] = FPS
     S, f = _spec(x, sr)
     # energia total e bandas (RMS espectral por quadro)
@@ -41,11 +41,27 @@ def export_full(x, sr, params, source=None):
     # baixo e leads: parte harmonica (HPSS por mediana) do espectro
     H, _ = librosa.decompose.hpss(S, kernel_size=31, margin=1.0)
     cv['bass_env'] = _norm(_band(H, f, 30, 250), n); cv['lead_env'] = _norm(_band(H, f, 300, 4000), n)
+    cv['lead_env2'], le2 = _lead_side(x_lr, sr, n, cv['lead_env'])
     meta = J['meta']; st = meta['status']
     for k in NEW: st[k] = 'experimental'
     meta['analyser_version'] = '0.2-export'
     meta['curves_norm'] = dict(strategy='percentil 99,5 da propria faixa, truncado em 1', fps=FPS, decimals=3,
         energy='RMS espectral total (STFT 2048, hop %d)' % int(round(sr / FPS)), bands_hz={k: list(v) for k, v in BANDS.items()},
         onset_envs='curva superflux de onsets.curves reduzida a 100 qps por maximo (kick/snare/hat)',
-        bass_env='HPSS (mediana, kernel 31) harmonico, RMS 30-250 Hz', lead_env='HPSS harmonico, RMS 300-4000 Hz', length='round(duracao*fps)')
+        bass_env='HPSS (mediana, kernel 31) harmonico, RMS 30-250 Hz', lead_env='HPSS harmonico, RMS 300-4000 Hz', lead_env2=le2, length='round(duracao*fps)')
     return J
+
+SIDE_MIN = 0.08   # razao RMS side/mid (300-4000 Hz) abaixo da qual a faixa e tratada como quase mono -> lead_env2 = lead_env
+
+def _lead_side(x_lr, sr, n, fallback):
+    """LEADS pelo HARMONICO DO SIDE (L-R), 300-4000 Hz: V1 2026-12-05 mediu corr 0,78/AUC 0,91 vs stem Other (4 faixas) contra 0,45/0,73 do
+    lead_env mono. Pads/leads/guitarras costumam vir abertos no estereo; voz, baixo e bumbo no centro (cancelam no side). Sem estereo ou com
+    side fraco (quase mono) devolve o lead_env mono. Retorna (curva, descricao)."""
+    if x_lr is None or np.ndim(x_lr) != 2: return fallback, 'sem estereo: copia de lead_env'
+    import librosa
+    L, R = np.asarray(x_lr, float)
+    Sm, f = _spec((L + R) / 2, sr); Ss, _ = _spec((L - R) / 2, sr)
+    r = float(np.sqrt((_band(Ss, f, 300, 4000) ** 2).mean()) / (np.sqrt((_band(Sm, f, 300, 4000) ** 2).mean()) + 1e-12))
+    if r < SIDE_MIN: return fallback, 'side fraco (%.3f < %.2f): copia de lead_env' % (r, SIDE_MIN)
+    Hs, _ = librosa.decompose.hpss(Ss, margin=2.0)
+    return _norm(_band(Hs, f, 300, 4000), n), 'HPSS (margin 2) harmonico do SIDE (L-R)/2, RMS 300-4000 Hz; razao side/mid %.3f' % r

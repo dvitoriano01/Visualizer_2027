@@ -41,7 +41,8 @@ def comp(e, g, maxlag=5):
 def gt_curves(d, nm):
     if nm == 'Sweet': b, dr, o = L(d, 'Bass'), L(d, 'Drums'), L(d, 'Leads')
     else: b, dr, o = L(d, 'Bass'), L(d, 'Drums'), L(d, 'Other')
-    return dict(bass_env=rms_band(b, 30, 250), lead_env=rms_band(o, 300, 4000), kick_env=flux_band(dr, 30, 150),
+    v = rms_band(L(d, 'Vocals'), 300, 3400)
+    return dict(bass_env=rms_band(b, 30, 250), lead_env=rms_band(o, 300, 4000), lead_env2=rms_band(o, 300, 4000), vocal_env=v, kick_env=flux_band(dr, 30, 150),
                 snare_env=flux_band(dr, 1500, 5000), hat_env=flux_band(dr, 6000, 16000))
 a = sys.argv[sys.argv.index('--') + 1:]; tag = a[0]; names = a[1:] or list(TR)
 P = json.load(open(ROOT + 'assets/audio/bench/tuned4.json'))
@@ -51,12 +52,12 @@ for nm in names:
     mix, d, _ = TR[nm]
     if nm != 'Sweet':
         mix = json.load(open(ROOT + 'assets/audio/analysis/gt_%s.json' % nm))['mix']; d = ST + d
-    x, sr = librosa.load(mix, sr=SR, mono=True)
-    J = export.export_full(x, sr, P, source=dict(filename=os.path.basename(mix), channels=1, decoder='x')); cv = J['curves']
-    G = gt_curves(d, nm); res[nm] = {k: comp(cv[k], G[k]) for k in G}
+    xs, sr = librosa.load(mix, sr=SR, mono=False); xs = xs if xs.ndim == 2 else np.vstack([xs, xs]); x = xs.mean(0)
+    J = export.export_full(x, sr, P, source=dict(filename=os.path.basename(mix), channels=2, decoder='x'), x_lr=xs); cv = J['curves']
+    G = gt_curves(d, nm); res[nm] = {k: comp(cv[k], G[k]) for k in G if k in cv}
     print(tag, nm, json.dumps(res[nm]), flush=True)
     json.dump(out, open(ev, 'w'), indent=1)
-chs = ['bass_env', 'lead_env', 'kick_env', 'snare_env', 'hat_env']
-res['_media'] = {c: {m: round(float(np.nanmean([res[n][c][m] for n in TR if n in res])), 3) for m in ('corr', 'auc', 'corr_lag')} for c in chs}
-res['_lags'] = {c: [res[n][c]['lag'] for n in TR if n in res] for c in chs}
+chs = ['bass_env', 'lead_env', 'lead_env2', 'vocal_env', 'kick_env', 'snare_env', 'hat_env']
+res['_media'] = {c: {m: round(float(np.nanmean([res[n][c][m] for n in TR if n in res])), 3) for m in ('corr', 'auc', 'corr_lag')} for c in chs if all(c in res[n] for n in TR if n in res)}
+res['_lags'] = {c: [res[n][c]['lag'] for n in TR if n in res] for c in chs if all(c in res[n] for n in TR if n in res)}
 print(tag, 'MEDIA', json.dumps(res['_media']), 'LAGS', json.dumps(res['_lags'])); json.dump(out, open(ev, 'w'), indent=1)

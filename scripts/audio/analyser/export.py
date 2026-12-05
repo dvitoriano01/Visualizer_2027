@@ -7,6 +7,7 @@ from .frontend import hpss_crop
 FPS = 100
 BANDS = dict(sub=(20, 60), bass=(60, 250), low_mid=(250, 500), mid=(500, 2000), high_mid=(2000, 6000), high=(6000, 16000))
 SHIFT = dict(kick=0.0, snare=0.0, hat=0.0)  # ajuste residual (s) medido contra stems (B2)
+KICK_SUB = False   # BAIXO3 (kick_sub no baixo): DESLIGADO 2026-12-05 com a volta ao tuned4 (com eventos tuned4: Freaky -0,013, reprova o criterio); religar so com kick validado por escuta/E-GMD
 NEW = ['energy'] + list(BANDS) + ['kick_env', 'snare_env', 'hat_env', 'bass_env', 'bass_env_legacy', 'bass_conf', 'lead_env', 'lead_env2', 'lead_env2_legacy']
 
 def _norm(v, n):
@@ -56,7 +57,7 @@ def _export_full(x, sr, params, source, x_lr, legacy, fe=None):
     cv['bass_env'] = _norm(_band(H, f, 30, 250), n); cv['lead_env'] = _norm(_band(H, f, 300, 4000), n); del H, S; fe.drop()
     if x_lr is not None:   # B3 2026-12-05: centro por coerencia L/R + HPSS (61,31): corr/AUC 0,58/0,81 -> 0,69/0,88 vs stem Bass
         from . import bass as BA
-        cv['bass_env_legacy'] = cv['bass_env']; KT = [e['t'] for e in (J.get('events') or {}).get('kick', [])]   # BAIXO3 2026-12-05: desconta o molde do kick (salvaguarda mono); reais 0,687->0,705 sem queda, VOZ2 0,743->0,797
+        cv['bass_env_legacy'] = cv['bass_env']; KT = [e['t'] for e in (J.get('events') or {}).get('kick', [])] if KICK_SUB else []   # BAIXO3 2026-12-05: desconta o molde do kick (salvaguarda mono); reais 0,687->0,705 sem queda, VOZ2 0,743->0,797
         ba = BA.bass_activity(x_lr, sr, FPS, fe=fe, kick_times=KT or None, kick_sub=dict(q=0.25, L_s=0.8, mode='abs', alpha=1.5, mono=1) if KT else None)
         cv['bass_env'] = _norm(ba['env'], n); c = np.asarray(ba['conf'], float); c = np.pad(c, (0, max(0, n - len(c))), mode='edge')[:n]; cv['bass_conf'] = [round(float(a), 3) for a in np.clip(c, 0, 1)]
     if x_lr is None or np.ndim(x_lr) != 2 or legacy:   # FE1: o caminho legado (HPSS do side, ~38 s) so roda sem estereo ou com legacy=True

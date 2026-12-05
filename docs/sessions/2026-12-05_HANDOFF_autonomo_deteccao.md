@@ -63,3 +63,8 @@ Veto de kick por nota do baixo (Basic Pitch marca nota no próprio kick); decaim
 **Fila (próxima sessão):** (1) aplicar as escutas → gabaritos v2 → refazer kick/caixa; (2) pulso grave sem ataque (fluxo 40–120 Hz com subtração da cauda) se a escuta5 disser "A certo"; (3) Love Missile leads (0,60) e Freaky voz (0,64); (4) seções numa faixa nova anotada por escuta; (5) mais faixas com gabarito (sobreajuste com 3 faixas de treino é o risco nº 1); (6) animação (T1/T2) quando o coordenador julgar o nível atingido.
 
 **Push:** push 3 agendado foi BLOQUEADO pelo classificador; ~48 commits locais aguardam "PUSH" do usuário.
+
+## DECISÃO FINAL DO DIA (~16:45 UTC) — LER NA RETOMADA (reset 18:30Z)
+- **Revertido para tuned4** (usuário; escuta6: kick 2×1 e caixa 1×1 para o tuned4; Sweet caixa: nenhum acertou). `export.KICK_SUB = False`. Exportação v12: baixo 0,686, voz 0,760, leads 0,765. tuned5..9 = EXPERIMENT, não usar.
+- **CONGELADOS kick e caixa** até existir gabarito E-GMD (misturas controladas) ou escuta do usuário (ISSUE-2026-12-05-02; ISSUE-2026-12-04-02). Gabarito heurístico só para diagnóstico.
+- **Plano aprovado (sugestão do agente Sonnet, usuário concorda):** (1) Opus mantido, mas fora de kick/caixa; (2) Opus em baixo, leads, voz, estrutura e SNARE2 (regra 4x4: frequência + lógica de barra, memória `snare-regra-4x4`) validada pela escuta; (3) **marcar a VALIDADE de cada medição** de baixo/voz/leads: todas usam stems ≈ Demucs como gabarito e podem estar infladas/enviesadas como as de bateria — separar o que tem verdade exata (bench sintético VOZ2/BAIXO2) do que é aproximação, e exigir escuta antes de promover.

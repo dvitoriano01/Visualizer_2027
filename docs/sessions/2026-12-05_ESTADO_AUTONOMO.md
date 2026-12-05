@@ -37,7 +37,7 @@
 Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de paridade (Ja Rule 0,81→1,00); compasso automático; salvaguarda de saltos; seções com contraste espectral (15→17/35); exportação v0.2 (`music.analyse_v02`, `export.export_full`, 8 faixas em `lab/export/*.full.v02.json`); canais `chord_change` (AUC 0,78) e `vocal_env` (fraco); guarda no `onsets.compete` (Hey Ya). NEGATIVOS: kick no 1, MFCC nas seções, modos diatônicos, modulação silábica, pistas 1×3 (crash/agudos/voz/kick), peso de novidade/bateria.
 
 ## Pendências do usuário
-**Separador do PRODUTO (licença: ver handoff frente_E1)**; escuta "inusitado" (8 faixas, `ESCUTA_PENDENTE.md`); formato compacto das curvas (npz/50 qps); push conforme agenda; CANON.
+**Formato das curvas (FMT1: npz float16 comprimido?)**; escuta "inusitado" (8 faixas, `ESCUTA_PENDENTE.md`); formato compacto das curvas (npz/50 qps); push conforme agenda; CANON.
 
 ## Registro de horas
 - 08:16 UTC: mandato recebido; push 1; cenas mandadas encerrar; plano de detecção.
@@ -80,3 +80,4 @@ Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de parida
 - 13:03 UTC: **FE1 CONCLUÍDO** (3 commits até 856c6aa; handoff frente_FE1): exportação 1,40× → 1,20× tempo real (Private Idaho), métricas idênticas (fe1_p3 = int1). _lead_side só sem estéreo ou legacy=True; tempo.track memoizado; chroma compartilhado. Sobra para o FE2: _lean 152 s, stereo 54 s, leads_chroma 17 s, HPSS direto 30 s.
 - 13:13 UTC (margem): uso 91% (< 93%), reset 13:30; só registro. Commits do FE1 aguardam o próximo push (janela 3).
 - 13:34 UTC: **JANELA 3 iniciada** (0%; semana 36%). Lançados FE2 (Opus: recorte em frequência do HPSS + FrontEnd; dono de export/music/vocal/bass/stereo/tempo/frontend.py) e FMT1 (Sonnet: formato compacto, só medição e proposta). QUAL1 (kick: refazer o gabarito) e VOZ2 entram depois do FE2 (um pesado por vez).
+- 13:36 UTC: **FMT1 CONCLUÍDO** (39e5ec7; `2026-12-05_FMT1_formato_curvas.md`): JSON atual 28,7 MB (14 KB/s); recomendação = JSON (meta + eventos) + curvas em .npz float16 comprimido a 100 qps: 8,4 MB (−71%), erro máx 2,4e-4, leitura 7× mais rápida; 50 qps só serve para vocal/lead_env2/bass. DECISÕES DO USUÁRIO: npz comprimido?; .bin para o Unreal agora ou depois?; 50 qps nas curvas lentas?

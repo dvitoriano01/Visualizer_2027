@@ -1,6 +1,6 @@
 # ESC2: pacote de escuta consolidado (LOCAL, lab/escuta2, fora do Git). EXPERIMENT 2026-12-05.
 # Uso: blender -b --factory-startup --python test_listen_pack.py
-# 1) Kick A (gabarito gt_drums) x B (detector tuned6) em 15 s do MESMO trecho da mix real a -12 dB, so bip grave (150 Hz) de kick.
+# 1) Kick A (gabarito gt_drums) x B (detector tuned6) em 15 s do MESMO trecho da mix real a -18 dB, bip AGUDO 2,5 kHz alto em cada kick.
 # 2) Tempo 1 "inusitado": recorte de 20 s dos arquivos so1 ja gerados (musica -12 dB + bip 2,5 kHz so no tempo 1), centrado no primeiro salto de fase.
 import sys, os, json
 sys.path.insert(0, r'F:/Projetos_2/Visualizer_2027/scripts/audio'); import lab_env
@@ -9,9 +9,9 @@ from test_drums_common import track_paths, load, ANA, SR, ROOT
 from analyser import onsets
 OUT = ROOT + '/lab/escuta2/'; os.makedirs(OUT, exist_ok=True)
 P = json.load(open(ROOT + '/assets/audio/bench/tuned6.json'))
-def bip(f=150, d=.08): t = np.arange(int(d * SR)) / SR; return 0.5 * np.sin(2 * np.pi * f * t) * np.exp(-t / (d / 3))
+def bip(f=2500, d=.06): t = np.arange(int(d * SR)) / SR; return 0.9 * np.sin(2 * np.pi * f * t) * np.exp(-t / (d / 3))   # usuario 2026-12-05: bip grave indistinguivel -> agudo 2,5 kHz e alto (formato so1)
 def render(mix, ts, t0, D):
-    seg = mix[int(t0 * SR):int((t0 + D) * SR)] * 10 ** (-12 / 20); y = np.stack([seg, seg], 1).astype(np.float32); b = bip()
+    seg = mix[int(t0 * SR):int((t0 + D) * SR)] * 10 ** (-18 / 20); y = np.stack([seg, seg], 1).astype(np.float32); b = bip()
     for t in ts[(ts >= t0) & (ts < t0 + D)]:
         i = int((t - t0) * SR); m = min(len(b), len(y) - i); y[i:i + m] += b[:m, None]
     return np.clip(y / max(1.0, np.abs(y).max() / .95), -1, 1)

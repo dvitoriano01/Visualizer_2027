@@ -97,3 +97,10 @@ Veto de kick por nota do baixo (Basic Pitch marca nota no próprio kick); decaim
 - **Prioridade 2: GT2 com os packs** (`2026-12-05_PACKS_SELECAO.md`; E: só leitura; nada copiado).
 - Pendências do usuário: escuta10 (hat); vídeos VAL; section_flash do ANIM1.
 - Heartbeat cron b3fa4bf3 ativo (30 min).
+
+### DIRETRIZ DO USUÁRIO (~23:20Z) — CANON para C2
+**"Não quero que seja apenas uma imagem de fundo. Nossa animação deve parecer estar DENTRO da imagem!!"** Ordem:
+1. **PROFUNDIDADE primeiro:** uma fórmula que atenda QUALQUER imagem (não só túnel/horizonte); construir um extrusor procedural se for preciso. Os elementos 3D ficam ENTRE as camadas da foto, com oclusão (partes da foto passam na frente), luz do núcleo sobre o relevo, névoa/sombra por profundidade, e a câmera se move pelo volume.
+2. Depois: importar a animação e a reação ao áudio do T1/ANIM1.
+3. Depois: voltar às pendências do analisador (GT2/packs etc.).
+Retomada automática às 20:31 locais (23:31Z). Resultados enviados ao celular (SendUserFile) a cada passo visual.

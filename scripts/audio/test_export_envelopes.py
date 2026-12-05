@@ -54,7 +54,7 @@ def gt_curves(d, nm):
     return dict(bass_env=rms_band(b, 30, 250), lead_env=rms_band(o, 300, 4000), lead_env2=rms_band(o, 300, 4000), lead_env3=rms_band(o, 300, 4000), vocal_env=v, kick_env=flux_band(dr, 30, 150),
                 snare_env=flux_band(dr, 1500, 5000), hat_env=flux_band(dr, 6000, 16000))
 a = sys.argv[sys.argv.index('--') + 1:]; tag = a[0]; names = a[1:] or list(TR)
-P = json.load(open(ROOT + 'assets/audio/bench/tuned4.json'))
+P = json.load(open(ROOT + 'assets/audio/bench/' + os.environ.get('ENV_TUNED', 'tuned4') + '.json'))   # ENV_TUNED=tuned9 = parametros da exportacao (2026-12-05); padrao tuned4 = comparavel com as tags antigas
 ev = ROOT + 'assets/audio/analysis/export_envelopes_eval.json'; out = json.load(open(ev)) if os.path.exists(ev) else {}
 res = out.setdefault(tag, {})
 for nm in names:

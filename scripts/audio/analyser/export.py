@@ -56,7 +56,8 @@ def _export_full(x, sr, params, source, x_lr, legacy, fe=None):
     cv['bass_env'] = _norm(_band(H, f, 30, 250), n); cv['lead_env'] = _norm(_band(H, f, 300, 4000), n); del H, S; fe.drop()
     if x_lr is not None:   # B3 2026-12-05: centro por coerencia L/R + HPSS (61,31): corr/AUC 0,58/0,81 -> 0,69/0,88 vs stem Bass
         from . import bass as BA
-        cv['bass_env_legacy'] = cv['bass_env']; ba = BA.bass_activity(x_lr, sr, FPS, fe=fe)
+        cv['bass_env_legacy'] = cv['bass_env']; KT = [e['t'] for e in (J.get('events') or {}).get('kick', [])]   # BAIXO3 2026-12-05: desconta o molde do kick (salvaguarda mono); reais 0,687->0,705 sem queda, VOZ2 0,743->0,797
+        ba = BA.bass_activity(x_lr, sr, FPS, fe=fe, kick_times=KT or None, kick_sub=dict(q=0.25, L_s=0.8, mode='abs', alpha=1.5, mono=1) if KT else None)
         cv['bass_env'] = _norm(ba['env'], n); c = np.asarray(ba['conf'], float); c = np.pad(c, (0, max(0, n - len(c))), mode='edge')[:n]; cv['bass_conf'] = [round(float(a), 3) for a in np.clip(c, 0, 1)]
     if x_lr is None or np.ndim(x_lr) != 2 or legacy:   # FE1: o caminho legado (HPSS do side, ~38 s) so roda sem estereo ou com legacy=True
         cv['lead_env2'], le2 = _lead_side(x_lr, sr, n, cv['lead_env'])

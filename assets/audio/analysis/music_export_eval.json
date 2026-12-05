@@ -314,5 +314,242 @@
     0
    ]
   }
+ },
+ "Freaky_1__Sample": {
+  "duration_s": 54.9,
+  "elapsed_s": 10.0,
+  "x_realtime": 0.182,
+  "json_kb": 150.3,
+  "kb_por_bloco": {
+   "schema": 0.0,
+   "source": 0.1,
+   "meta": 0.8,
+   "tempo": 1.0,
+   "events": 31.7,
+   "curves": 115.3,
+   "music": 1.3
+  },
+  "kb_curvas": {
+   "bass_midi": 24.1,
+   "bass_active": 10.7,
+   "leads_chroma": 80.4
+  },
+  "leads_chroma_kb_se_100qps": 321.4,
+  "n_events": {
+   "kick": 348,
+   "snare": 72,
+   "hat": 41,
+   "bass_note": 174,
+   "downbeat": 30,
+   "phrase_4": 8,
+   "phrase_8": 4,
+   "phrase_16": 2
+  },
+  "bpm": 129.02,
+  "key": "D major",
+  "phase_jumps": 3,
+  "checks": {
+   "events_sorted": true,
+   "bass_len_ok": true,
+   "leads_len_ok": true,
+   "leads_range_ok": true,
+   "pos16_none": 10
+  },
+  "pos16_hist": {
+   "kick": [
+    26,
+    24,
+    26,
+    19,
+    26,
+    17,
+    26,
+    16,
+    22,
+    21,
+    21,
+    20,
+    23,
+    26,
+    18,
+    7
+   ],
+   "snare": [
+    9,
+    0,
+    3,
+    0,
+    14,
+    0,
+    10,
+    0,
+    13,
+    0,
+    6,
+    0,
+    7,
+    0,
+    10,
+    0
+   ]
+  }
+ },
+ "Mambo__Sample": {
+  "duration_s": 55.1,
+  "elapsed_s": 8.2,
+  "x_realtime": 0.149,
+  "json_kb": 149.0,
+  "kb_por_bloco": {
+   "schema": 0.0,
+   "source": 0.1,
+   "meta": 0.8,
+   "tempo": 1.1,
+   "events": 30.1,
+   "curves": 115.4,
+   "music": 1.4
+  },
+  "kb_curvas": {
+   "bass_midi": 23.8,
+   "bass_active": 10.8,
+   "leads_chroma": 80.8
+  },
+  "leads_chroma_kb_se_100qps": 323.0,
+  "n_events": {
+   "kick": 317,
+   "snare": 39,
+   "hat": 92,
+   "bass_note": 156,
+   "downbeat": 34,
+   "phrase_4": 8,
+   "phrase_8": 4,
+   "phrase_16": 2
+  },
+  "bpm": 148.0,
+  "key": "B major",
+  "phase_jumps": 0,
+  "checks": {
+   "events_sorted": true,
+   "bass_len_ok": true,
+   "leads_len_ok": true,
+   "leads_range_ok": true,
+   "pos16_none": 3
+  },
+  "pos16_hist": {
+   "kick": [
+    26,
+    17,
+    23,
+    21,
+    23,
+    20,
+    20,
+    16,
+    18,
+    23,
+    22,
+    19,
+    17,
+    14,
+    17,
+    19
+   ],
+   "snare": [
+    6,
+    0,
+    1,
+    0,
+    3,
+    0,
+    0,
+    0,
+    26,
+    0,
+    0,
+    0,
+    3,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "Sigue_Sigue_Sputnik___Love_Missile_F111": {
+  "duration_s": 289.3,
+  "elapsed_s": 46.2,
+  "x_realtime": 0.16,
+  "json_kb": 791.6,
+  "kb_por_bloco": {
+   "schema": 0.0,
+   "source": 0.1,
+   "meta": 0.8,
+   "tempo": 3.9,
+   "events": 172.9,
+   "curves": 610.3,
+   "music": 3.5
+  },
+  "kb_curvas": {
+   "bass_midi": 130.4,
+   "bass_active": 56.5,
+   "leads_chroma": 423.2
+  },
+  "leads_chroma_kb_se_100qps": 1693.0,
+  "n_events": {
+   "kick": 1542,
+   "snare": 283,
+   "hat": 247,
+   "bass_note": 1253,
+   "downbeat": 117,
+   "phrase_4": 29,
+   "phrase_8": 14,
+   "phrase_16": 7
+  },
+  "bpm": 96.6,
+  "key": "E major",
+  "phase_jumps": 0,
+  "checks": {
+   "events_sorted": true,
+   "bass_len_ok": true,
+   "leads_len_ok": true,
+   "leads_range_ok": true,
+   "pos16_none": 0
+  },
+  "pos16_hist": {
+   "kick": [
+    104,
+    101,
+    98,
+    101,
+    99,
+    93,
+    90,
+    98,
+    107,
+    91,
+    102,
+    93,
+    92,
+    88,
+    100,
+    85
+   ],
+   "snare": [
+    44,
+    0,
+    27,
+    4,
+    51,
+    0,
+    14,
+    7,
+    45,
+    1,
+    13,
+    10,
+    49,
+    1,
+    11,
+    6
+   ]
+  }
  }
 }

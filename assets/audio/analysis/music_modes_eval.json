@@ -1,0 +1,226 @@
+{
+ "Candy_Shop__Sample": {
+  "key": "F# major",
+  "profile_rel_tonic": [
+   1.0,
+   0.37,
+   0.12,
+   0.07,
+   0.11,
+   0.16,
+   0.18,
+   0.22,
+   0.11,
+   0.07,
+   0.1,
+   0.11
+  ],
+  "mode_scores": {
+   "ionian": 0.506,
+   "dorian": 0.476,
+   "phrygian": 0.62,
+   "lydian": 0.517,
+   "mixolydian": 0.503,
+   "aeolian": 0.496
+  },
+  "mode_best": "phrygian",
+  "ref": [
+   "F#",
+   "phrygian"
+  ],
+  "tonic_ok": true,
+  "mode_ok": true
+ },
+ "Freaky_1__Sample": {
+  "key": "D major",
+  "profile_rel_tonic": [
+   1.0,
+   0.26,
+   0.16,
+   0.16,
+   0.3,
+   0.09,
+   0.11,
+   0.23,
+   0.09,
+   0.07,
+   0.15,
+   0.29
+  ],
+  "mode_scores": {
+   "ionian": 0.617,
+   "dorian": 0.455,
+   "phrygian": 0.52,
+   "lydian": 0.63,
+   "mixolydian": 0.541,
+   "aeolian": 0.466
+  },
+  "mode_best": "lydian",
+  "ref": [
+   "D",
+   "ionian"
+  ],
+  "tonic_ok": true,
+  "mode_ok": false
+ },
+ "Mambo__Sample": {
+  "key": "B major",
+  "profile_rel_tonic": [
+   1.0,
+   0.2,
+   0.15,
+   0.14,
+   0.19,
+   0.29,
+   0.18,
+   0.61,
+   0.21,
+   0.11,
+   0.1,
+   0.16
+  ],
+  "mode_scores": {
+   "ionian": 0.696,
+   "dorian": 0.636,
+   "phrygian": 0.713,
+   "lydian": 0.643,
+   "mixolydian": 0.667,
+   "aeolian": 0.687
+  },
+  "mode_best": "phrygian",
+  "ref": [
+   "B",
+   "ionian"
+  ],
+  "tonic_ok": true,
+  "mode_ok": false
+ },
+ "New_Order___Blue_Monday": {
+  "key": "D minor",
+  "profile_rel_tonic": [
+   1.0,
+   0.18,
+   0.28,
+   0.46,
+   0.2,
+   0.35,
+   0.11,
+   0.4,
+   0.11,
+   0.14,
+   0.54,
+   0.25
+  ],
+  "mode_scores": {
+   "ionian": 0.485,
+   "dorian": 0.798,
+   "phrygian": 0.728,
+   "lydian": 0.362,
+   "mixolydian": 0.632,
+   "aeolian": 0.782
+  },
+  "mode_best": "dorian",
+  "ref": [
+   "D",
+   "dorian"
+  ],
+  "tonic_ok": true,
+  "mode_ok": true
+ },
+ "SWEET_DISPOSITION__AUDIO_TEST__EDIT": {
+  "key": "B minor",
+  "profile_rel_tonic": [
+   1.0,
+   0.16,
+   0.69,
+   0.91,
+   0.18,
+   0.23,
+   0.19,
+   0.81,
+   0.14,
+   0.17,
+   0.36,
+   0.12
+  ],
+  "mode_scores": {
+   "ionian": 0.4,
+   "dorian": 0.84,
+   "phrygian": 0.624,
+   "lydian": 0.382,
+   "mixolydian": 0.494,
+   "aeolian": 0.829
+  },
+  "mode_best": "dorian",
+  "ref": [
+   "B",
+   "aeolian"
+  ],
+  "tonic_ok": true,
+  "mode_ok": false
+ },
+ "Sigue_Sigue_Sputnik___Love_Missile_F111": {
+  "key": "E major",
+  "profile_rel_tonic": [
+   1.0,
+   0.27,
+   0.18,
+   0.14,
+   0.13,
+   0.2,
+   0.13,
+   0.26,
+   0.18,
+   0.15,
+   0.15,
+   0.27
+  ],
+  "mode_scores": {
+   "ionian": 0.605,
+   "dorian": 0.547,
+   "phrygian": 0.612,
+   "lydian": 0.566,
+   "mixolydian": 0.541,
+   "aeolian": 0.567
+  },
+  "mode_best": "phrygian",
+  "ref": [
+   "E",
+   "ionian"
+  ],
+  "tonic_ok": true,
+  "mode_ok": false
+ },
+ "The_B_52S___Private_Idaho__Remix": {
+  "key": "E minor",
+  "profile_rel_tonic": [
+   1.0,
+   0.16,
+   0.18,
+   0.48,
+   0.15,
+   0.66,
+   0.1,
+   0.42,
+   0.12,
+   0.18,
+   0.37,
+   0.32
+  ],
+  "mode_scores": {
+   "ionian": 0.546,
+   "dorian": 0.776,
+   "phrygian": 0.739,
+   "lydian": 0.276,
+   "mixolydian": 0.573,
+   "aeolian": 0.749
+  },
+  "mode_best": "dorian",
+  "ref": [
+   "E",
+   "aeolian"
+  ],
+  "tonic_ok": true,
+  "mode_ok": false
+ }
+}

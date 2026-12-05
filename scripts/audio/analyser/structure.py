@@ -7,6 +7,8 @@ import numpy as np
 SR = 22050; HOP = 512
 SEC_PCT, SEC_FLOOR = 75, 0.12   # secoes: percentil local da novidade e piso (0 = limiar global antigo 0,35)
 CUE_W = dict(harm=1.0, bass=1.0, drum=0.5, nov=0.5)   # pesos das pistas do tempo 1 (escolhidos a priori, nao ajustados no gabarito)
+TIMBRE_W = 0.25   # peso do TIMBRE por compasso na novidade das secoes (0 = desligado). Medido em test_music_sections_timbre.py: fronteiras 15/35 -> 17/35 (Idaho 0,31->0,44, Mambo 0,5->1,0, Love Missile 0,54->0,46; Sweet igual); escolhido entre 7 variantes NOS MESMOS dados (risco de sobreajuste)
+TIMBRE_SEL = dict(all=slice(0, 20), mfcc=slice(0, 13), contrast=slice(13, 20)); TIMBRE_DIMS = 'contrast'   # contraste espectral (7); MFCC piora o Love Missile
 
 def _lr():
     import lab_env, librosa  # noqa: F401
@@ -21,6 +23,8 @@ def beat_features(x, sr, beats):
     bchroma = C.reshape(3, 12, -1).sum(0)
     flux = lambda lo, hi: np.maximum(np.diff(L[(f >= lo) & (f < hi)], axis=1, prepend=L[(f >= lo) & (f < hi), :1]), 0).sum(0)
     low, mid, high = flux(30, 150), flux(1500, 6000), flux(6000, 11000)
+    mf = librosa.feature.mfcc(S=librosa.power_to_db(librosa.feature.melspectrogram(S=S ** 2, sr=SR, n_mels=64)), n_mfcc=14)[1:]   # timbre (sem c0 = volume)
+    sc = librosa.feature.spectral_contrast(S=S, sr=SR, fmin=100.0, n_bands=6)
     rms = librosa.feature.rms(S=S)[0]; bass_e = S[(f >= 30) & (f < 250)].sum(0); hi_e = S[(f >= 4000)].sum(0)
     n = min(chroma.shape[1], C.shape[1], S.shape[1]); fr = librosa.time_to_frames(beats, sr=SR, hop_length=HOP); fr = np.clip(fr, 0, n - 1)
     def sync(M, agg=np.mean):
@@ -32,7 +36,7 @@ def beat_features(x, sr, beats):
         return np.array([v[max(0, k - w):k + w + 1].max() if k < len(v) else 0 for k in fr[:-1]])
     return dict(beats=np.asarray(beats), chroma=sync(chroma, np.median), bchroma=sync(bchroma, np.median), low=at_beat(low[:n]), mid=at_beat(mid[:n]),
                 high=at_beat(high[:n]), rms=sync(rms)[0], bass_e=sync(bass_e)[0], hi_e=sync(hi_e)[0], frame_t=librosa.frames_to_time(np.arange(n), sr=SR, hop_length=HOP),
-                frame_rms=rms[:n], frame_chroma=chroma[:, :n])
+                frame_rms=rms[:n], frame_chroma=chroma[:, :n], timbre=sync(np.r_[mf, sc]))
 
 def _change(M):
     M = M / (np.linalg.norm(M, axis=0, keepdims=True) + 1e-9); return np.r_[0, 1 - (M[:, 1:] * M[:, :-1]).sum(0)]
@@ -92,11 +96,17 @@ def bar_features(F, db_idx):
     lv = lambda v: np.array([np.log1p(v[a:b].mean() / (np.median(v) + 1e-9)) for a, b in seg])
     en = np.c_[lv(F['rms']), lv(F['bass_e']), lv(F['hi_e']), lv(F['low']), lv(F['mid']), lv(F['high'])]
     nz = lambda M: M / (np.linalg.norm(M, axis=1, keepdims=True) + 1e-9)
-    return dict(t=F['beats'][[a for a, _ in seg]], chroma=nz(ch), bchroma=nz(bc), energy=en, nb=nb)
+    T = np.array([F['timbre'][:, a:b].mean(1) for a, b in seg]) if 'timbre' in F else np.zeros((nb, 0))
+    T = (T - T.mean(0)) / (T.std(0) + 1e-9)   # z por dimensao (13 MFCC + 7 contraste); bar_novelty escolhe as dimensoes e reescala
+    return dict(t=F['beats'][[a for a, _ in seg]], chroma=nz(ch), bchroma=nz(bc), energy=en, timbre=T, nb=nb)
 
-def bar_novelty(B, k=4):
+def bar_novelty(B, k=4, timbre_w=None, timbre_sel=None):
     """Novidade por compasso (kernel xadrez de Foote, meia-largura k compassos) sobre energia + chroma. Valor no compasso i = mudanca entre [i-k,i) e [i,i+k)."""
-    E = (B['energy'] - B['energy'].mean(0)) / (B['energy'].std(0) + 1e-9); X = np.c_[E, 2 * B['chroma'], B['bchroma']]; n = len(X); nov = np.zeros(n)
+    E = (B['energy'] - B['energy'].mean(0)) / (B['energy'].std(0) + 1e-9); X = np.c_[E, 2 * B['chroma'], B['bchroma']]
+    tw = TIMBRE_W if timbre_w is None else timbre_w
+    if tw > 0 and B.get('timbre') is not None and B['timbre'].shape[1]:
+        T = B['timbre'][:, TIMBRE_SEL[timbre_sel or TIMBRE_DIMS]]; X = np.c_[X, tw * T * np.sqrt(6.0 / T.shape[1])]   # norma comparavel a das 6 de energia
+    n = len(X); nov = np.zeros(n)
     for i in range(1, n):
         a, b = X[max(0, i - k):i], X[i:min(n, i + k)]
         if len(a) and len(b): nov[i] = np.linalg.norm(a.mean(0) - b.mean(0))

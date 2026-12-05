@@ -36,8 +36,9 @@ def export_full(x, sr, params, source=None, x_lr=None):
     cv['energy'] = _norm(np.sqrt((S ** 2).sum(0)), n)
     for k, (lo, hi) in BANDS.items(): cv[k] = _norm(_band(S, f, lo, hi), n)
     # envelopes por instrumento de bateria (curvas de onset, so leitura)
-    oc = onsets.curves(x, sr, params)
-    for c in ('kick', 'snare', 'hat'): cv[c + '_env'] = _norm(_resample_max(oc[c], params["hop"], sr, n, (params[c]["n"] / 2) / sr - params[c].get("lat_ms", 0) / 1000.0 + SHIFT[c]), n)
+    ep = params if "method" not in params else _tuned4()   # envelopes validados (B2) usam o detector antigo; eventos vem de params (tuned5)
+    oc = onsets.curves(x, sr, ep)
+    for c in ('kick', 'snare', 'hat'): cv[c + '_env'] = _norm(_resample_max(oc[c], ep["hop"], sr, n, (ep[c]["n"] / 2) / sr - ep[c].get("lat_ms", 0) / 1000.0 + SHIFT[c]), n)
     # baixo e leads: parte harmonica (HPSS por mediana) do espectro
     H, _ = librosa.decompose.hpss(S, kernel_size=31, margin=1.0)
     cv['bass_env'] = _norm(_band(H, f, 30, 250), n); cv['lead_env'] = _norm(_band(H, f, 300, 4000), n)
@@ -65,3 +66,7 @@ def _lead_side(x_lr, sr, n, fallback):
     if r < SIDE_MIN: return fallback, 'side fraco (%.3f < %.2f): copia de lead_env' % (r, SIDE_MIN)
     Hs, _ = librosa.decompose.hpss(Ss, margin=2.0)
     return _norm(_band(Hs, f, 300, 4000), n), 'HPSS (margin 2) harmonico do SIDE (L-R)/2, RMS 300-4000 Hz; razao side/mid %.3f' % r
+
+def _tuned4():
+    import json, os
+    return json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'assets', 'audio', 'bench', 'tuned4.json')))

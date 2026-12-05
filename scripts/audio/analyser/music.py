@@ -146,9 +146,9 @@ def to_v02(base, m, source=None, leads_fps=LEADS_FPS, params=None):
                 bar_pos16_ref='tempo 1 da analise musical (tempo.downbeats_s)'), tempo=tm, events=ev, curves=curves, music=m['music'])
 
 def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS, x_lr=None):
-    """Atalho ponta a ponta: pipeline.analyse (bateria) + tempo.track + analyse_music -> dict v0.2. x mono float, sr Hz, params = tuned4.json."""
+    """Atalho ponta a ponta: pipeline.analyse (bateria) + tempo.track + analyse_music -> dict v0.2. x mono float, sr Hz, params = tuned5.json (D1, nmf_flux) ou tuned4.json."""
     from . import pipeline, tempo as T
-    base = pipeline.analyse(x, sr, params); tr = T.track(x, sr)
+    base = pipeline.analyse(x, sr, params, x_lr=None if x_lr is None else np.asarray(x_lr).T); tr = T.track(x, sr)   # pipeline quer (n, 2)
     drums = {c: [dict(t=e['t'], strength=e['strength']) for e in base['events'][c]] for c in base['events']}
     m = analyse_music(x, sr, tr, None, drums)
     src = dict(source or {}); src.setdefault('duration_s', round(len(x) / sr, 3)); src.setdefault('sample_rate', sr)

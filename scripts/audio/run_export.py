@@ -10,7 +10,7 @@ ROOT = r'F:/Projetos_2/Visualizer_2027/'; EXT = ('.wav', '.mp3', '.flac', '.ogg'
 def slug_of(f): return ''.join(c if c.isalnum() else '_' for c in os.path.splitext(os.path.basename(f))[0])[:40].strip('_')
 
 def run(f, out=None, P=None):
-    P = P or json.load(open(ROOT + 'assets/audio/bench/tuned4.json'))
+    P = P or json.load(open(ROOT + 'assets/audio/bench/tuned5.json'))   # D1 2026-12-05: snare/hat 0,58/0,51 -> 0,80/0,86 (teste)
     xs, sr = librosa.load(f, sr=44100, mono=False); xs = xs if xs.ndim == 2 else np.vstack([xs, xs]); x = xs.mean(0); t0 = time.time()
     J = export.export_full(x, sr, P, source=dict(filename=os.path.basename(f), channels=2, decoder='librosa(estereo; mono = media L/R)'), x_lr=xs); el = time.time() - t0
     out = out or ROOT + 'lab/export/%s.full.v02.json' % slug_of(f); os.makedirs(os.path.dirname(out), exist_ok=True)

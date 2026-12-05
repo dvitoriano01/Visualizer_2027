@@ -156,6 +156,39 @@ def kick_precision(pk, a, B, V, edges, c, fps, q):
         keep[idx[drop]] = False
     return pk[keep]
 
+def kick_lr(x, sr, P, q, edges, c, B, V, H, h, top, cv, ref, fps):
+    """KICK3 (kick na mix por escore logistico; opcao q['lr'], desligada por padrao): pool frouxo de candidatos (limiar local k_pool, piso f_pool, SEM portao de banda) ->
+    atributos por candidato (act, gv, clk, rise, rel, dcen, cvar, grid, dec, sn; ver test_drums_kick3_lr.py) -> p = sigmoide(w . feats + bias) -> p >= th ->
+    supressao por vizinho mais forte (ns [W, R]) usando p. dcen = queda de altura (centroide log-freq 30-160 Hz) entre 0..+20 ms e +50..+100 ms: kick varre para baixo,
+    nota de baixo mantem a altura; rel = pico do sub 40-120 Hz acima da mediana local (+-2 s), em dB. Pesos treinados SO no ajuste (Sweet, Candy, Love Missile)."""
+    from .tempo import track
+    L = q['lr']; thr = np.maximum(local_thresh(h, fps, L.get('k_pool', 1.0)), L.get('f_pool', 0.06) * top); pk = pick_peaks(h, thr, fps, q['gap'])
+    if not len(pk): return pk
+    n = B.shape[0]; t = (pk * P['hop'] + P['n'] / 2) / sr - q['lat_ms'] / 1000.0; Fk = kick_feats(B, V, edges, pk, fps, t, None, track(x, sr)['beats'])
+    dh = V[(c >= 2000) & (c < 5000)].sum(0); med = local_thresh(dh, fps, 0.0); sd = (local_thresh(dh, fps, 1.0) - med) + 1e-9; w25 = int(round(.025 * fps))
+    clk = np.array([((dh[max(0, k - w25):k + w25 + 1] - med[max(0, k - w25):k + w25 + 1]) / sd[max(0, k - w25):k + w25 + 1]).max() for k in pk])
+    eb = (B[:, (edges[:-1] >= 40) & (edges[1:] <= 120)] ** 2).sum(1) + 1e-12; i60, i130, w2 = int(round(.06 * fps)), int(round(.13 * fps)), int(2 * fps)
+    ebdb = 10 * np.log10(eb); rise = np.array([10 * np.log10(eb[k:k + i130 + 1].max() / eb[max(0, k - i60):k + 1].min()) for k in pk])
+    lm = np.array([np.median(ebdb[max(0, k - w2):k + w2]) for k in pk]); pkdb = np.array([ebdb[k:k + i130 + 1].max() for k in pk])
+    sb = (edges[:-1] >= 30) & (edges[1:] <= 160); lf = np.log2(c[sb]); Bs = B[:, sb] ** 2; ii = lambda o: (o + 4) // 2
+    cen = np.zeros((len(pk), 21)); en = np.zeros((len(pk), 21))
+    for j, k in enumerate(pk):
+        idx = [min(n - 1, max(0, k + o)) for o in range(-4, 37, 2)]; cen[j] = (Bs[idx] * lf).sum(1) / (Bs[idx].sum(1) + 1e-12); en[j] = 10 * np.log10(Bs[idx].sum(1) + 1e-12)
+    hs = H[1]; ts = np.percentile(hs, 99.5) + 1e-9
+    d = dict(act=np.clip(h[pk] / top, 0, 2), gv=np.clip(np.array([cv[max(0, k - 2):k + 3].max() / ref for k in pk]), 0, 2), clk=np.clip(clk, 0, 20) / 10, rise=np.clip(rise, 0, 40) / 20,
+             rel=np.clip(pkdb - lm, -10, 30) / 15, dcen=np.clip(cen[:, ii(0):ii(4) + 1].mean(1) - cen[:, ii(10):ii(20) + 1].mean(1), -0.5, 1.5),
+             cvar=np.clip(cen[:, ii(6):ii(24) + 1].std(1), 0, 0.6) * 3, grid=Fk['grid'] * 4, dec=np.clip(Fk['dec'], 0, 1.5), sn=np.clip(np.array([hs[max(0, k - 3):k + 4].max() / ts for k in pk]), 0, 1.5),
+             dec20=np.clip(en[:, ii(0):ii(2) + 1].max(1) - en[:, ii(20)], -20, 30) / 15, dec36=np.clip(en[:, ii(0):ii(2) + 1].max(1) - en[:, ii(36)], -20, 30) / 15, c0=cen[:, ii(0)] - 6.5)
+    d['gridc'] = np.clip(d['grid'], 0, 0.3); d['act2'] = d['act'] ** 2; d['dcenXact'] = d['dcen'] * d['act']
+    wv = np.asarray(L['w'], float); z = np.stack([d[k] for k in L['feats']], 1) @ wv[:-1] + wv[-1]; p = 1 / (1 + np.exp(-z)); keep = p >= L['th']; idx = np.where(keep)[0]
+    if L.get('ns') and len(idx):
+        W, Rr = L['ns']; tt, ss = t[idx], p[idx]; drop = np.zeros(len(idx), bool)
+        for k in range(len(idx)):
+            lo, hi = np.searchsorted(tt, tt[k] - W), np.searchsorted(tt, tt[k] + W); nb = np.r_[lo:k, k + 1:hi]
+            if len(nb) and (ss[nb] >= Rr * ss[k]).any(): drop[k] = True
+        keep[idx[drop]] = False
+    return pk[keep]
+
 def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
     edges, c, B, V, H = nmf_front(x, sr, P, x_lr)
     fps = sr / P['hop']; out = {}; cur = {}
@@ -163,6 +196,9 @@ def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
         hi = (c >= 2000) & (c < 8000); dh = V[hi].sum(0); dh = dh / (np.percentile(dh, 99.5) + 1e-9)
     for i, cl in enumerate(CLASSES):
         h = H[i]; top = np.percentile(h, 99.5) + 1e-9; cur[cl] = h; q = P[cl]
+        if cl == 'kick' and q.get('lr'):     # KICK3: caminho por escore logistico (substitui portao/limiar/vetos/precisao do kick)
+            cv = V[(edges[:-1] >= NMF_CORE['kick'][0]) & (edges[1:] <= NMF_CORE['kick'][1])].sum(0); pk = kick_lr(x, sr, P, q, edges, c, B, V, H, h, top, cv, np.percentile(cv, 99.5) + 1e-9, fps)
+            t = (pk * P['hop'] + P['n'] / 2) / sr - q['lat_ms'] / 1000.0; out[cl] = [(float(a), float(min(1.0, h[k] / top))) for a, k in zip(t, pk)]; continue
         thr = np.maximum(local_thresh(h, fps, q['k']), q['floor'] * top); pk = pick_peaks(h, thr, fps, q['gap'])
         if q.get('gate'):          # portao de banda nucleo: ataque observado na banda propria da classe
             cv = V[(edges[:-1] >= NMF_CORE[cl][0]) & (edges[1:] <= NMF_CORE[cl][1])].sum(0); ref = np.percentile(cv, 99.5) + 1e-9

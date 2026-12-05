@@ -624,5 +624,200 @@
   },
   "erro_mediano_kick_ms": 1.2
  },
- "escolha": "tuned7 (melhor F1 do AJUSTE, 0,730); tuned7_r105 so registro (ajuste 0,722; nao escolhido porque a regra e escolher so pelo ajuste)"
+ "escolha": "tuned7 (melhor F1 do AJUSTE, 0,730); tuned7_r105 so registro (ajuste 0,722; nao escolhido porque a regra e escolher so pelo ajuste)",
+ "tuned8": {
+  "params": "tuned8.json",
+  "gabarito": "kick: gt_drums_<Nome>_v2.json; snare/hat: gt_drums_<Nome>.json",
+  "tol_s": 0.05,
+  "agregado_P_R_F1": {
+   "ajuste|hat": [
+    0.819,
+    0.963,
+    0.885
+   ],
+   "ajuste|kick": [
+    0.903,
+    0.791,
+    0.843
+   ],
+   "ajuste|snare": [
+    0.812,
+    0.822,
+    0.817
+   ],
+   "teste|hat": [
+    0.922,
+    0.799,
+    0.856
+   ],
+   "teste|kick": [
+    0.939,
+    0.719,
+    0.814
+   ],
+   "teste|snare": [
+    0.715,
+    0.898,
+    0.796
+   ]
+  },
+  "por_faixa": {
+   "Sweet": {
+    "kick": {
+     "n_gt": 107,
+     "n_det": 100,
+     "p": 0.91,
+     "r": 0.85,
+     "f1": 0.879,
+     "err_med_ms": -0.0
+    },
+    "snare": {
+     "n_gt": 223,
+     "n_det": 245,
+     "p": 0.816,
+     "r": 0.897,
+     "f1": 0.855,
+     "err_med_ms": 4.9
+    },
+    "hat": {
+     "n_gt": 243,
+     "n_det": 291,
+     "p": 0.78,
+     "r": 0.934,
+     "f1": 0.85,
+     "err_med_ms": -0.0
+    }
+   },
+   "Candy_Shop": {
+    "kick": {
+     "n_gt": 71,
+     "n_det": 64,
+     "p": 1.0,
+     "r": 0.901,
+     "f1": 0.948,
+     "err_med_ms": 10.0
+    },
+    "snare": {
+     "n_gt": 66,
+     "n_det": 96,
+     "p": 0.656,
+     "r": 0.955,
+     "f1": 0.778,
+     "err_med_ms": 0.0
+    },
+    "hat": {
+     "n_gt": 107,
+     "n_det": 234,
+     "p": 0.359,
+     "r": 0.785,
+     "f1": 0.493,
+     "err_med_ms": -0.0
+    }
+   },
+   "Love_Missile": {
+    "kick": {
+     "n_gt": 468,
+     "n_det": 402,
+     "p": 0.886,
+     "r": 0.761,
+     "f1": 0.818,
+     "err_med_ms": 5.0
+    },
+    "snare": {
+     "n_gt": 986,
+     "n_det": 950,
+     "p": 0.826,
+     "r": 0.796,
+     "f1": 0.811,
+     "err_med_ms": 0.0
+    },
+    "hat": {
+     "n_gt": 1526,
+     "n_det": 1680,
+     "p": 0.89,
+     "r": 0.98,
+     "f1": 0.933,
+     "err_med_ms": 0.0
+    }
+   },
+   "Freaky_1": {
+    "kick": {
+     "n_gt": 61,
+     "n_det": 46,
+     "p": 0.978,
+     "r": 0.738,
+     "f1": 0.841,
+     "err_med_ms": -9.9
+    },
+    "snare": {
+     "n_gt": 173,
+     "n_det": 180,
+     "p": 0.844,
+     "r": 0.879,
+     "f1": 0.861,
+     "err_med_ms": 0.0
+    },
+    "hat": {
+     "n_gt": 301,
+     "n_det": 298,
+     "p": 0.883,
+     "r": 0.874,
+     "f1": 0.878,
+     "err_med_ms": -0.0
+    }
+   },
+   "Mambo": {
+    "kick": {
+     "n_gt": 52,
+     "n_det": 35,
+     "p": 0.914,
+     "r": 0.615,
+     "f1": 0.736,
+     "err_med_ms": 5.0
+    },
+    "snare": {
+     "n_gt": 104,
+     "n_det": 99,
+     "p": 0.818,
+     "r": 0.779,
+     "f1": 0.798,
+     "err_med_ms": 0.0
+    },
+    "hat": {
+     "n_gt": 197,
+     "n_det": 190,
+     "p": 0.879,
+     "r": 0.848,
+     "f1": 0.863,
+     "err_med_ms": 0.0
+    }
+   },
+   "Private_Idaho": {
+    "kick": {
+     "n_gt": 506,
+     "n_det": 393,
+     "p": 0.936,
+     "r": 0.727,
+     "f1": 0.819,
+     "err_med_ms": 5.0
+    },
+    "snare": {
+     "n_gt": 759,
+     "n_det": 1021,
+     "p": 0.683,
+     "r": 0.918,
+     "f1": 0.783,
+     "err_med_ms": 0.0
+    },
+    "hat": {
+     "n_gt": 1547,
+     "n_det": 1283,
+     "p": 0.938,
+     "r": 0.778,
+     "f1": 0.85,
+     "err_med_ms": 0.0
+    }
+   }
+  }
+ }
 }

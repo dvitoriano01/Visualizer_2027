@@ -1,0 +1,12 @@
+{
+ "method": "nmf_flux",
+ "nota": "KICK3 2026-12-05: tuned7 com o kick por ESCORE LOGISTICO (onsets.kick_lr): pool frouxo (k 1, piso 0,06, sem portao) + atributos (act, gv, clk, rise, rel, dcen = queda de altura do sub, cvar, grid, dec, sn) -> p >= 0,7 -> supressao por vizinho mais forte [0,3 s, 1,1x]. Pesos treinados SO no ajuste (Sweet, Candy, Love Missile) contra o gabarito v2. Snare/hat identicos ao tuned7. tuned4..7 intactos.",
+ "n": 2048, "hop": 220, "lag": 2, "g": 100.0, "iters": 60, "click": 0.3, "kw": 0.6, "body": 0.1, "tom": 1,
+ "side_hat": 0, "side_lo": 3000, "click_gate": 0,
+ "kick":  {"k": 2.0, "floor": 0.2,  "gate": 0.4, "gap": 0.05, "lat_ms": -10.0,
+           "lr": {"k_pool": 1.0, "f_pool": 0.06, "th": 0.7, "ns": [0.3, 1.1],
+                  "feats": ["act", "gv", "clk", "rise", "rel", "dcen", "cvar", "grid", "dec", "sn"],
+                  "w": [0.7264595418480148, 1.8339915874325097, -0.3152931282000556, 1.3701518996934685, 1.1090555579019603, 1.6548634962217987, 1.5204473680697548, -4.920064399136262, -0.3676297327779592, 0.40321360841653325, -3.0745845403946923]}},
+ "snare": {"k": 2.0, "floor": 0.12, "gate": 0.4, "gap": 0.05, "lat_ms": 0.0},
+ "hat":   {"k": 2.0, "floor": 0.15, "gate": 0.1, "gap": 0.03, "lat_ms": -4.0}
+}

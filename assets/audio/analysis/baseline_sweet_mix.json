@@ -1,0 +1,77 @@
+{
+ "tol_s": 0.05,
+ "dur_s": 74.95369614512471,
+ "gabarito": "stems (circular, ~20 ms)",
+ "metricas": {
+  "kick": {
+   "n_truth": 206,
+   "n_pred": 152,
+   "tp": 86,
+   "fp": 66,
+   "fn": 120,
+   "precision": 0.566,
+   "recall": 0.417,
+   "f1": 0.48,
+   "fp_per_min": 52.83,
+   "tol_ms": 50.0,
+   "err_ms": {
+    "mean": 27.4,
+    "median": 30.0,
+    "mean_abs": 31.2,
+    "std": 18.9
+   }
+  },
+  "snare": {
+   "n_truth": 76,
+   "n_pred": 93,
+   "tp": 21,
+   "fp": 72,
+   "fn": 55,
+   "precision": 0.226,
+   "recall": 0.276,
+   "f1": 0.249,
+   "fp_per_min": 57.64,
+   "tol_ms": 50.0,
+   "err_ms": {
+    "mean": 30.5,
+    "median": 30.0,
+    "mean_abs": 30.5,
+    "std": 7.9
+   }
+  },
+  "hat": {
+   "n_truth": 48,
+   "n_pred": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 48,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "fp_per_min": 0.0,
+   "tol_ms": 50.0,
+   "err_ms": null
+  }
+ },
+ "confusao": {
+  "snare": {
+   "snare": 21,
+   "kick": 14,
+   "perdido": 41
+  },
+  "kick": {
+   "kick": 83,
+   "snare": 45,
+   "perdido": 78
+  },
+  "hat": {
+   "snare": 2,
+   "kick": 3,
+   "perdido": 43
+  },
+  "extra": {
+   "kick": 52,
+   "snare": 25
+  }
+ }
+}

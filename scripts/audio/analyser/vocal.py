@@ -196,11 +196,11 @@ def vocal_activity(x_lr, sr, fps=100, _F=None, fe=None, variant=None):
     conf = np.clip(_to_fps(p, fps, dur), 0, 1)
     return dict(env=_to_fps(_norm01(z), fps, dur), active=conf > 0.5, conf=conf)
 
-def lead_activity(x_lr, sr, fps=100, _F=None, _sh=None, fe=None):
+def lead_activity(x_lr, sr, fps=100, _F=None, _sh=None, fe=None, variant=None):
     """LEADS/harmonia a partir da mix estereo. Retorna dict: env (0..1, fps, ridge sobre side harmonico + estabilidade + contexto) e
     chroma (12 x n, C=0, fps, normalizado por quadro; CQT do harmonico do mid, a melhor classe medida: acerto da dominante ~0,58, top-3 ~0,86)."""
-    librosa = _lr(); F, mid, n = _F or _lean(x_lr, sr, fe=fe); dur = n / FPS_AN
-    z = _sm(_lin(LEAD_RIDGE, _design(F, LEAD_KEYS)), 3); env = _to_fps(_norm01(z), fps, dur)
+    librosa = _lr(); F, mid, n = _F or (_lean_v3(x_lr, sr, fe=fe) if variant else _lean(x_lr, sr, fe=fe)); dur = n / FPS_AN
+    z = _lead3_z(F, variant) if variant in ("lead3", "lead3all") else _sm(_lin(LEAD_RIDGE, _design(F, LEAD_KEYS)), 3); env = _to_fps(_norm01(z), fps, dur)
     if fe is not None: C = fe.harm_chroma()   # FE2: chroma harmonico do FrontEnd (o mesmo de music.leads_chroma)
     elif _sh is not None and _sh.get("C") is not None: C = _sh["C"]   # FE1: reutiliza o chroma harmonico de music.leads_chroma
     else: from .frontend import harmonic as _harm, CHROMA_FMAX; C = librosa.feature.chroma_cqt(y=_harm(mid, SR_AN, 2.0, CHROMA_FMAX), sr=SR_AN, hop_length=512, fmin=librosa.note_to_hz('C3'), n_octaves=5)
@@ -246,3 +246,17 @@ def _vocal_v3(F, n, fps, model):
     zz = z - np.percentile(z, 2); env10 = np.clip(zz / (np.percentile(zz, 99) + 1e-9), 0, 1)
     conf = np.clip(_to_fps(p, fps, dur), 0, 1)
     return dict(env=_to_fps(env10, fps, dur), active=conf > 0.5, conf=conf)
+
+# --- LEAD3 (EXPERIMENT 2026-12-05): variante de leads: ridge regularizado (lam 300) sobre os 23 atributos de _lean_v3 com suavizacoes longas (1/3/9/25/75 quadros
+# a 10 qps), misturado no dominio bruto com o padrao (1/3 novo + 2/3 padrao). lead_activity(..., variant='lead3'|'lead3all'); padrao INALTERADO. _F deve vir de _lean_v3.
+# 'lead3' = ajuste so em Sweet/Candy/Love (estimativa sem contaminacao); 'lead3all' = 6 faixas (recomendada). Coef.: assets/audio/analysis/lead3_coefs.json (test_lead3_fit.py).
+_LEAD3 = {}
+def _lead3_model(tag):
+    if not _LEAD3:
+        import json, os; _LEAD3.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'assets', 'audio', 'analysis', 'lead3_coefs.json'))))
+    return _LEAD3, _LEAD3[tag]
+
+def _lead3_z(F, tag):
+    cfg, m = _lead3_model(tag)
+    X = np.array([_sm(_lg(_pool10(F[k])), c) for k in cfg['keys'] for c in cfg['ctx']]).T
+    zn = _lin(m, X); zb = _lin(LEAD_RIDGE, _design(F, LEAD_KEYS)); return _sm((1 - cfg['wbase']) * zn + cfg['wbase'] * zb, 3)

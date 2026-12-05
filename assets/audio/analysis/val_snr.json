@@ -1,0 +1,1178 @@
+[
+ {
+  "combo": 0,
+  "cond": "full",
+  "snr": {
+   "voz": {
+    "snr_banda": -5.9,
+    "snr_larga": -4.4
+   },
+   "lead": {
+    "snr_banda": -1.7,
+    "snr_larga": -14.5
+   },
+   "bass": {
+    "snr_banda": -69.1,
+    "snr_larga": -67.0
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "sem_bateria",
+  "snr": {
+   "voz": {
+    "snr_banda": -4.4,
+    "snr_larga": 10.2
+   },
+   "lead": {
+    "snr_banda": 11.0,
+    "snr_larga": -8.1
+   },
+   "bass": {
+    "snr_banda": -53.0,
+    "snr_larga": -60.7
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "sem_baixo",
+  "snr": {
+   "voz": {
+    "snr_banda": -5.9,
+    "snr_larga": -4.4
+   },
+   "lead": {
+    "snr_banda": -1.7,
+    "snr_larga": -14.5
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "sem_voz",
+  "snr": {
+   "lead": {
+    "snr_banda": 9.4,
+    "snr_larga": -13.4
+   },
+   "bass": {
+    "snr_banda": -68.2,
+    "snr_larga": -66.0
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "sem_other",
+  "snr": {
+   "voz": {
+    "snr_banda": 12.5,
+    "snr_larga": -4.2
+   },
+   "bass": {
+    "snr_banda": -69.0,
+    "snr_larga": -66.8
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "voz-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -18.0,
+    "snr_larga": -16.4
+   },
+   "lead": {
+    "snr_banda": 3.6,
+    "snr_larga": -13.5
+   },
+   "bass": {
+    "snr_banda": -68.2,
+    "snr_larga": -66.0
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "voz-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -11.9,
+    "snr_larga": -10.4
+   },
+   "lead": {
+    "snr_banda": 1.0,
+    "snr_larga": -13.7
+   },
+   "bass": {
+    "snr_banda": -68.4,
+    "snr_larga": -66.2
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "voz+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 0.1,
+    "snr_larga": 1.7
+   },
+   "lead": {
+    "snr_banda": -4.6,
+    "snr_larga": -16.8
+   },
+   "bass": {
+    "snr_banda": -70.5,
+    "snr_larga": -69.1
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "other-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 4.5,
+    "snr_larga": -4.2
+   },
+   "lead": {
+    "snr_banda": -13.8,
+    "snr_larga": -26.6
+   },
+   "bass": {
+    "snr_banda": -69.0,
+    "snr_larga": -66.9
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "other-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -0.6,
+    "snr_larga": -4.3
+   },
+   "lead": {
+    "snr_banda": -7.7,
+    "snr_larga": -20.6
+   },
+   "bass": {
+    "snr_banda": -69.0,
+    "snr_larga": -66.9
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "other+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -11.1,
+    "snr_larga": -4.8
+   },
+   "lead": {
+    "snr_banda": 4.3,
+    "snr_larga": -8.5
+   },
+   "bass": {
+    "snr_banda": -69.1,
+    "snr_larga": -67.3
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "baixo-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -5.9,
+    "snr_larga": -4.4
+   },
+   "lead": {
+    "snr_banda": -1.7,
+    "snr_larga": -14.5
+   },
+   "bass": {
+    "snr_banda": -81.1,
+    "snr_larga": -79.0
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "baixo-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -5.9,
+    "snr_larga": -4.4
+   },
+   "lead": {
+    "snr_banda": -1.7,
+    "snr_larga": -14.5
+   },
+   "bass": {
+    "snr_banda": -75.1,
+    "snr_larga": -73.0
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "baixo+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -5.9,
+    "snr_larga": -4.4
+   },
+   "lead": {
+    "snr_banda": -1.7,
+    "snr_larga": -14.5
+   },
+   "bass": {
+    "snr_banda": -63.0,
+    "snr_larga": -60.9
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "bateria-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -4.7,
+    "snr_larga": 5.8
+   },
+   "lead": {
+    "snr_banda": 4.6,
+    "snr_larga": -8.9
+   },
+   "bass": {
+    "snr_banda": -61.6,
+    "snr_larga": -61.5
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "bateria-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -5.1,
+    "snr_larga": 1.2
+   },
+   "lead": {
+    "snr_banda": 1.4,
+    "snr_larga": -10.8
+   },
+   "bass": {
+    "snr_banda": -64.5,
+    "snr_larga": -63.2
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "cond": "bateria+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -6.6,
+    "snr_larga": -10.3
+   },
+   "lead": {
+    "snr_banda": -5.0,
+    "snr_larga": -19.8
+   },
+   "bass": {
+    "snr_banda": -74.4,
+    "snr_larga": -72.1
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "full",
+  "snr": {
+   "voz": {
+    "snr_banda": 4.4,
+    "snr_larga": -4.5
+   },
+   "lead": {
+    "snr_banda": -11.5,
+    "snr_larga": -19.5
+   },
+   "bass": {
+    "snr_banda": -1.0,
+    "snr_larga": -8.2
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "sem_bateria",
+  "snr": {
+   "voz": {
+    "snr_banda": 8.2,
+    "snr_larga": 3.6
+   },
+   "lead": {
+    "snr_banda": -6.6,
+    "snr_larga": -15.2
+   },
+   "bass": {
+    "snr_banda": 14.6,
+    "snr_larga": -1.7
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "sem_baixo",
+  "snr": {
+   "voz": {
+    "snr_banda": 9.8,
+    "snr_larga": -3.8
+   },
+   "lead": {
+    "snr_banda": -9.7,
+    "snr_larga": -18.8
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "sem_voz",
+  "snr": {
+   "lead": {
+    "snr_banda": -7.1,
+    "snr_larga": -18.3
+   },
+   "bass": {
+    "snr_banda": 0.3,
+    "snr_larga": -7.1
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "sem_other",
+  "snr": {
+   "voz": {
+    "snr_banda": 5.2,
+    "snr_larga": -4.5
+   },
+   "bass": {
+    "snr_banda": -1.0,
+    "snr_larga": -8.2
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "voz-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -7.7,
+    "snr_larga": -16.5
+   },
+   "lead": {
+    "snr_banda": -8.6,
+    "snr_larga": -18.4
+   },
+   "bass": {
+    "snr_banda": 0.2,
+    "snr_larga": -7.2
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "voz-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -1.7,
+    "snr_larga": -10.5
+   },
+   "lead": {
+    "snr_banda": -10.0,
+    "snr_larga": -18.6
+   },
+   "bass": {
+    "snr_banda": 0.1,
+    "snr_larga": -7.4
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "voz+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 10.4,
+    "snr_larga": 1.5
+   },
+   "lead": {
+    "snr_banda": -12.9,
+    "snr_larga": -21.7
+   },
+   "bass": {
+    "snr_banda": -4.1,
+    "snr_larga": -10.4
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "other-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 5.2,
+    "snr_larga": -4.5
+   },
+   "lead": {
+    "snr_banda": -23.5,
+    "snr_larga": -31.5
+   },
+   "bass": {
+    "snr_banda": -1.0,
+    "snr_larga": -8.2
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "other-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 5.0,
+    "snr_larga": -4.5
+   },
+   "lead": {
+    "snr_banda": -17.5,
+    "snr_larga": -25.5
+   },
+   "bass": {
+    "snr_banda": -1.0,
+    "snr_larga": -8.2
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "other+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 2.9,
+    "snr_larga": -4.6
+   },
+   "lead": {
+    "snr_banda": -5.5,
+    "snr_larga": -13.4
+   },
+   "bass": {
+    "snr_banda": -1.2,
+    "snr_larga": -8.3
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "baixo-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 9.3,
+    "snr_larga": -3.8
+   },
+   "lead": {
+    "snr_banda": -9.9,
+    "snr_larga": -18.8
+   },
+   "bass": {
+    "snr_banda": -13.1,
+    "snr_larga": -20.3
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "baixo-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 7.3,
+    "snr_larga": -4.0
+   },
+   "lead": {
+    "snr_banda": -10.2,
+    "snr_larga": -18.9
+   },
+   "bass": {
+    "snr_banda": -7.1,
+    "snr_larga": -14.2
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "baixo+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 1.1,
+    "snr_larga": -6.1
+   },
+   "lead": {
+    "snr_banda": -13.8,
+    "snr_larga": -21.1
+   },
+   "bass": {
+    "snr_banda": 5.0,
+    "snr_larga": -2.2
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "bateria-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 7.1,
+    "snr_larga": 2.3
+   },
+   "lead": {
+    "snr_banda": -7.3,
+    "snr_larga": -15.6
+   },
+   "bass": {
+    "snr_banda": 4.4,
+    "snr_larga": -2.6
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "bateria-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 6.1,
+    "snr_larga": -0.1
+   },
+   "lead": {
+    "snr_banda": -9.0,
+    "snr_larga": -16.7
+   },
+   "bass": {
+    "snr_banda": 1.9,
+    "snr_larga": -4.4
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "cond": "bateria+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 2.2,
+    "snr_larga": -10.0
+   },
+   "lead": {
+    "snr_banda": -14.5,
+    "snr_larga": -24.0
+   },
+   "bass": {
+    "snr_banda": -5.8,
+    "snr_larga": -13.4
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "full",
+  "snr": {
+   "voz": {
+    "snr_banda": -10.0,
+    "snr_larga": -7.0
+   },
+   "lead": {
+    "snr_banda": 9.1,
+    "snr_larga": -4.6
+   },
+   "bass": {
+    "snr_banda": 1.0,
+    "snr_larga": -13.1
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "sem_bateria",
+  "snr": {
+   "voz": {
+    "snr_banda": -9.1,
+    "snr_larga": -0.9
+   },
+   "lead": {
+    "snr_banda": 12.0,
+    "snr_larga": 1.9
+   },
+   "bass": {
+    "snr_banda": 4.9,
+    "snr_larga": -7.4
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "sem_baixo",
+  "snr": {
+   "voz": {
+    "snr_banda": -9.9,
+    "snr_larga": -6.9
+   },
+   "lead": {
+    "snr_banda": 9.7,
+    "snr_larga": -4.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "sem_voz",
+  "snr": {
+   "lead": {
+    "snr_banda": 20.8,
+    "snr_larga": -3.8
+   },
+   "bass": {
+    "snr_banda": 3.0,
+    "snr_larga": -12.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "sem_other",
+  "snr": {
+   "voz": {
+    "snr_banda": 9.1,
+    "snr_larga": -6.0
+   },
+   "bass": {
+    "snr_banda": 9.2,
+    "snr_larga": -12.4
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "voz-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -22.0,
+    "snr_larga": -19.1
+   },
+   "lead": {
+    "snr_banda": 14.5,
+    "snr_larga": -3.8
+   },
+   "bass": {
+    "snr_banda": 2.5,
+    "snr_larga": -12.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "voz-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -16.0,
+    "snr_larga": -13.1
+   },
+   "lead": {
+    "snr_banda": 12.2,
+    "snr_larga": -4.0
+   },
+   "bass": {
+    "snr_banda": 1.7,
+    "snr_larga": -12.6
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "voz+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -3.9,
+    "snr_larga": -1.0
+   },
+   "lead": {
+    "snr_banda": 4.8,
+    "snr_larga": -6.6
+   },
+   "bass": {
+    "snr_banda": 0.4,
+    "snr_larga": -14.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "other-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 0.8,
+    "snr_larga": -6.1
+   },
+   "lead": {
+    "snr_banda": -2.9,
+    "snr_larga": -16.7
+   },
+   "bass": {
+    "snr_banda": 8.5,
+    "snr_larga": -12.4
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "other-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -4.5,
+    "snr_larga": -6.3
+   },
+   "lead": {
+    "snr_banda": 3.1,
+    "snr_larga": -10.7
+   },
+   "bass": {
+    "snr_banda": 5.5,
+    "snr_larga": -12.6
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "other+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -15.2,
+    "snr_larga": -9.2
+   },
+   "lead": {
+    "snr_banda": 15.1,
+    "snr_larga": 1.4
+   },
+   "bass": {
+    "snr_banda": -3.8,
+    "snr_larga": -14.6
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "baixo-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -9.9,
+    "snr_larga": -6.9
+   },
+   "lead": {
+    "snr_banda": 9.7,
+    "snr_larga": -4.5
+   },
+   "bass": {
+    "snr_banda": -11.1,
+    "snr_larga": -25.1
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "baixo-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -9.9,
+    "snr_larga": -6.9
+   },
+   "lead": {
+    "snr_banda": 9.6,
+    "snr_larga": -4.5
+   },
+   "bass": {
+    "snr_banda": -5.1,
+    "snr_larga": -19.1
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "baixo+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -10.1,
+    "snr_larga": -7.4
+   },
+   "lead": {
+    "snr_banda": 6.8,
+    "snr_larga": -5.1
+   },
+   "bass": {
+    "snr_banda": 7.0,
+    "snr_larga": -7.0
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "bateria-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -9.1,
+    "snr_larga": -1.6
+   },
+   "lead": {
+    "snr_banda": 11.0,
+    "snr_larga": 1.0
+   },
+   "bass": {
+    "snr_banda": 2.3,
+    "snr_larga": -8.1
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "bateria-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -9.2,
+    "snr_larga": -3.4
+   },
+   "lead": {
+    "snr_banda": 10.1,
+    "snr_larga": -0.8
+   },
+   "bass": {
+    "snr_banda": 1.5,
+    "snr_larga": -9.6
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "cond": "bateria+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": -10.5,
+    "snr_larga": -12.2
+   },
+   "lead": {
+    "snr_banda": 8.0,
+    "snr_larga": -9.9
+   },
+   "bass": {
+    "snr_banda": 0.3,
+    "snr_larga": -18.1
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "full",
+  "snr": {
+   "voz": {
+    "snr_banda": 13.8,
+    "snr_larga": -8.6
+   },
+   "lead": {
+    "snr_banda": -36.3,
+    "snr_larga": -20.0
+   },
+   "bass": {
+    "snr_banda": -34.4,
+    "snr_larga": -10.4
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "sem_bateria",
+  "snr": {
+   "voz": {
+    "snr_banda": 58.4,
+    "snr_larga": 2.3
+   },
+   "lead": {
+    "snr_banda": 27.4,
+    "snr_larga": -7.8
+   },
+   "bass": {
+    "snr_banda": 18.4,
+    "snr_larga": 4.7
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "sem_baixo",
+  "snr": {
+   "voz": {
+    "snr_banda": 39.8,
+    "snr_larga": -8.3
+   },
+   "lead": {
+    "snr_banda": -35.5,
+    "snr_larga": -20.0
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "sem_voz",
+  "snr": {
+   "lead": {
+    "snr_banda": -17.9,
+    "snr_larga": -19.7
+   },
+   "bass": {
+    "snr_banda": -28.5,
+    "snr_larga": -10.3
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "sem_other",
+  "snr": {
+   "voz": {
+    "snr_banda": 13.8,
+    "snr_larga": -8.6
+   },
+   "bass": {
+    "snr_banda": -34.0,
+    "snr_larga": -10.4
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "voz-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 1.7,
+    "snr_larga": -20.7
+   },
+   "lead": {
+    "snr_banda": -29.8,
+    "snr_larga": -19.7
+   },
+   "bass": {
+    "snr_banda": -31.5,
+    "snr_larga": -10.3
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "voz-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 7.7,
+    "snr_larga": -14.6
+   },
+   "lead": {
+    "snr_banda": -33.6,
+    "snr_larga": -19.8
+   },
+   "bass": {
+    "snr_banda": -33.4,
+    "snr_larga": -10.3
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "voz+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 19.8,
+    "snr_larga": -2.6
+   },
+   "lead": {
+    "snr_banda": -38.8,
+    "snr_larga": -20.7
+   },
+   "bass": {
+    "snr_banda": -34.7,
+    "snr_larga": -10.8
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "other-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 13.8,
+    "snr_larga": -8.6
+   },
+   "lead": {
+    "snr_banda": -48.4,
+    "snr_larga": -32.0
+   },
+   "bass": {
+    "snr_banda": -34.0,
+    "snr_larga": -10.4
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "other-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 13.8,
+    "snr_larga": -8.6
+   },
+   "lead": {
+    "snr_banda": -42.4,
+    "snr_larga": -26.0
+   },
+   "bass": {
+    "snr_banda": -34.0,
+    "snr_larga": -10.4
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "other+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 13.8,
+    "snr_larga": -8.6
+   },
+   "lead": {
+    "snr_banda": -30.3,
+    "snr_larga": -13.9
+   },
+   "bass": {
+    "snr_banda": -34.4,
+    "snr_larga": -10.4
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "baixo-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 15.6,
+    "snr_larga": -8.3
+   },
+   "lead": {
+    "snr_banda": -35.6,
+    "snr_larga": -20.0
+   },
+   "bass": {
+    "snr_banda": -46.4,
+    "snr_larga": -22.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "baixo-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 14.4,
+    "snr_larga": -8.3
+   },
+   "lead": {
+    "snr_banda": -35.6,
+    "snr_larga": -20.0
+   },
+   "bass": {
+    "snr_banda": -40.4,
+    "snr_larga": -16.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "baixo+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 11.8,
+    "snr_larga": -9.6
+   },
+   "lead": {
+    "snr_banda": -37.2,
+    "snr_larga": -20.0
+   },
+   "bass": {
+    "snr_banda": -28.4,
+    "snr_larga": -4.4
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "bateria-12dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 22.6,
+    "snr_larga": -0.0
+   },
+   "lead": {
+    "snr_banda": -29.7,
+    "snr_larga": -10.7
+   },
+   "bass": {
+    "snr_banda": -23.7,
+    "snr_larga": -0.0
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "bateria-6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 17.7,
+    "snr_larga": -3.5
+   },
+   "lead": {
+    "snr_banda": -33.7,
+    "snr_larga": -14.7
+   },
+   "bass": {
+    "snr_banda": -28.7,
+    "snr_larga": -4.8
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "cond": "bateria+6dB",
+  "snr": {
+   "voz": {
+    "snr_banda": 8.3,
+    "snr_larga": -14.4
+   },
+   "lead": {
+    "snr_banda": -38.8,
+    "snr_larga": -25.8
+   },
+   "bass": {
+    "snr_banda": -39.2,
+    "snr_larga": -16.4
+   }
+  }
+ }
+]

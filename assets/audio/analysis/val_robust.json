@@ -1,0 +1,1778 @@
+[
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "full",
+  "res": {
+   "voz": {
+    "corr": 0.84,
+    "auc": 0.91,
+    "snr_db": 7.1
+   },
+   "lead": {
+    "corr": 0.91,
+    "auc": 0.991,
+    "snr_db": -7.8
+   },
+   "bass": {
+    "corr": 0.625,
+    "auc": 0.811,
+    "snr_db": -66.3
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "sem_bateria",
+  "res": {
+   "voz": {
+    "corr": 0.86,
+    "auc": 0.925,
+    "snr_db": 11.0
+   },
+   "lead": {
+    "corr": 0.94,
+    "auc": 0.999,
+    "snr_db": -6.7
+   },
+   "bass": {
+    "corr": 0.366,
+    "auc": 0.708,
+    "snr_db": -51.3
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "sem_baixo",
+  "res": {
+   "voz": {
+    "corr": 0.84,
+    "auc": 0.91,
+    "snr_db": 7.1
+   },
+   "lead": {
+    "corr": 0.91,
+    "auc": 0.991,
+    "snr_db": -7.8
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "sem_voz",
+  "res": {
+   "lead": {
+    "corr": 0.969,
+    "auc": 0.997,
+    "snr_db": -1.3
+   },
+   "bass": {
+    "corr": 0.619,
+    "auc": 0.809,
+    "snr_db": -66.2
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "sem_other",
+  "res": {
+   "voz": {
+    "corr": 0.824,
+    "auc": 0.906,
+    "snr_db": 9.4
+   },
+   "bass": {
+    "corr": 0.626,
+    "auc": 0.812,
+    "snr_db": -66.3
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "voz-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.547,
+    "auc": 0.747,
+    "snr_db": -4.9
+   },
+   "lead": {
+    "corr": 0.957,
+    "auc": 0.999,
+    "snr_db": -2.2
+   },
+   "bass": {
+    "corr": 0.62,
+    "auc": 0.81,
+    "snr_db": -66.2
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "voz-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.748,
+    "auc": 0.845,
+    "snr_db": 1.1
+   },
+   "lead": {
+    "corr": 0.943,
+    "auc": 0.998,
+    "snr_db": -4.0
+   },
+   "bass": {
+    "corr": 0.622,
+    "auc": 0.811,
+    "snr_db": -66.3
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "voz+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.857,
+    "auc": 0.925,
+    "snr_db": 13.2
+   },
+   "lead": {
+    "corr": 0.811,
+    "auc": 0.969,
+    "snr_db": -13.0
+   },
+   "bass": {
+    "corr": 0.627,
+    "auc": 0.814,
+    "snr_db": -66.7
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "other-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.828,
+    "auc": 0.908,
+    "snr_db": 9.2
+   },
+   "lead": {
+    "corr": 0.637,
+    "auc": 0.913,
+    "snr_db": -19.8
+   },
+   "bass": {
+    "corr": 0.626,
+    "auc": 0.811,
+    "snr_db": -66.3
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "other-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.834,
+    "auc": 0.91,
+    "snr_db": 8.7
+   },
+   "lead": {
+    "corr": 0.784,
+    "auc": 0.961,
+    "snr_db": -13.8
+   },
+   "bass": {
+    "corr": 0.626,
+    "auc": 0.811,
+    "snr_db": -66.3
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "other+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.824,
+    "auc": 0.886,
+    "snr_db": 3.7
+   },
+   "lead": {
+    "corr": 0.963,
+    "auc": 0.999,
+    "snr_db": -1.8
+   },
+   "bass": {
+    "corr": 0.621,
+    "auc": 0.81,
+    "snr_db": -66.4
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "baixo-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.84,
+    "auc": 0.91,
+    "snr_db": 7.1
+   },
+   "lead": {
+    "corr": 0.91,
+    "auc": 0.991,
+    "snr_db": -7.8
+   },
+   "bass": {
+    "corr": 0.625,
+    "auc": 0.811,
+    "snr_db": -78.4
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "baixo-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.84,
+    "auc": 0.91,
+    "snr_db": 7.1
+   },
+   "lead": {
+    "corr": 0.91,
+    "auc": 0.991,
+    "snr_db": -7.8
+   },
+   "bass": {
+    "corr": 0.625,
+    "auc": 0.811,
+    "snr_db": -72.4
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "baixo+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.84,
+    "auc": 0.91,
+    "snr_db": 7.1
+   },
+   "lead": {
+    "corr": 0.91,
+    "auc": 0.991,
+    "snr_db": -7.8
+   },
+   "bass": {
+    "corr": 0.625,
+    "auc": 0.811,
+    "snr_db": -60.3
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "bateria-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.862,
+    "auc": 0.925,
+    "snr_db": 10.6
+   },
+   "lead": {
+    "corr": 0.933,
+    "auc": 0.998,
+    "snr_db": -6.8
+   },
+   "bass": {
+    "corr": 0.61,
+    "auc": 0.808,
+    "snr_db": -55.9
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "bateria-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.864,
+    "auc": 0.923,
+    "snr_db": 9.7
+   },
+   "lead": {
+    "corr": 0.927,
+    "auc": 0.995,
+    "snr_db": -7.0
+   },
+   "bass": {
+    "corr": 0.623,
+    "auc": 0.813,
+    "snr_db": -60.7
+   }
+  }
+ },
+ {
+  "combo": 0,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Candy_Shop",
+   "Other": "Private_Idaho"
+  },
+  "cond": "bateria+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.768,
+    "auc": 0.861,
+    "snr_db": 2.7
+   },
+   "lead": {
+    "corr": 0.853,
+    "auc": 0.981,
+    "snr_db": -10.0
+   },
+   "bass": {
+    "corr": 0.623,
+    "auc": 0.811,
+    "snr_db": -72.3
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "full",
+  "res": {
+   "voz": {
+    "corr": 0.804,
+    "auc": 0.868,
+    "snr_db": 8.2
+   },
+   "lead": {
+    "corr": 0.635,
+    "auc": 0.857,
+    "snr_db": -15.0
+   },
+   "bass": {
+    "corr": 0.772,
+    "auc": 0.909,
+    "snr_db": -7.7
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "sem_bateria",
+  "res": {
+   "voz": {
+    "corr": 0.807,
+    "auc": 0.868,
+    "snr_db": 14.9
+   },
+   "lead": {
+    "corr": 0.626,
+    "auc": 0.851,
+    "snr_db": -13.7
+   },
+   "bass": {
+    "corr": 0.946,
+    "auc": 0.998,
+    "snr_db": 6.9
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "sem_baixo",
+  "res": {
+   "voz": {
+    "corr": 0.842,
+    "auc": 0.885,
+    "snr_db": 9.0
+   },
+   "lead": {
+    "corr": 0.642,
+    "auc": 0.86,
+    "snr_db": -14.8
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "sem_voz",
+  "res": {
+   "lead": {
+    "corr": 0.928,
+    "auc": 0.999,
+    "snr_db": -10.0
+   },
+   "bass": {
+    "corr": 0.797,
+    "auc": 0.914,
+    "snr_db": -7.6
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "sem_other",
+  "res": {
+   "voz": {
+    "corr": 0.781,
+    "auc": 0.856,
+    "snr_db": 8.3
+   },
+   "bass": {
+    "corr": 0.772,
+    "auc": 0.909,
+    "snr_db": -7.7
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "voz-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.614,
+    "auc": 0.763,
+    "snr_db": -3.9
+   },
+   "lead": {
+    "corr": 0.871,
+    "auc": 0.978,
+    "snr_db": -10.6
+   },
+   "bass": {
+    "corr": 0.793,
+    "auc": 0.914,
+    "snr_db": -7.6
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "voz-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.745,
+    "auc": 0.827,
+    "snr_db": 2.1
+   },
+   "lead": {
+    "corr": 0.792,
+    "auc": 0.934,
+    "snr_db": -11.9
+   },
+   "bass": {
+    "corr": 0.787,
+    "auc": 0.913,
+    "snr_db": -7.6
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "voz+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.827,
+    "auc": 0.881,
+    "snr_db": 14.2
+   },
+   "lead": {
+    "corr": 0.417,
+    "auc": 0.755,
+    "snr_db": -19.8
+   },
+   "bass": {
+    "corr": 0.741,
+    "auc": 0.899,
+    "snr_db": -8.2
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "other-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.788,
+    "auc": 0.86,
+    "snr_db": 8.3
+   },
+   "lead": {
+    "corr": 0.317,
+    "auc": 0.691,
+    "snr_db": -27.0
+   },
+   "bass": {
+    "corr": 0.772,
+    "auc": 0.909,
+    "snr_db": -7.7
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "other-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.795,
+    "auc": 0.864,
+    "snr_db": 8.3
+   },
+   "lead": {
+    "corr": 0.439,
+    "auc": 0.759,
+    "snr_db": -21.0
+   },
+   "bass": {
+    "corr": 0.772,
+    "auc": 0.909,
+    "snr_db": -7.7
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "other+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.811,
+    "auc": 0.871,
+    "snr_db": 7.7
+   },
+   "lead": {
+    "corr": 0.82,
+    "auc": 0.936,
+    "snr_db": -9.0
+   },
+   "bass": {
+    "corr": 0.771,
+    "auc": 0.909,
+    "snr_db": -7.8
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "baixo-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.835,
+    "auc": 0.885,
+    "snr_db": 9.0
+   },
+   "lead": {
+    "corr": 0.64,
+    "auc": 0.859,
+    "snr_db": -14.8
+   },
+   "bass": {
+    "corr": 0.537,
+    "auc": 0.803,
+    "snr_db": -19.8
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "baixo-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.825,
+    "auc": 0.881,
+    "snr_db": 8.8
+   },
+   "lead": {
+    "corr": 0.639,
+    "auc": 0.858,
+    "snr_db": -14.8
+   },
+   "bass": {
+    "corr": 0.642,
+    "auc": 0.848,
+    "snr_db": -13.8
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "baixo+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.754,
+    "auc": 0.835,
+    "snr_db": 6.3
+   },
+   "lead": {
+    "corr": 0.618,
+    "auc": 0.852,
+    "snr_db": -15.6
+   },
+   "bass": {
+    "corr": 0.875,
+    "auc": 0.982,
+    "snr_db": -1.7
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "bateria-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.812,
+    "auc": 0.871,
+    "snr_db": 14.0
+   },
+   "lead": {
+    "corr": 0.634,
+    "auc": 0.858,
+    "snr_db": -13.8
+   },
+   "bass": {
+    "corr": 0.903,
+    "auc": 0.998,
+    "snr_db": 2.5
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "bateria-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.81,
+    "auc": 0.871,
+    "snr_db": 12.0
+   },
+   "lead": {
+    "corr": 0.637,
+    "auc": 0.86,
+    "snr_db": -14.0
+   },
+   "bass": {
+    "corr": 0.854,
+    "auc": 0.978,
+    "snr_db": -2.2
+   }
+  }
+ },
+ {
+  "combo": 1,
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Private_Idaho",
+   "Vocals": "Candy_Shop",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "bateria+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.779,
+    "auc": 0.853,
+    "snr_db": 2.9
+   },
+   "lead": {
+    "corr": 0.616,
+    "auc": 0.866,
+    "snr_db": -17.5
+   },
+   "bass": {
+    "corr": 0.663,
+    "auc": 0.856,
+    "snr_db": -13.7
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "full",
+  "res": {
+   "voz": {
+    "corr": 0.913,
+    "auc": 0.942,
+    "snr_db": -1.2
+   },
+   "lead": {
+    "corr": 0.973,
+    "auc": 0.999,
+    "snr_db": 2.6
+   },
+   "bass": {
+    "corr": 0.691,
+    "auc": 0.871,
+    "snr_db": -12.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "sem_bateria",
+  "res": {
+   "voz": {
+    "corr": 0.949,
+    "auc": 0.954,
+    "snr_db": -0.2
+   },
+   "lead": {
+    "corr": 0.975,
+    "auc": 0.999,
+    "snr_db": 4.3
+   },
+   "bass": {
+    "corr": 0.753,
+    "auc": 0.903,
+    "snr_db": 3.2
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "sem_baixo",
+  "res": {
+   "voz": {
+    "corr": 0.922,
+    "auc": 0.949,
+    "snr_db": -1.2
+   },
+   "lead": {
+    "corr": 0.973,
+    "auc": 0.999,
+    "snr_db": 2.7
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "sem_voz",
+  "res": {
+   "lead": {
+    "corr": 0.994,
+    "auc": 1.0,
+    "snr_db": 7.1
+   },
+   "bass": {
+    "corr": 0.799,
+    "auc": 0.94,
+    "snr_db": -12.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "sem_other",
+  "res": {
+   "voz": {
+    "corr": 0.845,
+    "auc": 0.93,
+    "snr_db": 5.2
+   },
+   "bass": {
+    "corr": 0.751,
+    "auc": 0.927,
+    "snr_db": -12.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "voz-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.698,
+    "auc": 0.82,
+    "snr_db": -13.3
+   },
+   "lead": {
+    "corr": 0.994,
+    "auc": 1.0,
+    "snr_db": 6.7
+   },
+   "bass": {
+    "corr": 0.794,
+    "auc": 0.936,
+    "snr_db": -12.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "voz-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.823,
+    "auc": 0.903,
+    "snr_db": -7.3
+   },
+   "lead": {
+    "corr": 0.991,
+    "auc": 1.0,
+    "snr_db": 5.5
+   },
+   "bass": {
+    "corr": 0.767,
+    "auc": 0.922,
+    "snr_db": -12.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "voz+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.958,
+    "auc": 0.96,
+    "snr_db": 4.8
+   },
+   "lead": {
+    "corr": 0.915,
+    "auc": 0.995,
+    "snr_db": -2.1
+   },
+   "bass": {
+    "corr": 0.54,
+    "auc": 0.754,
+    "snr_db": -12.8
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "other-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.894,
+    "auc": 0.942,
+    "snr_db": 4.4
+   },
+   "lead": {
+    "corr": 0.794,
+    "auc": 0.967,
+    "snr_db": -9.5
+   },
+   "bass": {
+    "corr": 0.735,
+    "auc": 0.911,
+    "snr_db": -12.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "other-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.906,
+    "auc": 0.942,
+    "snr_db": 2.5
+   },
+   "lead": {
+    "corr": 0.907,
+    "auc": 0.994,
+    "snr_db": -3.4
+   },
+   "bass": {
+    "corr": 0.713,
+    "auc": 0.889,
+    "snr_db": -12.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "other+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.88,
+    "auc": 0.92,
+    "snr_db": -6.4
+   },
+   "lead": {
+    "corr": 0.991,
+    "auc": 1.0,
+    "snr_db": 8.6
+   },
+   "bass": {
+    "corr": 0.657,
+    "auc": 0.847,
+    "snr_db": -12.6
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "baixo-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.923,
+    "auc": 0.948,
+    "snr_db": -1.2
+   },
+   "lead": {
+    "corr": 0.973,
+    "auc": 0.999,
+    "snr_db": 2.7
+   },
+   "bass": {
+    "corr": 0.196,
+    "auc": 0.559,
+    "snr_db": -24.6
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "baixo-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.921,
+    "auc": 0.947,
+    "snr_db": -1.2
+   },
+   "lead": {
+    "corr": 0.973,
+    "auc": 0.999,
+    "snr_db": 2.7
+   },
+   "bass": {
+    "corr": 0.431,
+    "auc": 0.693,
+    "snr_db": -18.6
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "baixo+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.872,
+    "auc": 0.928,
+    "snr_db": -1.4
+   },
+   "lead": {
+    "corr": 0.97,
+    "auc": 0.999,
+    "snr_db": 2.3
+   },
+   "bass": {
+    "corr": 0.866,
+    "auc": 0.979,
+    "snr_db": -6.5
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "bateria-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.949,
+    "auc": 0.952,
+    "snr_db": -0.3
+   },
+   "lead": {
+    "corr": 0.976,
+    "auc": 0.999,
+    "snr_db": 4.2
+   },
+   "bass": {
+    "corr": 0.766,
+    "auc": 0.915,
+    "snr_db": -1.9
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "bateria-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.942,
+    "auc": 0.95,
+    "snr_db": -0.5
+   },
+   "lead": {
+    "corr": 0.975,
+    "auc": 0.999,
+    "snr_db": 3.8
+   },
+   "bass": {
+    "corr": 0.747,
+    "auc": 0.906,
+    "snr_db": -6.8
+   }
+  }
+ },
+ {
+  "combo": 2,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Love_Missile_F111",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "cond": "bateria+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.836,
+    "auc": 0.911,
+    "snr_db": -3.4
+   },
+   "lead": {
+    "corr": 0.971,
+    "auc": 0.999,
+    "snr_db": -0.4
+   },
+   "bass": {
+    "corr": 0.569,
+    "auc": 0.788,
+    "snr_db": -18.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "full",
+  "res": {
+   "voz": {
+    "corr": 0.647,
+    "auc": 0.868,
+    "snr_db": 3.9
+   },
+   "lead": {
+    "corr": 0.501,
+    "auc": 0.883,
+    "snr_db": -1.1
+   },
+   "bass": {
+    "corr": 0.616,
+    "auc": 0.938,
+    "snr_db": -11.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "sem_bateria",
+  "res": {
+   "voz": {
+    "corr": 0.691,
+    "auc": 0.899,
+    "snr_db": 9.3
+   },
+   "lead": {
+    "corr": 0.537,
+    "auc": 0.903,
+    "snr_db": 24.9
+   },
+   "bass": {
+    "corr": 0.824,
+    "auc": 0.98,
+    "snr_db": 14.0
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "sem_baixo",
+  "res": {
+   "voz": {
+    "corr": 0.871,
+    "auc": 0.957,
+    "snr_db": 5.3
+   },
+   "lead": {
+    "corr": 0.522,
+    "auc": 0.893,
+    "snr_db": -1.1
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "sem_voz",
+  "res": {
+   "lead": {
+    "corr": 0.853,
+    "auc": 0.944,
+    "snr_db": -1.1
+   },
+   "bass": {
+    "corr": 0.664,
+    "auc": 0.932,
+    "snr_db": -11.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "sem_other",
+  "res": {
+   "voz": {
+    "corr": 0.631,
+    "auc": 0.857,
+    "snr_db": 3.9
+   },
+   "bass": {
+    "corr": 0.616,
+    "auc": 0.938,
+    "snr_db": -11.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "voz-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.299,
+    "auc": 0.698,
+    "snr_db": -8.2
+   },
+   "lead": {
+    "corr": 0.792,
+    "auc": 0.917,
+    "snr_db": -1.1
+   },
+   "bass": {
+    "corr": 0.658,
+    "auc": 0.933,
+    "snr_db": -11.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "voz-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.471,
+    "auc": 0.79,
+    "snr_db": -2.2
+   },
+   "lead": {
+    "corr": 0.673,
+    "auc": 0.897,
+    "snr_db": -1.1
+   },
+   "bass": {
+    "corr": 0.645,
+    "auc": 0.937,
+    "snr_db": -11.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "voz+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.794,
+    "auc": 0.923,
+    "snr_db": 9.9
+   },
+   "lead": {
+    "corr": 0.338,
+    "auc": 0.84,
+    "snr_db": -1.1
+   },
+   "bass": {
+    "corr": 0.57,
+    "auc": 0.917,
+    "snr_db": -11.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "other-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.635,
+    "auc": 0.86,
+    "snr_db": 3.9
+   },
+   "lead": {
+    "corr": 0.129,
+    "auc": 0.718,
+    "snr_db": -13.1
+   },
+   "bass": {
+    "corr": 0.616,
+    "auc": 0.938,
+    "snr_db": -11.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "other-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.64,
+    "auc": 0.863,
+    "snr_db": 3.9
+   },
+   "lead": {
+    "corr": 0.308,
+    "auc": 0.829,
+    "snr_db": -7.1
+   },
+   "bass": {
+    "corr": 0.616,
+    "auc": 0.938,
+    "snr_db": -11.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "other+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.65,
+    "auc": 0.872,
+    "snr_db": 3.9
+   },
+   "lead": {
+    "corr": 0.711,
+    "auc": 0.92,
+    "snr_db": 5.0
+   },
+   "bass": {
+    "corr": 0.616,
+    "auc": 0.938,
+    "snr_db": -11.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "baixo-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.819,
+    "auc": 0.94,
+    "snr_db": 5.2
+   },
+   "lead": {
+    "corr": 0.518,
+    "auc": 0.891,
+    "snr_db": -1.1
+   },
+   "bass": {
+    "corr": 0.322,
+    "auc": 0.756,
+    "snr_db": -23.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "baixo-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.75,
+    "auc": 0.911,
+    "snr_db": 4.9
+   },
+   "lead": {
+    "corr": 0.511,
+    "auc": 0.889,
+    "snr_db": -1.1
+   },
+   "bass": {
+    "corr": 0.467,
+    "auc": 0.861,
+    "snr_db": -17.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "baixo+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.521,
+    "auc": 0.823,
+    "snr_db": 1.2
+   },
+   "lead": {
+    "corr": 0.464,
+    "auc": 0.884,
+    "snr_db": -1.1
+   },
+   "bass": {
+    "corr": 0.765,
+    "auc": 0.973,
+    "snr_db": -5.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "bateria-12dB",
+  "res": {
+   "voz": {
+    "corr": 0.696,
+    "auc": 0.898,
+    "snr_db": 8.7
+   },
+   "lead": {
+    "corr": 0.53,
+    "auc": 0.899,
+    "snr_db": 10.8
+   },
+   "bass": {
+    "corr": 0.786,
+    "auc": 0.975,
+    "snr_db": 0.4
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "bateria-6dB",
+  "res": {
+   "voz": {
+    "corr": 0.684,
+    "auc": 0.884,
+    "snr_db": 7.2
+   },
+   "lead": {
+    "corr": 0.515,
+    "auc": 0.892,
+    "snr_db": 4.9
+   },
+   "bass": {
+    "corr": 0.72,
+    "auc": 0.965,
+    "snr_db": -5.5
+   }
+  }
+ },
+ {
+  "combo": 3,
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Sweet",
+   "Vocals": "Private_Idaho",
+   "Other": "Love_Missile_F111"
+  },
+  "cond": "bateria+6dB",
+  "res": {
+   "voz": {
+    "corr": 0.569,
+    "auc": 0.827,
+    "snr_db": -1.1
+   },
+   "lead": {
+    "corr": 0.493,
+    "auc": 0.88,
+    "snr_db": -7.1
+   },
+   "bass": {
+    "corr": 0.493,
+    "auc": 0.86,
+    "snr_db": -17.5
+   }
+  }
+ }
+]

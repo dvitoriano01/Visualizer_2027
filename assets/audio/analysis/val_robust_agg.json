@@ -1,0 +1,383 @@
+{
+ "voz": {
+  "cond": {
+   "full": {
+    "n": 4,
+    "corr": 0.801,
+    "auc": 0.897,
+    "snr_banda": -0.8
+   },
+   "baixo+6dB": {
+    "n": 4,
+    "corr": 0.747,
+    "auc": 0.874,
+    "snr_banda": -2.4
+   },
+   "baixo-12dB": {
+    "n": 4,
+    "corr": 0.854,
+    "auc": 0.921,
+    "snr_banda": 1.7
+   },
+   "baixo-6dB": {
+    "n": 4,
+    "corr": 0.834,
+    "auc": 0.912,
+    "snr_banda": 0.7
+   },
+   "bateria+6dB": {
+    "n": 4,
+    "corr": 0.738,
+    "auc": 0.863,
+    "snr_banda": -2.2
+   },
+   "bateria-12dB": {
+    "n": 4,
+    "corr": 0.83,
+    "auc": 0.912,
+    "snr_banda": 1.2
+   },
+   "bateria-6dB": {
+    "n": 4,
+    "corr": 0.825,
+    "auc": 0.907,
+    "snr_banda": 0.5
+   },
+   "other+6dB": {
+    "n": 4,
+    "corr": 0.791,
+    "auc": 0.887,
+    "snr_banda": -4.1
+   },
+   "other-12dB": {
+    "n": 4,
+    "corr": 0.786,
+    "auc": 0.892,
+    "snr_banda": 4.8
+   },
+   "other-6dB": {
+    "n": 4,
+    "corr": 0.794,
+    "auc": 0.895,
+    "snr_banda": 2.2
+   },
+   "sem_baixo": {
+    "n": 4,
+    "corr": 0.869,
+    "auc": 0.925,
+    "snr_banda": 2.0
+   },
+   "sem_bateria": {
+    "n": 4,
+    "corr": 0.827,
+    "auc": 0.911,
+    "snr_banda": 1.9
+   },
+   "sem_other": {
+    "n": 4,
+    "corr": 0.77,
+    "auc": 0.887,
+    "snr_banda": 10.8
+   },
+   "voz+6dB": {
+    "n": 4,
+    "corr": 0.859,
+    "auc": 0.922,
+    "snr_banda": 5.2
+   },
+   "voz-12dB": {
+    "n": 4,
+    "corr": 0.539,
+    "auc": 0.757,
+    "snr_banda": -12.8
+   },
+   "voz-6dB": {
+    "n": 4,
+    "corr": 0.697,
+    "auc": 0.841,
+    "snr_banda": -6.8
+   }
+  },
+  "snr_bins": {
+   "-99..-12 dB": {
+    "n": 4,
+    "corr": 0.737,
+    "auc": 0.847
+   },
+   "-12..-6 dB": {
+    "n": 13,
+    "corr": 0.86,
+    "auc": 0.91
+   },
+   "-6..0 dB": {
+    "n": 12,
+    "corr": 0.852,
+    "auc": 0.913
+   },
+   "0..6 dB": {
+    "n": 11,
+    "corr": 0.763,
+    "auc": 0.862
+   },
+   "6..99 dB": {
+    "n": 24,
+    "corr": 0.729,
+    "auc": 0.881
+   }
+  }
+ },
+ "lead": {
+  "cond": {
+   "full": {
+    "n": 4,
+    "corr": 0.755,
+    "auc": 0.932,
+    "snr_banda": -6.6
+   },
+   "baixo+6dB": {
+    "n": 4,
+    "corr": 0.741,
+    "auc": 0.931,
+    "snr_banda": -7.8
+   },
+   "baixo-12dB": {
+    "n": 4,
+    "corr": 0.76,
+    "auc": 0.935,
+    "snr_banda": -5.8
+   },
+   "baixo-6dB": {
+    "n": 4,
+    "corr": 0.758,
+    "auc": 0.934,
+    "snr_banda": -5.9
+   },
+   "bateria+6dB": {
+    "n": 4,
+    "corr": 0.733,
+    "auc": 0.931,
+    "snr_banda": -9.8
+   },
+   "bateria-12dB": {
+    "n": 4,
+    "corr": 0.768,
+    "auc": 0.939,
+    "snr_banda": -1.4
+   },
+   "bateria-6dB": {
+    "n": 4,
+    "corr": 0.764,
+    "auc": 0.936,
+    "snr_banda": -3.8
+   },
+   "other+6dB": {
+    "n": 4,
+    "corr": 0.871,
+    "auc": 0.964,
+    "snr_banda": -0.6
+   },
+   "other-12dB": {
+    "n": 4,
+    "corr": 0.469,
+    "auc": 0.822,
+    "snr_banda": -18.6
+   },
+   "other-6dB": {
+    "n": 4,
+    "corr": 0.609,
+    "auc": 0.886,
+    "snr_banda": -12.6
+   },
+   "sem_baixo": {
+    "n": 4,
+    "corr": 0.762,
+    "auc": 0.936,
+    "snr_banda": -5.7
+   },
+   "sem_bateria": {
+    "n": 4,
+    "corr": 0.769,
+    "auc": 0.938,
+    "snr_banda": 11.5
+   },
+   "sem_voz": {
+    "n": 4,
+    "corr": 0.936,
+    "auc": 0.985,
+    "snr_banda": 1.2
+   },
+   "voz+6dB": {
+    "n": 4,
+    "corr": 0.62,
+    "auc": 0.89,
+    "snr_banda": -8.8
+   },
+   "voz-12dB": {
+    "n": 4,
+    "corr": 0.903,
+    "auc": 0.974,
+    "snr_banda": -2.5
+   },
+   "voz-6dB": {
+    "n": 4,
+    "corr": 0.85,
+    "auc": 0.957,
+    "snr_banda": -4.5
+   }
+  },
+  "snr_bins": {
+   "-99..-12 dB": {
+    "n": 21,
+    "corr": 0.519,
+    "auc": 0.858
+   },
+   "-12..-6 dB": {
+    "n": 11,
+    "corr": 0.712,
+    "auc": 0.898
+   },
+   "-6..0 dB": {
+    "n": 9,
+    "corr": 0.87,
+    "auc": 0.979
+   },
+   "0..6 dB": {
+    "n": 7,
+    "corr": 0.935,
+    "auc": 0.997
+   },
+   "6..99 dB": {
+    "n": 16,
+    "corr": 0.948,
+    "auc": 0.993
+   }
+  }
+ },
+ "bass": {
+  "cond": {
+   "full": {
+    "n": 3,
+    "corr": 0.693,
+    "auc": 0.906,
+    "snr_banda": -1.0
+   },
+   "baixo+6dB": {
+    "n": 3,
+    "corr": 0.835,
+    "auc": 0.978,
+    "snr_banda": 5.0
+   },
+   "baixo-12dB": {
+    "n": 3,
+    "corr": 0.352,
+    "auc": 0.706,
+    "snr_banda": -13.1
+   },
+   "baixo-6dB": {
+    "n": 3,
+    "corr": 0.513,
+    "auc": 0.801,
+    "snr_banda": -7.1
+   },
+   "bateria+6dB": {
+    "n": 3,
+    "corr": 0.575,
+    "auc": 0.835,
+    "snr_banda": -5.8
+   },
+   "bateria-12dB": {
+    "n": 3,
+    "corr": 0.818,
+    "auc": 0.963,
+    "snr_banda": 2.3
+   },
+   "bateria-6dB": {
+    "n": 3,
+    "corr": 0.774,
+    "auc": 0.95,
+    "snr_banda": 1.5
+   },
+   "other+6dB": {
+    "n": 3,
+    "corr": 0.681,
+    "auc": 0.898,
+    "snr_banda": -3.8
+   },
+   "other-12dB": {
+    "n": 3,
+    "corr": 0.708,
+    "auc": 0.919,
+    "snr_banda": -1.0
+   },
+   "other-6dB": {
+    "n": 3,
+    "corr": 0.7,
+    "auc": 0.912,
+    "snr_banda": -1.0
+   },
+   "sem_bateria": {
+    "n": 3,
+    "corr": 0.841,
+    "auc": 0.96,
+    "snr_banda": 14.6
+   },
+   "sem_other": {
+    "n": 3,
+    "corr": 0.713,
+    "auc": 0.925,
+    "snr_banda": -1.0
+   },
+   "sem_voz": {
+    "n": 3,
+    "corr": 0.753,
+    "auc": 0.929,
+    "snr_banda": 0.3
+   },
+   "voz+6dB": {
+    "n": 3,
+    "corr": 0.617,
+    "auc": 0.857,
+    "snr_banda": -4.1
+   },
+   "voz-12dB": {
+    "n": 3,
+    "corr": 0.748,
+    "auc": 0.928,
+    "snr_banda": 0.2
+   },
+   "voz-6dB": {
+    "n": 3,
+    "corr": 0.733,
+    "auc": 0.924,
+    "snr_banda": 0.1
+   }
+  },
+  "snr_bins": {
+   "-99..-12 dB": {
+    "n": 16,
+    "corr": 0.607,
+    "auc": 0.913
+   },
+   "-12..-6 dB": {
+    "n": 2,
+    "corr": 0.419,
+    "auc": 0.704
+   },
+   "-6..0 dB": {
+    "n": 9,
+    "corr": 0.706,
+    "auc": 0.871
+   },
+   "0..6 dB": {
+    "n": 16,
+    "corr": 0.759,
+    "auc": 0.908
+   },
+   "6..99 dB": {
+    "n": 5,
+    "corr": 0.824,
+    "auc": 0.959
+   }
+  }
+ }
+}

@@ -6,29 +6,29 @@
    "jumps": 0,
    "conf": 0.632
   },
-  "paridade0.5": {
+  "sem_paridade": {
    "F": 1.0,
    "F_global": 0.988,
    "jumps": 0,
    "conf": 0.632
   },
-  "paridade0.8": {
+  "nov0.75": {
    "F": 1.0,
    "F_global": 0.988,
    "jumps": 0,
-   "conf": 0.632
+   "conf": 0.631
   },
-  "paridade1.0": {
+  "nov1.0": {
    "F": 1.0,
    "F_global": 0.988,
    "jumps": 0,
-   "conf": 0.632
+   "conf": 0.626
   },
-  "sem_nov": {
+  "harm0.5": {
    "F": 1.0,
    "F_global": 0.988,
    "jumps": 0,
-   "conf": 0.629
+   "conf": 0.623
   },
   "cues_pos_gt": {
    "harm": [
@@ -74,29 +74,29 @@
    "jumps": 0,
    "conf": 0.051
   },
-  "paridade0.5": {
+  "sem_paridade": {
    "F": 0.87,
    "F_global": 0.87,
    "jumps": 0,
    "conf": 0.051
   },
-  "paridade0.8": {
+  "nov0.75": {
    "F": 0.87,
    "F_global": 0.87,
    "jumps": 0,
-   "conf": 0.051
+   "conf": 0.057
   },
-  "paridade1.0": {
+  "nov1.0": {
    "F": 0.87,
    "F_global": 0.87,
    "jumps": 0,
-   "conf": 0.051
+   "conf": 0.063
   },
-  "sem_nov": {
+  "harm0.5": {
    "F": 0.87,
    "F_global": 0.87,
    "jumps": 0,
-   "conf": 0.039
+   "conf": 0.084
   },
   "cues_pos_gt": {
    "harm": [
@@ -142,29 +142,29 @@
    "jumps": 0,
    "conf": 0.404
   },
-  "paridade0.5": {
+  "sem_paridade": {
    "F": 1.0,
    "F_global": 0.986,
    "jumps": 0,
    "conf": 0.404
   },
-  "paridade0.8": {
+  "nov0.75": {
    "F": 1.0,
    "F_global": 0.986,
    "jumps": 0,
-   "conf": 0.404
+   "conf": 0.416
   },
-  "paridade1.0": {
+  "nov1.0": {
    "F": 1.0,
    "F_global": 0.986,
    "jumps": 0,
-   "conf": 0.404
+   "conf": 0.429
   },
-  "sem_nov": {
+  "harm0.5": {
    "F": 1.0,
    "F_global": 0.986,
    "jumps": 0,
-   "conf": 0.38
+   "conf": 0.407
   },
   "cues_pos_gt": {
    "harm": [
@@ -210,29 +210,29 @@
    "jumps": 0,
    "conf": 0.338
   },
-  "paridade0.5": {
+  "sem_paridade": {
    "F": 0.991,
    "F_global": 0.991,
    "jumps": 0,
    "conf": 0.338
   },
-  "paridade0.8": {
+  "nov0.75": {
+   "F": 0.979,
+   "F_global": 0.991,
+   "jumps": 3,
+   "conf": 0.343
+  },
+  "nov1.0": {
+   "F": 0.979,
+   "F_global": 0.991,
+   "jumps": 3,
+   "conf": 0.349
+  },
+  "harm0.5": {
    "F": 0.991,
    "F_global": 0.991,
    "jumps": 0,
-   "conf": 0.338
-  },
-  "paridade1.0": {
-   "F": 0.991,
-   "F_global": 0.991,
-   "jumps": 0,
-   "conf": 0.338
-  },
-  "sem_nov": {
-   "F": 0.988,
-   "F_global": 0.991,
-   "jumps": 1,
-   "conf": 0.326
+   "conf": 0.298
   },
   "cues_pos_gt": {
    "harm": [
@@ -278,29 +278,29 @@
    "jumps": 0,
    "conf": 0.314
   },
-  "paridade0.5": {
+  "sem_paridade": {
    "F": 1.0,
    "F_global": 0.998,
    "jumps": 0,
    "conf": 0.314
   },
-  "paridade0.8": {
+  "nov0.75": {
    "F": 1.0,
    "F_global": 0.998,
    "jumps": 0,
-   "conf": 0.314
+   "conf": 0.317
   },
-  "paridade1.0": {
-   "F": 1.0,
+  "nov1.0": {
+   "F": 0.998,
    "F_global": 0.998,
-   "jumps": 0,
-   "conf": 0.314
+   "jumps": 2,
+   "conf": 0.321
   },
-  "sem_nov": {
+  "harm0.5": {
    "F": 1.0,
    "F_global": 0.998,
    "jumps": 0,
-   "conf": 0.307
+   "conf": 0.27
   },
   "cues_pos_gt": {
    "harm": [
@@ -346,64 +346,64 @@
    "jumps": 0,
    "conf": 0.033
   },
-  "paridade0.5": {
+  "sem_paridade": {
    "F": 0.0,
    "F_global": 0.0,
    "jumps": 0,
    "conf": 0.033
   },
-  "paridade0.8": {
+  "nov0.75": {
    "F": 0.0,
    "F_global": 0.0,
    "jumps": 0,
-   "conf": 0.033
+   "conf": 0.029
   },
-  "paridade1.0": {
+  "nov1.0": {
    "F": 0.0,
    "F_global": 0.0,
    "jumps": 0,
-   "conf": 0.033
+   "conf": 0.026
   },
-  "sem_nov": {
+  "harm0.5": {
    "F": 0.0,
    "F_global": 0.0,
    "jumps": 0,
-   "conf": 0.039
+   "conf": 0.213
   },
   "cues_pos_gt": {
    "harm": [
+    -0.039,
     1.0,
     -0.167,
     -0.794,
-    -0.039,
     1.314
    ],
    "bass": [
+    -0.09,
     0.185,
     0.905,
     -1.0,
-    -0.09,
     1.196
    ],
    "nov": [
+    0.655,
     -0.017,
     -1.0,
     0.362,
-    0.655,
     0.059
    ],
    "drum": [
-    -0.612,
     0.612,
     -0.612,
     0.612,
+    -0.612,
     1.029
    ],
    "total": [
+    0.196,
     0.879,
     1.015,
-    -2.09,
-    0.196
+    -2.09
    ]
   }
  },
@@ -414,29 +414,29 @@
    "jumps": 0,
    "conf": 0.048
   },
-  "paridade0.5": {
+  "sem_paridade": {
    "F": 1.0,
    "F_global": 0.981,
    "jumps": 0,
    "conf": 0.048
   },
-  "paridade0.8": {
+  "nov0.75": {
    "F": 1.0,
    "F_global": 0.981,
    "jumps": 0,
-   "conf": 0.048
+   "conf": 0.021
   },
-  "paridade1.0": {
-   "F": 1.0,
-   "F_global": 0.981,
-   "jumps": 0,
-   "conf": 0.048
-  },
-  "sem_nov": {
-   "F": 0.679,
-   "F_global": 0.981,
+  "nov1.0": {
+   "F": 0.415,
+   "F_global": 0.0,
    "jumps": 1,
-   "conf": 0.103
+   "conf": 0.005
+  },
+  "harm0.5": {
+   "F": 1.0,
+   "F_global": 0.981,
+   "jumps": 0,
+   "conf": 0.275
   },
   "cues_pos_gt": {
    "harm": [
@@ -477,34 +477,34 @@
  },
  "Ja_Rule_feat__": {
   "atual": {
+   "F": 1.0,
+   "F_global": 0.979,
+   "jumps": 0,
+   "conf": 0.495
+  },
+  "sem_paridade": {
    "F": 0.809,
    "F_global": 0.979,
    "jumps": 1,
    "conf": 0.495
   },
-  "paridade0.5": {
+  "nov0.75": {
    "F": 1.0,
    "F_global": 0.979,
    "jumps": 0,
-   "conf": 0.495
+   "conf": 0.519
   },
-  "paridade0.8": {
+  "nov1.0": {
    "F": 1.0,
    "F_global": 0.979,
    "jumps": 0,
-   "conf": 0.495
+   "conf": 0.476
   },
-  "paridade1.0": {
+  "harm0.5": {
    "F": 1.0,
    "F_global": 0.979,
    "jumps": 0,
-   "conf": 0.495
-  },
-  "sem_nov": {
-   "F": 0.809,
-   "F_global": 0.979,
-   "jumps": 1,
-   "conf": 0.392
+   "conf": 0.386
   },
   "cues_pos_gt": {
    "harm": [
@@ -545,34 +545,34 @@
  },
  "RESUMO": {
   "atual": {
+   "F_medio": 0.858,
+   "F_stems4": 0.965,
+   "F_hiphop3": 0.667,
+   "saltos": 0
+  },
+  "sem_paridade": {
    "F_medio": 0.834,
    "F_stems4": 0.965,
    "F_hiphop3": 0.603,
    "saltos": 1
   },
-  "paridade0.5": {
-   "F_medio": 0.858,
-   "F_stems4": 0.965,
+  "nov0.75": {
+   "F_medio": 0.856,
+   "F_stems4": 0.962,
    "F_hiphop3": 0.667,
-   "saltos": 0
-  },
-  "paridade0.8": {
-   "F_medio": 0.858,
-   "F_stems4": 0.965,
-   "F_hiphop3": 0.667,
-   "saltos": 0
-  },
-  "paridade1.0": {
-   "F_medio": 0.858,
-   "F_stems4": 0.965,
-   "F_hiphop3": 0.667,
-   "saltos": 0
-  },
-  "sem_nov": {
-   "F_medio": 0.793,
-   "F_stems4": 0.965,
-   "F_hiphop3": 0.496,
    "saltos": 3
+  },
+  "nov1.0": {
+   "F_medio": 0.783,
+   "F_stems4": 0.962,
+   "F_hiphop3": 0.472,
+   "saltos": 6
+  },
+  "harm0.5": {
+   "F_medio": 0.858,
+   "F_stems4": 0.965,
+   "F_hiphop3": 0.667,
+   "saltos": 0
   }
  }
 }

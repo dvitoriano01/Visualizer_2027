@@ -13,16 +13,15 @@ SETS += [json.load(open(A + 'gt_%s.json' % n)) for n in ('Candy_Shop', 'Mambo', 
 SETS += [dict(name='Blue Monday', mix=ROOT + 'reference/Audio Reference/Musicas/New Order - Blue Monday.mp3', downbeats_s=[d['t'] for d in BM['events']['downbeat']])]
 for k, g in json.load(open(A + 'gt_escuta_hiphop.json')).items(): g['name'] = k[:14]; SETS.append(g)
 W0 = dict(S.CUE_W)
-VARS = {'atual': dict(weights=W0, eps=0.03),
-        'paridade0.5': dict(weights=W0, eps=0.03, parity_sep=0.5), 'paridade0.8': dict(weights=W0, eps=0.03, parity_sep=0.8), 'paridade1.0': dict(weights=W0, eps=0.03, parity_sep=1.0),
-        'sem_nov': dict(weights=dict(W0, nov=0.0), eps=0.03)}
+VARS = {'atual': dict(weights=W0, eps=0.03), 'sem_paridade': dict(weights=W0, eps=0.03, parity_sep=None),
+        'nov0.75': dict(weights=dict(W0, nov=0.75), eps=0.03), 'nov1.0': dict(weights=dict(W0, nov=1.0), eps=0.03), 'harm0.5': dict(weights=dict(W0, harm=0.5), eps=0.03)}
 out = {}
 for g in SETS:
     t0, t1 = g.get('trecho_s', [0, None]); x, sr = librosa.load(g['mix'], sr=44100, mono=True, offset=t0, duration=None if t1 is None else t1 - t0)
     dur = len(x) / sr; b = grid.extend_beats(tempo.track(x, sr)['beats'], dur); F = S.beat_features(x, sr, b)
     ref = np.array(g['downbeats_s']); ref = ref[(ref > 0) & (ref < dur - 0.5)]; r = {}
     for vn, v in VARS.items():
-        dbi, _, j = S.downbeat_track(F, weights=v['weights'], eps=v['eps'], parity_sep=v.get('parity_sep')); ph, conf, _ = S.downbeat_phase(F, weights=v['weights'])
+        dbi, _, j = S.downbeat_track(F, weights=v['weights'], eps=v['eps'], parity_sep=v.get('parity_sep', S.PARITY_SEP)); ph, conf, _ = S.downbeat_phase(F, weights=v['weights'])
         r[vn] = dict(F=round(mir_eval.beat.f_measure(ref, b[dbi], 0.07), 3), F_global=round(mir_eval.beat.f_measure(ref, b[ph::4], 0.07), 3), jumps=j, conf=round(conf, 3))
     # pistas reindexadas pela posicao do gabarito (0 = tempo 1 verdadeiro)
     _, _, det = S.downbeat_phase(F); near = np.argmin(np.abs(ref[None, :] - b[:, None]), axis=1); i_ref = [int(np.argmin(np.abs(b - t))) for t in ref]

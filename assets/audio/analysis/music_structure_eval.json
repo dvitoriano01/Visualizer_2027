@@ -1,0 +1,118 @@
+{
+ "sweet": {
+  "bpm": 128.91,
+  "base_phase": 3,
+  "base_conf": 0.0,
+  "new_phase": 1,
+  "new_conf": 0.632,
+  "cues": {
+   "harm": [
+    -0.287,
+    1.0,
+    -0.345,
+    -0.368,
+    0.804
+   ],
+   "bass": [
+    -0.291,
+    1.0,
+    -0.294,
+    -0.416,
+    0.842
+   ],
+   "nov": [
+    -0.4,
+    1.0,
+    0.1,
+    -0.701,
+    0.162
+   ],
+   "drum": [
+    0.663,
+    -0.663,
+    0.663,
+    -0.663,
+    0.207
+   ],
+   "total": [
+    -0.439,
+    1.659,
+    -0.448,
+    -0.771
+   ]
+  },
+  "window_phases": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "stability": 1.0,
+  "phrase_offset": 7,
+  "phrase_len": 16,
+  "phrase_contrast": {
+   "4": 0.028,
+   "8": 0.158,
+   "16": 0.372
+  },
+  "sections": [
+   [
+    0,
+    5,
+    "main"
+   ],
+   [
+    5,
+    15,
+    "breakdown"
+   ],
+   [
+    15,
+    23,
+    "breakdown"
+   ],
+   [
+    23,
+    40,
+    "drop"
+   ]
+  ],
+  "secs": 6.2,
+  "db_F_base": 0.0,
+  "db_F_new": 1.0,
+  "beat_F": 1.0,
+  "bounds_main_recall": "2/3",
+  "bounds_est_precision_vs_allGT": "3/3",
+  "est_bounds_s": [
+   9.84,
+   28.47,
+   43.37
+  ],
+  "labels_s": {
+   "main": [
+    [
+     0.5,
+     9.8
+    ]
+   ],
+   "breakdown": [
+    [
+     9.8,
+     28.5
+    ],
+    [
+     28.5,
+     43.4
+    ]
+   ],
+   "drop": [
+    [
+     43.4,
+     75.0
+    ]
+   ]
+  },
+  "new_phase_err_beats": 0,
+  "base_phase_err_beats": 2
+ }
+}

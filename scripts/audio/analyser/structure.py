@@ -1,0 +1,116 @@
+"""Estrutura musical a partir da MIX (EXPERIMENT 2026-12-05): tempo 1 do compasso, frases de 4/8/16 compassos, secoes e drops/breakdowns.
+Entrada: x (mono float), sr e as batidas JA rastreadas (tempo.track + grid.extend_beats). Usa librosa (lab_env).
+Ideia central do tempo 1: em musica pop/eletronica a HARMONIA (acorde e nota do baixo) troca no tempo 1; o par kick(1,3)/snare(2,4) so separa
+par x impar. Combinamos pistas por fase (0..3) com pesos fixos (nada ajustado na Sweet; ver docs/sessions/PROGRESSO_FABLE_A.md)."""
+import numpy as np
+
+SR = 22050; HOP = 512
+CUE_W = dict(harm=1.0, bass=1.0, drum=0.5, nov=0.5)   # pesos das pistas do tempo 1 (escolhidos a priori, nao ajustados no gabarito)
+
+def _lr():
+    import lab_env, librosa  # noqa: F401
+    return librosa
+
+def beat_features(x, sr, beats):
+    """Features sincronizadas por batida (segmento [b_i, b_i+1)). Retorna dict de arrays (n_beats-1 colunas) + curvas por quadro."""
+    librosa = _lr(); y = librosa.resample(np.asarray(x, np.float32), orig_sr=sr, target_sr=SR) if sr != SR else np.asarray(x, np.float32)
+    S = np.abs(librosa.stft(y, n_fft=2048, hop_length=HOP)); f = librosa.fft_frequencies(sr=SR, n_fft=2048); L = np.log1p(20 * S)
+    chroma = librosa.feature.chroma_cqt(y=y, sr=SR, hop_length=HOP, fmin=librosa.note_to_hz('C2'), n_octaves=6)
+    C = np.abs(librosa.cqt(y, sr=SR, hop_length=HOP, fmin=librosa.note_to_hz('C1'), n_bins=36))   # C1..B3: regiao do baixo
+    bchroma = C.reshape(3, 12, -1).sum(0)
+    flux = lambda lo, hi: np.maximum(np.diff(L[(f >= lo) & (f < hi)], axis=1, prepend=L[(f >= lo) & (f < hi), :1]), 0).sum(0)
+    low, mid, high = flux(30, 150), flux(1500, 6000), flux(6000, 11000)
+    rms = librosa.feature.rms(S=S)[0]; bass_e = S[(f >= 30) & (f < 250)].sum(0); hi_e = S[(f >= 4000)].sum(0)
+    n = min(chroma.shape[1], C.shape[1], S.shape[1]); fr = librosa.time_to_frames(beats, sr=SR, hop_length=HOP); fr = np.clip(fr, 0, n - 1)
+    def sync(M, agg=np.mean):
+        M = np.atleast_2d(M)[:, :n]; out = np.zeros((M.shape[0], len(fr) - 1))
+        for i in range(len(fr) - 1):
+            a, b = fr[i], max(fr[i + 1], fr[i] + 1); out[:, i] = agg(M[:, a:b], axis=1)
+        return out
+    def at_beat(v, w=2):   # pico perto da batida (+-w quadros)
+        return np.array([v[max(0, k - w):k + w + 1].max() if k < len(v) else 0 for k in fr[:-1]])
+    return dict(beats=np.asarray(beats), chroma=sync(chroma, np.median), bchroma=sync(bchroma, np.median), low=at_beat(low[:n]), mid=at_beat(mid[:n]),
+                high=at_beat(high[:n]), rms=sync(rms)[0], bass_e=sync(bass_e)[0], hi_e=sync(hi_e)[0], frame_t=librosa.frames_to_time(np.arange(n), sr=SR, hop_length=HOP),
+                frame_rms=rms[:n], frame_chroma=chroma[:, :n])
+
+def _change(M):
+    M = M / (np.linalg.norm(M, axis=0, keepdims=True) + 1e-9); return np.r_[0, 1 - (M[:, 1:] * M[:, :-1]).sum(0)]
+
+def _phase_vec(v, meter=4):
+    """Media de v nas batidas de cada fase p (batida i e tempo 1 se (i-p)%meter==0) menos a media geral; escala pelo desvio das 4 medias."""
+    i = np.arange(len(v)); m = np.array([v[(i - p) % meter == 0].mean() if ((i - p) % meter == 0).any() else 0 for p in range(meter)])
+    m = m - m.mean(); return m / (np.abs(m).max() + 1e-9), float(np.abs(m).max() / (v.std() + 1e-9))
+
+def downbeat_phase(F, meter=4, weights=CUE_W):
+    """Fase do compasso por pistas combinadas. Retorna (fase, confianca 0..1, detalhes por pista).
+    harm = troca de chroma geral; bass = troca de chroma do baixo (C1..B3); drum = kick no tempo (1,3) e snare em (2,4) (so par/impar);
+    nov = novidade de energia em escala de compasso (4 batidas antes x depois): secoes comecam no tempo 1."""
+    harm = _change(F['chroma']); bass = _change(F['bchroma']) * (F['bass_e'] / (np.percentile(F['bass_e'], 95) + 1e-9)).clip(0, 1)
+    k = F['low'] / (F['low'].std() + 1e-9); s = F['mid'] / (F['mid'].std() + 1e-9); drum_b = k - s       # kick-snare na batida
+    e = np.log1p(F['rms'] / (np.median(F['rms']) + 1e-9)); nov = np.array([abs(e[i:i + 4].mean() - e[max(0, i - 4):i].mean()) if i >= 4 and i + 4 <= len(e) else 0 for i in range(len(e))])
+    cues = {}
+    for name, v in (('harm', harm), ('bass', bass), ('nov', nov)): cues[name] = _phase_vec(v, meter)
+    dv, ds = _phase_vec(drum_b, meter); dv2 = np.array([dv[p] + dv[(p + 2) % meter] for p in range(meter)]) / 2 if meter == 4 else dv; cues['drum'] = (dv2, ds)
+    tot = sum(weights[c] * cues[c][0] * min(1.0, cues[c][1]) for c in cues)
+    o = np.sort(tot); conf = float((o[-1] - o[-2]) / (np.abs(tot).sum() + 1e-9))
+    return int(np.argmax(tot)), conf, {c: [round(float(u), 3) for u in cues[c][0]] + [round(cues[c][1], 3)] for c in cues} | {'total': [round(float(u), 3) for u in tot]}
+
+def bar_features(F, phase, meter=4):
+    """Agrega features por compasso (a partir da fase). Retorna dict com matriz de features normalizadas (n_compassos x d) e tempos de inicio."""
+    nb = (len(F['rms']) - phase) // meter; sl = lambda v, i: v[phase + i * meter: phase + (i + 1) * meter]
+    ch = np.array([F['chroma'][:, phase + i * meter: phase + (i + 1) * meter].mean(1) for i in range(nb)])
+    bc = np.array([F['bchroma'][:, phase + i * meter: phase + (i + 1) * meter].mean(1) for i in range(nb)])
+    lv = lambda v: np.array([np.log1p(sl(v, i).mean() / (np.median(v) + 1e-9)) for i in range(nb)])
+    en = np.c_[lv(F['rms']), lv(F['bass_e']), lv(F['hi_e']), lv(F['low']), lv(F['mid']), lv(F['high'])]
+    nz = lambda M: M / (np.linalg.norm(M, axis=1, keepdims=True) + 1e-9)
+    return dict(t=F['beats'][phase::meter][:nb], chroma=nz(ch), bchroma=nz(bc), energy=en, nb=nb)
+
+def bar_novelty(B, k=4):
+    """Novidade por compasso (kernel xadrez de Foote, meia-largura k compassos) sobre energia + chroma. Valor no compasso i = mudanca entre [i-k,i) e [i,i+k)."""
+    E = (B['energy'] - B['energy'].mean(0)) / (B['energy'].std(0) + 1e-9); X = np.c_[E, 2 * B['chroma'], B['bchroma']]; n = len(X); nov = np.zeros(n)
+    for i in range(1, n):
+        a, b = X[max(0, i - k):i], X[i:min(n, i + k)]
+        if len(a) and len(b): nov[i] = np.linalg.norm(a.mean(0) - b.mean(0))
+    return nov / (nov.max() + 1e-9)
+
+def phrase_grid(nov, max_l=16):
+    """Melhor deslocamento q da grade de frases (compassos) supondo hierarquia 4 < 8 < 16: pontua novidade nas fronteiras com pesos 1/2/3.
+    Retorna (q, L dominante, pontuacoes). L dominante = comprimento cujas fronteiras tem novidade media mais acima do resto."""
+    n = len(nov); best = (-1e9, 0); idx = np.arange(n)
+    for q in range(max_l):
+        r = (idx - q) % 16; s = sum(w * nov[(r % L) == 0].mean() for L, w in ((4, 1.0), (8, 2.0), (16, 3.0)) if ((r % L) == 0).any()) - 6 * nov.mean()
+        if s > best[0]: best = (s, q)
+    q = best[1]; contrast = {}
+    for L in (4, 8, 16):
+        on = ((idx - q) % L) == 0
+        contrast[L] = float(nov[on].mean() - nov[~on].mean()) if on.any() and (~on).any() and n >= 2 * L else -1
+    Ld = max(contrast, key=lambda L: contrast[L] + 0.02 * (L == 8)); return q, Ld, contrast
+
+def sections(B, nov, q, L, min_gap=4):
+    """Fronteiras de secao = picos de novidade (>= 0,35 do maximo), puxados para a grade de 4 compassos (+-1) e com distancia minima.
+    Rotula cada secao pelo nivel de energia (graves + agudos): 'breakdown' (sem graves/kick), 'build' (sobe), 'drop' (salto de graves/kick apos secao baixa), 'main'."""
+    n = len(nov); pk = [i for i in range(1, n - 1) if nov[i] >= nov[i - 1] and nov[i] >= nov[i + 1] and nov[i] >= 0.35]
+    snapped = []
+    for i in sorted(pk, key=lambda i: -nov[i]):
+        g = q + 4 * round((i - q) / 4); j = g if abs(g - i) <= 1 and 0 < g < n else i
+        if all(abs(j - s) >= min_gap for s in snapped): snapped.append(j)
+    bd = [0] + sorted(snapped) + [n]; E = B['energy']; low = E[:, 1] + E[:, 3]; loud = E[:, 0]; out = []
+    for a, b in zip(bd[:-1], bd[1:]): out.append(dict(bar0=int(a), bar1=int(b), low=float(low[a:b].mean()), loud=float(loud[a:b].mean())))
+    lowm = np.median(low)
+    for k, s in enumerate(out):
+        s['label'] = 'main'
+        if s['low'] < lowm - 0.35: s['label'] = 'breakdown'
+        if k > 0 and s['low'] - out[k - 1]['low'] > 0.35 and out[k - 1]['low'] < lowm: s['label'] = 'drop'
+        if k + 1 < len(out) and s['label'] != 'drop' and out[k + 1]['low'] - s['low'] > 0.35 and (low[s['bar1'] - 1] - low[s['bar0']]) > 0.1: s['label'] = 'build' if s['label'] != 'breakdown' else 'breakdown'
+    return out
+
+def analyse_structure(x, sr, beats, meter=4):
+    """-> dict(downbeats_s, bar_phase, bar_phase_confidence, cues, phrases{4,8,16: inicios em s}, phrase_offset_bars, phrase_len, sections)."""
+    F = beat_features(x, sr, beats); ph, conf, cues = downbeat_phase(F, meter); B = bar_features(F, ph, meter); nov = bar_novelty(B)
+    q, Ld, contrast = phrase_grid(nov); bt = B['t']; P = float(np.median(np.diff(bt))) if len(bt) > 1 else 0
+    tb = lambda i: float(bt[i]) if i < len(bt) else float(bt[-1] + (i - len(bt) + 1) * P)
+    secs = sections(B, nov, q, Ld)
+    for s in secs: s['t0'] = round(tb(s['bar0']), 4); s['t1'] = round(tb(s['bar1']), 4)
+    return dict(downbeats_s=[round(float(t), 4) for t in bt], bar_phase=ph, bar_phase_confidence=round(conf, 3), cues=cues,
+                bar_novelty=[round(float(v), 3) for v in nov], phrase_offset_bars=int(q), phrase_len=int(Ld), phrase_contrast={str(k): round(v, 3) for k, v in contrast.items()},
+                phrases={str(L): [round(tb(i), 4) for i in range(q % L, B['nb'], L)] for L in (4, 8, 16)}, sections=secs)

@@ -6,7 +6,7 @@ from . import music, onsets
 FPS = 100
 BANDS = dict(sub=(20, 60), bass=(60, 250), low_mid=(250, 500), mid=(500, 2000), high_mid=(2000, 6000), high=(6000, 16000))
 SHIFT = dict(kick=0.0, snare=0.0, hat=0.0)  # ajuste residual (s) medido contra stems (B2)
-NEW = ['energy'] + list(BANDS) + ['kick_env', 'snare_env', 'hat_env', 'bass_env', 'lead_env', 'lead_env2']
+NEW = ['energy'] + list(BANDS) + ['kick_env', 'snare_env', 'hat_env', 'bass_env', 'bass_env_legacy', 'bass_conf', 'lead_env', 'lead_env2']
 
 def _norm(v, n):
     """Ajusta ao comprimento n, normaliza pelo percentil 99,5 da faixa, trunca em 1, 3 casas."""
@@ -42,6 +42,10 @@ def export_full(x, sr, params, source=None, x_lr=None):
     # baixo e leads: parte harmonica (HPSS por mediana) do espectro
     H, _ = librosa.decompose.hpss(S, kernel_size=31, margin=1.0)
     cv['bass_env'] = _norm(_band(H, f, 30, 250), n); cv['lead_env'] = _norm(_band(H, f, 300, 4000), n)
+    if x_lr is not None:   # B3 2026-12-05: centro por coerencia L/R + HPSS (61,31): corr/AUC 0,58/0,81 -> 0,69/0,88 vs stem Bass
+        from . import bass as BA
+        cv['bass_env_legacy'] = cv['bass_env']; ba = BA.bass_activity(x_lr, sr, FPS)
+        cv['bass_env'] = _norm(ba['env'], n); c = np.asarray(ba['conf'], float); c = np.pad(c, (0, max(0, n - len(c))), mode='edge')[:n]; cv['bass_conf'] = [round(float(a), 3) for a in np.clip(c, 0, 1)]
     cv['lead_env2'], le2 = _lead_side(x_lr, sr, n, cv['lead_env'])
     meta = J['meta']; st = meta['status']
     for k in NEW: st[k] = 'experimental'
@@ -49,7 +53,7 @@ def export_full(x, sr, params, source=None, x_lr=None):
     meta['curves_norm'] = dict(strategy='percentil 99,5 da propria faixa, truncado em 1', fps=FPS, decimals=3,
         energy='RMS espectral total (STFT 2048, hop %d)' % int(round(sr / FPS)), bands_hz={k: list(v) for k, v in BANDS.items()},
         onset_envs='curva superflux de onsets.curves reduzida a 100 qps por maximo (kick/snare/hat)',
-        bass_env='HPSS (mediana, kernel 31) harmonico, RMS 30-250 Hz', lead_env='HPSS harmonico, RMS 300-4000 Hz', lead_env2=le2, length='round(duracao*fps)')
+        bass_env='com estereo: bass.bass_activity (centro por coerencia L/R, HPSS 61x31, RMS 30-250 Hz); sem estereo: HPSS k31 mono', bass_env_legacy='HPSS (mediana, kernel 31) harmonico mono, RMS 30-250 Hz', bass_conf='fracao tonal/sustentada do baixo (0,5 s)', lead_env='HPSS harmonico, RMS 300-4000 Hz', lead_env2=le2, length='round(duracao*fps)')
     return J
 
 SIDE_MIN = 0.08   # razao RMS side/mid (300-4000 Hz) abaixo da qual a faixa e tratada como quase mono -> lead_env2 = lead_env

@@ -1,0 +1,35 @@
+# C1 — Cenário a partir de imagem do usuário (EXPERIMENT, 2026-12-05)
+
+**Pedido do usuário:** o usuário (ou a plataforma) sobe um cenário e nós o transformamos no fundo do clipe (túnel, etc.). Avaliar a orientação do Gemini (Depth Anything V2 → plano subdividido + Displace) e dizer se dá para fazer tudo proceduralmente.
+
+## Veredito
+- **Blender: 100% procedural e headless.** Script `scripts/blender/lab_c1_cenario_img/` (`build_c1.py`, módulos 01–03, `c1_params.py`). Trocar a imagem = mesmo script.
+- **Único passo NÃO procedural: o mapa de profundidade** (uma imagem não traz profundidade; precisa de um modelo de profundidade monocular). Não instalamos nada. Opções a decidir (instalação exige autorização expressa + dupla confirmação; licença a confirmar antes de usar no produto):
+  - Depth Anything V2 **Small** (licença Apache-2.0, segundo o repositório oficial; Base/Large/Giant são CC-BY-NC = não comercial). Rodaria LOCAL (PyTorch).
+  - MiDaS (licença MIT, segundo o repositório oficial), mais antigo e menos nítido.
+  - Sem modelo: o usuário envia a própria profundidade, ou um "falso relevo" procedural (gradiente chão→horizonte + luminância), que é fraco.
+  - O Space do Hugging Face sugerido pelo Gemini = **enviar a imagem do usuário a terceiros**: proibido sem autorização (SECURITY).
+- **Melhoria sobre o Gemini:** em vez de plano + Displace (empurra em linha reta e entorta a perspectiva), cada vértice vai **ao longo do raio da câmera da foto** (des-projeção). De frente fica idêntico à foto; ao mover a câmera, a paralaxe é geometricamente correta. Não precisa de Subdivision nem do segundo Displace.
+
+## Medição (gabarito exato: cena 3D nossa, neutra, com profundidade medida por raycast)
+`renders/iterations/c1_iter01_comparacao.png` e `c1_iter02_comparacao.png`. Coluna esquerda = 3D real; direita = reconstrução só a partir da foto + profundidade. Erro médio por pixel (0–1):
+| Pose | iter01 (cortar + cartão) | iter02 (esticar fundo) |
+|---|---|---|
+| origem (com crop 1,12) | 0,004 | 0,005 |
+| dolly in 1,5 m | 0,017 | **0,011** |
+| truck 0,8 m | 0,039 | **0,023** |
+| pedestal 0,5 m | 0,018 | **0,010** |
+| órbita 6° | 0,075 | **0,040** |
+- iter01: buracos atrás dos objetos mostravam um "fantasma" do objeto (cartão de fundo).
+- iter02: a face de borda lê a cor do lado distante, sem fantasma; sobra uma faixa esticada atrás dos objetos.
+- O que está escondido na foto não existe (o pilar magenta só aparece no 3D real). É limite físico; o remédio é limitar o movimento.
+
+## Limites medidos (v1)
+Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro aparece embaixo, à direita). Órbita ≤ 3–4°.
+
+## Próximos passos (conversar antes; mudança de conceito)
+1. Decidir a fonte de profundidade (DA V2 Small local × MiDaS × profundidade do usuário) e autorizar a instalação (dupla confirmação).
+2. Preenchimento melhor das bordas: inpainting procedural (difusão da cor do fundo) ou camadas por faixa de profundidade.
+3. Câmera audio-reativa: kick = empurrão de dolly; tempo 1 = troca de pose; frase = movimento lento, dentro dos limites acima. Ligar a `AUDIO_BANDS`/export v0.2.
+4. Variante "túnel": a imagem vira o interior de um cilindro (espelhada/tileável). Não precisa de profundidade e é 100% procedural.
+5. Teste com foto real (do usuário ou nossa) assim que houver profundidade.

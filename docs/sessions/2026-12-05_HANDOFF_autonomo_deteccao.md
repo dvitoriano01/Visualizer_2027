@@ -84,3 +84,7 @@ Veto de kick por nota do baixo (Basic Pitch marca nota no próprio kick); decaim
 - ANIM1 aprovado pelo usuário ("grande salto, bem fluida"; falta qualidade cinemática — conversar antes de mudar). Pergunta aberta: section_flash 0,5→0,3.
 - Pendências do usuário: packs (samples/loops/MIDI) em preparo → registrar a pasta no CLAUDE.md (leitura) e regerar o GT1 com timbres reais; escuta10 (hat); vídeos VAL; push.
 - Próxima sessão: (1) GT1 com packs → KICK/SNARE/HAT de novo; (2) integrar hat2 se a escuta aprovar; (3) qualidade cinemática do ANIM (conversar antes).
+
+## ACRÉSCIMO FINAL (~22:40Z, uso 92%)
+- Packs liberados (só leitura, Vandalism/Vengeance) e seleção feita: `2026-12-05_PACKS_SELECAO.md`. O brief do GT2 é o 1º da fila.
+- **C1 — cenário a partir de imagem** (nova frente, EXPERIMENT): `2026-12-05_C1_CENARIO_IMAGEM.md`. Blender 100% procedural, des-projeção pela câmera da foto; erro 0,01–0,04 em câmera movida. **Decisão aberta:** fonte de profundidade (DA V2 Small local, licença Apache-2.0 / MiDaS / profundidade do usuário). Instalação só com dupla confirmação.

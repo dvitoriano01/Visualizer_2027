@@ -183,9 +183,14 @@ def _norm01(z):
 def _core(x_lr, sr):
     F, mid, n = _lean(x_lr, sr); return F, mid, n
 
-def vocal_activity(x_lr, sr, fps=100, _F=None, fe=None):
+def vocal_activity(x_lr, sr, fps=100, _F=None, fe=None, variant=None):
     """VOZ a partir da mix estereo (x_lr: n x 2 ou 2 x n, ou mono). Retorna dict: env (0..1, fps, regressao ridge do envelope da voz),
     active (bool, fps, logistica > 0,5), conf (0..1, probabilidade da logistica). Resolucao efetiva ~100 ms (modelo a 10 qps, interpolado)."""
+    if variant in ('v3mix', 'v3mix_adj'):   # VOZ3 RECOMENDADA: media (env e conf) do padrao e da logistica v3all (v3mix_adj: v3, ajuste so Sweet/Candy/Love). _F de _lean_v3.
+        F, _, n = _F or _lean_v3(x_lr, sr, fe=fe); d0 = vocal_activity(x_lr, sr, fps, _F=(F, None, n)); d3 = _vocal_v3(F, n, fps, VOZ3_LOGIT_ALL if variant == 'v3mix' else VOZ3_LOGIT)
+        conf = (d0['conf'] + d3['conf']) / 2; return dict(env=(d0['env'] + d3['env']) / 2, active=conf > 0.5, conf=conf)
+    if variant in ('v3', 'v3all'):   # VOZ3: variante opt-in (padrao inalterado). _F deve vir de _lean_v3 (superconjunto de _lean).
+        F, _, n = _F or _lean_v3(x_lr, sr, fe=fe); return _vocal_v3(F, n, fps, VOZ3_LOGIT if variant == 'v3' else VOZ3_LOGIT_ALL)
     F, _, n = _F or _lean(x_lr, sr, fe=fe); X = _design(F, VOZ_KEYS); dur = n / FPS_AN
     z = _sm(_lin(VOZ_RIDGE, X), 3); p = 1 / (1 + np.exp(-_lin(VOZ_LOGIT, X)))
     conf = np.clip(_to_fps(p, fps, dur), 0, 1)
@@ -202,3 +207,42 @@ def lead_activity(x_lr, sr, fps=100, _F=None, _sh=None, fe=None):
     tc = librosa.frames_to_time(np.arange(C.shape[1]), sr=SR_AN, hop_length=512); tg = np.arange(len(env)) / fps
     chroma = np.array([np.interp(tg, tc, r) for r in C]); chroma = chroma / (chroma.sum(0, keepdims=True) + 1e-9)
     return dict(env=env, chroma=chroma)
+
+# --- VOZ3 (EXPERIMENT 2026-12-05): variante 'v3' da voz (logistica unica sobre atributos enxutos; vocal_activity(..., variant='v3')). Padrao INALTERADO. ---
+# Ajuste: Sweet, Candy, Love Missile (v3) ou as 6 faixas (v3all); lam=300; coef. em assets/audio/analysis/voz3_coefs.json (test_voz3_fit.py).
+VOZ3_KEYS = ['ctx_mid', 'ctx_side', 'ctx_all', 'ctx_low', 'ctx_hi', 'v_cen2', 'v_cen4', 'v_cen8', 'v_cen_flux', 'v_2s_m', 'v_2s_lo_m', 'v_2s_hi_m', 'l_h1_m', 'v_2s_c1', 'v_2s_lo_c1', 'v_2s_hi_c1', 'l_h1_c1', 'v_2s_s', 'v_2s_lo_s', 'v_2s_hi_s', 'l_h1_s', 'l_base', 'l_side_h']
+VOZ3_LOGIT = dict(mu=[1.779065, 1.778381, 1.736033, 1.738541, 1.724979, 1.725734, 1.372785, 1.374434, 1.440434, 1.438856, 1.611809, 1.610614, 1.547461, 1.546026, 1.477203, 1.475415, 1.640705, 1.641364, 1.381747, 1.374639, 1.248625, 1.241885, 1.420521, 1.413784, 1.718051, 1.718398, 1.277602, 1.269207, 1.162969, 1.152804, 1.294248, 1.288067, 1.572919, 1.572923, 1.438417, 1.440999, 1.22947, 1.233135, 1.556546, 1.553142, 1.737109, 1.738833, 1.663074, 1.66325, 1.612154, 1.613587],
+    sd=[0.481157, 0.401002, 0.527101, 0.478318, 0.515758, 0.420499, 0.713569, 0.603656, 0.65175, 0.529594, 0.553892, 0.447665, 0.578503, 0.464927, 0.605674, 0.48431, 0.518844, 0.373096, 0.614247, 0.46346, 0.655322, 0.475954, 0.612593, 0.461945, 0.465541, 0.426305, 0.657426, 0.475399, 0.694895, 0.48202, 0.665653, 0.484286, 0.51414, 0.467739, 0.616461, 0.521485, 0.639989, 0.523468, 0.580621, 0.477899, 0.528618, 0.490812, 0.508188, 0.459662, 0.597835, 0.549791],
+    w=[0.110752, 0.0322, 0.035084, -0.016029, -0.062373, 0.008531, -0.00193, -0.098555, -0.146115, -0.086745, -0.061764, 0.014416, 0.057971, 0.00829, 0.057387, 0.009183, 0.062721, -0.071049, -0.084365, 0.13587, 0.167032, 0.179219, 0.198968, 0.060587, 0.075999, 0.067609, 0.061427, 0.077136, 0.155625, 0.073874, 0.120694, 0.04157, 0.101523, 0.098187, 0.105733, 0.006907, -0.029753, 0.047001, 0.01222, 0.037972, 0.01548, -0.076667, -0.107611, 0.053385, 0.056482, -0.111443, -0.141961])
+VOZ3_LOGIT_ALL = dict(mu=[1.86208, 1.86214, 1.734996, 1.735572, 1.791637, 1.79417, 1.490395, 1.492542, 1.504056, 1.505881, 1.719502, 1.719494, 1.664809, 1.664756, 1.602362, 1.602399, 1.737591, 1.733252, 1.423366, 1.421605, 1.305552, 1.301119, 1.438011, 1.438887, 1.783969, 1.784819, 1.33631, 1.334202, 1.223754, 1.218501, 1.335525, 1.336176, 1.660641, 1.661325, 1.505509, 1.507101, 1.350672, 1.351859, 1.535352, 1.534477, 1.694555, 1.695049, 1.737595, 1.738181, 1.57904, 1.580044],
+    sd=[0.423791, 0.348074, 0.591265, 0.546684, 0.462756, 0.390295, 0.663636, 0.578719, 0.60032, 0.465947, 0.514493, 0.420529, 0.546936, 0.447351, 0.580763, 0.474392, 0.462404, 0.329182, 0.565944, 0.41339, 0.609101, 0.425004, 0.582024, 0.42149, 0.42402, 0.376103, 0.612257, 0.441581, 0.650956, 0.446254, 0.628915, 0.455162, 0.495228, 0.441814, 0.653044, 0.560827, 0.677657, 0.566883, 0.632275, 0.52662, 0.594789, 0.568374, 0.459597, 0.401053, 0.636592, 0.601657],
+    w=[0.707331, 0.027739, 0.062652, -0.033927, -0.110574, 0.061171, 0.038214, -0.076556, -0.141872, -0.114106, -0.049433, 0.041139, 0.125409, 0.032265, 0.12487, 0.029217, 0.132065, -0.130765, -0.112813, 0.14591, 0.150211, 0.21609, 0.185913, 0.085499, 0.074894, 0.03497, 0.04841, 0.072364, 0.132823, 0.078715, 0.082662, 0.040158, 0.060218, 0.088648, 0.11368, 0.052553, -0.027837, 0.119853, 0.037523, 0.045011, -0.001686, -0.114587, -0.161993, 0.080372, 0.087427, -0.175156, -0.214863])
+
+def _lean_v3(x_lr, sr, fe=None):
+    """VOZ3: SUPERCONJUNTO de _lean (mesmas chaves e mesmos valores) + atributos extras da variante 'v3' (v_cen4/8, v_cen_flux, ctx_low/hi,
+    v_2s_lo/hi_*, l_h1_c1). Custo ~ _lean (reaproveita os mesmos two_stage e STFTs). Retorna (dict, mid_mono_22k, n)."""
+    from .frontend import hpss_crop, TWO_STAGE_FMAX1
+    fmax, fmax1, fmax2 = LB[1], TWO_STAGE_FMAX1, VB[1]
+    librosa = _lr(); y = fe.xs(SR_AN) if fe is not None else prep(x_lr, sr); n = int(round(y.shape[1] / SR_AN * FPS_AN)); g = lambda v: _fit(v, n); F = {}
+    SL, SRr = librosa.stft(y[0], n_fft=NFFT, hop_length=HOP), librosa.stft(y[1], n_fft=NFFT, hop_length=HOP); f = librosa.fft_frequencies(sr=SR_AN, n_fft=NFFT)
+    M, S = (SL + SRr) / 2, (SL - SRr) / 2; aM, aS = np.abs(M), np.abs(S)
+    Hs = hpss_crop(aS, SR_AN, fmax, margin=2.0)[0]
+    F['ctx_mid'] = g(band_rms(aM, f, *VB)); F['ctx_side'] = g(band_rms(aS, f, *VB)); F['ctx_all'] = g(band_rms(aM, f, 30, 11000))
+    F['ctx_low'] = g(band_rms(aM, f, 30, 250)); F['ctx_hi'] = g(band_rms(aM, f, 5000, 11000))
+    for p in (2, 4, 8): F['v_cen%d' % p] = g(band_rms(aM * center_mask(SL, SRr, p), f, *VB))
+    C4 = np.abs(M * center_mask(SL, SRr, 4.0)); lc = np.log1p(100 * C4 / (C4.max() + 1e-9)); fl = np.maximum(np.diff(lc, axis=1, prepend=lc[:, :1]), 0)
+    F['v_cen_flux'] = g(fl[(f >= VB[0]) & (f < VB[1])].sum(0))
+    F['l_base'] = g(band_rms(hpss_crop(aM, SR_AN, fmax, kernel_size=31, margin=1.0)[0], f, *LB)); F['l_side_h'] = g(band_rms(Hs, f, *LB))
+    yc1 = librosa.istft(M * center_mask(SL, SRr, 1.0), hop_length=HOP, length=y.shape[1])
+    for tag, sig in (('m', (y[0] + y[1]) / 2), ('c1', yc1), ('s', (y[0] - y[1]) / 2)):
+        T = two_stage(sig, librosa, fmax1=fmax1, fmax2=fmax2); F['v_2s_' + tag] = _to_grid(band_rms(T['H2'], T['f2'], *VB), T['h2'], n)
+        F['v_2s_lo_' + tag] = _to_grid(band_rms(T['H2'], T['f2'], 300, 1000), T['h2'], n); F['v_2s_hi_' + tag] = _to_grid(band_rms(T['H2'], T['f2'], 1000, 3400), T['h2'], n)
+        F['l_h1_' + tag] = g(band_rms(T['H1'], T['f1'], *LB))
+    return F, (y[0] + y[1]) / 2, n
+
+def _vocal_v3(F, n, fps, model):
+    """Variante v3: logistica unica. conf = sigmoide; env = escore (logit) suavizado, reescalado para 0..1 (p2..p99); active = conf > 0,5."""
+    X = _design(F, VOZ3_KEYS); dur = n / FPS_AN; raw = _lin(model, X); z = _sm(raw, 3); p = 1 / (1 + np.exp(-raw))
+    zz = z - np.percentile(z, 2); env10 = np.clip(zz / (np.percentile(zz, 99) + 1e-9), 0, 1)
+    conf = np.clip(_to_fps(p, fps, dur), 0, 1)
+    return dict(env=_to_fps(env10, fps, dur), active=conf > 0.5, conf=conf)

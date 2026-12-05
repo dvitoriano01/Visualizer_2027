@@ -5,6 +5,7 @@ par x impar. Combinamos pistas por fase (0..3) com pesos fixos (nada ajustado na
 import numpy as np
 
 SR = 22050; HOP = 512
+SEC_PCT, SEC_FLOOR = 75, 0.12   # secoes: percentil local da novidade e piso (0 = limiar global antigo 0,35)
 CUE_W = dict(harm=1.0, bass=1.0, drum=0.5, nov=0.5)   # pesos das pistas do tempo 1 (escolhidos a priori, nao ajustados no gabarito)
 
 def _lr():
@@ -124,7 +125,8 @@ def phrase_grid(nov, max_l=16):
 def sections(B, nov, q, L, min_gap=4):
     """Fronteiras de secao = picos de novidade (>= 0,35 do maximo), puxados para a grade de 4 compassos (+-1) e com distancia minima.
     Rotula cada secao pelo nivel de energia (graves + agudos): 'breakdown' (sem graves/kick), 'build' (sobe), 'drop' (salto de graves/kick apos secao baixa), 'main'."""
-    n = len(nov); pk = [i for i in range(1, n - 1) if nov[i] >= nov[i - 1] and nov[i] >= nov[i + 1] and nov[i] >= 0.35]
+    n = len(nov); thr = [min(0.35, max(SEC_FLOOR, np.percentile(nov[max(0, i - 16):i + 17], SEC_PCT))) if SEC_PCT else 0.35 for i in range(n)]   # limiar ADAPTATIVO (+-16 compassos): faixas longas
+    pk = [i for i in range(1, n - 1) if nov[i] >= nov[i - 1] and nov[i] >= nov[i + 1] and nov[i] >= thr[i]]
     snapped = []
     for i in sorted(pk, key=lambda i: -nov[i]):
         g = q + 4 * round((i - q) / 4); j = g if abs(g - i) <= 1 and 0 < g < n and nov[g] >= 0.7 * nov[i] else i

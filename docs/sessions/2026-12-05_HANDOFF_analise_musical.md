@@ -50,7 +50,7 @@ Tudo a partir da MIX L/R; stems só como gabarito. Nada instalado, nenhum peso b
 `lab/escuta/*_cliques.wav` (LOCAL, não versionado): mix −6 dB + clique forte no TEMPO 1, fraco nas outras batidas, bip agudo a cada frase de 8 compassos. Ouvir Sweet e Blue Monday e dizer se o tempo 1 e as frases batem. Figuras: `renders/iterations/music_*_timeline.svg`.
 
 ## Próximos passos (fila)
-1. Seções em faixas longas (limiar adaptativo; validar Private Idaho/Love Missile pelos stems: `bar_activity` já está nos gt_*.json).
+1. Seções em faixas longas: limiar adaptativo JÁ aplicado (Private Idaho recall/precisão 0,00 → 0,31; Love Missile 0,54/0,47 → 0,54/0,44; Sweet igual; `test_music_sections_long.py`). Próximo: pistas de instrumentação/timbre por compasso (não só energia e chroma).
 2. Tonalidade maior×menor (perfil de 3ª ponderado por baixo; testar perfis Temperley) — medir nas 6.
 3. Tempo 1 em hip-hop (Candy Shop): pista de kick no 1 com stems de bateria como gabarito.
 4. Ligar `analyse_music` ao exportador (frente B) e à cena (E6).

@@ -100,4 +100,4 @@ def analyse_music(x, sr, tempo, grid=None, drums=None, curves_fps=100):
                     leads_chroma=[[round(float(v), 3) for v in col] for col in lc.T]),
         music=dict(key=key, bass_beat_pc=[(NOTE[p] if p >= 0 else None) for p in bpc], sections=[dict(t0=s['t0'], t1=s['t1'], label=s['label'], bar0=s['bar0'], bar1=s['bar1']) for s in st['sections']],
                    phrase_len=st['phrase_len'], phrase_offset_bars=st['phrase_offset_bars'],
-                   status=dict(downbeat='experimental (Sweet F 1,00; cortes 3/3)', bass='experimental (Sweet altura/batida 0,91)', key='experimental', sections='experimental')))
+                   status=dict(downbeat='experimental (4 faixas c/ stems F 0,75; Sweet 1,00)', bass='experimental (altura/batida 0,84 em 6 faixas)', key='experimental (tonica 6/6, modo 4/6)', sections='experimental (Sweet rotulo/compasso 0,90; faixas longas fracas)')))

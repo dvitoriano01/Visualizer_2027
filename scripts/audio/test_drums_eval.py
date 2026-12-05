@@ -7,10 +7,11 @@ from eval_onsets import evaluate
 from test_drums_common import ORDER, SPLIT, track_paths, load, ANA, SR
 CL = ('kick', 'snare', 'hat')
 def gt(nm): return {c: [e['t'] for e in json.load(open(f'{ANA}/gt_drums_{nm}.json'))['eventos'][c]] for c in CL}
+SRC = lambda nm: track_paths(nm)[0]          # fonte do audio avaliado (mix); trocavel p/ teto com stem separado
 def run(detect, label, names=ORDER, save=True, quiet=False):
     res = {}; agg = {}
     for nm in names:
-        xlr = load(track_paths(nm)[0], True); t0 = time.time(); ev = detect(xlr.mean(1), xlr); dt = time.time() - t0
+        xlr = load(SRC(nm), True); t0 = time.time(); ev = detect(xlr.mean(1), xlr); dt = time.time() - t0
         r = evaluate(gt(nm), {c: [e[0] if isinstance(e, (tuple, list)) else e['t'] for e in ev[c]] for c in CL}, len(xlr) / SR, .05); res[nm] = r
         for c in CL:
             a = agg.setdefault((SPLIT[nm], c), [0, 0, 0]); a[0] += r[c]['tp']; a[1] += r[c]['fp']; a[2] += r[c]['fn']
@@ -23,6 +24,7 @@ def run(detect, label, names=ORDER, save=True, quiet=False):
     return res, summ
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; mode, pf, label = a[0], a[1], a[2]; names = a[3:] or ORDER; P = json.load(open(pf))
+    if mode.endswith('_sep'): SRC = lambda nm: f'F:/Projetos_2/Visualizer_2027/lab/sep/{nm}/drums.wav'; mode = mode[:-4]   # teto: drums separado (Demucs, so lab)
     if mode == 'pipeline':
         from analyser.pipeline import analyse
         det = lambda x, xlr: {c: [(e['t'],) for e in v] for c, v in analyse(x, SR, P)['events'].items()}

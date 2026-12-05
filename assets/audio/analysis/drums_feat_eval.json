@@ -1,0 +1,192 @@
+{
+ "rotulo": "feat",
+ "gabarito": "gt_drums_<Nome>.json (test_drums_gt.py)",
+ "tol_s": 0.05,
+ "por_faixa": {
+  "Sweet": {
+   "kick": {
+    "n_truth": 197,
+    "n_pred": 269,
+    "tp": 153,
+    "fp": 116,
+    "fn": 44,
+    "precision": 0.569,
+    "recall": 0.777,
+    "f1": 0.657,
+    "fp_per_min": 92.86,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 3.7,
+     "median": 0.0,
+     "mean_abs": 6.3,
+     "std": 13.1
+    }
+   },
+   "snare": {
+    "n_truth": 223,
+    "n_pred": 245,
+    "tp": 200,
+    "fp": 45,
+    "fn": 23,
+    "precision": 0.816,
+    "recall": 0.897,
+    "f1": 0.855,
+    "fp_per_min": 36.02,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 2.7,
+     "median": 4.9,
+     "mean_abs": 2.9,
+     "std": 3.2
+    }
+   },
+   "hat": {
+    "n_truth": 243,
+    "n_pred": 335,
+    "tp": 235,
+    "fp": 100,
+    "fn": 8,
+    "precision": 0.701,
+    "recall": 0.967,
+    "f1": 0.813,
+    "fp_per_min": 80.05,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": -2.6,
+     "median": -0.0,
+     "mean_abs": 5.0,
+     "std": 10.9
+    }
+   }
+  },
+  "Candy_Shop": {
+   "kick": {
+    "n_truth": 73,
+    "n_pred": 91,
+    "tp": 70,
+    "fp": 21,
+    "fn": 3,
+    "precision": 0.769,
+    "recall": 0.959,
+    "f1": 0.854,
+    "fp_per_min": 23.01,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 0.8,
+     "median": 0.0,
+     "mean_abs": 3.7,
+     "std": 6.9
+    }
+   },
+   "snare": {
+    "n_truth": 66,
+    "n_pred": 96,
+    "tp": 63,
+    "fp": 33,
+    "fn": 3,
+    "precision": 0.656,
+    "recall": 0.955,
+    "f1": 0.778,
+    "fp_per_min": 36.16,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 1.8,
+     "median": 0.0,
+     "mean_abs": 2.6,
+     "std": 3.5
+    }
+   },
+   "hat": {
+    "n_truth": 107,
+    "n_pred": 312,
+    "tp": 98,
+    "fp": 214,
+    "fn": 9,
+    "precision": 0.314,
+    "recall": 0.916,
+    "f1": 0.468,
+    "fp_per_min": 234.51,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": -4.7,
+     "median": -0.0,
+     "mean_abs": 9.5,
+     "std": 16.9
+    }
+   }
+  },
+  "Love_Missile": {
+   "kick": {
+    "n_truth": 983,
+    "n_pred": 1476,
+    "tp": 762,
+    "fp": 714,
+    "fn": 221,
+    "precision": 0.516,
+    "recall": 0.775,
+    "f1": 0.62,
+    "fp_per_min": 148.08,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 4.4,
+     "median": 4.9,
+     "mean_abs": 12.7,
+     "std": 18.5
+    }
+   },
+   "snare": {
+    "n_truth": 986,
+    "n_pred": 950,
+    "tp": 785,
+    "fp": 165,
+    "fn": 201,
+    "precision": 0.826,
+    "recall": 0.796,
+    "f1": 0.811,
+    "fp_per_min": 34.22,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 0.9,
+     "median": 0.0,
+     "mean_abs": 2.9,
+     "std": 5.2
+    }
+   },
+   "hat": {
+    "n_truth": 1526,
+    "n_pred": 1783,
+    "tp": 1520,
+    "fp": 263,
+    "fn": 6,
+    "precision": 0.852,
+    "recall": 0.996,
+    "f1": 0.919,
+    "fp_per_min": 54.54,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 0.0,
+     "median": 0.0,
+     "mean_abs": 2.8,
+     "std": 6.4
+    }
+   }
+  }
+ },
+ "agregado": {
+  "ajuste|kick": [
+   0.536,
+   0.786,
+   0.638
+  ],
+  "ajuste|snare": [
+   0.812,
+   0.822,
+   0.817
+  ],
+  "ajuste|hat": [
+   0.763,
+   0.988,
+   0.861
+  ]
+ }
+}

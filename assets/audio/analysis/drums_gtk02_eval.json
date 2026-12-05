@@ -1,0 +1,375 @@
+{
+ "rotulo": "gtk02",
+ "gabarito": "gt_drums_<Nome>.json (test_drums_gt.py)",
+ "tol_s": 0.05,
+ "por_faixa": {
+  "Sweet": {
+   "kick": {
+    "n_truth": 283,
+    "n_pred": 269,
+    "tp": 192,
+    "fp": 77,
+    "fn": 91,
+    "precision": 0.714,
+    "recall": 0.678,
+    "f1": 0.696,
+    "fp_per_min": 61.64,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 4.2,
+     "median": 0.0,
+     "mean_abs": 8.4,
+     "std": 15.0
+    }
+   },
+   "snare": {
+    "n_truth": 223,
+    "n_pred": 245,
+    "tp": 200,
+    "fp": 45,
+    "fn": 23,
+    "precision": 0.816,
+    "recall": 0.897,
+    "f1": 0.855,
+    "fp_per_min": 36.02,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 2.7,
+     "median": 4.9,
+     "mean_abs": 2.9,
+     "std": 3.2
+    }
+   },
+   "hat": {
+    "n_truth": 243,
+    "n_pred": 335,
+    "tp": 235,
+    "fp": 100,
+    "fn": 8,
+    "precision": 0.701,
+    "recall": 0.967,
+    "f1": 0.813,
+    "fp_per_min": 80.05,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": -2.6,
+     "median": -0.0,
+     "mean_abs": 5.0,
+     "std": 10.9
+    }
+   }
+  },
+  "Candy_Shop": {
+   "kick": {
+    "n_truth": 87,
+    "n_pred": 91,
+    "tp": 77,
+    "fp": 14,
+    "fn": 10,
+    "precision": 0.846,
+    "recall": 0.885,
+    "f1": 0.865,
+    "fp_per_min": 15.34,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 0.9,
+     "median": 0.0,
+     "mean_abs": 4.3,
+     "std": 7.7
+    }
+   },
+   "snare": {
+    "n_truth": 66,
+    "n_pred": 96,
+    "tp": 63,
+    "fp": 33,
+    "fn": 3,
+    "precision": 0.656,
+    "recall": 0.955,
+    "f1": 0.778,
+    "fp_per_min": 36.16,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 1.8,
+     "median": 0.0,
+     "mean_abs": 2.6,
+     "std": 3.5
+    }
+   },
+   "hat": {
+    "n_truth": 107,
+    "n_pred": 312,
+    "tp": 98,
+    "fp": 214,
+    "fn": 9,
+    "precision": 0.314,
+    "recall": 0.916,
+    "f1": 0.468,
+    "fp_per_min": 234.51,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": -4.7,
+     "median": -0.0,
+     "mean_abs": 9.5,
+     "std": 16.9
+    }
+   }
+  },
+  "Love_Missile": {
+   "kick": {
+    "n_truth": 1244,
+    "n_pred": 1476,
+    "tp": 923,
+    "fp": 553,
+    "fn": 321,
+    "precision": 0.625,
+    "recall": 0.742,
+    "f1": 0.679,
+    "fp_per_min": 114.69,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 7.6,
+     "median": 5.0,
+     "mean_abs": 15.3,
+     "std": 20.0
+    }
+   },
+   "snare": {
+    "n_truth": 986,
+    "n_pred": 950,
+    "tp": 785,
+    "fp": 165,
+    "fn": 201,
+    "precision": 0.826,
+    "recall": 0.796,
+    "f1": 0.811,
+    "fp_per_min": 34.22,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 0.9,
+     "median": 0.0,
+     "mean_abs": 2.9,
+     "std": 5.2
+    }
+   },
+   "hat": {
+    "n_truth": 1526,
+    "n_pred": 1783,
+    "tp": 1520,
+    "fp": 263,
+    "fn": 6,
+    "precision": 0.852,
+    "recall": 0.996,
+    "f1": 0.919,
+    "fp_per_min": 54.54,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 0.0,
+     "median": 0.0,
+     "mean_abs": 2.8,
+     "std": 6.4
+    }
+   }
+  },
+  "Freaky_1": {
+   "kick": {
+    "n_truth": 120,
+    "n_pred": 164,
+    "tp": 69,
+    "fp": 95,
+    "fn": 51,
+    "precision": 0.421,
+    "recall": 0.575,
+    "f1": 0.486,
+    "fp_per_min": 103.76,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 10.3,
+     "median": 5.0,
+     "mean_abs": 14.2,
+     "std": 17.2
+    }
+   },
+   "snare": {
+    "n_truth": 173,
+    "n_pred": 180,
+    "tp": 152,
+    "fp": 28,
+    "fn": 21,
+    "precision": 0.844,
+    "recall": 0.879,
+    "f1": 0.861,
+    "fp_per_min": 30.58,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 0.4,
+     "median": 0.0,
+     "mean_abs": 3.8,
+     "std": 6.1
+    }
+   },
+   "hat": {
+    "n_truth": 301,
+    "n_pred": 345,
+    "tp": 291,
+    "fp": 54,
+    "fn": 10,
+    "precision": 0.843,
+    "recall": 0.967,
+    "f1": 0.901,
+    "fp_per_min": 58.98,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": -2.0,
+     "median": -0.0,
+     "mean_abs": 4.6,
+     "std": 10.4
+    }
+   }
+  },
+  "Mambo": {
+   "kick": {
+    "n_truth": 122,
+    "n_pred": 312,
+    "tp": 75,
+    "fp": 237,
+    "fn": 47,
+    "precision": 0.24,
+    "recall": 0.615,
+    "f1": 0.346,
+    "fp_per_min": 258.23,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 3.6,
+     "median": 0.0,
+     "mean_abs": 12.5,
+     "std": 19.4
+    }
+   },
+   "snare": {
+    "n_truth": 104,
+    "n_pred": 99,
+    "tp": 81,
+    "fp": 18,
+    "fn": 23,
+    "precision": 0.818,
+    "recall": 0.779,
+    "f1": 0.798,
+    "fp_per_min": 19.61,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 0.4,
+     "median": 0.0,
+     "mean_abs": 1.6,
+     "std": 4.6
+    }
+   },
+   "hat": {
+    "n_truth": 197,
+    "n_pred": 232,
+    "tp": 187,
+    "fp": 45,
+    "fn": 10,
+    "precision": 0.806,
+    "recall": 0.949,
+    "f1": 0.872,
+    "fp_per_min": 49.03,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": -0.8,
+     "median": 0.0,
+     "mean_abs": 2.7,
+     "std": 6.1
+    }
+   }
+  },
+  "Private_Idaho": {
+   "kick": {
+    "n_truth": 941,
+    "n_pred": 1079,
+    "tp": 719,
+    "fp": 360,
+    "fn": 222,
+    "precision": 0.666,
+    "recall": 0.764,
+    "f1": 0.712,
+    "fp_per_min": 88.17,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 4.9,
+     "median": 5.0,
+     "mean_abs": 7.2,
+     "std": 10.4
+    }
+   },
+   "snare": {
+    "n_truth": 759,
+    "n_pred": 1021,
+    "tp": 697,
+    "fp": 324,
+    "fn": 62,
+    "precision": 0.683,
+    "recall": 0.918,
+    "f1": 0.783,
+    "fp_per_min": 79.35,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": 0.7,
+     "median": 0.0,
+     "mean_abs": 3.8,
+     "std": 6.5
+    }
+   },
+   "hat": {
+    "n_truth": 1547,
+    "n_pred": 1594,
+    "tp": 1419,
+    "fp": 175,
+    "fn": 128,
+    "precision": 0.89,
+    "recall": 0.917,
+    "f1": 0.904,
+    "fp_per_min": 42.86,
+    "tol_ms": 50.0,
+    "err_ms": {
+     "mean": -0.4,
+     "median": 0.0,
+     "mean_abs": 5.4,
+     "std": 10.9
+    }
+   }
+  }
+ },
+ "agregado": {
+  "ajuste|kick": [
+   0.649,
+   0.739,
+   0.691
+  ],
+  "ajuste|snare": [
+   0.812,
+   0.822,
+   0.817
+  ],
+  "ajuste|hat": [
+   0.763,
+   0.988,
+   0.861
+  ],
+  "teste|kick": [
+   0.555,
+   0.73,
+   0.63
+  ],
+  "teste|snare": [
+   0.715,
+   0.898,
+   0.796
+  ],
+  "teste|hat": [
+   0.874,
+   0.928,
+   0.9
+  ]
+ }
+}

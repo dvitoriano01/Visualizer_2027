@@ -53,6 +53,65 @@ def to_events(idx, cur, sr, P):
 def peaks_from_curves(cur, sr, P):
     pk, norm = candidates(cur, sr, P); return to_events(compete(pk, norm, P.get('rmat', {})), cur, sr, P)
 
-def detect_drums(x, sr, params=None, return_curves=False):
-    P = params or DEFAULT; cur = curves(x, sr, P); out = peaks_from_curves(cur, sr, P)
+# ---------------- D1 (2026-12-05): caminho 'nmf_flux' (opcional; ativado por params['method'] == 'nmf_flux', ex.: tuned5.json) ----------------
+# Fluxo positivo em bandas de 1/4 de oitava decomposto por NMF-KL com modelos espectrais FIXOS (kick, snare, hat + "corpo/tom" nao reportado).
+# NMF e aditiva: eventos coincidentes (kick+hat) aparecem nas duas ativacoes. Mesmo metodo do gabarito de stems (test_drums_gt.py).
+NMF_CORE = {'kick': (30, 110), 'snare': (1500, 6000), 'hat': (6000, 16000)}
+
+def band_edges(lo=30.0, hi=16000.0, per_oct=4):
+    n = int(np.ceil(np.log2(hi / lo) * per_oct)); return lo * 2 ** (np.arange(n + 1) / per_oct)
+
+def to_bands(S, fr, edges):
+    B = np.zeros((S.shape[0], len(edges) - 1), np.float32)
+    for b in range(len(edges) - 1):
+        m = (fr >= edges[b]) & (fr < edges[b + 1])
+        if not m.any(): m = np.zeros_like(m); m[np.argmin(abs(fr - np.sqrt(edges[b] * edges[b + 1])))] = True
+        B[:, b] = S[:, m].mean(1)
+    return B
+
+def nmf_priors(edges, click=0.3, kw=0.6, body=0.1, tom=1):
+    lc = np.log2(np.sqrt(edges[:-1] * edges[1:]))
+    def bump(f0, w): return np.exp(-0.5 * ((lc - np.log2(f0)) / w) ** 2)
+    def plateau(a, b, w=0.5): return 1 / (1 + np.exp(-(lc - np.log2(a)) / (w / 4))) * 1 / (1 + np.exp((lc - np.log2(b)) / (w / 4)))
+    comps = [bump(60, kw) + click * plateau(150, 5000), body * bump(200, 0.5) + plateau(1200, 9000) + 0.3 * plateau(9000, 14000),
+             plateau(6500, 18000) + 0.25 * plateau(3000, 6500)] + ([bump(220, 0.5) + 0.02 * plateau(400, 3000)] if tom else [])
+    W = np.stack(comps, 1).astype(np.float32) + 1e-4; return W / W.sum(0, keepdims=True)
+
+def nmf_kl_fixed(V, W, iters=60, seed=0):
+    """Ativacoes H >= 0 com W fixo (KL, atualizacao multiplicativa)."""
+    H = np.random.default_rng(seed).uniform(.1, 1, (W.shape[1], V.shape[1])).astype(np.float32) * V.mean(); ws = W.sum(0)[:, None] + 1e-9
+    for _ in range(iters + 1): H *= (W.T @ (V / (W @ H + 1e-9))) / ws
+    return H
+
+def _log_flux(B, g, lag):
+    L = np.log1p(g * B / (np.percentile(B, 99.9) + 1e-9)); return np.maximum(L - np.vstack([np.repeat(L[:1], lag, 0), L[:-lag]]), 0).T
+
+def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
+    S, fr = stft_mag(x, sr, P['n'], P['hop']); edges = band_edges(); B = to_bands(S, fr, edges); V = _log_flux(B, P['g'], P['lag'])
+    c = np.sqrt(edges[:-1] * edges[1:])
+    if x_lr is not None and P.get('side_hat', 0) > 0:        # hats/percussao costumam estar abertos no estereo: soma o fluxo do canal lateral nos agudos
+        Ss, _ = stft_mag((x_lr[:, 0] - x_lr[:, 1]) * 0.5, sr, P['n'], P['hop']); Vs = _log_flux(to_bands(Ss, fr, edges), P['g'], P['lag'])
+        hm = c >= P.get('side_lo', 3000)
+        if Vs.shape == V.shape: V[hm] += P['side_hat'] * Vs[hm]
+    H = nmf_kl_fixed(V, nmf_priors(edges, P['click'], P['kw'], P['body'], P['tom']), P['iters'])
+    fps = sr / P['hop']; out = {}; cur = {}
+    if P.get('click_gate'):
+        hi = (c >= 2000) & (c < 8000); dh = V[hi].sum(0); dh = dh / (np.percentile(dh, 99.5) + 1e-9)
+    for i, cl in enumerate(CLASSES):
+        h = H[i]; top = np.percentile(h, 99.5) + 1e-9; cur[cl] = h; q = P[cl]
+        thr = np.maximum(local_thresh(h, fps, q['k']), q['floor'] * top); pk = pick_peaks(h, thr, fps, q['gap'])
+        if q.get('gate'):          # portao de banda nucleo: ataque observado na banda propria da classe
+            cv = V[(edges[:-1] >= NMF_CORE[cl][0]) & (edges[1:] <= NMF_CORE[cl][1])].sum(0); ref = np.percentile(cv, 99.5) + 1e-9
+            pk = np.array([k for k in pk if cv[max(0, k - 2):k + 3].max() >= q['gate'] * ref], int)
+        if cl == 'kick' and P.get('click_gate'):
+            pk = np.array([k for k in pk if dh[max(0, k - 2):k + 3].max() >= P['click_gate']], int)
+        t = (pk * P['hop'] + P['n'] / 2) / sr - q['lat_ms'] / 1000.0
+        out[cl] = [(float(a), float(min(1.0, h[k] / top))) for a, k in zip(t, pk)]
+    return (out, cur) if return_curves else out
+
+def detect_drums(x, sr, params=None, return_curves=False, x_lr=None):
+    """API estavel. x: mono (n,). x_lr: estereo opcional (n, 2), usado so pelo caminho 'nmf_flux'. params sem 'method' = detector antigo (tuned4)."""
+    P = params or DEFAULT
+    if P.get('method') == 'nmf_flux': return detect_drums_nmf(x, sr, P, x_lr, return_curves)
+    cur = curves(x, sr, P); out = peaks_from_curves(cur, sr, P)
     return (out, cur) if return_curves else out

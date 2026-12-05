@@ -35,3 +35,6 @@ O usuário desativou créditos de uso extra: ao chegar a 100% da janela, tudo pa
 - Sempre: commit local a cada marco; push só com "sim" do usuário; sem subagentes, sem `/loop` curto, sem baixar pesos nem instalar nada.
 **Monitor externo:** a sessão do usuário (Sonnet) lê `get_usage` e `PROGRESSO_FABLE_A.md` a cada ~20 minutos e avisa o usuário se (a) a janela passar de 35% sem progresso, (b) o ritmo passar do limite, ou (c) o arquivo de progresso não for atualizado.
 **Esforço (usuário, 2026-12-05):** começar em MÉDIO. Se passarem ~20 pontos de janela sem linha de progresso, o usuário sobe para ALTO (troca na interface; mesmo contexto) e você retoma pela trava mais travada. Registre no progresso qual esforço estava ativo em cada linha.
+
+## ATUALIZAÇÃO (usuário, 2026-12-05): MODELO = OPUS (o Fable não está disponível no app do usuário)
+Este briefing agora é para o **Opus 5.5, esforço ALTO**, na pasta `F:\Projetos_2\Visualizer_2027`. Tudo acima vale igual (onde diz "Fable", leia "Opus"; o esforço médio de partida foi substituído por ALTO). **Orçamento:** até 100% da janela de 5 h liberado por progresso — esta decisão do usuário SUBSTITUI, para este agente, o teto de ~50%/60% do Opus herdado do Space & Time. Os freios por progresso, o registro em `PROGRESSO_FABLE_A.md` (informe o modelo/esforço em cada linha) e o monitor externo continuam valendo.

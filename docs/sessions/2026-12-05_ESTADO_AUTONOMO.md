@@ -29,6 +29,7 @@
 | S2 cena T2 | Opus | `scripts/blender/lab_t2_monolitos/**` | PAUSADO 08:20 (params/carregador; handoff frente_S2_T2) |
 | D1 bateria nível stems | Opus | `analyser/onsets.py`, `pipeline.py`, `scripts/audio/test_drums*.py`, `assets/audio/bench/tuned5*.json` | RODANDO desde 08:20 |
 | V1 voz/leads | Opus | `analyser/vocal.py` (novo), `scripts/audio/test_vocal*.py` | RODANDO desde 08:20 |
+| L1 panorama L/R | Sonnet | `analyser/stereo.py` (novo), `test_stereo*.py`, `assets/audio/analysis/stereo_*` | RODANDO desde 08:33 |
 
 ## Feito hoje (resumo; números em PROGRESSO_FABLE_A.md)
 Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de paridade (Ja Rule 0,81→1,00); compasso automático; salvaguarda de saltos; seções com contraste espectral (15→17/35); exportação v0.2 (`music.analyse_v02`, `export.export_full`, 8 faixas em `lab/export/*.full.v02.json`); canais `chord_change` (AUC 0,78) e `vocal_env` (fraco); guarda no `onsets.compete` (Hey Ya). NEGATIVOS: kick no 1, MFCC nas seções, modos diatônicos, modulação silábica, pistas 1×3 (crash/agudos/voz/kick), peso de novidade/bateria.

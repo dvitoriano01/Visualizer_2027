@@ -6,7 +6,7 @@ from . import music, onsets
 FPS = 100
 BANDS = dict(sub=(20, 60), bass=(60, 250), low_mid=(250, 500), mid=(500, 2000), high_mid=(2000, 6000), high=(6000, 16000))
 SHIFT = dict(kick=0.0, snare=0.0, hat=0.0)  # ajuste residual (s) medido contra stems (B2)
-NEW = ['energy'] + list(BANDS) + ['kick_env', 'snare_env', 'hat_env', 'bass_env', 'bass_env_legacy', 'bass_conf', 'lead_env', 'lead_env2']
+NEW = ['energy'] + list(BANDS) + ['kick_env', 'snare_env', 'hat_env', 'bass_env', 'bass_env_legacy', 'bass_conf', 'lead_env', 'lead_env2', 'lead_env2_legacy']
 
 def _norm(v, n):
     """Ajusta ao comprimento n, normaliza pelo percentil 99,5 da faixa, trunca em 1, 3 casas."""
@@ -29,7 +29,10 @@ def _resample_max(v, hop, sr, n, off=0.0):
 
 def export_full(x, sr, params, source=None, x_lr=None):
     import librosa
-    J = music.analyse_v02(x, sr, params, source, x_lr=x_lr)
+    F = None
+    if x_lr is not None:   # INT1: atributos de voz/leads calculados UMA vez e compartilhados
+        from . import vocal as _V; F = _V._lean(x_lr, sr)
+    J = music.analyse_v02(x, sr, params, source, x_lr=x_lr, _F=F)
     dur = len(x) / sr; n = int(round(dur * FPS)); cv = J['curves']; cv['fps'] = FPS
     S, f = _spec(x, sr)
     # energia total e bandas (RMS espectral por quadro)
@@ -47,7 +50,9 @@ def export_full(x, sr, params, source=None, x_lr=None):
         cv['bass_env_legacy'] = cv['bass_env']; ba = BA.bass_activity(x_lr, sr, FPS)
         cv['bass_env'] = _norm(ba['env'], n); c = np.asarray(ba['conf'], float); c = np.pad(c, (0, max(0, n - len(c))), mode='edge')[:n]; cv['bass_conf'] = [round(float(a), 3) for a in np.clip(c, 0, 1)]
     cv['lead_env2'], le2 = _lead_side(x_lr, sr, n, cv['lead_env'])
-    if x_lr is not None: J['stereo'] = _stereo(x_lr, sr)
+    if x_lr is not None:
+        from . import vocal as _V; cv['lead_env2_legacy'] = cv['lead_env2']; cv['lead_env2'] = _norm(_V.lead_activity(x_lr, sr, FPS, _F=F)['env'], n); le2 = 'com estereo: vocal.lead_activity (INT1: ridge sobre side harmonico+estabilidade+contexto, atributos de _lean compartilhados com a voz); legado em lead_env2_legacy: ' + le2
+        J['stereo'] = _stereo(x_lr, sr)
     meta = J['meta']; st = meta['status']
     for k in NEW: st[k] = 'experimental'
     meta['analyser_version'] = '0.2-export'

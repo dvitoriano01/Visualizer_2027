@@ -145,7 +145,7 @@ def to_v02(base, m, source=None, leads_fps=LEADS_FPS, params=None):
     return dict(schema=SCHEMA, source=source or {}, meta=dict(analyser_version='0.2-music', params=params or {}, status=st,
                 bar_pos16_ref='tempo 1 da analise musical (tempo.downbeats_s)'), tempo=tm, events=ev, curves=curves, music=m['music'])
 
-def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS, x_lr=None):
+def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS, x_lr=None, _F=None):
     """Atalho ponta a ponta: pipeline.analyse (bateria) + tempo.track + analyse_music -> dict v0.2. x mono float, sr Hz, params = tuned5.json (D1, nmf_flux) ou tuned4.json."""
     from . import pipeline, tempo as T
     base = pipeline.analyse(x, sr, params, x_lr=None if x_lr is None else np.asarray(x_lr).T); tr = T.track(x, sr)   # pipeline quer (n, 2)
@@ -155,7 +155,7 @@ def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS, x_lr=None):
     J = to_v02(base, m, src, leads_fps, params)
     if x_lr is not None:   # canal de VOZ (precisa do estereo original): vocal.vocal_activity (V2 2026-12-05, so DSP, ridge+logistica)
         from . import vocal as V
-        fps = J['curves']['fps']; va = V.vocal_activity(x_lr, sr, fps); nn = int(round(len(x) / sr * fps))
+        fps = J['curves']['fps']; va = V.vocal_activity(x_lr, sr, fps, _F=_F); nn = int(round(len(x) / sr * fps))
         fit = lambda v: np.r_[np.asarray(v, float), np.zeros(max(0, nn - len(v)))][:nn]
         J['curves']['vocal_env'] = [round(float(v), 3) for v in fit(va['env'])]
         J['curves']['vocal_conf'] = [round(float(v), 3) for v in fit(va['conf'])]

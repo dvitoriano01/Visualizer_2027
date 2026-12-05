@@ -34,3 +34,4 @@ O usuário desativou créditos de uso extra: ao chegar a 100% da janela, tudo pa
 - Em **85% da janela** → feche: commit, handoff e atualização de `FILA_DE_AGENTES.md`; use o resto só para o que estiver quase pronto.
 - Sempre: commit local a cada marco; push só com "sim" do usuário; sem subagentes, sem `/loop` curto, sem baixar pesos nem instalar nada.
 **Monitor externo:** a sessão do usuário (Sonnet) lê `get_usage` e `PROGRESSO_FABLE_A.md` a cada ~20 minutos e avisa o usuário se (a) a janela passar de 35% sem progresso, (b) o ritmo passar do limite, ou (c) o arquivo de progresso não for atualizado.
+**Esforço (usuário, 2026-12-05):** começar em MÉDIO. Se passarem ~20 pontos de janela sem linha de progresso, o usuário sobe para ALTO (troca na interface; mesmo contexto) e você retoma pela trava mais travada. Registre no progresso qual esforço estava ativo em cada linha.

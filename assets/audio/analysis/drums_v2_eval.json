@@ -1,0 +1,310 @@
+{
+ "Sweet": {
+  "v1": {
+   "n": 197,
+   "por_s": 2.63,
+   "int_med_s": 0.239,
+   "abaixo_90ms": 26
+  },
+  "v2": {
+   "n": 107,
+   "por_s": 1.43,
+   "int_med_s": 0.464,
+   "abaixo_90ms": 0
+  },
+  "rejeitados": {
+   "rise": 1,
+   "clk": 2
+  },
+  "bpm": 128.9,
+  "batida_s": 0.465,
+  "grade_v1": {
+   "grade_16": 0.934,
+   "grade_8": 0.624,
+   "grade_4": 0.442
+  },
+  "grade_v2": {
+   "grade_16": 0.981,
+   "grade_8": 0.879,
+   "grade_4": 0.822
+  }
+ },
+ "Candy_Shop": {
+  "v1": {
+   "n": 73,
+   "por_s": 1.33,
+   "int_med_s": 0.753,
+   "abaixo_90ms": 2
+  },
+  "v2": {
+   "n": 71,
+   "por_s": 1.3,
+   "int_med_s": 0.763,
+   "abaixo_90ms": 0
+  },
+  "rejeitados": {
+   "rise": 0,
+   "clk": 0
+  },
+  "bpm": 98.1,
+  "batida_s": 0.612,
+  "grade_v1": {
+   "grade_16": 0.918,
+   "grade_8": 0.644,
+   "grade_4": 0.521
+  },
+  "grade_v2": {
+   "grade_16": 0.915,
+   "grade_8": 0.648,
+   "grade_4": 0.521
+  }
+ },
+ "Love_Missile": {
+  "v1": {
+   "n": 983,
+   "por_s": 3.4,
+   "int_med_s": 0.155,
+   "abaixo_90ms": 140
+  },
+  "v2": {
+   "n": 468,
+   "por_s": 1.62,
+   "int_med_s": 0.619,
+   "abaixo_90ms": 0
+  },
+  "rejeitados": {
+   "rise": 0,
+   "clk": 21
+  },
+  "bpm": 96.6,
+  "batida_s": 0.621,
+  "grade_v1": {
+   "grade_16": 0.683,
+   "grade_8": 0.434,
+   "grade_4": 0.099
+  },
+  "grade_v2": {
+   "grade_16": 0.959,
+   "grade_8": 0.949,
+   "grade_4": 0.237
+  }
+ },
+ "Freaky_1": {
+  "v1": {
+   "n": 67,
+   "por_s": 1.22,
+   "int_med_s": 0.464,
+   "abaixo_90ms": 0
+  },
+  "v2": {
+   "n": 61,
+   "por_s": 1.11,
+   "int_med_s": 0.469,
+   "abaixo_90ms": 0
+  },
+  "rejeitados": {
+   "rise": 0,
+   "clk": 0
+  },
+  "bpm": 129.0,
+  "batida_s": 0.465,
+  "grade_v1": {
+   "grade_16": 1.0,
+   "grade_8": 0.91,
+   "grade_4": 0.045
+  },
+  "grade_v2": {
+   "grade_16": 0.984,
+   "grade_8": 0.951,
+   "grade_4": 0.016
+  }
+ },
+ "Mambo": {
+  "v1": {
+   "n": 68,
+   "por_s": 1.23,
+   "int_med_s": 0.609,
+   "abaixo_90ms": 5
+  },
+  "v2": {
+   "n": 52,
+   "por_s": 0.94,
+   "int_med_s": 0.609,
+   "abaixo_90ms": 0
+  },
+  "rejeitados": {
+   "rise": 0,
+   "clk": 3
+  },
+  "bpm": 148.0,
+  "batida_s": 0.405,
+  "grade_v1": {
+   "grade_16": 1.0,
+   "grade_8": 0.897,
+   "grade_4": 0.559
+  },
+  "grade_v2": {
+   "grade_16": 1.0,
+   "grade_8": 1.0,
+   "grade_4": 0.615
+  }
+ },
+ "Private_Idaho": {
+  "v1": {
+   "n": 633,
+   "por_s": 2.58,
+   "int_med_s": 0.359,
+   "abaixo_90ms": 22
+  },
+  "v2": {
+   "n": 506,
+   "por_s": 2.07,
+   "int_med_s": 0.524,
+   "abaixo_90ms": 0
+  },
+  "rejeitados": {
+   "rise": 0,
+   "clk": 2
+  },
+  "bpm": 166.2,
+  "batida_s": 0.361,
+  "grade_v1": {
+   "grade_16": 0.986,
+   "grade_8": 0.921,
+   "grade_4": 0.632
+  },
+  "grade_v2": {
+   "grade_16": 0.994,
+   "grade_8": 0.976,
+   "grade_4": 0.7
+  }
+ },
+ "_sintetico_solo_P_R_F1_errms": [
+  0.96,
+  0.934,
+  0.947,
+  -1.2999999999999998
+ ],
+ "tuned6_vs_gabaritos": {
+  "Sweet": {
+   "v1": {
+    "n_gt": 197,
+    "n_det": 205,
+    "precisao": 0.634,
+    "recall": 0.66,
+    "f1": 0.647,
+    "err_med_ms": 0.0
+   },
+   "v2": {
+    "n_gt": 107,
+    "n_det": 205,
+    "precisao": 0.498,
+    "recall": 0.953,
+    "f1": 0.654,
+    "err_med_ms": -0.0
+   }
+  },
+  "Candy_Shop": {
+   "v1": {
+    "n_gt": 73,
+    "n_det": 72,
+    "precisao": 0.972,
+    "recall": 0.959,
+    "f1": 0.966,
+    "err_med_ms": 0.0
+   },
+   "v2": {
+    "n_gt": 71,
+    "n_det": 72,
+    "precisao": 0.972,
+    "recall": 0.986,
+    "f1": 0.979,
+    "err_med_ms": 10.0
+   }
+  },
+  "Love_Missile": {
+   "v1": {
+    "n_gt": 983,
+    "n_det": 1389,
+    "precisao": 0.53,
+    "recall": 0.749,
+    "f1": 0.621,
+    "err_med_ms": 5.0
+   },
+   "v2": {
+    "n_gt": 468,
+    "n_det": 1389,
+    "precisao": 0.3,
+    "recall": 0.891,
+    "f1": 0.449,
+    "err_med_ms": 5.0
+   }
+  },
+  "Freaky_1": {
+   "v1": {
+    "n_gt": 67,
+    "n_det": 156,
+    "precisao": 0.301,
+    "recall": 0.701,
+    "f1": 0.422,
+    "err_med_ms": 0.0
+   },
+   "v2": {
+    "n_gt": 61,
+    "n_det": 156,
+    "precisao": 0.282,
+    "recall": 0.721,
+    "f1": 0.406,
+    "err_med_ms": -0.0
+   }
+  },
+  "Mambo": {
+   "v1": {
+    "n_gt": 68,
+    "n_det": 236,
+    "precisao": 0.203,
+    "recall": 0.706,
+    "f1": 0.316,
+    "err_med_ms": 0.0
+   },
+   "v2": {
+    "n_gt": 52,
+    "n_det": 236,
+    "precisao": 0.165,
+    "recall": 0.75,
+    "f1": 0.271,
+    "err_med_ms": 5.0
+   }
+  },
+  "Private_Idaho": {
+   "v1": {
+    "n_gt": 633,
+    "n_det": 741,
+    "precisao": 0.794,
+    "recall": 0.929,
+    "f1": 0.856,
+    "err_med_ms": 5.0
+   },
+   "v2": {
+    "n_gt": 506,
+    "n_det": 741,
+    "precisao": 0.652,
+    "recall": 0.955,
+    "f1": 0.775,
+    "err_med_ms": 5.0
+   }
+  }
+ },
+ "tuned6_vs_v2_agregado_P_R_F1": {
+  "ajuste": [
+   0.354,
+   0.912,
+   0.51
+  ],
+  "teste": [
+   0.5,
+   0.914,
+   0.646
+  ]
+ }
+}

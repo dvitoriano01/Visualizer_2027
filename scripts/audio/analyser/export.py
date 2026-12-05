@@ -47,6 +47,7 @@ def export_full(x, sr, params, source=None, x_lr=None):
         cv['bass_env_legacy'] = cv['bass_env']; ba = BA.bass_activity(x_lr, sr, FPS)
         cv['bass_env'] = _norm(ba['env'], n); c = np.asarray(ba['conf'], float); c = np.pad(c, (0, max(0, n - len(c))), mode='edge')[:n]; cv['bass_conf'] = [round(float(a), 3) for a in np.clip(c, 0, 1)]
     cv['lead_env2'], le2 = _lead_side(x_lr, sr, n, cv['lead_env'])
+    if x_lr is not None: J['stereo'] = _stereo(x_lr, sr)
     meta = J['meta']; st = meta['status']
     for k in NEW: st[k] = 'experimental'
     meta['analyser_version'] = '0.2-export'
@@ -74,3 +75,15 @@ def _lead_side(x_lr, sr, n, fallback):
 def _tuned4():
     import json, os
     return json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'assets', 'audio', 'bench', 'tuned4.json')))
+
+STEREO_FPS = 10
+
+def _stereo(x_lr, sr):
+    """PANORAMA por instrumento (L1 2026-12-05, stereo.py variante 'coh'). static: pan medio (-1 esq .. +1 dir), largura 0..1 e fracao ativa por
+    canal (confiavel: erro do pan medio <= 0,02; lead 0,04). curves a 10 qps: pan/width (None onde o canal nao tem energia); usar so como
+    deslocamento LENTO (corr 0,5-0,7 vs stems)."""
+    from . import stereo as SP
+    pc = SP.pan_curves(x_lr, sr, fps=STEREO_FPS)
+    r3 = lambda a: [None if not np.isfinite(v) else round(float(v), 3) for v in a]
+    return dict(fps=STEREO_FPS, static=SP.static_summary(pc), status='experimental',
+                curves={ch: dict(pan=r3(c['pan']), width=r3(c['width'])) for ch, c in pc.items()})

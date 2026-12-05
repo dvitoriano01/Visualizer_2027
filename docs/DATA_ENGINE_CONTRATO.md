@@ -54,3 +54,12 @@ Formato binário (npz) para faixas longas; compressão de curvas; confiança por
 - `events.chord_change` [{t, strength}]: troca de acorde por batida (AUC 0,78 vs stems). Sugestão: troca de cor/paleta, corte de câmera leve.
 - `curves.vocal_env` (só se `analyse_v02(..., x_lr=estéreo)`): voz pelo mid−side harmônico, FRACO (AUC 0,69). Usar com intensidade baixa.
 - Frente B (`analyser/export.py`): `energy`, `sub`, `bass`, `low_mid`, `mid`, `high_mid`, `high`, `kick_env`, `snare_env`, `hat_env`, `bass_env`, `lead_env` (100 qps, 0..1, p99,5). Tamanho ~9,6 KB/s → formato compacto em aberto (decisão do usuário).
+
+## Acréscimos 2026-12-05 (manhã, mandato autônomo) — todos EXPERIMENT; exigem entrada ESTÉREO (`export_full(..., x_lr=2 x n)`)
+- Eventos de bateria pelo **tuned6** (`method: nmf_flux` + veto por decaimento + prior de grade). F1 ±50 ms no mix (teste): kick 0,72, snare 0,80, hat 0,86; erro de tempo mediano 0–5 ms. Envelopes `kick/snare/hat_env` continuam do detector antigo (tuned4), alinhados pelo B2.
+- `curves.vocal_env` (agora `vocal.vocal_activity`, corr 0,70 / AUC 0,86 teste), `curves.vocal_conf` (0..1, probabilidade de voz), `curves.vocal_active` (0/1).
+- `curves.bass_env` (agora `bass.bass_activity`: centro por coerência L/R + HPSS 61×31; 0,69/0,88), `curves.bass_env_legacy` (o antigo), `curves.bass_conf` (fração tonal/sustentada).
+- `curves.lead_env2`: harmônico do SIDE (L−R) 300–4000 Hz (0,65/0,85 vs 0,45/0,70 do `lead_env`); vira cópia de `lead_env` em faixa quase mono (razão side/mid < 0,08, descrito em `meta.curves_norm.lead_env2`).
+- Bloco **`stereo`** (L1): `stereo.fps = 10`; `stereo.static[canal] = {pan (-1 esq..+1 dir), width 0..1, activity}` para kick/snare/hat/bass/vocal/lead (pan médio: erro ≤ 0,02; lead 0,04); `stereo.curves[canal] = {pan, width}` a 10 qps, `null` sem energia; usar só como deslocamento lento.
+- Ressalva de medição: os stems de referência são quase saída do Demucs (corr 0,98–0,99); números absolutos aproximados, ganhos relativos confiáveis.
+- Custo: exportação completa ≈ 0,7–1,3× tempo real em CPU (voz ~0,7×; baixo 0,02×).

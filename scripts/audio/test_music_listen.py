@@ -9,7 +9,7 @@ import numpy as np, librosa, soundfile as sf
 from analyser import tempo, music
 from analyser.pipeline import analyse
 ROOT = r'F:/Projetos_2/Visualizer_2027/'; P = json.load(open(ROOT + 'assets/audio/bench/tuned4.json'))
-args = sys.argv[sys.argv.index('--') + 1:]; tr_ = [a for a in args if a.startswith('--trecho=')]; files = [a for a in args if not a.startswith('--')]
+args = sys.argv[sys.argv.index('--') + 1:]; tr_ = [a for a in args if a.startswith('--trecho=')]; files = [a for a in args if not a.startswith('--')]; SO1 = '--so1' in args   # --so1: bip SO no tempo 1 (2,5 kHz alto, mix -12 dB), sem bips de frase: o formato forte/fraco nao foi distinguivel pelo usuario (2026-12-05)
 t_lo, t_hi = (float(v) for v in tr_[0].split('=')[1].split(':')) if tr_ else (0.0, 1e9)
 os.makedirs(ROOT + 'lab/escuta', exist_ok=True)
 GT = json.load(open(ROOT + 'assets/audio/analysis/sweet_music_gt.json'))
@@ -54,11 +54,11 @@ for f in files:
                 events={k: (v if k != 'bass_note' else v) for k, v in r['events'].items()})
     if dur <= 120: summ['curves'] = r['curves']
     json.dump(summ, open(ROOT + 'assets/audio/analysis/music_%s.json' % slug, 'w'))
-    y = 0.5 * x.copy(); bt = np.array(r['tempo']['beats_s']); db = np.array([e['t'] for e in r['events']['downbeat']]); ph8 = np.array([e['t'] for e in r['events']['phrase_8']])
+    y = (0.25 if SO1 else 0.5) * x.copy(); bt = np.array(r['tempo']['beats_s']); db = np.array([e['t'] for e in r['events']['downbeat']]); ph8 = np.array([e['t'] for e in r['events']['phrase_8']])
     for b in bt:
-        c = click(sr, 1500, amp=0.6) if np.min(np.abs(db - b)) < 0.02 else click(sr, 1000, amp=0.25); i = int(b * sr); y[i:i + len(c)] += c[:max(0, len(y) - i)]
-    for b in ph8: c = click(sr, 3000, n=0.08, amp=0.4); i = int(b * sr); y[i:i + len(c)] += c[:max(0, len(y) - i)]
-    sf.write(ROOT + 'lab/escuta/%s_cliques.wav' % slug, np.clip(y, -1, 1), sr)
+        c = (click(sr, 2500, n=0.06, amp=0.9) if SO1 else click(sr, 1500, amp=0.6)) if np.min(np.abs(db - b)) < 0.02 else (click(sr, 1000, amp=0.0 if SO1 else 0.25)); i = int(b * sr); y[i:i + len(c)] += c[:max(0, len(y) - i)]
+    for b in ([] if SO1 else ph8): c = click(sr, 3000, n=0.08, amp=0.4); i = int(b * sr); y[i:i + len(c)] += c[:max(0, len(y) - i)]
+    sf.write(ROOT + 'lab/escuta/%s_%s.wav' % (slug, 'tempo1_so1' if SO1 else 'cliques'), np.clip(y, -1, 1), sr)
     open(ROOT + 'renders/iterations/music_%s_timeline.svg' % slug, 'w', encoding='utf-8').write(svg(nm, r, dur, GT if nm.startswith('SWEET') else None))
     print('LISTEN %-34s %.0fs bpm %s alt %s key %s secs %s phrase %d jumps %d (%.1fs)' % (nm[:34], dur, r['tempo']['bpm'], r['tempo']['octave_alternatives'], r['music']['key']['key'],
           [(s_['bar0'], s_['label'][:4]) for s_ in r['music']['sections']], r['music']['phrase_len'], r['tempo']['phase_jumps'], el))

@@ -5,6 +5,7 @@ import numpy as np
 from . import notes as N, structure as S
 
 SNARE_MID_MAX, KICK_MID_MIN = 0.3, 0.5   # T1F (ver tempo_octave); None-equivalente: SNARE_MID_MAX=-1 desliga o ramo novo
+SLIP_FIX = True   # T1G: liga a correcao de deslize de grade (tempo.slip_fix). False desliga
 NOTE = 'C C# D D# E F F# G G# A A# B'.split()
 # Perfis de tonalidade (Krumhansl-Kessler; dominio publico em literatura de cognicao musical)
 KK_MAJ = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
@@ -95,7 +96,13 @@ def analyse_music(x, sr, tempo, grid=None, drums=None, curves_fps=100, _sh=None,
     """Analise musical completa no contrato (segundos). tempo = saida de analyser.tempo.track (bpm, beats); grid = None (usa grid.extend_beats) ou batidas
     ja estendidas; drums = events do pipeline (para filtro de kick do baixo e oitava do BPM). Retorna dict com chaves do contrato v0.2 + 'music'."""
     from . import grid as G
-    dur = len(x) / sr; beats = np.asarray(grid) if grid is not None else G.extend_beats(tempo['beats'], dur)
+    dur = len(x) / sr
+    if grid is not None: beats = np.asarray(grid)
+    else:
+        from . import tempo as T   # T1G: corrige deslize de grade (so dispara com o criterio geral de tempo.slip_fix)
+        tb = tempo['beats']
+        if SLIP_FIX and T.SLIP_ON: tb = T.slip_fix(tb, *T.onset_envs(x, sr))
+        beats = G.extend_beats(tb, dur)
     oc = tempo_octave(tempo['bpm'], beats, drums)
     if oc['rule'].startswith('dobro'): beats = double_beats(beats)
     st = S.analyse_structure(x, sr, beats)

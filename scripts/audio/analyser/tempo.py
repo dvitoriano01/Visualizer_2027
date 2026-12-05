@@ -86,3 +86,40 @@ def regularize(beats, pulse, tol=WOBBLE_TOL, max_wobble=WOBBLE_MAX, mis=WOBBLE_M
             changed = True; break
         if not changed: break
     return b
+
+# ---- T1G: deslize de grade (criterio geral; substitui o uso de regularize com ratio) ----
+SLIP_ON = True            # False desliga
+SLIP_DEV, SLIP_MIN_N = 0.05, 3   # (a) >= 3 intervalos SEGUIDOS, mesmo sinal, desviando > 5% do periodo global
+SLIP_DP = 0.03            # (a) tempo estavel: periodo das corridas vizinhas igual (< 3%)
+SLIP_LOW = 0.25           # (b) regiao de baixa confianca: suporte de pulso medio de AMBAS as corridas vizinhas < 0,25 x media do envelope de pulso da faixa (Turn 1,5/0,9 x media 16; Mambo 8,8; Idaho 6,8)
+SLIP_GAIN = 1.5           # (b) grade estendida precisa ter suporte (pulso + banda larga) >= 1,5 x o do trecho rastreado
+DEBUG_S = None
+
+def slip_fix(beats, pulse, env, dev=SLIP_DEV, min_n=SLIP_MIN_N, dp=SLIP_DP, low=SLIP_LOW, gain=SLIP_GAIN, tol=WOBBLE_TOL, max_wobble=WOBBLE_MAX, mis=WOBBLE_MIS, min_run=4):
+    """T1G: corrige deslize de grade do rastreador DP so quando TODOS valem: (a) entre duas corridas regulares ha um trecho (<= max_wobble intervalos) com >= min_n intervalos seguidos
+    do mesmo sinal desviando > dev do periodo global (batidas comprimidas/esticadas) E as duas corridas tem o mesmo periodo (|dP| < dp: tempo constante) E ficam desalinhadas > mis periodo;
+    (b) as duas corridas estao em regiao de baixa confianca (suporte de pulso < low x media da faixa) E a grade de uma delas (estendida sobre o trecho) tem suporte de pulso+banda larga >= gain x o
+    das batidas rastreadas no trecho. Vence a grade de maior suporte; a outra + o trecho sao refeitos nela. Caso contrario devolve as batidas inalteradas (Mambo/Idaho/Ja Rule/Psycho etc. nao passam em (a)/(b))."""
+    b = np.asarray(beats, float).copy()
+    if len(b) < 2 * min_run + 2: return b
+    at = lambda e, ts: float(np.mean([e[min(len(e) - 1, max(0, int(round(t * 100))))] for t in ts])) if len(ts) else 0.0
+    S = lambda ts: at(pulse, ts) + at(env, ts)
+    for _ in range(20):
+        runs = _runs(b, tol, min_run); changed = False; Pg = float(np.median(np.diff(b))); G = float(np.mean(pulse))
+        for (a0, c0), r in zip(runs[:-1], runs[1:]):
+            if not 0 < r[0] - c0 <= max_wobble: continue
+            P0 = float(np.median(np.diff(b[a0:c0 + 1]))); P1 = float(np.median(np.diff(b[r[0]:r[1] + 1])))
+            d = (b[r[0]] - b[a0]) / P0; d = d - np.round(d)
+            if abs(d) <= mis or abs(P1 / P0 - 1) >= dp: continue
+            wi = np.diff(b[c0:r[0] + 1]) / Pg - 1; sg = np.sign(wi) * (np.abs(wi) > dev); best = cur = 0
+            for s in sg: cur = cur + 1 if (s != 0 and cur and s == last) else (1 if s != 0 else 0); last = s; best = max(best, cur)
+            ok_a = best >= min_n; p0, p1 = at(pulse, b[a0:c0 + 1]), at(pulse, b[r[0]:r[1] + 1]); ok_low = max(p0, p1) < low * G
+            w = b[c0:r[0] + 1]; ext = b[c0] + P0 * np.arange(0, int(round((b[r[0]] - b[c0]) / P0)) + 1); back = b[r[0]] - P1 * np.arange(int(round((b[r[0]] - b[c0]) / P1)), -1, -1)
+            sw, se, sb = S(w), S(ext), S(back); win = max(se, sb); ok_gain = win >= gain * sw
+            if DEBUG_S is not None: DEBUG_S.append(dict(t=(round(float(b[a0]), 1), round(float(b[c0]), 1), round(float(b[r[0]]), 1), round(float(b[r[1]]), 1)), best=best, a=bool(ok_a), p=(round(p0, 2), round(p1, 2), round(G, 2)), low=bool(ok_low), s=(round(sw, 2), round(se, 2), round(sb, 2)), gain=bool(ok_gain)))
+            if not (ok_a and ok_low and ok_gain): continue
+            if se >= sb: n = int(round((b[r[1]] - b[c0]) / P0)); b = np.r_[b[:c0], b[c0] + P0 * np.arange(0, n + 1), b[r[1] + 1:]]
+            else: n = int(round((b[r[0]] - b[a0]) / P1)); b = np.r_[b[:a0], b[r[0]] - P1 * np.arange(n, 0, -1), b[r[0]:]]
+            changed = True; break
+        if not changed: break
+    return b

@@ -44,3 +44,6 @@ reference/Audio Reference/
 
 # Benchmark sintetico: wavs gerados localmente (reprodutiveis pela semente)
 assets/audio/bench/*.wav
+
+# Laboratorio de IA (pacotes e pesos baixados): so local
+lab/

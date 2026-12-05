@@ -1,0 +1,10 @@
+{
+ "method": "nmf_flux",
+ "nota": "QUAL1b 2026-12-05: tuned6 + precisao do kick (onsets.kick_precision): rise_db 10,5 dB (ALTERNATIVA nao escolhida: perde 0,009 no ajuste; so para registro), click_bonus [2, 6] (clique 2-5 kHz como bonus de escore) e ns [0,25 s, 1,1x] (supressao por vizinho mais forte). Escolhido so pelo AJUSTE contra o gabarito de kick v2 (gt_drums_<Nome>_v2.json). Snare/hat identicos ao tuned6. tuned4/5/6 intactos.",
+ "n": 2048, "hop": 220, "lag": 2, "g": 100.0, "iters": 60, "click": 0.3, "kw": 0.6, "body": 0.1, "tom": 1,
+ "side_hat": 0, "side_lo": 3000, "click_gate": 0,
+ "kick":  {"k": 2.0, "floor": 0.2,  "gate": 0.4, "gap": 0.05, "lat_ms": -10.0, "dec_veto": [0.35, 0.5], "grid_prior": [0.06, 0.4],
+           "rise_db": 10.5, "click_bonus": [2.0, 6.0], "ns": [0.25, 1.1]},
+ "snare": {"k": 2.0, "floor": 0.12, "gate": 0.4, "gap": 0.05, "lat_ms": 0.0},
+ "hat":   {"k": 2.0, "floor": 0.15, "gate": 0.1, "gap": 0.03, "lat_ms": -4.0}
+}

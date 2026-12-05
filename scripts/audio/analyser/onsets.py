@@ -134,6 +134,28 @@ def kick_feats(B, V, edges, pk, fps, t=None, bass_notes=None, beats=None):
         else: F['grid'][j] = 0.0
     return F
 
+def kick_precision(pk, a, B, V, edges, c, fps, q):
+    """QUAL1b (precisao do kick na mix; opcoes do kick, todas desligadas por padrao):
+    rise_db: subida da energia 40-120 Hz (minimo dos 60 ms anteriores -> maximo ate +130 ms) >= dB (kick sobe; nota de baixo ligada/vazamento nao);
+    click_bonus [cb, cz]: escore = ativacao * (1 + cb * min(z_clique, cz) / cz), z_clique = fluxo 2-5 kHz em +-25 ms acima da mediana local, em MADs
+      (BONUS de escore, nao portao: o portao de clique foi NEGATIVO no D2);
+    ns [W, R]: supressao por vizinho mais forte: sai o candidato que tem outro a < W s com escore >= R x o seu (simultaneo, apos rise_db)."""
+    keep = np.ones(len(pk), bool); s = a[pk].copy()
+    if q.get('rise_db'):
+        eb = (B[:, (edges[:-1] >= 40) & (edges[1:] <= 120)] ** 2).sum(1) + 1e-12; i60, i130 = int(round(.06 * fps)), int(round(.13 * fps))
+        rise = np.array([10 * np.log10(eb[k:k + i130 + 1].max() / eb[max(0, k - i60):k + 1].min()) for k in pk]); keep &= rise >= q['rise_db']
+    if q.get('click_bonus'):
+        cb, cz = q['click_bonus']; dh = V[(c >= 2000) & (c < 5000)].sum(0); med = local_thresh(dh, fps, 0.0); sd = (local_thresh(dh, fps, 1.0) - med) + 1e-9
+        w = int(round(.025 * fps)); z = np.array([((dh[max(0, k - w):k + w + 1] - med[max(0, k - w):k + w + 1]) / sd[max(0, k - w):k + w + 1]).max() for k in pk])
+        s = s * (1 + cb * np.clip(z, 0, cz) / cz)
+    if q.get('ns'):
+        W, R = q['ns']; idx = np.where(keep)[0]; tt = pk[idx] / fps; ss = s[idx]; drop = np.zeros(len(idx), bool)
+        for j in range(len(idx)):
+            lo, hi = np.searchsorted(tt, tt[j] - W), np.searchsorted(tt, tt[j] + W); nb = np.r_[lo:j, j + 1:hi]
+            if len(nb) and (ss[nb] >= R * ss[j]).any(): drop[j] = True
+        keep[idx[drop]] = False
+    return pk[keep]
+
 def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
     edges, c, B, V, H = nmf_front(x, sr, P, x_lr)
     fps = sr / P['hop']; out = {}; cur = {}
@@ -164,6 +186,8 @@ def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
             if q.get('grid_prior'):    # [g, a]: fora da meia-batida (> g da batida) so fica com ativacao >= a (desempate, nao filtro duro)
                 keep &= (Fk['grid'] <= q['grid_prior'][0]) | (ak >= q['grid_prior'][1])
             pk = pk[keep]
+        if cl == 'kick' and len(pk) and (q.get('rise_db') or q.get('ns')):
+            pk = kick_precision(pk, h / top, B, V, edges, c, fps, q)
         t = (pk * P['hop'] + P['n'] / 2) / sr - q['lat_ms'] / 1000.0
         out[cl] = [(float(a), float(min(1.0, h[k] / top))) for a, k in zip(t, pk)]
     return (out, cur) if return_curves else out

@@ -25,3 +25,40 @@ Sweet 0,647 → 0,654 (0,50/0,95); Candy 0,966 → 0,979 (0,97/0,99); Love Missi
 ## Pendências
 - Confirmação do usuário pela escuta; se aprovado, o v2 vira o gabarito de kick (promover a CANON só com aprovação).
 - Reajustar o tuned6 (QUAL1b) contra o v2 + bench sintético.
+
+# QUAL1b — precisão do kick na mix contra o v2 (2026-12-05, EXPERIMENT; modo econômico)
+Divisão fixa: ajuste = Sweet, Candy, Love Missile; teste = Freaky, Mambo, Idaho; juiz = bench sintético (verdade exata). Escolha só pelo ajuste.
+
+## Método
+- `test_drums_kickfeat_q1b.py`: extrai UMA vez os kicks que o tuned6 aceita (mesma lógica do `detect_drums_nmf`; contagens conferem: Sweet 205, Love Missile 1389, Mambo 236) + atributos (ativação, fluxo 30–110 Hz, z do clique 2–5 kHz em ±25 ms, subida 40–120 Hz em dB, decaimento, grade) → `lab/q1b/kickfeat_q1b.json` (fora do Git).
+- `test_drums_kickrule_q1b.py`: regras sem áudio (5 rodadas, ~400 variantes, `lab/q1b/rules_r*.json`).
+- `onsets.py`: nova função `kick_precision` + opções do kick `rise_db`, `click_bonus [cb, cz]`, `ns [W, R]` (desligadas por padrão; API `detect_drums` inalterada; tuned4/5/6 dão o mesmo resultado). `pipeline.py` não mudou.
+- `tuned7.json` = tuned6 + `rise_db 12`, `click_bonus [2, 6]`, `ns [0,25 s, 1,1×]`. Avaliação real: `test_drums_eval_q1b.py` → `drums_q1b_eval.json` (kick contra v2; snare/hat contra o gabarito do stem); bench: `test_drums_bench.py`.
+
+## Resultado (F1 kick / snare / hat; o detector real reproduziu exatamente as regras)
+| conjunto | tuned6 | tuned7 |
+|---|---|---|
+| mix ajuste | 0,510 / 0,817 / 0,885 | **0,730** / 0,817 / 0,885 |
+| mix teste | 0,646 / 0,796 / 0,856 | **0,759** / 0,796 / 0,856 |
+| bench treino | 0,948 / 0,846 / 0,875 | **0,952** / 0,846 / 0,875 |
+| bench teste | 0,875 / 0,796 / 0,988 | **0,908** / 0,796 / 0,988 |
+Kick por faixa tuned6 → tuned7: Sweet 0,65→0,82; Candy 0,98→0,99; Love Missile 0,45→0,67; Freaky 0,41→0,44; Mambo 0,27→0,47; Idaho 0,78→0,83. Erro mediano do kick no bench 1,2 ms. Snare/hat idênticos (só o kick muda).
+**Meta 0,80 no teste NÃO atingida (0,759).** Parei pela regra: 3+ ideias seguidas sem ganho depois da última melhora.
+
+## Por ideia (F1 ajuste / teste, sobre o tuned6 0,510 / 0,646)
+- (a) vizinho mais forte: **ganho principal**. ns [0,25, 1,1] 0,677/0,738; [0,3, 1,1] 0,676/0,750. R ≤ 1,0 piora o teste (Idaho).
+- (d) clique como bônus: +0,02–0,03 no ajuste sobre (a) (0,704/0,750 com cb 1, cz 6).
+- Subida 40–120 Hz ≥ X dB (critério do próprio v2, fora da lista; NOVO): com (a)+(d) 9 dB 0,718/0,790; 10,5 dB 0,722/0,787; **12 dB 0,731/0,759**; 15 dB 0,729/0,714 (Mambo cai a 0,22: penhasco). Sozinha, 9 dB: 0,543/0,777.
+- (b) limiar adaptativo por percentil local: NEGATIVO (sozinho no máx. 0,570/0,687; sobre a+d+subida ±0,001).
+- (c) intervalo mínimo 90 ms: sozinho 0,545/0,720; sobre (a) sem ganho (subsumido pela supressão).
+- Também sem ganho: piso absoluto de ativação (0,3–0,6), piso do fluxo 30–110 Hz, escore pelo fluxo grave (gv) ou média geométrica ativação×gv no lugar da ativação, veto por decaimento extra, cz 10, cb 4.
+
+## Leitura / ressalvas
+- **Alternativa NÃO escolhida:** `tuned7_r105.json` (subida 10,5 dB): ajuste 0,722 (−0,009), teste **0,787**, bench teste 0,911. Pela regra (só ajuste) fica o 12 dB; mas 12 dB está a um passo do penhasco (15 dB derruba Mambo/Freaky). Decisão do coordenador/usuário: trocar para 10,5 dB seria escolha olhando o teste.
+- Gargalos: Love Missile (P 0,61 / R 0,75: baixo grave com ataque igual ao kick) e Freaky/Mambo (recall 0,44–0,37 com 12 dB; o próprio tuned6 já perdia 25–28% dos kicks de Freaky).
+- Risco de circularidade: a subida ≥ dB é o mesmo critério do gabarito v2 (lá ≥ 9 dB num envelope Butterworth de 12 ms; aqui energia STFT 2048 de bandas). O bench (verdade exata) também melhora (teste 0,875→0,908), o que reduz esse risco.
+
+## Próximos passos
+1. Escuta do usuário do v2 (pendente) — se aprovado, decidir 12 × 10,5 dB.
+2. Kick do Love Missile/Freaky: o que sobra é recall/baixo; candidatos fora do tuned6 (recall de partida 0,72 em Freaky) — exigiria rever o portão/limiar antes da etapa de precisão.
+3. Ligar `tuned7` na exportação: decisão do coordenador (custo: o mesmo do tuned6 + ~0,1 s).

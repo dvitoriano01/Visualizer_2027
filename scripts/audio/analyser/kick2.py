@@ -73,6 +73,15 @@ def features(x, sr, x_lr=None, P=None):
     F['trans_rel'] = win(L['trans'], -3, 12) - med['trans'][K]; F['high_rel'] = win(L['high'], -3, 12) - med['high'][K]
     F['lowmid_rel'] = win(L['lowmid'], 0, 30) - med['lowmid'][K]
     F['tilt'] = win(L['trans'], -3, 12) - pk_low
+    # v2: espectro da SUBIDA (forma do ataque) e nivel relativo em 10 bandas log (60 Hz - 14 kHz)
+    if P.get('rise_spec', True):
+        ed = np.geomspace(60, 14000, 11)
+        for q in range(10):
+            m = (fr >= ed[q]) & (fr < ed[q + 1])
+            if not m.any(): m = np.argmin(np.abs(fr - ed[q])) == np.arange(len(fr))
+            Lq = _db(Pw[:, m].sum(1) / ref, 1e-9); Rq = rise(Lq)
+            F['rs%d' % q] = np.max(np.stack([Rq[clipi(K + d)] for d in range(-2, 3)]), 0)
+            F['lv%d' % q] = Lq[clipi(K + fr_ms(10))] - _rolling_median(Lq, W)[K]
     # contexto: forca relativa aos outros candidatos em +-3 s (normaliza o nivel da bateria na mix)
     rl = F['rise_low']; tt = t; ctx = np.empty(len(K)); ctx2 = np.empty(len(K))
     lo_i = np.searchsorted(tt, tt - 3.0); hi_i = np.searchsorted(tt, tt + 3.0)
@@ -132,6 +141,45 @@ def score(F, M):
     return 1 / (1 + np.exp(-np.clip(z, -30, 30)))
 
 
+CTX_NAMES = ['z1', 'per1', 'per2', 'per4', 'per1m', 'loc_rank', 'nb_max', 'dens3', 'T_beat']
+
+
+def context(t, p1, tol=.03):
+    """Estagio 2: contexto RITMICO do estagio 1. Periodo de batida T pela autocorrelacao do trem de impulsos ponderado por p1
+    (0,3-1,0 s); apoio periodico = maior p1 de candidatos em t +- m*T (m = 1, 2, 4); posto local; vizinho mais forte; densidade."""
+    n = len(t); g = .01; L = int(t[-1] / g) + 2 if n else 1; imp = np.zeros(L)
+    np.maximum.at(imp, np.round(t / g).astype(int), p1 ** 2)
+    nfft = 1 << int(np.ceil(np.log2(2 * L))); Fq = np.fft.rfft(imp - imp.mean(), nfft); ac = np.fft.irfft(Fq * np.conj(Fq), nfft)[:L]
+    lo, hi = int(.3 / g), min(int(1.0 / g), L - 1); T = (lo + int(np.argmax(ac[lo:hi + 1]))) * g if hi > lo else .5
+    def sup(dt):
+        out = np.zeros(n)
+        for s in (-1, 1):
+            q = t + s * dt; a = np.searchsorted(t, q - tol); b = np.searchsorted(t, q + tol)
+            for i in range(n):
+                if b[i] > a[i]: out[i] = max(out[i], p1[a[i]:b[i]].max())
+        return out
+    s1, s2, s4 = sup(T), sup(2 * T), sup(4 * T)
+    s1m = np.zeros(n)
+    for s in (-1, 1):
+        q = t + s * T; a = np.searchsorted(t, q - tol); b = np.searchsorted(t, q + tol)
+        s1m += np.array([p1[a[i]:b[i]].max() if b[i] > a[i] else 0 for i in range(n)]) / 2
+    a1 = np.searchsorted(t, t - .25); b1 = np.searchsorted(t, t + .25); a2 = np.searchsorted(t, t - .1); b2 = np.searchsorted(t, t + .1)
+    a3 = np.searchsorted(t, t - 3); b3 = np.searchsorted(t, t + 3)
+    rank = np.zeros(n); nb = np.zeros(n); dens = np.zeros(n)
+    for i in range(n):
+        rank[i] = p1[i] / (p1[a1[i]:b1[i]].max() + 1e-9)
+        w = np.r_[p1[a2[i]:i], p1[i + 1:b2[i]]]; nb[i] = w.max() if len(w) else 0
+        w3 = np.sort(p1[a3[i]:b3[i]]); dens[i] = w3[-max(1, len(w3) // 4):].mean()
+    z1 = np.log(np.clip(p1, 1e-6, 1 - 1e-6) / (1 - np.clip(p1, 1e-6, 1 - 1e-6)))
+    return np.stack([z1, s1, s2, s4, s1m, rank, nb, dens, np.full(n, T)], 1).astype(np.float32)
+
+
+def score2(t, F, P):
+    p1 = score(F, P['modelo'])
+    if not P.get('modelo2'): return p1
+    return score(np.hstack([F, context(t, p1)]), P['modelo2'])
+
+
 def nms(t, p, thr, gap_s):
     """Supressao de nao-maximos: maior p primeiro; descarta vizinhos a < gap_s (t ordenado)."""
     import bisect
@@ -154,7 +202,7 @@ def detect_kick(x, sr, x_lr=None, params=None):
     t, F, names, aux = features(x, sr, x_lr, P)
     if len(t) == 0: return []
     assert names == P['feat_names'], 'atributos mudaram: retreinar kick2.json'
-    p = score(F, P['modelo']); keep = nms(t, p, P['limiar'], P['gap_s'])
+    p = score2(t, F, P); keep = nms(t, p, P['limiar'], P['gap_s'])
     out = []; pk = aux['peak']; sc = np.percentile(pk[keep], 95) if len(keep) else 1.0
     M8 = P.get('modelo_808')
     p8 = score(F, M8) if M8 else np.zeros(len(t))

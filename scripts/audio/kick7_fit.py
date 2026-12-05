@@ -70,41 +70,47 @@ def fit_logit(X, y, w, l2=1.0, it=30):
     return dict(tipo='logit', mu=mu.tolist(), sd=sd.tolist(), w=b[:-1].tolist(), b=float(b[-1]))
 
 
-def detect_from_cache(D, M, thr, gap, off, acc=False):
-    t, F = (D['ta'], D['Fa']) if acc else (D['t'], D['F'])
+def detect_from_cache(D, nm, thr, gap, off, acc=False):
+    t = D['ta'] if acc else D['t']
     if len(t) == 0: return np.zeros(0)
-    ck = (id(M), D['J']['arquivo'], acc)
-    if ck not in _PC: _PC[ck] = kick2.score(F, M)
-    p = _PC[ck]; k = kick2.nms(t, p, thr, gap); return t[k] - off
-_PC = {}
+    p = D['PA' if acc else 'P'][nm]; k = kick2.nms(t, p, thr, gap); return t[k] - off
 
 
-def evaluate(Ds, M, thr, gap, off, keys=True):
+def evaluate(Ds, nm, thr, gap, off, keys=True):
     tot = {}; accr = []
     for D in Ds:
-        J = D['J']; pred = {'kick': sorted(detect_from_cache(D, M, thr, gap, off).tolist()), 'snare': [], 'hat': []}
+        J = D['J']; pred = {'kick': sorted(detect_from_cache(D, nm, thr, gap, off).tolist()), 'snare': [], 'hat': []}
         for tol in (.05, .033):
             e = GB.eval_file(J, pred, tol); e['lab'] = {l: v for l, v in e['lab'].items() if l in KL}; e['fp'] = {'kick': e['fp']['kick']}
             ks = ('todos',) + (('genero:' + J['genero'], 'nivel:%+d' % J['bateria_rel_db'], 'acc:' + J['acompanhamento']) if keys else ())
             for key in ks: GB.add(tot.setdefault((tol, key), dict(lab={}, fp={})), e)
-        accr.append(len(detect_from_cache(D, M, thr, gap, off, acc=True)) / (J['dur_s'] / 60))
+        accr.append(len(detect_from_cache(D, nm, thr, gap, off, acc=True)) / (J['dur_s'] / 60))
     S = {'%s|tol%d' % (key, round(tol * 1000)): GB.summarize(acc) for (tol, key), acc in tot.items()}
     for k in S: S[k] = {kk: v for kk, v in S[k].items() if kk in ('grupo_kick', 'recall_por_rotulo')}
     S['acc_kicks_por_min'] = round(float(np.mean(accr)), 1); return S
 
 
-def stack(Ds, off, acc_w=1.0, use_acc=True):
-    X, Y, W, L = [], [], [], []
+def stack(Ds, off, use_acc=True, key=None):
+    """key=None -> atributos F; key='C' -> [F, contexto C] (estagio 2)."""
+    X, Y, L = [], [], []
     for D in Ds:
-        y, lab, _, _, _ = label(D['t'], D['J'], off); X.append(D['F']); Y.append(y); W.append(np.ones(len(y))); L.append(lab)
-        if use_acc and len(D['ta']): X.append(D['Fa']); Y.append(np.zeros(len(D['ta']))); W.append(np.full(len(D['ta']), acc_w)); L.append(np.array([''] * len(D['ta']), object))
-    return np.vstack(X), np.concatenate(Y), np.concatenate(W), np.concatenate(L)
+        y, lab, _, _, _ = label(D['t'], D['J'], off); X.append(D['F'] if key is None else np.hstack([D['F'], D['C']])); Y.append(y); L.append(lab)
+        if use_acc and len(D['ta']):
+            X.append(D['Fa'] if key is None else np.hstack([D['Fa'], D['Ca']])); Y.append(np.zeros(len(D['ta']))); L.append(np.array([''] * len(D['ta']), object))
+    X = np.vstack(X); return X, np.concatenate(Y), np.ones(len(X)), np.concatenate(L)
 
 
-def main():
-    a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; mode = a[0] if a else 'fit'
-    tr = load('treino'); names = tr[0]['names']; print('treino', len(tr), 'atributos', len(names), names, flush=True)
-    # 1) pool + offset (treino)
+def apply_models(Ds, P):
+    """p1 (estagio 1), contexto e p2 (estagio 2) com os modelos finais, em mix e acompanhamento."""
+    for D in Ds:
+        D.setdefault('P', {}); D.setdefault('PA', {})
+        for acc in (False, True):
+            t, F = (D['ta'], D['Fa']) if acc else (D['t'], D['F']); p1 = kick2.score(F, P['modelo']); C = kick2.context(t, p1)
+            D['PA' if acc else 'P']['s1'] = p1
+            if P.get('modelo2'): D['PA' if acc else 'P']['s2'] = kick2.score(np.hstack([F, C]), P['modelo2'])
+
+
+def pool_report(tr):
     errs = []; hit = n = 0; per = {}
     for D in tr:
         y, lab, err, h, g = label(D['t'], D['J']); errs += list(err[y == 1]); hit += h; n += g
@@ -112,47 +118,56 @@ def main():
             gl = D['J']['rotulos'].get(l, []); ok = sum(1 for q in lab if q == l); per.setdefault(l, [0, 0]); per[l][0] += ok; per[l][1] += len(gl)
     off = float(np.median(errs)) / 1000; ncand = sum(len(D['t']) for D in tr) / sum(D['J']['dur_s'] for D in tr)
     print('POOL treino: recall +-50ms %.3f (%d/%d) | por rotulo %s | candidatos/s %.1f | offset mediano %.1f ms' % (hit / n, hit, n, {l: round(v[0] / max(1, v[1]), 3) for l, v in per.items()}, ncand, off * 1000), flush=True)
-    rec33 = []
-    for D in tr: _, _, _, h, g = label(D['t'], D['J'], off, .033); rec33.append((h, g))
-    print('POOL treino recall +-33ms (com offset): %.3f' % (sum(h for h, _ in rec33) / sum(g for _, g in rec33)), flush=True)
+    return off
+
+
+def main():
+    a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; mode = a[0] if a else 'fit'
+    tr = load('treino'); names = tr[0]['names']; print('treino', len(tr), 'atributos', len(names), flush=True)
+    off = pool_report(tr)
     if mode == 'pool': return
-    va = load('validacao')
+    va = load('validacao'); S1 = dict(ntree=300, depth=4, lr=.1); S2 = dict(ntree=200, depth=3, lr=.1)
     X, Y, W, _ = stack(tr, off); print('amostras treino', len(Y), 'positivos', int(Y.sum()), flush=True)
-    cands = {}
-    t0 = time.time(); cands['logit'] = fit_logit(X, Y, W); print('logit %.0fs' % (time.time() - t0), flush=True)
-    for nt, dp in ((150, 3), (300, 4)):
-        t0 = time.time(); cands['gbdt_%d_d%d' % (nt, dp)] = fit_gbdt(X, Y, W, ntree=nt, depth=dp, lr=.1); print('gbdt', nt, dp, '%.0fs' % (time.time() - t0), flush=True)
-    # 2) escolha na VALIDACAO: limiar x gap; criterio = F1 kick (+-50 ms) com kicks/min no acompanhamento <= 5 (se possivel)
+    t0 = time.time(); M1 = fit_gbdt(X, Y, W, **S1); print('estagio 1 (todo o treino) %.0fs' % (time.time() - t0), flush=True)
+    # p1 FORA DA DOBRA no treino (dobra = faixa de acompanhamento), para o estagio 2 nao aprender com p1 otimista
+    for fold in sorted({D['J']['acompanhamento'] for D in tr}):
+        inn = [D for D in tr if D['J']['acompanhamento'] != fold]; out = [D for D in tr if D['J']['acompanhamento'] == fold]
+        Xf, Yf, Wf, _ = stack(inn, off); Mf = fit_gbdt(Xf, Yf, Wf, **S1)
+        for D in out:
+            for acc in (False, True):
+                t, F = (D['ta'], D['Fa']) if acc else (D['t'], D['F']); D['Ca' if acc else 'C'] = kick2.context(t, kick2.score(F, Mf))
+        print('dobra', fold, 'ok', flush=True)
+    X2, Y2, W2, _ = stack(tr, off, key='C'); t0 = time.time(); M2 = fit_gbdt(X2, Y2, W2, **S2); print('estagio 2 %.0fs' % (time.time() - t0), flush=True)
+    P = dict(modelo=M1, modelo2=M2); apply_models(va, P)
     best = None; table = []
-    for nm, M in cands.items():
-        for gap in (.06, .09, .12):
-            for thr in (.3, .4, .5, .6, .7, .8):
-                S = evaluate(va, M, thr, gap, off, keys=False); k = S['todos|tol50']['grupo_kick']; ar = S['acc_kicks_por_min']
-                table.append((nm, gap, thr, k['f1'], k['prec'], k['rec'], ar)); ok = ar <= 5.0
-                key = (ok, k['f1'])
+    for nm in ('s1', 's2'):
+        for gap in (.06, .09):
+            for thr in (.5, .6, .7, .8, .85, .9, .93, .95, .97):
+                S = evaluate(va, nm, thr, gap, off, keys=False); k = S['todos|tol50']['grupo_kick']; ar = S['acc_kicks_por_min']
+                table.append((nm, gap, thr, k['f1'], k['prec'], k['rec'], ar)); key = (ar <= 5.0, k['f1'])
                 if best is None or key > best[0]: best = (key, nm, gap, thr)
-                print('VAL %-12s gap %.2f thr %.1f  F1 %.3f (P %.3f R %.3f)  acc %.1f/min' % (nm, gap, thr, k['f1'], k['prec'], k['rec'], ar), flush=True)
-    _, nm, gap, thr = best; M = cands[nm]; print('ESCOLHIDO (validacao):', nm, gap, thr, flush=True)
-    # 3) sub-modelo 808 (rotulo) nos positivos do treino
+                print('VAL %-3s gap %.2f thr %.2f  F1 %.3f (P %.3f R %.3f)  acc %.1f/min' % (nm, gap, thr, k['f1'], k['prec'], k['rec'], ar), flush=True)
+    _, nm, gap, thr = best; print('ESCOLHIDO (validacao):', nm, gap, thr, flush=True)
     Xp, Yp, Wp, Lp = stack(tr, off, use_acc=False); m = Yp == 1; m8 = fit_logit(Xp[m], (Lp[m] == 'kick_808').astype(float), np.ones(m.sum()))
-    p8 = kick2.score(Xp[m], m8); acc8 = float(np.mean((p8 >= .5) == (Lp[m] == 'kick_808')))
-    print('808: acerto do rotulo no treino %.3f (n808 %d de %d)' % (acc8, int((Lp[m] == 'kick_808').sum()), int(m.sum())), flush=True)
-    Sva = evaluate(va, M, thr, gap, off)
-    P = dict(versao='kick2-v1', status='EXPERIMENT', data='2026-12-05', origem='KICK7: treino GT1 (96), escolha na validacao GT1 (24)', pool=kick2.POOL,
-             feat_names=names, offset_s=off, limiar=thr, gap_s=gap, modelo=M, modelo_808=m8, limiar_808=.5, escolha=dict(modelo=nm, val=Sva['todos|tol50'], val_acc_min=Sva['acc_kicks_por_min']))
+    p8 = kick2.score(Xp[m], m8); print('808: acerto do rotulo no treino %.3f (n808 %d de %d)' % (float(np.mean((p8 >= .5) == (Lp[m] == 'kick_808'))), int((Lp[m] == 'kick_808').sum()), int(m.sum())), flush=True)
+    Sva = evaluate(va, nm, thr, gap, off)
+    P = dict(versao='kick2-v2', status='EXPERIMENT', data='2026-12-05', origem='KICK7: treino GT1 (96 + acompanhamento sozinho), escolha na validacao GT1 (24)',
+             pool=kick2.POOL, feat_names=names, ctx_names=kick2.CTX_NAMES, offset_s=off, limiar=thr, gap_s=gap, modelo=M1, modelo2=M2 if nm == 's2' else None,
+             modelo_808=m8, limiar_808=.5, escolha=dict(estagio=nm, val=Sva['todos|tol50'], val_acc_min=Sva['acc_kicks_por_min']))
     json.dump(P, open(OUTJ, 'w')); json.dump(dict(tabela_validacao=table, validacao=Sva), open(ROOT + 'lab/kick7/val_report.json', 'w'), indent=1)
     print('salvo', OUTJ, flush=True)
 
 
 def teste():
-    P = json.load(open(OUTJ)); te = load('teste'); S = evaluate(te, P['modelo'], P['limiar'], P['gap_s'], P['offset_s'])
-    # acompanhamento sozinho por faixa
+    P = json.load(open(OUTJ)); te = load('teste'); apply_models(te, P); nm = 's2' if P.get('modelo2') else 's1'
+    S = evaluate(te, nm, P['limiar'], P['gap_s'], P['offset_s'])
     for tn in sorted({D['J']['acompanhamento'] for D in te}):
-        r = [len(detect_from_cache(D, P['modelo'], P['limiar'], P['gap_s'], P['offset_s'], acc=True)) / (D['J']['dur_s'] / 60) for D in te if D['J']['acompanhamento'] == tn]
+        r = [len(detect_from_cache(D, nm, P['limiar'], P['gap_s'], P['offset_s'], acc=True)) / (D['J']['dur_s'] / 60) for D in te if D['J']['acompanhamento'] == tn]
         S['acc_kicks_por_min:' + tn] = round(float(np.mean(r)), 1)
+    # rotulo 808 nos acertos
     json.dump(S, open(GT + 'kick7_teste.json', 'w'), indent=1)
     for k in sorted(S):
-        if isinstance(S[k], dict) and k.endswith('tol50'): print('TESTE %-18s F1 %.3f (P %.3f R %.3f) n %d err %s' % (k, S[k]['grupo_kick']['f1'], S[k]['grupo_kick']['prec'], S[k]['grupo_kick']['rec'], S[k]['grupo_kick']['n'], S[k]['grupo_kick']['err_med_ms']))
+        if isinstance(S[k], dict) and k.endswith('tol50'): print('TESTE %-18s F1 %.3f (P %.3f R %.3f) n %d fp %d err %s' % (k, S[k]['grupo_kick']['f1'], S[k]['grupo_kick']['prec'], S[k]['grupo_kick']['rec'], S[k]['grupo_kick']['n'], S[k]['grupo_kick']['fp'], S[k]['grupo_kick']['err_med_ms']))
     print('TESTE F1 +-33:', S['todos|tol33']['grupo_kick']); print('TESTE recall por rotulo:', S['todos|tol50']['recall_por_rotulo'])
     print('TESTE acc:', {k: v for k, v in S.items() if k.startswith('acc')})
 

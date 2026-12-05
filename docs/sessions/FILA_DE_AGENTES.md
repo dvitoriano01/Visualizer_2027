@@ -49,3 +49,17 @@ Pedido: "teste mais algumas, com os elementos e animações que a gente já tem.
 - Profundidade sem IA: modo `tunel` (ponto de fuga único) e um modo NOVO `horizonte` para planos abertos (chão até a linha do horizonte, z = h·f/(y_h − y); céu no FAR). Fonte por IA continua decisão aberta (nada instalado).
 - Iluminação: a luz principal vem do núcleo (regra); o BG é emissivo. Testar a cor do BG tingindo o mundo/rebatimento e a luz do núcleo realçando o BG (mix emissão + difuso). Combinar antes de mudanças grandes de conceito.
 - Entrega: 3–4 fotos (1 túnel, 2–3 abertas) × trecho curto do ANIM1 (Sweet ou Hey Ya), mp4 em `renders/iterations/c2_iterNN_*.mp4` + quadros-chave; erros/limites no doc `docs/sessions/2026-12-05_C1_CENARIO_IMAGEM.md` (seção C2).
+
+## PRIORIDADE 1 APÓS O RESET (usuário ~23:10Z) — C2 v2: a FOTO como elemento principal, com profundidade 2D/3D visível
+Feedback de C2 iter01–03: "a imagem não está com profundidade e está muito cortada; o octógono toma conta da imagem toda. Readapte para que a imagem tenha profundidade 2D/3D e seja um dos elementos principais do vídeo, pois será uma escolha do user."
+Plano (executar em `c2_bg_template.py` → v2, parâmetros no dict C2; um passo por vez, imagem a cada passo):
+1. **Enquadramento sem corte:** a foto inteira no quadro. O BG acompanha a translação da câmera com um fator (ex.: 0,85), para que o movimento relativo seja pequeno, a paralaxe controlada e não haja zoom de corte. Construir a partir da câmera mais recuada. Fotos em retrato: encaixar a altura.
+2. **Profundidade visível:**
+   - relevo mais forte (BG começando logo atrás do núcleo; razão near/far menor);
+   - leve balanço/órbita da câmera para revelar a paralaxe;
+   - luz do núcleo caindo sobre o relevo (material = emissão + difuso, mostra o volume);
+   - névoa por profundidade (camadas);
+   - relevo reativo ao áudio (kick empurra o relevo).
+3. **Octógono/composição:** a foto fica no centro, livre. Núcleo e runas menores (~0,6), anel de fraturas empurrado para fora (raio ~1,6×) como moldura/vinheta. Conversar se mudar o conceito do T1.
+4. **Pós por foto:** sem a gradação roxa fixa; o mundo e o rebatimento são tingidos pela cor média da foto.
+Entrega: caverna (Sweet) e praia (Hey Ya), quadros-chave + .blend (cópia) + vídeo curto; documentar em `2026-12-05_C1_CENARIO_IMAGEM.md` § C2 v2.

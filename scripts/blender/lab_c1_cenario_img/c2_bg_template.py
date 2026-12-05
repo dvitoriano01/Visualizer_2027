@@ -61,3 +61,5 @@ h, w = tiles[0].shape[:2]; g = 6; out = np.zeros((h, len(tiles) * w + (len(tiles
 for i, t in enumerate(tiles): out[:, i * (w + g):i * (w + g) + w] = t
 o = bpy.data.images.new('c2', out.shape[1], h); o.pixels.foreach_set(out.ravel()); o.filepath_raw = P.ITER + '/c2_iter%02d_%s.png' % (it, tag); o.file_format = 'PNG'; o.save()
 print('C2 FIM', o.filepath_raw, flush=True)
+
+if os.environ.get('C2_SAVE'): bpy.ops.wm.save_as_mainfile(filepath=os.environ['C2_SAVE'], copy=True); print('C2 SALVO', os.environ['C2_SAVE'], flush=True)   # copia; o .blend do ANIM1 nao e alterado

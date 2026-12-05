@@ -38,3 +38,6 @@ Regra: nenhum ajuste de detector contra gabarito heurístico (NMF/limiares/stems
 4. **KICK (depois do GT1):** recalibrar sobre o GT1; pulsos graves fracos de Mambo 8–23 s (confirmados pelo usuário) e 808.
 5. **VAL — validade das medições de baixo/voz/leads** (exato × aproximação) + escuta/vídeo curto da curva antes de CANON.
 6. **Laboratório de animação T1/T2** com a grade de batida validada, assim que o GT1 sair.
+
+## PRÓXIMO (prioridade 1, 1 Opus) — GT2 com os packs do usuário (2026-12-05)
+Brief: seguir `docs/sessions/2026-12-05_PACKS_SELECAO.md` à risca (só as pastas listadas; E: SOMENTE LEITURA; nada copiado; saídas em lab/gt2/). Passos 1–5 do "Plano de uso". Commit + doc a cada marco (~15 pontos de janela); teto 50% da janela. Entrega: placar GT2 (kick, caixa/clap backbeat, fills, hat, baixo por nota) para tuned4 × kick2/snare2/hat2, mais 3 escutas (formato so1).

@@ -524,5 +524,727 @@
     0
    ]
   }
+ },
+ "estereo_v1": {
+  "Sweet": {
+   "bass_env": {
+    "corr": 0.755,
+    "auc": 0.929,
+    "lag": -4,
+    "corr_lag": 0.762
+   },
+   "lead_env": {
+    "corr": 0.527,
+    "auc": 0.833,
+    "lag": 0,
+    "corr_lag": 0.527
+   },
+   "lead_env2": {
+    "corr": 0.531,
+    "auc": 0.767,
+    "lag": 2,
+    "corr_lag": 0.532
+   },
+   "vocal_env": {
+    "corr": 0.524,
+    "auc": 0.853,
+    "lag": 5,
+    "corr_lag": 0.528
+   },
+   "kick_env": {
+    "corr": 0.605,
+    "auc": 0.829,
+    "lag": 0,
+    "corr_lag": 0.605
+   },
+   "snare_env": {
+    "corr": 0.502,
+    "auc": 0.793,
+    "lag": 0,
+    "corr_lag": 0.502
+   },
+   "hat_env": {
+    "corr": 0.523,
+    "auc": 0.823,
+    "lag": 0,
+    "corr_lag": 0.523
+   }
+  },
+  "Candy_Shop": {
+   "bass_env": {
+    "corr": 0.66,
+    "auc": 0.985,
+    "lag": -5,
+    "corr_lag": 0.675
+   },
+   "lead_env": {
+    "corr": 0.535,
+    "auc": 0.74,
+    "lag": 1,
+    "corr_lag": 0.537
+   },
+   "lead_env2": {
+    "corr": 0.711,
+    "auc": 0.896,
+    "lag": 2,
+    "corr_lag": 0.719
+   },
+   "vocal_env": {
+    "corr": 0.232,
+    "auc": 0.589,
+    "lag": 5,
+    "corr_lag": 0.268
+   },
+   "kick_env": {
+    "corr": 0.619,
+    "auc": 0.914,
+    "lag": 0,
+    "corr_lag": 0.619
+   },
+   "snare_env": {
+    "corr": 0.509,
+    "auc": 0.867,
+    "lag": 1,
+    "corr_lag": 0.514
+   },
+   "hat_env": {
+    "corr": 0.38,
+    "auc": 0.84,
+    "lag": 1,
+    "corr_lag": 0.391
+   }
+  },
+  "Freaky_1": {
+   "bass_env": {
+    "corr": 0.441,
+    "auc": 0.629,
+    "lag": 0,
+    "corr_lag": 0.441
+   },
+   "lead_env": {
+    "corr": 0.473,
+    "auc": 0.736,
+    "lag": 2,
+    "corr_lag": 0.475
+   },
+   "lead_env2": {
+    "corr": 0.584,
+    "auc": 0.813,
+    "lag": 5,
+    "corr_lag": 0.588
+   },
+   "vocal_env": {
+    "corr": 0.094,
+    "auc": 0.52,
+    "lag": 5,
+    "corr_lag": 0.145
+   },
+   "kick_env": {
+    "corr": 0.285,
+    "auc": 0.636,
+    "lag": 1,
+    "corr_lag": 0.296
+   },
+   "snare_env": {
+    "corr": 0.588,
+    "auc": 0.824,
+    "lag": 0,
+    "corr_lag": 0.588
+   },
+   "hat_env": {
+    "corr": 0.733,
+    "auc": 0.912,
+    "lag": 0,
+    "corr_lag": 0.733
+   }
+  },
+  "Love_Missile": {
+   "bass_env": {
+    "corr": 0.522,
+    "auc": 0.796,
+    "lag": 0,
+    "corr_lag": 0.522
+   },
+   "lead_env": {
+    "corr": 0.358,
+    "auc": 0.608,
+    "lag": 2,
+    "corr_lag": 0.36
+   },
+   "lead_env2": {
+    "corr": 0.455,
+    "auc": 0.699,
+    "lag": 4,
+    "corr_lag": 0.458
+   },
+   "vocal_env": {
+    "corr": 0.249,
+    "auc": 0.664,
+    "lag": 5,
+    "corr_lag": 0.259
+   },
+   "kick_env": {
+    "corr": 0.461,
+    "auc": 0.786,
+    "lag": 0,
+    "corr_lag": 0.461
+   },
+   "snare_env": {
+    "corr": 0.595,
+    "auc": 0.764,
+    "lag": 0,
+    "corr_lag": 0.595
+   },
+   "hat_env": {
+    "corr": 0.709,
+    "auc": 0.878,
+    "lag": 0,
+    "corr_lag": 0.709
+   }
+  },
+  "Mambo": {
+   "bass_env": {
+    "corr": 0.848,
+    "auc": 0.997,
+    "lag": -3,
+    "corr_lag": 0.85
+   },
+   "lead_env": {
+    "corr": 0.136,
+    "auc": 0.494,
+    "lag": 5,
+    "corr_lag": 0.145
+   },
+   "lead_env2": {
+    "corr": 0.881,
+    "auc": 0.97,
+    "lag": -1,
+    "corr_lag": 0.881
+   },
+   "vocal_env": {
+    "corr": 0.573,
+    "auc": 0.826,
+    "lag": 5,
+    "corr_lag": 0.665
+   },
+   "kick_env": {
+    "corr": 0.46,
+    "auc": 0.716,
+    "lag": 0,
+    "corr_lag": 0.46
+   },
+   "snare_env": {
+    "corr": 0.528,
+    "auc": 0.799,
+    "lag": 1,
+    "corr_lag": 0.529
+   },
+   "hat_env": {
+    "corr": 0.756,
+    "auc": 0.918,
+    "lag": 1,
+    "corr_lag": 0.76
+   }
+  },
+  "Private_Idaho": {
+   "bass_env": {
+    "corr": 0.258,
+    "auc": 0.528,
+    "lag": 0,
+    "corr_lag": 0.258
+   },
+   "lead_env": {
+    "corr": 0.651,
+    "auc": 0.777,
+    "lag": 1,
+    "corr_lag": 0.652
+   },
+   "lead_env2": {
+    "corr": 0.75,
+    "auc": 0.936,
+    "lag": 1,
+    "corr_lag": 0.752
+   },
+   "vocal_env": {
+    "corr": 0.541,
+    "auc": 0.812,
+    "lag": 5,
+    "corr_lag": 0.547
+   },
+   "kick_env": {
+    "corr": 0.489,
+    "auc": 0.795,
+    "lag": 0,
+    "corr_lag": 0.489
+   },
+   "snare_env": {
+    "corr": 0.535,
+    "auc": 0.81,
+    "lag": 0,
+    "corr_lag": 0.535
+   },
+   "hat_env": {
+    "corr": 0.763,
+    "auc": 0.918,
+    "lag": 0,
+    "corr_lag": 0.763
+   }
+  },
+  "_media": {
+   "bass_env": {
+    "corr": 0.581,
+    "auc": 0.811,
+    "corr_lag": 0.585
+   },
+   "lead_env": {
+    "corr": 0.447,
+    "auc": 0.698,
+    "corr_lag": 0.449
+   },
+   "lead_env2": {
+    "corr": 0.652,
+    "auc": 0.847,
+    "corr_lag": 0.655
+   },
+   "vocal_env": {
+    "corr": 0.369,
+    "auc": 0.711,
+    "corr_lag": 0.402
+   },
+   "kick_env": {
+    "corr": 0.486,
+    "auc": 0.779,
+    "corr_lag": 0.488
+   },
+   "snare_env": {
+    "corr": 0.543,
+    "auc": 0.81,
+    "corr_lag": 0.544
+   },
+   "hat_env": {
+    "corr": 0.644,
+    "auc": 0.881,
+    "corr_lag": 0.646
+   }
+  },
+  "_lags": {
+   "bass_env": [
+    -4,
+    -5,
+    0,
+    0,
+    -3,
+    0
+   ],
+   "lead_env": [
+    0,
+    1,
+    2,
+    2,
+    5,
+    1
+   ],
+   "lead_env2": [
+    2,
+    2,
+    5,
+    4,
+    -1,
+    1
+   ],
+   "vocal_env": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "kick_env": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "snare_env": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "hat_env": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    0
+   ]
+  }
+ },
+ "estereo_v2": {
+  "Sweet": {
+   "bass_env": {
+    "corr": 0.755,
+    "auc": 0.929,
+    "lag": -4,
+    "corr_lag": 0.762
+   },
+   "lead_env": {
+    "corr": 0.527,
+    "auc": 0.833,
+    "lag": 0,
+    "corr_lag": 0.527
+   },
+   "lead_env2": {
+    "corr": 0.531,
+    "auc": 0.767,
+    "lag": 2,
+    "corr_lag": 0.532
+   },
+   "vocal_env": {
+    "corr": 0.528,
+    "auc": 0.853,
+    "lag": 2,
+    "corr_lag": 0.529
+   },
+   "kick_env": {
+    "corr": 0.605,
+    "auc": 0.829,
+    "lag": 0,
+    "corr_lag": 0.605
+   },
+   "snare_env": {
+    "corr": 0.502,
+    "auc": 0.793,
+    "lag": 0,
+    "corr_lag": 0.502
+   },
+   "hat_env": {
+    "corr": 0.523,
+    "auc": 0.823,
+    "lag": 0,
+    "corr_lag": 0.523
+   }
+  },
+  "Candy_Shop": {
+   "bass_env": {
+    "corr": 0.66,
+    "auc": 0.985,
+    "lag": -5,
+    "corr_lag": 0.675
+   },
+   "lead_env": {
+    "corr": 0.535,
+    "auc": 0.74,
+    "lag": 1,
+    "corr_lag": 0.537
+   },
+   "lead_env2": {
+    "corr": 0.711,
+    "auc": 0.896,
+    "lag": 2,
+    "corr_lag": 0.719
+   },
+   "vocal_env": {
+    "corr": 0.308,
+    "auc": 0.668,
+    "lag": 0,
+    "corr_lag": 0.308
+   },
+   "kick_env": {
+    "corr": 0.619,
+    "auc": 0.914,
+    "lag": 0,
+    "corr_lag": 0.619
+   },
+   "snare_env": {
+    "corr": 0.509,
+    "auc": 0.867,
+    "lag": 1,
+    "corr_lag": 0.514
+   },
+   "hat_env": {
+    "corr": 0.38,
+    "auc": 0.84,
+    "lag": 1,
+    "corr_lag": 0.391
+   }
+  },
+  "Freaky_1": {
+   "bass_env": {
+    "corr": 0.441,
+    "auc": 0.629,
+    "lag": 0,
+    "corr_lag": 0.441
+   },
+   "lead_env": {
+    "corr": 0.473,
+    "auc": 0.736,
+    "lag": 2,
+    "corr_lag": 0.475
+   },
+   "lead_env2": {
+    "corr": 0.584,
+    "auc": 0.813,
+    "lag": 5,
+    "corr_lag": 0.588
+   },
+   "vocal_env": {
+    "corr": 0.169,
+    "auc": 0.562,
+    "lag": 1,
+    "corr_lag": 0.17
+   },
+   "kick_env": {
+    "corr": 0.285,
+    "auc": 0.636,
+    "lag": 1,
+    "corr_lag": 0.296
+   },
+   "snare_env": {
+    "corr": 0.588,
+    "auc": 0.824,
+    "lag": 0,
+    "corr_lag": 0.588
+   },
+   "hat_env": {
+    "corr": 0.733,
+    "auc": 0.912,
+    "lag": 0,
+    "corr_lag": 0.733
+   }
+  },
+  "Love_Missile": {
+   "bass_env": {
+    "corr": 0.522,
+    "auc": 0.796,
+    "lag": 0,
+    "corr_lag": 0.522
+   },
+   "lead_env": {
+    "corr": 0.358,
+    "auc": 0.608,
+    "lag": 2,
+    "corr_lag": 0.36
+   },
+   "lead_env2": {
+    "corr": 0.455,
+    "auc": 0.699,
+    "lag": 4,
+    "corr_lag": 0.458
+   },
+   "vocal_env": {
+    "corr": 0.294,
+    "auc": 0.688,
+    "lag": -1,
+    "corr_lag": 0.295
+   },
+   "kick_env": {
+    "corr": 0.461,
+    "auc": 0.786,
+    "lag": 0,
+    "corr_lag": 0.461
+   },
+   "snare_env": {
+    "corr": 0.595,
+    "auc": 0.764,
+    "lag": 0,
+    "corr_lag": 0.595
+   },
+   "hat_env": {
+    "corr": 0.709,
+    "auc": 0.878,
+    "lag": 0,
+    "corr_lag": 0.709
+   }
+  },
+  "Mambo": {
+   "bass_env": {
+    "corr": 0.848,
+    "auc": 0.997,
+    "lag": -3,
+    "corr_lag": 0.85
+   },
+   "lead_env": {
+    "corr": 0.136,
+    "auc": 0.494,
+    "lag": 5,
+    "corr_lag": 0.145
+   },
+   "lead_env2": {
+    "corr": 0.881,
+    "auc": 0.97,
+    "lag": -1,
+    "corr_lag": 0.881
+   },
+   "vocal_env": {
+    "corr": 0.711,
+    "auc": 0.945,
+    "lag": 0,
+    "corr_lag": 0.711
+   },
+   "kick_env": {
+    "corr": 0.46,
+    "auc": 0.716,
+    "lag": 0,
+    "corr_lag": 0.46
+   },
+   "snare_env": {
+    "corr": 0.528,
+    "auc": 0.799,
+    "lag": 1,
+    "corr_lag": 0.529
+   },
+   "hat_env": {
+    "corr": 0.756,
+    "auc": 0.918,
+    "lag": 1,
+    "corr_lag": 0.76
+   }
+  },
+  "Private_Idaho": {
+   "bass_env": {
+    "corr": 0.258,
+    "auc": 0.528,
+    "lag": 0,
+    "corr_lag": 0.258
+   },
+   "lead_env": {
+    "corr": 0.651,
+    "auc": 0.777,
+    "lag": 1,
+    "corr_lag": 0.652
+   },
+   "lead_env2": {
+    "corr": 0.75,
+    "auc": 0.936,
+    "lag": 1,
+    "corr_lag": 0.752
+   },
+   "vocal_env": {
+    "corr": 0.57,
+    "auc": 0.857,
+    "lag": 1,
+    "corr_lag": 0.57
+   },
+   "kick_env": {
+    "corr": 0.489,
+    "auc": 0.795,
+    "lag": 0,
+    "corr_lag": 0.489
+   },
+   "snare_env": {
+    "corr": 0.535,
+    "auc": 0.81,
+    "lag": 0,
+    "corr_lag": 0.535
+   },
+   "hat_env": {
+    "corr": 0.763,
+    "auc": 0.918,
+    "lag": 0,
+    "corr_lag": 0.763
+   }
+  },
+  "_media": {
+   "bass_env": {
+    "corr": 0.581,
+    "auc": 0.811,
+    "corr_lag": 0.585
+   },
+   "lead_env": {
+    "corr": 0.447,
+    "auc": 0.698,
+    "corr_lag": 0.449
+   },
+   "lead_env2": {
+    "corr": 0.652,
+    "auc": 0.847,
+    "corr_lag": 0.655
+   },
+   "vocal_env": {
+    "corr": 0.43,
+    "auc": 0.762,
+    "corr_lag": 0.43
+   },
+   "kick_env": {
+    "corr": 0.486,
+    "auc": 0.779,
+    "corr_lag": 0.488
+   },
+   "snare_env": {
+    "corr": 0.543,
+    "auc": 0.81,
+    "corr_lag": 0.544
+   },
+   "hat_env": {
+    "corr": 0.644,
+    "auc": 0.881,
+    "corr_lag": 0.646
+   }
+  },
+  "_lags": {
+   "bass_env": [
+    -4,
+    -5,
+    0,
+    0,
+    -3,
+    0
+   ],
+   "lead_env": [
+    0,
+    1,
+    2,
+    2,
+    5,
+    1
+   ],
+   "lead_env2": [
+    2,
+    2,
+    5,
+    4,
+    -1,
+    1
+   ],
+   "vocal_env": [
+    2,
+    0,
+    1,
+    -1,
+    0,
+    1
+   ],
+   "kick_env": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "snare_env": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "hat_env": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    0
+   ]
+  }
  }
 }

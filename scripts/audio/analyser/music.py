@@ -154,7 +154,7 @@ def analyse_v02(x, sr, params, source=None, leads_fps=LEADS_FPS, x_lr=None):
     src = dict(source or {}); src.setdefault('duration_s', round(len(x) / sr, 3)); src.setdefault('sample_rate', sr)
     J = to_v02(base, m, src, leads_fps, params)
     if x_lr is not None:   # canal de voz (precisa do estereo original 2 x n); EXPERIMENT fraco (ver vocal_env)
-        J['curves']['vocal_env'] = [round(float(v), 3) for v in vocal_env(x_lr, sr, J['curves']['fps'])]; J['meta']['status']['vocal_env'] = 'experimental (corr 0,43 / AUC 0,69 vs stems)'
+        J['curves']['vocal_env'] = [round(float(v), 3) for v in vocal_env(x_lr, sr, J['curves']['fps'])]; J['meta']['status']['vocal_env'] = 'experimental (corr 0,43 / AUC 0,76 vs stems, 6 faixas, deriva corrigida)'
     return J
 
 # ---------------- canal de VOZ (EXPERIMENT 2026-12-05; test_music_vocal.py) ----------------

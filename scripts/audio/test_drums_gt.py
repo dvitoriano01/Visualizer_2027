@@ -10,9 +10,11 @@ sys.path.insert(0, 'F:/Projetos_2/Visualizer_2027/scripts/audio')
 from analyser.dsp import stft_mag, local_thresh, pick_peaks
 
 CL = ('kick', 'snare', 'hat')
-GT = dict(n=2048, hop=220, lag=2, g=100.0, iters=60, alpha=0.3,
-          k={'kick': 2.0, 'snare': 2.0, 'hat': 2.0}, floor={'kick': 0.12, 'snare': 0.12, 'hat': 0.08},
-          gap={'kick': .05, 'snare': .05, 'hat': .03}, lat_ms={'kick': 0.0, 'snare': 0.0, 'hat': 0.0})
+CORE = {'kick': (30, 110), 'snare': (1500, 6000), 'hat': (6000, 16000)}
+GT = dict(n=2048, hop=220, lag=2, g=100.0, iters=60, alpha=1.0, click=0.3, kw=0.6, body=0.1, tom=1,   # validado no bench sintetico solo (M1)
+          k={'kick': 2.0, 'snare': 2.0, 'hat': 2.0}, floor={'kick': 0.2, 'snare': 0.12, 'hat': 0.08},
+          gate={'kick': 0.4, 'snare': 0.4, 'hat': 0.1},
+          gap={'kick': .05, 'snare': .05, 'hat': .03}, lat_ms={'kick': -10.0, 'snare': 0.0, 'hat': -4.0})
 
 def band_edges(lo=30.0, hi=16000.0, per_oct=4):
     n = int(np.ceil(np.log2(hi / lo) * per_oct)); return lo * 2 ** (np.arange(n + 1) / per_oct)
@@ -25,14 +27,15 @@ def to_bands(S, fr, edges):
         B[:, b] = S[:, m].mean(1)
     return B
 
-def priors(edges):
+def priors(edges, click=0.08, kw=0.8, body=0.5, tom=0.0):
     c = np.sqrt(edges[:-1] * edges[1:]); lc = np.log2(c)
     def bump(f0, w): return np.exp(-0.5 * ((lc - np.log2(f0)) / w) ** 2)
     def plateau(a, b, w=0.5): return 1 / (1 + np.exp(-(lc - np.log2(a)) / (w / 4))) * 1 / (1 + np.exp((lc - np.log2(b)) / (w / 4)))
-    kick = bump(60, 0.8) + 0.08 * plateau(150, 4000)
-    snare = 0.5 * bump(200, 0.5) + plateau(1200, 9000) + 0.3 * plateau(9000, 14000)
-    hat = plateau(6500, 18000) + 0.1 * plateau(3000, 6500)
-    W = np.stack([kick, snare, hat], 1).astype(np.float32) + 1e-4
+    kick = bump(60, kw) + click * plateau(150, 5000)
+    snare = body * bump(200, 0.5) + plateau(1200, 9000) + 0.3 * plateau(9000, 14000)
+    hat = plateau(6500, 18000) + 0.25 * plateau(3000, 6500)
+    comps = [kick, snare, hat] + ([bump(220, 0.5) + 0.02 * plateau(400, 3000)] if tom else [])   # 4o componente (corpo/tom): nao reportado
+    W = np.stack(comps, 1).astype(np.float32) + 1e-4
     return W / W.sum(0, keepdims=True)
 
 def flux_bands(x, sr, P=GT):
@@ -41,23 +44,30 @@ def flux_bands(x, sr, P=GT):
     ref = np.vstack([np.repeat(L[:1], lag, 0), L[:-lag]]); D = np.maximum(L - ref, 0)
     return D.T, edges          # (bandas, quadros)
 
-def nmf(V, W0, iters=60, alpha=0.3, seed=0):
+def nmf(V, W0, iters=60, alpha=0.3, seed=0, mask=None):
     """KL-NMF semi-adaptativa: W e atualizada e puxada para o modelo a priori (W <- (1-a)W + a W0) a cada passo."""
     rng = np.random.default_rng(seed); W = W0.copy(); H = rng.uniform(.1, 1, (W.shape[1], V.shape[1])).astype(np.float32) * V.mean()
     eps = 1e-9
     for it in range(iters):
         R = V / (W @ H + eps); H *= (W.T @ R) / (W.sum(0)[:, None] + eps)
         R = V / (W @ H + eps); W *= (R @ H.T) / (H.sum(1)[None, :] + eps)
-        W /= W.sum(0, keepdims=True) + eps; W = (1 - alpha) * W + alpha * W0
+        if mask is not None: W *= mask
+        W /= W.sum(0, keepdims=True) + eps; W = (1 - alpha) * W + alpha * W0     # alpha pode ser vetor (por componente)
     R = V / (W @ H + eps); H *= (W.T @ R) / (W.sum(0)[:, None] + eps)
     return W, H
 
 def extract(x, sr, P=GT, return_act=False):
-    V, edges = flux_bands(x, sr, P); W0 = priors(edges); W, H = nmf(V, W0, P['iters'], P['alpha'])
+    V, edges = flux_bands(x, sr, P); W0 = priors(edges, P.get("click", 0.08), P.get("kw", 0.8), P.get("body", 0.5), P.get("tom", 0)); al = np.full(W0.shape[1], P['alpha'], np.float32); mask = None
+    if P.get('hat_adapt') is not None:     # so o modelo do hat aprende com a faixa (suporte 1-16 kHz): pratos reais tem medios
+        al[2] = P['hat_adapt']; c = np.sqrt(edges[:-1] * edges[1:]); mask = np.ones_like(W0); mask[:, 2] = (c >= 1000)
+    W, H = nmf(V, W0, P['iters'], al[None, :], mask=mask)
     fps = sr / P['hop']; out = {}
     for i, c in enumerate(CL):
         h = H[i]; top = np.percentile(h, 99.5) + 1e-9
         thr = np.maximum(local_thresh(h, fps, P['k'][c]), P['floor'][c] * top); pk = pick_peaks(h, thr, fps, P['gap'][c])
+        if P.get('gate', {}).get(c):          # portao de banda nucleo: precisa haver ataque observado na banda propria da classe
+            lo, hi = CORE[c]; cm = (edges[:-1] >= lo) & (edges[1:] <= hi); cv = V[cm].sum(0); ref = np.percentile(cv, 99.5) + 1e-9
+            pk = np.array([k for k in pk if cv[max(0, k - 2):k + 3].max() >= P['gate'][c] * ref], int)
         t = (pk * P['hop'] + P['n'] / 2) / sr - P['lat_ms'][c] / 1000.0
         out[c] = [(round(float(a), 4), round(float(min(1.0, h[k] / top)), 3)) for a, k in zip(t, pk)]
     return (out, H, W) if return_act else out

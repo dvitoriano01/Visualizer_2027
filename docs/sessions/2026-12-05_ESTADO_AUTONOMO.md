@@ -141,3 +141,4 @@ Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de parida
 - 21:53 UTC (heartbeat): uso 84% (1h36), semana 60%. FECHAMENTO: sem novos agentes; handoff § FECHAMENTO DA JANELA 4 escrito; pedir push ao usuário. Heartbeat mantido só para registro.
 - 22:12 UTC: usuário liberou LEITURA de E:\Banco de Samples\Vandalism e \Vengeance (só elas) e uso livre de reference/Audio Reference/Samples; registrado no CLAUDE.md. Decisão: NÃO copiar os packs; ler direto do E: e gerar o GT2 em lab/ (local).
 - 22:13 UTC: seleção dos packs escrita (docs/sessions/2026-12-05_PACKS_SELECAO.md): construction kits (mix + partes + MIDI) = gabarito independente em música real; fills/build-ups; timbres. Brief GT2 na fila. Sem lançamento (janela ~88%).
+- 22:23 UTC (heartbeat): uso 89% (1h06), semana 60%; 0 agentes; sem lançamento (limite ~90%). Fechamento já feito (handoff § JANELA 4); GT2 é o 1º da próxima janela.

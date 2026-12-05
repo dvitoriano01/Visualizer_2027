@@ -4,7 +4,10 @@
  "tempo1_e_frases": {
   "Sweet Disposition (edit)": "perfeitamente encaixado",
   "New Order - Blue Monday": "perfeitamente encaixado",
-  "Candy Shop": "opcao A (detector) com certeza; gabarito por chroma dos stems estava 1 batida antes (no snare). Escuta com bip so no tempo 1 (lab/escuta/Candy_Shop_tempo1_A_so1.wav); cliques forte/fraco 1,5/1 kHz nao foram distinguiveis"
+  "Candy Shop": "opcao A (detector) com certeza; gabarito por chroma dos stems estava 1 batida antes (no snare). Escuta com bip so no tempo 1 (lab/escuta/Candy_Shop_tempo1_A_so1.wav); cliques forte/fraco 1,5/1 kHz nao foram distinguiveis",
+  "Salt N Pepa - Shoop (trecho 0:30-1:30)": "ATRASADO (bip so no tempo 1)",
+  "Usher - Yeah (trecho 0:30-1:30)": "OK",
+  "Ja Rule - Wonderful (trecho 0:30-1:30)": "comeca OK e pula depois de 47 s do trecho (salto de fase espurio)"
  },
  "tonalidade_verificada": {
   "Freaky 1": {

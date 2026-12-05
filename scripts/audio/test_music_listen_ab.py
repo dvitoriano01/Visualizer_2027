@@ -7,11 +7,12 @@ sys.path.insert(0, r'F:/Projetos_2/Visualizer_2027/scripts/audio'); import lab_e
 import numpy as np, librosa, soundfile as sf
 ROOT = r'F:/Projetos_2/Visualizer_2027/'
 a = sys.argv[sys.argv.index('--') + 1:]; SO1 = '--so1' in a; a = [v for v in a if v != '--so1']; name = a[0]; cands = [(int(s.split(':')[0]), s.split(':')[1]) for s in a[1:]]   # --so1: clique SO no tempo 1 (2,5 kHz alto, mix -12 dB), mais facil de ouvir
-g = [json.load(open(f)) for f in glob.glob(ROOT + 'assets/audio/analysis/gt_*.json') if json.load(open(f))['name'] == name][0]
-x, sr = librosa.load(g['mix'], sr=44100, mono=True); gb = np.asarray(g['beats_s']); i0 = int(np.argmin(np.abs(gb - g['downbeats_s'][0]))); pos = (np.arange(len(gb)) - i0) % 4
+HH = json.load(open(ROOT + 'assets/audio/analysis/gt_escuta_hiphop.json'))   # trechos de hip-hop com gabarito de escuta (chave = slug)
+g = HH[name] if name in HH else [json.load(open(f)) for f in glob.glob(ROOT + 'assets/audio/analysis/gt_*.json') if f.endswith('.json') and 'escuta' not in f and json.load(open(f))['name'] == name][0]; t0, t1 = g.get('trecho_s', [0, None])
+x, sr = librosa.load(g['mix'], sr=44100, mono=True, offset=t0, duration=None if t1 is None else t1 - t0); gb = np.asarray(g['beats_s']); i0 = int(np.argmin(np.abs(gb - g['downbeats_s'][0]))); pos = (np.arange(len(gb)) - i0) % 4
 def click(f, n=0.035, amp=0.5):
     t = np.arange(int(n * sr)) / sr; return amp * np.sin(2 * np.pi * f * t) * np.exp(-t / 0.008)
-slug = ''.join(c if c.isalnum() else '_' for c in name)
+slug = ''.join(c if c.isalnum() else '_' for c in name)[:24]
 for p, lab in cands:
     y = (0.25 if SO1 else 0.5) * x.copy()
     for b, q in zip(gb, pos):

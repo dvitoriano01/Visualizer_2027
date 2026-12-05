@@ -8,6 +8,7 @@ SR = 22050; HOP = 512
 SEC_PCT, SEC_FLOOR = 75, 0.12   # secoes: percentil local da novidade e piso (0 = limiar global antigo 0,35)
 CUE_W = dict(harm=1.0, bass=1.0, drum=0.5, nov=0.5)   # pesos das pistas do tempo 1 (escolhidos a priori, nao ajustados no gabarito)
 TIMBRE_W = 0.25   # peso do TIMBRE por compasso na novidade das secoes (0 = desligado). Medido em test_music_sections_timbre.py: fronteiras 15/35 -> 17/35 (Idaho 0,31->0,44, Mambo 0,5->1,0, Love Missile 0,54->0,46; Sweet igual); escolhido entre 7 variantes NOS MESMOS dados (risco de sobreajuste)
+PARITY_SEP = 0.8   # trava de paridade no tempo 1 local: se a separabilidade da bateria (kick x snare) >= este valor, saltos de 1 ou 3 tempos sao proibidos (None = desligada). Medido (test_music_downbeat_variants.py): Ja Rule (escuta) 0,81 -> 1,00, 0 saltos; nenhuma outra faixa muda com 0,5/0,8/1,0 (Sweet 0,21 e Blue Monday 0,23 ficam livres p/ cortes)
 TIMBRE_SEL = dict(all=slice(0, 20), mfcc=slice(0, 13), contrast=slice(13, 20)); TIMBRE_DIMS = 'contrast'   # contraste espectral (7); MFCC piora o Love Missile
 
 def _lr():
@@ -60,7 +61,7 @@ def downbeat_phase(F, meter=4, weights=CUE_W):
     o = np.sort(tot); conf = float((o[-1] - o[-2]) / (np.abs(tot).sum() + 1e-9))
     return int(np.argmax(tot)), conf, {c: [round(float(u), 3) for u in cues[c][0]] + [round(cues[c][1], 3)] for c in cues} | {'total': [round(float(u), 3) for u in tot]}
 
-def downbeat_track(F, meter=4, weights=CUE_W, eps=0.03, guard=True):   # guard+eps medidos: 4 faixas reais F 0,748 (global 0,741; sem trava 0,58), Sweet editada 0,68 (global 0,47)   # eps=0,03: recupera 3/3 cortes controlados na Sweet sem saltos espurios (test_music_structure)
+def downbeat_track(F, meter=4, weights=CUE_W, eps=0.03, guard=True, parity_sep=PARITY_SEP):   # guard+eps medidos: 4 faixas reais F 0,748 (global 0,741; sem trava 0,58), Sweet editada 0,68 (global 0,47)   # eps=0,03: recupera 3/3 cortes controlados na Sweet sem saltos espurios (test_music_structure)
     """Tempo 1 LOCAL (Viterbi): estado = posicao da batida no compasso (0 = tempo 1); avanca 1 por batida, salto raro (eps) para absorver batida
     pulada pelo rastreador ou edicao (compasso cortado). Evidencia por batida = pistas z-normalizadas, pesadas pela separabilidade GLOBAL de cada
     pista (a mesma de downbeat_phase), para que uma pista que nao separa fases nesta faixa (ex.: bateria na Sweet) nao mande.
@@ -78,9 +79,11 @@ def downbeat_track(F, meter=4, weights=CUE_W, eps=0.03, guard=True):   # guard+e
     E[:, 0] = db + dr
     if meter == 4: E[:, 2] = dr; E[:, 1] = -dr; E[:, 3] = -dr
     la, lj = np.log(1 - eps), np.log(eps / (meter - 1)); D = np.zeros((n, meter)); Bk = np.zeros((n, meter), int); D[0] = E[0]
+    lock = parity_sep is not None and meter == 4 and cues['drum'][-1] >= parity_sep   # bateria com kick/snare bem separados: salto so de 2 tempos (paridade fixa)
+    LJ = np.array([[lj if not (lock and (s_ - j - 1) % 2) else -1e9 for s_ in range(meter)] for j in range(meter)])   # LJ[j, s_]: de j para s_ (salto)
     for i in range(1, n):
         for s_ in range(meter):
-            prev = (s_ - 1) % meter; c = D[i - 1] + lj; c[prev] = D[i - 1, prev] + la; j = int(np.argmax(c)); D[i, s_] = c[j] + E[i, s_]; Bk[i, s_] = j
+            prev = (s_ - 1) % meter; c = D[i - 1] + LJ[:, s_]; c[prev] = D[i - 1, prev] + la; j = int(np.argmax(c)); D[i, s_] = c[j] + E[i, s_]; Bk[i, s_] = j
     st = np.zeros(n, int); st[-1] = int(np.argmax(D[-1]))
     for i in range(n - 1, 0, -1): st[i - 1] = Bk[i, st[i]]
     jumps = int(np.sum(st[1:] != (st[:-1] + 1) % meter)); dom = int(np.bincount((np.arange(n) - st) % meter).argmax())

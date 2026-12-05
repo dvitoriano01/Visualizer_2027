@@ -10,7 +10,7 @@ ROOT = r'F:/Projetos_2/Visualizer_2027/'; EXT = ('.wav', '.mp3', '.flac', '.ogg'
 def slug_of(f): return ''.join(c if c.isalnum() else '_' for c in os.path.splitext(os.path.basename(f))[0])[:40].strip('_')
 
 def run(f, out=None, P=None):
-    P = P or json.load(open(ROOT + 'assets/audio/bench/tuned8.json'))   # KICK3 2026-12-05 (gabarito v2): kick ajuste/teste 0,84/0,81, bench 0,97/0,91; snare/hat = tuned7. Anterior: tuned7 (0,73/0,76)
+    P = P or json.load(open(ROOT + 'assets/audio/bench/tuned9.json'))   # KICK4 2026-12-05: tuned8 + 2o modelo (808 longo, regra OU): ajuste/teste 0,837/0,818, bench 0,969/0,919, 808 validacao 0,01->0,54. Anteriores: tuned8 (0,843/0,814), tuned7 (0,73/0,76)
     xs, sr = librosa.load(f, sr=44100, mono=False); xs = xs if xs.ndim == 2 else np.vstack([xs, xs]); x = xs.mean(0); t0 = time.time()
     J = export.export_full(x, sr, P, source=dict(filename=os.path.basename(f), channels=2, decoder='librosa(estereo; mono = media L/R)'), x_lr=xs); el = time.time() - t0
     out = out or ROOT + 'lab/export/%s.full.v02.json' % slug_of(f); os.makedirs(os.path.dirname(out), exist_ok=True)

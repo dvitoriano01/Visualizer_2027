@@ -20,6 +20,7 @@ import copy
 P7R = copy.deepcopy(P7); [P7R['kick'].pop(k, None) for k in ('dec_veto', 'rise_db')]   # 'relax': tuned7 sem os portoes que descartam 808 longos
 EVP = dict(t7=P7, relax=P7R)
 if os.path.exists(ROOT + 'assets/audio/bench/tuned8.json'): EVP['t8'] = json.load(open(ROOT + 'assets/audio/bench/tuned8.json'))   # KICK3 (escore logistico)
+if os.path.exists(ROOT + 'assets/audio/bench/tuned9.json'): EVP['t9'] = json.load(open(ROOT + 'assets/audio/bench/tuned9.json'))   # KICK4 (808 por 2o modelo; treinou nos 808 *_0 deste bench)
 if os.environ.get('B2_EVS'): EVP = {k: v for k, v in EVP.items() if k in os.environ['B2_EVS'].split(',')}
 VARIANTES = {   # nome -> (eventos, kick_sub); kick_sub None = saida atual
     'atual': ('t7', None),
@@ -32,6 +33,8 @@ VARIANTES = {   # nome -> (eventos, kick_sub); kick_sub None = saida atual
     'R_flat_q25': ('relax', dict(q=0.25, L_s=0.8, mode='flat')),
     'T8_abs_q25': ('t8', dict(q=0.25, L_s=0.8, mode='abs')),
     'T8_abs_q25_a15': ('t8', dict(q=0.25, L_s=0.8, mode='abs', alpha=1.5)),
+    'T9_abs_q25': ('t9', dict(q=0.25, L_s=0.8, mode='abs')),
+    'T9_abs_q25_a15': ('t9', dict(q=0.25, L_s=0.8, mode='abs', alpha=1.5)),
 }
 if os.environ.get('B2_VARS'): VARIANTES = {k: v for k, v in VARIANTES.items() if k in os.environ['B2_VARS'].split(',') or k == 'atual'}
 

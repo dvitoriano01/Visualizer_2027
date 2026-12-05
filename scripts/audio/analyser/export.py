@@ -38,7 +38,8 @@ def _export_full(x, sr, params, source, x_lr, legacy):
     F = None
     if x_lr is not None:   # INT1: atributos de voz/leads calculados UMA vez e compartilhados
         from . import vocal as _V; F = _V._lean(x_lr, sr)
-    J = music.analyse_v02(x, sr, params, source, x_lr=x_lr, _F=F)
+    SH = {}   # FE1: chroma harmonico compartilhado (leads_chroma -> lead_activity)
+    J = music.analyse_v02(x, sr, params, source, x_lr=x_lr, _F=F, _sh=SH if x_lr is not None else None)
     dur = len(x) / sr; n = int(round(dur * FPS)); cv = J['curves']; cv['fps'] = FPS
     S, f = _spec(x, sr)
     # energia total e bandas (RMS espectral por quadro)
@@ -59,7 +60,7 @@ def _export_full(x, sr, params, source, x_lr, legacy):
         cv['lead_env2'], le2 = _lead_side(x_lr, sr, n, cv['lead_env'])
     else: cv['lead_env2'], le2 = None, 'legado (HPSS do side) nao calculado: legacy=False'
     if x_lr is not None:
-        from . import vocal as _V; cv['lead_env2_legacy'] = cv['lead_env2']; cv['lead_env2'] = _norm(_V.lead_activity(x_lr, sr, FPS, _F=F)['env'], n); le2 = 'com estereo: vocal.lead_activity (INT1: ridge sobre side harmonico+estabilidade+contexto, atributos de _lean compartilhados com a voz); legado em lead_env2_legacy: ' + le2
+        from . import vocal as _V; cv['lead_env2_legacy'] = cv['lead_env2']; cv['lead_env2'] = _norm(_V.lead_activity(x_lr, sr, FPS, _F=F, _sh=SH)['env'], n); le2 = 'com estereo: vocal.lead_activity (INT1: ridge sobre side harmonico+estabilidade+contexto, atributos de _lean compartilhados com a voz); legado em lead_env2_legacy: ' + le2
         J['stereo'] = _stereo(x_lr, sr)
     meta = J['meta']; st = meta['status']
     for k in NEW: st[k] = 'experimental'

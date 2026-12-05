@@ -185,12 +185,13 @@ def vocal_activity(x_lr, sr, fps=100, _F=None):
     conf = np.clip(_to_fps(p, fps, dur), 0, 1)
     return dict(env=_to_fps(_norm01(z), fps, dur), active=conf > 0.5, conf=conf)
 
-def lead_activity(x_lr, sr, fps=100, _F=None):
+def lead_activity(x_lr, sr, fps=100, _F=None, _sh=None):
     """LEADS/harmonia a partir da mix estereo. Retorna dict: env (0..1, fps, ridge sobre side harmonico + estabilidade + contexto) e
     chroma (12 x n, C=0, fps, normalizado por quadro; CQT do harmonico do mid, a melhor classe medida: acerto da dominante ~0,58, top-3 ~0,86)."""
     librosa = _lr(); F, mid, n = _F or _lean(x_lr, sr); dur = n / FPS_AN
     z = _sm(_lin(LEAD_RIDGE, _design(F, LEAD_KEYS)), 3); env = _to_fps(_norm01(z), fps, dur)
-    C = librosa.feature.chroma_cqt(y=librosa.effects.harmonic(mid, margin=2.0), sr=SR_AN, hop_length=512, fmin=librosa.note_to_hz('C3'), n_octaves=5)
+    if _sh is not None and _sh.get("C") is not None: C = _sh["C"]   # FE1: reutiliza o chroma harmonico de music.leads_chroma
+    else: C = librosa.feature.chroma_cqt(y=librosa.effects.harmonic(mid, margin=2.0), sr=SR_AN, hop_length=512, fmin=librosa.note_to_hz('C3'), n_octaves=5)
     tc = librosa.frames_to_time(np.arange(C.shape[1]), sr=SR_AN, hop_length=512); tg = np.arange(len(env)) / fps
     chroma = np.array([np.interp(tg, tc, r) for r in C]); chroma = chroma / (chroma.sum(0, keepdims=True) + 1e-9)
     return dict(env=env, chroma=chroma)

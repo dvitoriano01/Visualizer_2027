@@ -4,6 +4,7 @@ Ponto de ligacao proposto (sem mudar pipeline.py): r = pipeline.analyse(...); r.
 import numpy as np
 from . import notes as N, structure as S
 
+SNARE_MID_MAX, KICK_MID_MIN = 0.3, 0.5   # T1F (ver tempo_octave); None-equivalente: SNARE_MID_MAX=-1 desliga o ramo novo
 NOTE = 'C C# D D# E F F# G G# A A# B'.split()
 # Perfis de tonalidade (Krumhansl-Kessler; dominio publico em literatura de cognicao musical)
 KK_MAJ = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
@@ -31,7 +32,7 @@ def beat_rate(beats, times, tol=0.06):
     b = np.asarray(beats); t = np.asarray(times, float); b = b[(b > b[0] + 1) & (b < b[-1] - 1)] if len(b) > 4 else b
     return float(np.mean([np.any(np.abs(t - v) < tol) for v in b])) if len(t) and len(b) else 0.0
 
-def tempo_octave(bpm, beats, drums=None, snare_min=0.75, kick_max=0.6, max_bpm=200.0):
+def tempo_octave(bpm, beats, drums=None, snare_min=0.75, kick_max=0.6, max_bpm=200.0, snare_mid_max=SNARE_MID_MAX, kick_mid_min=KICK_MID_MIN):
     """-> dict(bpm (escolhido), bpm_tracker, octave_alternatives [/2, x2], rule, snare_beat_rate, kick_beat_rate, snare_offbeat_ratio).
     DOBRA quando o rastreador travou no meio-tempo: o snare cai em quase TODA batida rastreada (>= snare_min) e o kick em poucas (<= kick_max).
     Medido (test_music_tempo_key.py): dnb/trap sinteticos 0,80-1,00; 17 faixas reais 0,33-0,68 (nenhuma dispara). Nunca divide automaticamente.
@@ -39,7 +40,12 @@ def tempo_octave(bpm, beats, drums=None, snare_min=0.75, kick_max=0.6, max_bpm=2
     ts = lambda c: [e['t'] if isinstance(e, dict) else e[0] for e in (drums or {}).get(c, [])]
     sr_, kr_ = beat_rate(beats, ts('snare')), beat_rate(beats, ts('kick')); off, _ = snare_offbeat_ratio(beats, ts('snare')) if ts('snare') else (0.0, 0)
     out = dict(bpm_tracker=round(float(bpm), 2), snare_beat_rate=round(sr_, 3), kick_beat_rate=round(kr_, 3), snare_offbeat_ratio=round(float(off), 3), rule='tracker')
-    if sr_ >= snare_min and kr_ <= kick_max and 2 * bpm <= max_bpm: out['bpm'] = round(2 * float(bpm), 2); out['rule'] = 'dobro (snare em toda batida, kick raro: meio-tempo)'
+    mid = (b_[1:] + b_[:-1]) / 2 if (b_ := np.asarray(beats)).size > 2 else np.array([]); mid = mid[(mid > b_[0] + 1) & (mid < b_[-1] - 1)] if len(mid) else mid
+    sm_, km_ = beat_rate(mid, ts('snare')) if len(mid) else 0.0, beat_rate(mid, ts('kick')) if len(mid) else 0.0   # taxa no MEIO entre batidas (T1F)
+    out.update(snare_mid_rate=round(sm_, 3), kick_mid_rate=round(km_, 3))
+    # T1F: o detector de kick e ruidoso em algumas faixas (Hey Ya: kick em 82% das batidas); a prova de meio-tempo e o snare em quase toda batida E quase nunca no meio
+    # (snare_mid <= snare_mid_max) com kicks tambem no meio (>= kick_mid_min): backbeat 2 e 4 reais = batidas rastreadas, kick 1 e 3 = pontos medios. Hey Ya 0,77/0,17/0,66; nenhuma outra das 12 faixas do cache tem snare >= 0,60.
+    if 2 * bpm <= max_bpm and sr_ >= snare_min and (kr_ <= kick_max or (sm_ <= snare_mid_max and km_ >= kick_mid_min)): out['bpm'] = round(2 * float(bpm), 2); out['rule'] = 'dobro (snare em toda batida, kick raro: meio-tempo)'
     else: out['bpm'] = round(float(bpm), 2)
     out['octave_alternatives'] = [round(out['bpm'] / 2, 2), round(out['bpm'] * 2, 2)]; return out
 

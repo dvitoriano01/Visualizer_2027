@@ -1,0 +1,37 @@
+# Handoff frente T1F — fase do compasso (tempo 1) — 2026-12-05 — EXPERIMENT
+
+Escopo: só `analyser/music.py` e `analyser/structure.py` (+ scripts novos `test_t1f_*.py`). Detector de bateria (tuned4) usado só como diagnóstico, não ajustado (ISSUE-2026-12-05-02).
+
+## Diagnóstico
+- **Hey Ya**: o rastreador trava no meio-tempo (79,5 bpm; as batidas caem NA caixa/palma, 77% das batidas com snare, 17% no meio). A regra antiga de dobrar exigia `kick_beat_rate <= 0,6`, mas o detector de kick é ruidoso (82% das batidas) e a regra nunca disparava. Resultado: o compasso de 4 batidas rastreadas = 2 compassos reais, e o bip do UM caía na caixa e aparecia só a cada 3 s ("falta" + "está no snare").
+- **Turn the Lights Off / Psycho / Falco**: trechos curtos de fase diferente (7/1/3 saltos), todos de evidência fraca (0,7–1,2 por compasso) ou sem bateria detectada (Turn 0–29 s): saltos espúrios pelo Viterbi com eps 0,03.
+
+## Mudanças (todas com parâmetro)
+1. `music.tempo_octave`: novo ramo de dobra (`SNARE_MID_MAX=0,3`, `KICK_MID_MIN=0,5`; `SNARE_MID_MAX=-1` desliga): snare >=0,75 nas batidas E <=0,3 no meio E kick >=0,5 no meio => meio-tempo. Hey Ya 79,5 -> 159,0 bpm (o real é ~159). Das 12 faixas em cache só o Hey Ya dobra.
+2. `structure.MIN_SEG_BARS=8`: trecho de fase constante < 8 compassos é absorvido pelo vizinho mais longo (`_merge_short`). Só troca de fase com evidência sustentada. `None` desliga.
+3. `structure.MIN_ADV=1,5`: trecho de fase diferente da dominante precisa ganhar >= 1,5 de evidência por compasso sobre a fase dominante, senão volta à dominante (continuidade: sem bateria o UM não pula nem some). `None` desliga. Limiar escolhido olhando 5 trechos (Falco 0,69, Psycho 1,15, Usher 1,05 espúrios; Hey Ya 4,6 real) — poucos pontos, risco de sobreajuste.
+4. Pistas de backbeat/baixo/acorde: JÁ existiam (`drum` par/ímpar, `bass`, `harm`, `nov`); não mudei pesos. Em 4/4 o UM não cai na caixa agora no Hey Ya (snare no UM 0,47 -> 0,20 dos tempos 1 vs 0,47 em qualquer batida).
+
+## Medidas (`test_t1f_eval.py`, cache `test_t1f_cache.py`; saída `assets/audio/analysis/t1f_eval_base.json` x `t1f_eval_adv.json`)
+| Faixa | antes (saltos / snare no UM) | depois |
+|---|---|---|
+| Hey Ya | 5 / 0,65 (beats a 79,5 bpm) | 0 / 0,20 (159 bpm, UM a cada 1,51 s) |
+| Falco | 3 / 0,57 | 0 / 0,41 |
+| Turn the Lights Off | 7 / 0,38 | 0 / 0,45 (sem bateria detectada até 29 s: fase por continuidade) |
+| Psycho Killer | 1 / 0,28 | 0 / 0,19 |
+| Sweet, Blue Monday, Mambo, Ja Rule, Usher | F 1,00 | idênticos |
+| Candy 0,87; Idaho 0,988->0,991 (regressão ponta a ponta, test_music_regress); Shoop 0,00 (1x3 conhecido, não tocado) | | |
+Regressão ponta a ponta 0,965 (igual); `test_music_structure` (Sweet editada, recuperação de cortes) idêntica; `test_music_meter` (3/4 editadas) idêntico.
+
+## Limites honestos
+- Sem gabarito numérico para as 4 faixas: a verdade é a escuta. Métricas acima são proxies (saltos, snare no UM). A **escuta7 decide**.
+- Falco: ainda 89 bpm e UM a cada 2,69 s; se o usuário ainda ouvir "falta", é provável que seja o mesmo meio-tempo (kick em 92% das batidas E 80% no meio, snare não prova); decisão de oitava fica para a escuta.
+- Hey Ya: restou a ambiguidade 1x3 (fase entre 2 batidas) — nenhuma pista separa de forma consistente (PROGRESSO_FABLE_A 08:10).
+
+## Escuta nova (`lab/escuta7/`, local, fora do Git; 20 s, mesmos trechos da escuta2; música -12 dB + bip agudo 2,5 kHz só no UM)
+- `04_heyya_tempo1.wav` (esperado: bip a cada compasso real, nunca na palma/caixa)
+- `05_falco_tempo1.wav` (sem saltos; bips a cada 2,69 s: pode ainda "faltar")
+- `06_turnlights_tempo1.wav` (sem deslocamento)
+- `07_psycho_tempo1.wav` (sem deslocamento)
+Perguntas A/B/C sugeridas por faixa: (A) bip no UM certo e constante, (B) bip regular mas na batida errada, (C) ainda falta/pula.
+Regenerar: `blender -b --factory-startup --python scripts/audio/test_t1f_listen.py` (precisa do cache `lab/t1f/*.pkl`).

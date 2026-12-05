@@ -1,0 +1,162 @@
+{
+ "BlueMonday": {
+  "meter": 4,
+  "jumps": 0,
+  "fb": false,
+  "conf": 0.31,
+  "n": 244,
+  "snare_on1": 0.56,
+  "kick_on1": 0.94,
+  "snare_all": 0.59,
+  "jump_t": [],
+  "F": 1.0
+ },
+ "Candy_Shop": {
+  "meter": 4,
+  "jumps": 0,
+  "fb": false,
+  "conf": 0.05,
+  "n": 23,
+  "snare_on1": 0.0,
+  "kick_on1": 0.87,
+  "snare_all": 0.41,
+  "jump_t": [],
+  "F": 0.87
+ },
+ "Falco": {
+  "meter": 4,
+  "jumps": 3,
+  "fb": false,
+  "conf": 0.12,
+  "n": 23,
+  "snare_on1": 0.57,
+  "kick_on1": 1.0,
+  "snare_all": 0.44,
+  "jump_t": [
+   25.2,
+   26.6,
+   36.0
+  ]
+ },
+ "HeyYa": {
+  "meter": 4,
+  "jumps": 5,
+  "fb": false,
+  "conf": 0.38,
+  "n": 20,
+  "snare_on1": 0.65,
+  "kick_on1": 0.8,
+  "snare_all": 0.76,
+  "jump_t": [
+   12.7,
+   22.5,
+   33.0,
+   47.4,
+   51.9
+  ]
+ },
+ "Mambo": {
+  "meter": 4,
+  "jumps": 0,
+  "fb": false,
+  "conf": 0.4,
+  "n": 34,
+  "snare_on1": 0.29,
+  "kick_on1": 0.74,
+  "snare_all": 0.33,
+  "jump_t": [],
+  "F": 1.0
+ },
+ "Private_Idaho": {
+  "meter": 4,
+  "jumps": 0,
+  "fb": false,
+  "conf": 0.31,
+  "n": 83,
+  "snare_on1": 0.42,
+  "kick_on1": 0.98,
+  "snare_all": 0.41,
+  "jump_t": [],
+  "F": 0.988
+ },
+ "Psycho": {
+  "meter": 4,
+  "jumps": 1,
+  "fb": false,
+  "conf": 0.19,
+  "n": 32,
+  "snare_on1": 0.28,
+  "kick_on1": 0.97,
+  "snare_all": 0.34,
+  "jump_t": [
+   45.3
+  ]
+ },
+ "Sweet": {
+  "meter": 4,
+  "jumps": 0,
+  "fb": false,
+  "conf": 0.63,
+  "n": 40,
+  "snare_on1": 0.57,
+  "kick_on1": 0.82,
+  "snare_all": 0.42,
+  "jump_t": [],
+  "F": 1.0
+ },
+ "Turn": {
+  "meter": 4,
+  "jumps": 7,
+  "fb": false,
+  "conf": 0.53,
+  "n": 34,
+  "snare_on1": 0.38,
+  "kick_on1": 0.29,
+  "snare_all": 0.33,
+  "jump_t": [
+   0.5,
+   12.8,
+   27.1,
+   31.0,
+   40.5,
+   43.2,
+   45.1
+  ]
+ },
+ "hh_Ja_Rule_": {
+  "meter": 4,
+  "jumps": 0,
+  "fb": false,
+  "conf": 0.5,
+  "n": 23,
+  "snare_on1": 0.22,
+  "kick_on1": 0.87,
+  "snare_all": 0.34,
+  "jump_t": [],
+  "F": 1.0
+ },
+ "hh_Salt__N_": {
+  "meter": 4,
+  "jumps": 0,
+  "fb": false,
+  "conf": 0.03,
+  "n": 24,
+  "snare_on1": 0.12,
+  "kick_on1": 0.96,
+  "snare_all": 0.46,
+  "jump_t": [],
+  "F": 0.0
+ },
+ "hh_Usher_Ft": {
+  "meter": 4,
+  "jumps": 0,
+  "fb": false,
+  "conf": 0.05,
+  "n": 26,
+  "snare_on1": 0.0,
+  "kick_on1": 1.0,
+  "snare_all": 0.4,
+  "jump_t": [],
+  "F": 1.0
+ }
+}

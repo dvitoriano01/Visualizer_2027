@@ -1,0 +1,800 @@
+{
+ "caso_00": {
+  "src": {
+   "Drums": "Love_Missile_F111",
+   "Bass": "Sweet",
+   "Vocals": "Mambo",
+   "Other": "Freaky_1"
+  },
+  "same_track": false,
+  "stems": {
+   "Drums": {
+    "gain": 0.949,
+    "pan": 0.0,
+    "off_s": 204.8
+   },
+   "Bass": {
+    "gain": 1.089,
+    "pan": 0.0,
+    "off_s": 0.5
+   },
+   "Vocals": {
+    "gain": 0.773,
+    "pan": 0.043,
+    "off_s": 15.7
+   },
+   "Other": {
+    "gain": 0.794,
+    "pan": 0.4,
+    "off_s": 26.1
+   }
+  },
+  "tempo_s": 21.1,
+  "res": {
+   "voz": {
+    "10qps": {
+     "corr": 0.842,
+     "corr_lin": 0.78,
+     "auc_pres": 0.939,
+     "auc_limiar": 0.965
+    },
+    "100qps": {
+     "corr": 0.76,
+     "corr_lin": 0.703,
+     "auc_pres": 0.931,
+     "auc_limiar": 0.93
+    },
+    "acerto_presenca_env>0.25": 0.767,
+    "acerto_presenca_active": 0.861,
+    "conf_auc_presenca": 0.939,
+    "presenca_frac": 0.29
+   },
+   "lead": {
+    "10qps": {
+     "corr": 0.622,
+     "corr_lin": 0.604,
+     "auc_pres": 0.848,
+     "auc_limiar": 0.85
+    },
+    "100qps": {
+     "corr": 0.612,
+     "corr_lin": 0.59,
+     "auc_pres": 0.843,
+     "auc_limiar": 0.847
+    },
+    "acerto_presenca_env>0.25": 0.698,
+    "presenca_frac": 0.32
+   },
+   "bass": {
+    "10qps": {
+     "corr": 0.867,
+     "corr_lin": 0.788,
+     "auc_pres": 0.985,
+     "auc_limiar": 0.984
+    },
+    "100qps": {
+     "corr": 0.78,
+     "corr_lin": 0.749,
+     "auc_pres": 0.938,
+     "auc_limiar": 0.94
+    },
+    "acerto_presenca_env>0.25": 0.85,
+    "conf_auc_presenca": 0.802,
+    "presenca_frac": 0.29
+   }
+  }
+ },
+ "caso_01": {
+  "src": {
+   "Drums": "Love_Missile_F111",
+   "Bass": "Candy_Shop",
+   "Vocals": "Freaky_1",
+   "Other": "Private_Idaho"
+  },
+  "same_track": false,
+  "stems": {
+   "Drums": {
+    "gain": 0.872,
+    "pan": 0.0,
+    "off_s": 161.0
+   },
+   "Bass": {
+    "gain": 1.019,
+    "pan": 0.0,
+    "off_s": 30.5
+   },
+   "Vocals": {
+    "gain": 1.0,
+    "pan": -0.049,
+    "off_s": 37.9
+   },
+   "Other": {
+    "gain": 0.899,
+    "pan": -0.4,
+    "off_s": 109.8
+   }
+  },
+  "tempo_s": 20.5,
+  "res": {
+   "voz": {
+    "10qps": {
+     "corr": 0.936,
+     "corr_lin": 0.841,
+     "auc_pres": 0.96,
+     "auc_limiar": 0.972
+    },
+    "100qps": {
+     "corr": 0.825,
+     "corr_lin": 0.716,
+     "auc_pres": 0.944,
+     "auc_limiar": 0.932
+    },
+    "acerto_presenca_env>0.25": 0.898,
+    "acerto_presenca_active": 0.834,
+    "conf_auc_presenca": 0.969,
+    "presenca_frac": 0.44
+   },
+   "lead": {
+    "10qps": {
+     "corr": 0.855,
+     "corr_lin": 0.856,
+     "auc_pres": 0.981,
+     "auc_limiar": 0.98
+    },
+    "100qps": {
+     "corr": 0.845,
+     "corr_lin": 0.841,
+     "auc_pres": 0.978,
+     "auc_limiar": 0.978
+    },
+    "acerto_presenca_env>0.25": 0.642,
+    "presenca_frac": 0.55
+   },
+   "bass": {
+    "10qps": {
+     "corr": 0.986,
+     "corr_lin": 0.995,
+     "auc_pres": 1.0,
+     "auc_limiar": 1.0
+    },
+    "100qps": {
+     "corr": 0.973,
+     "corr_lin": 0.993,
+     "auc_pres": 1.0,
+     "auc_limiar": 1.0
+    },
+    "acerto_presenca_env>0.25": 0.995,
+    "conf_auc_presenca": 0.996,
+    "presenca_frac": 0.2
+   }
+  }
+ },
+ "caso_02": {
+  "src": {
+   "Drums": "Mambo",
+   "Bass": "Private_Idaho",
+   "Vocals": "Love_Missile_F111",
+   "Other": "Candy_Shop"
+  },
+  "same_track": false,
+  "stems": {
+   "Drums": {
+    "gain": 0.981,
+    "pan": 0.0,
+    "off_s": 38.6
+   },
+   "Bass": {
+    "gain": 0.967,
+    "pan": 0.0,
+    "off_s": 138.5
+   },
+   "Vocals": {
+    "gain": 1.071,
+    "pan": -0.02,
+    "off_s": 181.0
+   },
+   "Other": {
+    "gain": 0.747,
+    "pan": 0.4,
+    "off_s": 29.1
+   }
+  },
+  "tempo_s": 19.7,
+  "res": {
+   "voz": {
+    "10qps": {
+     "corr": 0.405,
+     "corr_lin": 0.426,
+     "auc_pres": 0.732,
+     "auc_limiar": 0.743
+    },
+    "100qps": {
+     "corr": 0.38,
+     "corr_lin": 0.405,
+     "auc_pres": 0.737,
+     "auc_limiar": 0.738
+    },
+    "acerto_presenca_env>0.25": 0.414,
+    "acerto_presenca_active": 0.617,
+    "conf_auc_presenca": 0.715,
+    "presenca_frac": 0.13
+   },
+   "lead": {
+    "10qps": {
+     "corr": 0.844,
+     "corr_lin": 0.724,
+     "auc_pres": 0.892,
+     "auc_limiar": 0.898
+    },
+    "100qps": {
+     "corr": 0.772,
+     "corr_lin": 0.693,
+     "auc_pres": 0.895,
+     "auc_limiar": 0.893
+    },
+    "acerto_presenca_env>0.25": 0.844,
+    "presenca_frac": 0.64
+   },
+   "bass": {
+    "10qps": {
+     "corr": 0.89,
+     "corr_lin": 0.895,
+     "auc_pres": 0.993,
+     "auc_limiar": 0.992
+    },
+    "100qps": {
+     "corr": 0.857,
+     "corr_lin": 0.859,
+     "auc_pres": 0.974,
+     "auc_limiar": 0.974
+    },
+    "acerto_presenca_env>0.25": 0.934,
+    "conf_auc_presenca": 0.819,
+    "presenca_frac": 0.39
+   }
+  }
+ },
+ "caso_03": {
+  "src": {
+   "Drums": "Love_Missile_F111",
+   "Bass": "Sweet",
+   "Vocals": "Freaky_1",
+   "Other": "Candy_Shop"
+  },
+  "same_track": false,
+  "stems": {
+   "Drums": {
+    "gain": 0.979,
+    "pan": 0.0,
+    "off_s": 22.7
+   },
+   "Bass": {
+    "gain": 0.867,
+    "pan": 0.0,
+    "off_s": 1.2
+   },
+   "Vocals": {
+    "gain": 0.704,
+    "pan": -0.004,
+    "off_s": 3.1
+   },
+   "Other": {
+    "gain": 0.957,
+    "pan": -0.4,
+    "off_s": 4.0
+   }
+  },
+  "tempo_s": 19.5,
+  "res": {
+   "voz": {
+    "10qps": {
+     "corr": 0.75,
+     "corr_lin": 0.691,
+     "auc_pres": 0.912,
+     "auc_limiar": 0.909
+    },
+    "100qps": {
+     "corr": 0.691,
+     "corr_lin": 0.609,
+     "auc_pres": 0.9,
+     "auc_limiar": 0.9
+    },
+    "acerto_presenca_env>0.25": 0.725,
+    "acerto_presenca_active": 0.841,
+    "conf_auc_presenca": 0.921,
+    "presenca_frac": 0.3
+   },
+   "lead": {
+    "10qps": {
+     "corr": 0.776,
+     "corr_lin": 0.726,
+     "auc_pres": 0.892,
+     "auc_limiar": 0.889
+    },
+    "100qps": {
+     "corr": 0.735,
+     "corr_lin": 0.701,
+     "auc_pres": 0.894,
+     "auc_limiar": 0.897
+    },
+    "acerto_presenca_env>0.25": 0.719,
+    "presenca_frac": 0.4
+   },
+   "bass": {
+    "10qps": {
+     "corr": 0.623,
+     "corr_lin": 0.749,
+     "auc_pres": 0.967,
+     "auc_limiar": 0.961
+    },
+    "100qps": {
+     "corr": 0.572,
+     "corr_lin": 0.707,
+     "auc_pres": 0.899,
+     "auc_limiar": 0.896
+    },
+    "acerto_presenca_env>0.25": 0.9,
+    "conf_auc_presenca": 0.901,
+    "presenca_frac": 0.14
+   }
+  }
+ },
+ "caso_04": {
+  "src": {
+   "Drums": "Freaky_1",
+   "Bass": "Private_Idaho",
+   "Vocals": "Love_Missile_F111",
+   "Other": "Sweet"
+  },
+  "same_track": false,
+  "stems": {
+   "Drums": {
+    "gain": 0.895,
+    "pan": 0.0,
+    "off_s": 30.1
+   },
+   "Bass": {
+    "gain": 1.131,
+    "pan": 0.0,
+    "off_s": 124.9
+   },
+   "Vocals": {
+    "gain": 0.873,
+    "pan": -0.025,
+    "off_s": 27.1
+   },
+   "Other": {
+    "gain": 0.699,
+    "pan": -0.4,
+    "off_s": 2.3
+   }
+  },
+  "tempo_s": 19.6,
+  "res": {
+   "voz": {
+    "10qps": {
+     "corr": 0.672,
+     "corr_lin": 0.683,
+     "auc_pres": 0.854,
+     "auc_limiar": 0.856
+    },
+    "100qps": {
+     "corr": 0.648,
+     "corr_lin": 0.658,
+     "auc_pres": 0.846,
+     "auc_limiar": 0.849
+    },
+    "acerto_presenca_env>0.25": 0.509,
+    "acerto_presenca_active": 0.684,
+    "conf_auc_presenca": 0.838,
+    "presenca_frac": 0.31
+   },
+   "lead": {
+    "10qps": {
+     "corr": 0.928,
+     "corr_lin": 0.881,
+     "auc_pres": 0.991,
+     "auc_limiar": 0.994
+    },
+    "100qps": {
+     "corr": 0.9,
+     "corr_lin": 0.839,
+     "auc_pres": 0.991,
+     "auc_limiar": 0.983
+    },
+    "acerto_presenca_env>0.25": 0.914,
+    "presenca_frac": 0.71
+   },
+   "bass": {
+    "10qps": {
+     "corr": 0.088,
+     "corr_lin": -0.099,
+     "auc_pres": 0.519,
+     "auc_limiar": 0.519
+    },
+    "100qps": {
+     "corr": 0.084,
+     "corr_lin": -0.089,
+     "auc_pres": 0.598,
+     "auc_limiar": 0.598
+    },
+    "acerto_presenca_env>0.25": 0.464,
+    "conf_auc_presenca": 0.833,
+    "presenca_frac": 0.36
+   }
+  }
+ },
+ "caso_05": {
+  "src": {
+   "Drums": "Sweet",
+   "Bass": "Sweet",
+   "Vocals": "Sweet",
+   "Other": "Sweet"
+  },
+  "same_track": true,
+  "stems": {
+   "Drums": {
+    "gain": 0.888,
+    "pan": 0.0,
+    "off_s": 3.4
+   },
+   "Bass": {
+    "gain": 0.832,
+    "pan": 0.0,
+    "off_s": 3.4
+   },
+   "Vocals": {
+    "gain": 0.91,
+    "pan": 0.045,
+    "off_s": 3.4
+   },
+   "Other": {
+    "gain": 0.535,
+    "pan": -0.4,
+    "off_s": 3.4
+   }
+  },
+  "tempo_s": 19.8,
+  "res": {
+   "voz": {
+    "10qps": {
+     "corr": 0.726,
+     "corr_lin": 0.713,
+     "auc_pres": 0.923,
+     "auc_limiar": 0.921
+    },
+    "100qps": {
+     "corr": 0.711,
+     "corr_lin": 0.696,
+     "auc_pres": 0.913,
+     "auc_limiar": 0.918
+    },
+    "acerto_presenca_env>0.25": 0.62,
+    "acerto_presenca_active": 0.811,
+    "conf_auc_presenca": 0.894,
+    "presenca_frac": 0.32
+   },
+   "lead": {
+    "10qps": {
+     "corr": 0.714,
+     "corr_lin": 0.665,
+     "auc_pres": 0.901,
+     "auc_limiar": 0.902
+    },
+    "100qps": {
+     "corr": 0.698,
+     "corr_lin": 0.643,
+     "auc_pres": 0.896,
+     "auc_limiar": 0.897
+    },
+    "acerto_presenca_env>0.25": 0.766,
+    "presenca_frac": 0.69
+   },
+   "bass": {
+    "10qps": {
+     "corr": 0.806,
+     "corr_lin": 0.508,
+     "auc_pres": 0.972,
+     "auc_limiar": 0.971
+    },
+    "100qps": {
+     "corr": 0.69,
+     "corr_lin": 0.445,
+     "auc_pres": 0.948,
+     "auc_limiar": 0.947
+    },
+    "acerto_presenca_env>0.25": 0.887,
+    "conf_auc_presenca": 0.836,
+    "presenca_frac": 0.24
+   }
+  }
+ },
+ "caso_06": {
+  "src": {
+   "Drums": "Candy_Shop",
+   "Bass": "Candy_Shop",
+   "Vocals": "Candy_Shop",
+   "Other": "Candy_Shop"
+  },
+  "same_track": true,
+  "stems": {
+   "Drums": {
+    "gain": 0.896,
+    "pan": 0.0,
+    "off_s": 0.0
+   },
+   "Bass": {
+    "gain": 0.881,
+    "pan": 0.0,
+    "off_s": 0.0
+   },
+   "Vocals": {
+    "gain": 0.747,
+    "pan": 0.069,
+    "off_s": 0.0
+   },
+   "Other": {
+    "gain": 0.866,
+    "pan": 0.4,
+    "off_s": 0.0
+   }
+  },
+  "tempo_s": 19.7,
+  "res": {
+   "voz": {
+    "10qps": {
+     "corr": 0.745,
+     "corr_lin": 0.654,
+     "auc_pres": 0.864,
+     "auc_limiar": 0.919
+    },
+    "100qps": {
+     "corr": 0.641,
+     "corr_lin": 0.564,
+     "auc_pres": 0.869,
+     "auc_limiar": 0.888
+    },
+    "acerto_presenca_env>0.25": 0.602,
+    "acerto_presenca_active": 0.759,
+    "conf_auc_presenca": 0.87,
+    "presenca_frac": 0.21
+   },
+   "lead": {
+    "10qps": {
+     "corr": 0.944,
+     "corr_lin": 0.818,
+     "auc_pres": 0.95,
+     "auc_limiar": 0.961
+    },
+    "100qps": {
+     "corr": 0.865,
+     "corr_lin": 0.787,
+     "auc_pres": 0.958,
+     "auc_limiar": 0.959
+    },
+    "acerto_presenca_env>0.25": 0.856,
+    "presenca_frac": 0.6
+   },
+   "bass": {
+    "10qps": {
+     "corr": 0.956,
+     "corr_lin": 0.982,
+     "auc_pres": 1.0,
+     "auc_limiar": 1.0
+    },
+    "100qps": {
+     "corr": 0.935,
+     "corr_lin": 0.977,
+     "auc_pres": 0.998,
+     "auc_limiar": 0.999
+    },
+    "acerto_presenca_env>0.25": 0.984,
+    "conf_auc_presenca": 0.898,
+    "presenca_frac": 0.17
+   }
+  }
+ },
+ "caso_07": {
+  "src": {
+   "Drums": "Private_Idaho",
+   "Bass": "Private_Idaho",
+   "Vocals": "Private_Idaho",
+   "Other": "Private_Idaho"
+  },
+  "same_track": true,
+  "stems": {
+   "Drums": {
+    "gain": 0.927,
+    "pan": 0.0,
+    "off_s": 52.9
+   },
+   "Bass": {
+    "gain": 1.179,
+    "pan": 0.0,
+    "off_s": 52.9
+   },
+   "Vocals": {
+    "gain": 1.02,
+    "pan": -0.028,
+    "off_s": 52.9
+   },
+   "Other": {
+    "gain": 0.976,
+    "pan": 0.4,
+    "off_s": 52.9
+   }
+  },
+  "tempo_s": 19.7,
+  "res": {
+   "voz": {
+    "10qps": {
+     "corr": 0.959,
+     "corr_lin": 0.93,
+     "auc_pres": 0.995,
+     "auc_limiar": 0.998
+    },
+    "100qps": {
+     "corr": 0.93,
+     "corr_lin": 0.893,
+     "auc_pres": 0.995,
+     "auc_limiar": 0.992
+    },
+    "acerto_presenca_env>0.25": 0.956,
+    "acerto_presenca_active": 0.967,
+    "conf_auc_presenca": 0.996,
+    "presenca_frac": 0.28
+   },
+   "lead": {
+    "10qps": {
+     "corr": 0.968,
+     "corr_lin": 0.919,
+     "auc_pres": 0.996,
+     "auc_limiar": 0.996
+    },
+    "100qps": {
+     "corr": 0.939,
+     "corr_lin": 0.883,
+     "auc_pres": 0.997,
+     "auc_limiar": 0.991
+    },
+    "acerto_presenca_env>0.25": 0.992,
+    "presenca_frac": 0.83
+   },
+   "bass": {
+    "10qps": {
+     "corr": 0.727,
+     "corr_lin": 0.738,
+     "auc_pres": 0.91,
+     "auc_limiar": 0.907
+    },
+    "100qps": {
+     "corr": 0.672,
+     "corr_lin": 0.685,
+     "auc_pres": 0.857,
+     "auc_limiar": 0.856
+    },
+    "acerto_presenca_env>0.25": 0.825,
+    "conf_auc_presenca": 0.817,
+    "presenca_frac": 0.64
+   }
+  }
+ },
+ "_media": {
+  "voz": {
+   "todos": {
+    "corr_10qps": 0.754,
+    "auc_pres_10qps": 0.897,
+    "auc_limiar_10qps": 0.91,
+    "corr_100qps": 0.698,
+    "auc_pres_100qps": 0.892,
+    "auc_limiar_100qps": 0.893,
+    "acerto_presenca_env>0.25": 0.686,
+    "acerto_presenca_active": 0.797,
+    "conf_auc_presenca": 0.893
+   },
+   "cruzados": {
+    "corr_10qps": 0.721,
+    "auc_pres_10qps": 0.879,
+    "auc_limiar_10qps": 0.889,
+    "corr_100qps": 0.661,
+    "auc_pres_100qps": 0.872,
+    "auc_limiar_100qps": 0.87,
+    "acerto_presenca_env>0.25": 0.663,
+    "acerto_presenca_active": 0.767,
+    "conf_auc_presenca": 0.876
+   },
+   "mesma_faixa": {
+    "corr_10qps": 0.81,
+    "auc_pres_10qps": 0.927,
+    "auc_limiar_10qps": 0.946,
+    "corr_100qps": 0.761,
+    "auc_pres_100qps": 0.926,
+    "auc_limiar_100qps": 0.933,
+    "acerto_presenca_env>0.25": 0.726,
+    "acerto_presenca_active": 0.846,
+    "conf_auc_presenca": 0.92
+   }
+  },
+  "lead": {
+   "todos": {
+    "corr_10qps": 0.831,
+    "auc_pres_10qps": 0.931,
+    "auc_limiar_10qps": 0.934,
+    "corr_100qps": 0.796,
+    "auc_pres_100qps": 0.931,
+    "auc_limiar_100qps": 0.931,
+    "acerto_presenca_env>0.25": 0.804
+   },
+   "cruzados": {
+    "corr_10qps": 0.805,
+    "auc_pres_10qps": 0.921,
+    "auc_limiar_10qps": 0.922,
+    "corr_100qps": 0.773,
+    "auc_pres_100qps": 0.92,
+    "auc_limiar_100qps": 0.92,
+    "acerto_presenca_env>0.25": 0.763
+   },
+   "mesma_faixa": {
+    "corr_10qps": 0.875,
+    "auc_pres_10qps": 0.949,
+    "auc_limiar_10qps": 0.953,
+    "corr_100qps": 0.834,
+    "auc_pres_100qps": 0.95,
+    "auc_limiar_100qps": 0.949,
+    "acerto_presenca_env>0.25": 0.871
+   }
+  },
+  "bass": {
+   "todos": {
+    "corr_10qps": 0.743,
+    "auc_pres_10qps": 0.918,
+    "auc_limiar_10qps": 0.917,
+    "corr_100qps": 0.695,
+    "auc_pres_100qps": 0.901,
+    "auc_limiar_100qps": 0.901,
+    "acerto_presenca_env>0.25": 0.855,
+    "conf_auc_presenca": 0.863
+   },
+   "cruzados": {
+    "corr_10qps": 0.691,
+    "auc_pres_10qps": 0.893,
+    "auc_limiar_10qps": 0.891,
+    "corr_100qps": 0.653,
+    "auc_pres_100qps": 0.882,
+    "auc_limiar_100qps": 0.882,
+    "acerto_presenca_env>0.25": 0.829,
+    "conf_auc_presenca": 0.87
+   },
+   "mesma_faixa": {
+    "corr_10qps": 0.83,
+    "auc_pres_10qps": 0.961,
+    "auc_limiar_10qps": 0.959,
+    "corr_100qps": 0.766,
+    "auc_pres_100qps": 0.934,
+    "auc_limiar_100qps": 0.934,
+    "acerto_presenca_env>0.25": 0.899,
+    "conf_auc_presenca": 0.85
+   }
+  }
+ },
+ "_rtf": 0.311,
+ "_cfg": {
+  "dur_s": 64.0,
+  "n_casos": 8,
+  "sr": 22050,
+  "bandas": {
+   "voz": [
+    300,
+    3400
+   ],
+   "lead": [
+    300,
+    4000
+   ],
+   "bass": [
+    30,
+    250
+   ]
+  }
+ }
+}

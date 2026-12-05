@@ -26,7 +26,7 @@ Tudo a partir da MIX L/R; stems só como gabarito. Nada instalado, nenhum peso b
 | Leads | Sweet chroma vs stem Leads: cosseno / argmax | 0,803 / 0,26 | 0,833 / 0,46 |
 | Tonalidade | 6 faixas c/ rótulo | 3 exatas | **4 exatas** + 2 paralelas (Candy F#m→F#, Freaky Dm→D) |
 | Afinação | erro médio vs rótulo | — | 2,05 Hz (Mambo −7 Hz) |
-| Oitava BPM | ver linha final de `PROGRESSO_FABLE_A.md` (teste em andamento ao escrever) | bench 16/24 | — |
+| Oitava BPM | bench sintético (24) / faixas reais (17) | 16/24 / 15/17 | **21/24** / 15/17 (sem dobro falso; rótulo nas alternativas 16/17) |
 
 ## Resultados NEGATIVOS (não repetir)
 1. Metrônomo do stem não tem acento → não dá tempo 1.

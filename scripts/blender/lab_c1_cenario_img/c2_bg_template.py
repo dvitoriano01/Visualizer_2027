@@ -27,10 +27,10 @@ a = sys.argv[sys.argv.index('--') + 1:]; it, tag, foto, modo, p1, p2 = int(a[0])
 sc = bpy.context.scene; cam = sc.camera
 for cn in C2['hide']:
     c = bpy.data.collections.get(cn)
-    if c: c.hide_render = True
+    if c: c.hide_render = True; c.hide_viewport = True   # tambem na janela (senao o tunel tampa a foto ao abrir o .blend)
 for on in C2_HIDE_OBJ:
     o = bpy.data.objects.get(on)
-    if o: o.hide_render = True
+    if o: o.hide_render = True; o.hide_viewport = True
 mid = (sc.frame_start + sc.frame_end) // 2; sc.frame_set(mid)
 src = bpy.data.objects.new('C2_cam_foto', cam.data.copy()); sc.collection.objects.link(src); src.matrix_world = cam.matrix_world.copy()
 nuc = bpy.data.objects.get('T1_Nucleo'); d = (nuc.matrix_world.translation - src.matrix_world.translation).length if nuc else 5.0

@@ -1,0 +1,528 @@
+{
+ "antes": {
+  "Sweet": {
+   "bass_env": {
+    "corr": 0.755,
+    "auc": 0.929,
+    "lag": -4,
+    "corr_lag": 0.762
+   },
+   "lead_env": {
+    "corr": 0.527,
+    "auc": 0.833,
+    "lag": 0,
+    "corr_lag": 0.527
+   },
+   "kick_env": {
+    "corr": 0.473,
+    "auc": 0.698,
+    "lag": -3,
+    "corr_lag": 0.606
+   },
+   "snare_env": {
+    "corr": 0.444,
+    "auc": 0.725,
+    "lag": -1,
+    "corr_lag": 0.513
+   },
+   "hat_env": {
+    "corr": 0.509,
+    "auc": 0.807,
+    "lag": -1,
+    "corr_lag": 0.526
+   }
+  },
+  "Candy_Shop": {
+   "bass_env": {
+    "corr": 0.66,
+    "auc": 0.985,
+    "lag": -5,
+    "corr_lag": 0.675
+   },
+   "lead_env": {
+    "corr": 0.535,
+    "auc": 0.74,
+    "lag": 1,
+    "corr_lag": 0.537
+   },
+   "kick_env": {
+    "corr": 0.507,
+    "auc": 0.781,
+    "lag": -3,
+    "corr_lag": 0.618
+   },
+   "snare_env": {
+    "corr": 0.491,
+    "auc": 0.825,
+    "lag": -1,
+    "corr_lag": 0.513
+   },
+   "hat_env": {
+    "corr": 0.388,
+    "auc": 0.836,
+    "lag": 0,
+    "corr_lag": 0.388
+   }
+  },
+  "Freaky_1": {
+   "bass_env": {
+    "corr": 0.441,
+    "auc": 0.629,
+    "lag": 0,
+    "corr_lag": 0.441
+   },
+   "lead_env": {
+    "corr": 0.473,
+    "auc": 0.736,
+    "lag": 2,
+    "corr_lag": 0.475
+   },
+   "kick_env": {
+    "corr": 0.237,
+    "auc": 0.583,
+    "lag": -2,
+    "corr_lag": 0.296
+   },
+   "snare_env": {
+    "corr": 0.485,
+    "auc": 0.745,
+    "lag": -1,
+    "corr_lag": 0.587
+   },
+   "hat_env": {
+    "corr": 0.716,
+    "auc": 0.883,
+    "lag": -1,
+    "corr_lag": 0.735
+   }
+  },
+  "Love_Missile": {
+   "bass_env": {
+    "corr": 0.522,
+    "auc": 0.796,
+    "lag": 0,
+    "corr_lag": 0.522
+   },
+   "lead_env": {
+    "corr": 0.358,
+    "auc": 0.608,
+    "lag": 2,
+    "corr_lag": 0.36
+   },
+   "kick_env": {
+    "corr": 0.378,
+    "auc": 0.72,
+    "lag": -2,
+    "corr_lag": 0.461
+   },
+   "snare_env": {
+    "corr": 0.557,
+    "auc": 0.725,
+    "lag": -1,
+    "corr_lag": 0.6
+   },
+   "hat_env": {
+    "corr": 0.698,
+    "auc": 0.863,
+    "lag": -1,
+    "corr_lag": 0.711
+   }
+  },
+  "Mambo": {
+   "bass_env": {
+    "corr": 0.848,
+    "auc": 0.997,
+    "lag": -3,
+    "corr_lag": 0.85
+   },
+   "lead_env": {
+    "corr": 0.136,
+    "auc": 0.494,
+    "lag": 5,
+    "corr_lag": 0.145
+   },
+   "kick_env": {
+    "corr": 0.422,
+    "auc": 0.676,
+    "lag": -3,
+    "corr_lag": 0.459
+   },
+   "snare_env": {
+    "corr": 0.509,
+    "auc": 0.765,
+    "lag": -1,
+    "corr_lag": 0.536
+   },
+   "hat_env": {
+    "corr": 0.759,
+    "auc": 0.908,
+    "lag": 0,
+    "corr_lag": 0.759
+   }
+  },
+  "Private_Idaho": {
+   "bass_env": {
+    "corr": 0.258,
+    "auc": 0.528,
+    "lag": 0,
+    "corr_lag": 0.258
+   },
+   "lead_env": {
+    "corr": 0.651,
+    "auc": 0.777,
+    "lag": 1,
+    "corr_lag": 0.652
+   },
+   "kick_env": {
+    "corr": 0.354,
+    "auc": 0.663,
+    "lag": -3,
+    "corr_lag": 0.487
+   },
+   "snare_env": {
+    "corr": 0.477,
+    "auc": 0.752,
+    "lag": -1,
+    "corr_lag": 0.532
+   },
+   "hat_env": {
+    "corr": 0.738,
+    "auc": 0.906,
+    "lag": -1,
+    "corr_lag": 0.765
+   }
+  },
+  "_media": {
+   "bass_env": {
+    "corr": 0.581,
+    "auc": 0.811,
+    "corr_lag": 0.585
+   },
+   "lead_env": {
+    "corr": 0.447,
+    "auc": 0.698,
+    "corr_lag": 0.449
+   },
+   "kick_env": {
+    "corr": 0.395,
+    "auc": 0.687,
+    "corr_lag": 0.488
+   },
+   "snare_env": {
+    "corr": 0.494,
+    "auc": 0.756,
+    "corr_lag": 0.547
+   },
+   "hat_env": {
+    "corr": 0.635,
+    "auc": 0.867,
+    "corr_lag": 0.647
+   }
+  },
+  "_lags": {
+   "bass_env": [
+    -4,
+    -5,
+    0,
+    0,
+    -3,
+    0
+   ],
+   "lead_env": [
+    0,
+    1,
+    2,
+    2,
+    5,
+    1
+   ],
+   "kick_env": [
+    -3,
+    -3,
+    -2,
+    -2,
+    -3,
+    -3
+   ],
+   "snare_env": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "hat_env": [
+    -1,
+    0,
+    -1,
+    -1,
+    0,
+    -1
+   ]
+  }
+ },
+ "depois_off": {
+  "Sweet": {
+   "bass_env": {
+    "corr": 0.755,
+    "auc": 0.929,
+    "lag": -4,
+    "corr_lag": 0.762
+   },
+   "lead_env": {
+    "corr": 0.527,
+    "auc": 0.833,
+    "lag": 0,
+    "corr_lag": 0.527
+   },
+   "kick_env": {
+    "corr": 0.605,
+    "auc": 0.829,
+    "lag": 0,
+    "corr_lag": 0.605
+   },
+   "snare_env": {
+    "corr": 0.502,
+    "auc": 0.793,
+    "lag": 0,
+    "corr_lag": 0.502
+   },
+   "hat_env": {
+    "corr": 0.523,
+    "auc": 0.823,
+    "lag": 0,
+    "corr_lag": 0.523
+   }
+  },
+  "Candy_Shop": {
+   "bass_env": {
+    "corr": 0.66,
+    "auc": 0.985,
+    "lag": -5,
+    "corr_lag": 0.675
+   },
+   "lead_env": {
+    "corr": 0.535,
+    "auc": 0.74,
+    "lag": 1,
+    "corr_lag": 0.537
+   },
+   "kick_env": {
+    "corr": 0.619,
+    "auc": 0.914,
+    "lag": 0,
+    "corr_lag": 0.619
+   },
+   "snare_env": {
+    "corr": 0.509,
+    "auc": 0.867,
+    "lag": 1,
+    "corr_lag": 0.514
+   },
+   "hat_env": {
+    "corr": 0.38,
+    "auc": 0.84,
+    "lag": 1,
+    "corr_lag": 0.391
+   }
+  },
+  "Freaky_1": {
+   "bass_env": {
+    "corr": 0.441,
+    "auc": 0.629,
+    "lag": 0,
+    "corr_lag": 0.441
+   },
+   "lead_env": {
+    "corr": 0.473,
+    "auc": 0.736,
+    "lag": 2,
+    "corr_lag": 0.475
+   },
+   "kick_env": {
+    "corr": 0.285,
+    "auc": 0.636,
+    "lag": 1,
+    "corr_lag": 0.296
+   },
+   "snare_env": {
+    "corr": 0.588,
+    "auc": 0.824,
+    "lag": 0,
+    "corr_lag": 0.588
+   },
+   "hat_env": {
+    "corr": 0.733,
+    "auc": 0.912,
+    "lag": 0,
+    "corr_lag": 0.733
+   }
+  },
+  "Love_Missile": {
+   "bass_env": {
+    "corr": 0.522,
+    "auc": 0.796,
+    "lag": 0,
+    "corr_lag": 0.522
+   },
+   "lead_env": {
+    "corr": 0.358,
+    "auc": 0.608,
+    "lag": 2,
+    "corr_lag": 0.36
+   },
+   "kick_env": {
+    "corr": 0.461,
+    "auc": 0.786,
+    "lag": 0,
+    "corr_lag": 0.461
+   },
+   "snare_env": {
+    "corr": 0.595,
+    "auc": 0.764,
+    "lag": 0,
+    "corr_lag": 0.595
+   },
+   "hat_env": {
+    "corr": 0.709,
+    "auc": 0.878,
+    "lag": 0,
+    "corr_lag": 0.709
+   }
+  },
+  "Mambo": {
+   "bass_env": {
+    "corr": 0.848,
+    "auc": 0.997,
+    "lag": -3,
+    "corr_lag": 0.85
+   },
+   "lead_env": {
+    "corr": 0.136,
+    "auc": 0.494,
+    "lag": 5,
+    "corr_lag": 0.145
+   },
+   "kick_env": {
+    "corr": 0.46,
+    "auc": 0.716,
+    "lag": 0,
+    "corr_lag": 0.46
+   },
+   "snare_env": {
+    "corr": 0.528,
+    "auc": 0.799,
+    "lag": 1,
+    "corr_lag": 0.529
+   },
+   "hat_env": {
+    "corr": 0.756,
+    "auc": 0.918,
+    "lag": 1,
+    "corr_lag": 0.76
+   }
+  },
+  "Private_Idaho": {
+   "bass_env": {
+    "corr": 0.258,
+    "auc": 0.528,
+    "lag": 0,
+    "corr_lag": 0.258
+   },
+   "lead_env": {
+    "corr": 0.651,
+    "auc": 0.777,
+    "lag": 1,
+    "corr_lag": 0.652
+   },
+   "kick_env": {
+    "corr": 0.489,
+    "auc": 0.795,
+    "lag": 0,
+    "corr_lag": 0.489
+   },
+   "snare_env": {
+    "corr": 0.535,
+    "auc": 0.81,
+    "lag": 0,
+    "corr_lag": 0.535
+   },
+   "hat_env": {
+    "corr": 0.763,
+    "auc": 0.918,
+    "lag": 0,
+    "corr_lag": 0.763
+   }
+  },
+  "_media": {
+   "bass_env": {
+    "corr": 0.581,
+    "auc": 0.811,
+    "corr_lag": 0.585
+   },
+   "lead_env": {
+    "corr": 0.447,
+    "auc": 0.698,
+    "corr_lag": 0.449
+   },
+   "kick_env": {
+    "corr": 0.486,
+    "auc": 0.779,
+    "corr_lag": 0.488
+   },
+   "snare_env": {
+    "corr": 0.543,
+    "auc": 0.81,
+    "corr_lag": 0.544
+   },
+   "hat_env": {
+    "corr": 0.644,
+    "auc": 0.881,
+    "corr_lag": 0.646
+   }
+  },
+  "_lags": {
+   "bass_env": [
+    -4,
+    -5,
+    0,
+    0,
+    -3,
+    0
+   ],
+   "lead_env": [
+    0,
+    1,
+    2,
+    2,
+    5,
+    1
+   ],
+   "kick_env": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "snare_env": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "hat_env": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    0
+   ]
+  }
+ }
+}

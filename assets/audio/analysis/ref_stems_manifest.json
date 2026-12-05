@@ -1,6 +1,12 @@
 {
-"Candy Shop _Sample_": {"titulo":"Candy Shop _Sample_","tom":"Gb minor","bpm_titulo":98,"afinacao_hz":441,"pasta":"reference/Audio Reference/Stems/Candy Shop _Sample_-Gb minor-98bpm-441hz","stems":"Bass,Drums,Other,Vocals"},
-"Freaky 1 _Sample_": {"titulo":"Freaky 1 _Sample_","tom":"D minor","bpm_titulo":129,"afinacao_hz":440,"pasta":"reference/Audio Reference/Stems/Freaky 1 _Sample_-D minor-129bpm-440hz","stems":"Bass,Drums,Other,Vocals"},
-"Love Missile F111 _Re": {"titulo":"Love Missile F111 _Re","tom":"Recording Part II_","bpm_titulo":E major-96,"afinacao_hz":440,"pasta":"reference/Audio Reference/Stems/Love Missile F111 _Re-Recording Part II_-E major-96bpm-440hz","stems":"Bass,Drums,Other,Vocals"},
-"Mambo _Sample_": {"titulo":"Mambo _Sample_","tom":"B major","bpm_titulo":74,"afinacao_hz":443,"pasta":"reference/Audio Reference/Stems/Mambo _Sample_-B major-74bpm-443hz","stems":"Bass,Drums,Other,Vocals"},
-"Private Idaho _Remix _": {"titulo":"Private Idaho _Remix _","tom":"E minor","bpm_titulo":166,"afinacao_hz":442,"pasta":"reference/Audio Reference/Stems/Private Idaho _Remix _-E minor-166bpm-442hz","stems":"Bass,Drums,Other,Vocals"}}
+ "fonte": "reference/Audio Reference/Stems (so local; audio nunca vai ao Git). Tom, BPM e afinacao vem do TITULO das pastas, informados pelo usuario em 2026-12-05. Stems: Bass, Drums, Other, Vocals (provavelmente separados por ferramenta externa: gabarito util, nao perfeito).",
+ "faixas": [
+  {"titulo": "Candy Shop [Sample]", "tom": "Gb minor", "bpm": 98, "afinacao_hz": 441, "pasta": "Candy Shop _Sample_-Gb minor-98bpm-441hz"},
+  {"titulo": "Freaky 1 [Sample]", "tom": "D minor", "bpm": 129, "afinacao_hz": 440, "pasta": "Freaky 1 _Sample_-D minor-129bpm-440hz"},
+  {"titulo": "Love Missile F111 [Re-Recording Part II]", "tom": "E major", "bpm": 96, "afinacao_hz": 440, "pasta": "Love Missile F111 _Re-Recording Part II_-E major-96bpm-440hz"},
+  {"titulo": "Mambo [Sample]", "tom": "B major", "bpm": 74, "afinacao_hz": 443, "pasta": "Mambo _Sample_-B major-74bpm-443hz", "nota": "titulo diz 74 BPM; a lista anterior do usuario dava 148 (dobro). Convencao de oitava a decidir."},
+  {"titulo": "Private Idaho [Remix]", "tom": "E minor", "bpm": 166, "afinacao_hz": 442, "pasta": "Private Idaho _Remix _-E minor-166bpm-442hz", "nota": "MixMeister dava 166,2 (83,1)."}
+ ],
+ "arquivos": "<pasta>/<titulo>-<Bass|Drums|Other|Vocals>-<tom>-<bpm>bpm-<hz>hz.mp3",
+ "raiz": "reference/Audio Reference/Stems"
+}

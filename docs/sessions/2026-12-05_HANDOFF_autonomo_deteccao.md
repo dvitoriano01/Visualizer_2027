@@ -68,3 +68,12 @@ Veto de kick por nota do baixo (Basic Pitch marca nota no próprio kick); decaim
 - **Revertido para tuned4** (usuário; escuta6: kick 2×1 e caixa 1×1 para o tuned4; Sweet caixa: nenhum acertou). `export.KICK_SUB = False`. Exportação v12: baixo 0,686, voz 0,760, leads 0,765. tuned5..9 = EXPERIMENT, não usar.
 - **CONGELADOS kick e caixa** até existir gabarito E-GMD (misturas controladas) ou escuta do usuário (ISSUE-2026-12-05-02; ISSUE-2026-12-04-02). Gabarito heurístico só para diagnóstico.
 - **Plano aprovado (sugestão do agente Sonnet, usuário concorda):** (1) Opus mantido, mas fora de kick/caixa; (2) Opus em baixo, leads, voz, estrutura e SNARE2 (regra 4x4: frequência + lógica de barra, memória `snare-regra-4x4`) validada pela escuta; (3) **marcar a VALIDADE de cada medição** de baixo/voz/leads: todas usam stems ≈ Demucs como gabarito e podem estar infladas/enviesadas como as de bateria — separar o que tem verdade exata (bench sintético VOZ2/BAIXO2) do que é aproximação, e exigir escuta antes de promover.
+
+## JANELA 4 (18:30–23:30Z) — estado às ~20:25Z (LER após resumo de contexto)
+- **GT1** (gabarito de bateria INDEPENDENTE, 156 misturas, handoff frente_GT1): linha de base honesta tuned4 kick 0,38 / caixa 0,52; tuned9 0,41 / 0,37.
+- **KICK7/8** (`analyser/kick2.py`, não integrado): teste GT1 0,603 (P 0,92 / R 0,45), falsos 3,7/min no acompanhamento. **SNARE2** (`analyser/snare2.py`, não integrado): camada 1 backbeat 0,738, camada 2 fills 0,670; build-up negativo; não generaliza em Sweet/Mambo reais. **Gargalo comum: DADOS** (só 4 acompanhamentos reais e kits sintéticos) → aguardando packs/projetos do usuário (ele vai dar acesso às pastas; registrar a pasta no CLAUDE.md como leitura).
+- **T1F**: tempo 1 corrigido em Hey Ya/Falco/Psycho (escuta OK); Turn the Lights = deslize de grade → frente **T1G** rodando.
+- **VAL**: `2026-12-05_VALIDADE_MEDICOES.md` (curva de atividade candidata a CANON após escuta; voz/leads inflados ~0,01–0,04). Vídeos val_*.mp4 enviados, aguardam resposta.
+- **ANIM1**: T1 reage a batida/tempo 1/frases; clipes anim1_sweet_1.mp4 e anim1_heyya_1.mp4 enviados; pergunta aberta: baixar section_flash 0,5→0,3 (Hey Ya quadro 210). Após a reexportação v13 (com T1F), apagar lab/anim1/*.tempo_overlay.json.
+- Exportação: tuned4, KICK_SUB=False, voz v3mix, leads lead3all; v13 rodando (lab/run_export_v13.log).
+- Heartbeat de gestão b3fa4bf3 (a cada 30 min, ~20%/h, até 2 agentes, 1 Opus). Fechar antes de 95% com push (pedir ao usuário).

@@ -29,3 +29,10 @@ Ver o prompt do agente (copiado em `FILA_DE_AGENTES.md` § S). Template novo "T1
 
 ## Registro
 Progresso em `PROGRESSO_FABLE_A.md` (frente A) e em `notes/progress.md` (cena). Cada agente escreve um handoff curto em `docs/sessions/2026-12-05_HANDOFF_<frente>.md` ao terminar.
+
+## ESTADO (atualizado pelo coordenador, ~08:05Z, janela 74%, reset 08:30Z)
+**Feito (frente A, coordenador):** compasso automático 3/4×4/4 (`structure.meter_estimate`, folga 0,3: 3/4 editadas 5/5, alarme falso 0/20 refs; `tempo.meter` no contrato); salvaguarda de saltos (`JUMP_MAX_PER_BAR=0,4` → `tempo.downbeat_fallback`); guarda no `onsets.compete` (Hey Ya quebrava); `music.vocal_env` (mid−side harmônico; corr 0,43/AUC 0,69 vs stems, FRACO) via `analyse_v02(x_lr=)`; trava de paridade (Ja Rule 0,81→1,00); pacote de escuta "inusitado" (8 faixas) enviado ao celular, ver `ESCUTA_PENDENTE.md`.
+**Feito (B, Sonnet):** `export.py`/`run_export.py`/`test_export.py`; 8 faixas `lab/export/*.full.v02.json` (12 curvas novas). Tamanho ~9,6 KB/s (Blue Monday 4,3 MB) → decisão de formato (npz float16 ou 50 qps nas curvas lentas) ABERTA para o usuário.
+**Rodando:** S (Opus) cena T1; B2 (Sonnet) validação de envelopes vs stems (+ correção de defasagem em `export.py`).
+**Próximos do coordenador:** passar `x_lr` (estéreo) no `export.py` quando B2 terminar (vocal_env); rodar `test_music_multi.py` para garantir que meter/fallback não regrediram; revisar renders do T1; lançar S2 (T2 terreno/monólitos, Opus) quando S terminar.
+**Decisões abertas para o usuário:** formato compacto das curvas; promover algo a CANON; push dos commits locais; separação de fontes por modelo para a VOZ (o DSP chega a AUC 0,69 — META E LIMITE exige medição + autorização dupla).

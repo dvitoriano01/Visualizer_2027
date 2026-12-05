@@ -42,12 +42,14 @@ Guarda só o que muda raramente: protocolo, visão, decisões CANON, arquitetura
 
 ## 5. Mapa da documentação
 Entrada: `CLAUDE.md` → este brief → handoff mais recente. Por assunto: `PROJETOS_IRMAOS.md` (relação com Space & Time e ZENTRAW), `TEMPLATES_CATALOGO.md` (templates e status), `TECNICAS_PROCEDURAIS.md` (técnicas procedurais e análise de áudio, incluindo as aprendidas na Missão 01), `PARAMETROS_ANIMACAO.md` (contrato de sinais e parâmetros), `ISSUES_AND_SOLUTIONS.md`, `GENERAL_GUIDE.md` (governança, índice e decisões datadas), `CURRENT_STATE.md`, `SECURITY.md`. Modelos em `docs/templates/`.
+Audio Analyser (2026-12-04/05): `AUDIO_ANALYSER_REVISAO_v01.md` (revisão do protótipo do Time IA), `RELATORIO_TIME_IA_2026-12-04.md` (relatório e pedidos ao time), `DATA_ENGINE_CONTRATO.md` (contrato de saída, rascunho), `sessions/FILA_DE_AGENTES.md`, `sessions/RECORRENTES.md`, `sessions/BRIEF_FABLE_A_analise_musical.md` e `sessions/PROGRESSO_FABLE_A.md` (frente A, Opus), handoff `sessions/2026-12-04_HANDOFF_audio_analyser.md` (estado, números, resultados negativos).
 
 ## 6. Ambiente e operação
 - Blender: porta 9876 via blender-mcp (`.mcp.json`); render em lote: `blender -b X.blend --python <script> -- <ABSOLUTO.png> <frame>` (caminho relativo cai em `C:\renders`). Versão: Blender 5.x, EEVEE Next.
 - Blender 5.2.1 LTS: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`; experimentos em modo headless (`-b --factory-startup --python <script> -- <args>`). A sessão aberta na porta 9876 é do Space & Time: não alterar. API 5.2: glare no compositor via socket `Type` e `scene.compositing_node_group`.
 - Git: `origin` = `https://github.com/dvitoriano01/Visualizer_2027.git` (privado), LFS ativo (`.gitattributes`).
 - Ferramentas disponíveis (verificado 2026-12-02): git, git-lfs, node, uvx. **Ausentes:** ffmpeg, whisper, Python no PATH. Instalar qualquer uma exige autorização expressa e dupla confirmação.
+- **Laboratório de áudio/IA (2026-12-05):** pacotes em `lab/site` (ignorado), usados no Python 3.13 do Blender com `import lab_env` (`scripts/audio/lab_env.py`; entram no FIM do `sys.path`, o numpy 2.3.4 do Blender manda). Pesos em `lab/hf`/`lab/torch`. Python do sistema NÃO existe. WSL Ubuntu-22.04 (WSL2): Python 3.10 sem pip, sem libs de áudio; 24 núcleos, 15 GB RAM, GPU RTX 4060 (PyTorch com CUDA não cabe no F:). Discos: C: 21 GB livres; F: ~23 GB livres (2026-12-05); o "952 GB" do `df` no WSL é o tamanho virtual do disco, não espaço real.
 - Armadilhas: `ISSUES_AND_SOLUTIONS.md`.
 
 ## 7. Glossário

@@ -20,3 +20,11 @@ Sintoma: detector de mix aparentava "+30 ms de atraso". Causa: `stem_analyzer.py
 
 ## ISSUE-2026-12-04-02 — gabarito de stems exclui eventos coincidentes
 `stem_analyzer.py` remove snares a ≤2 quadros de kicks e hats próximos de kick/snare. Medir FP contra esse gabarito penaliza detecções corretas de eventos simultâneos e leva a "corrigir" vazamentos que não existem. Solução: gabarito independente (MIDI/anotação) ou gerar o gabarito por classe sem exclusão cruzada, e nunca ajustar limiares contra ele.
+
+## ISSUE-2026-12-05-01 — armadilhas de ambiente (Windows + Git Bash + Blender Python)
+- **Caminhos:** o `aud` do Blender não abre caminho estilo MSYS (`/f/...`); usar `F:/...` (`cygpath -m`).
+- **`python -` no Bash:** sem Python no PATH, `python -` ficou esperando stdin e travou o comando; nunca usar. Rodar tudo via `blender -b --factory-startup --python <script>` (para uma linha: `--python-expr`).
+- **ZIP:** o `tar` do Git Bash não abre `.zip`; usar `powershell Expand-Archive` (E-GMD tem ~29 mil arquivos pequenos: demora, rodar em segundo plano).
+- **Heredoc com `'\'`:** em strings Python dentro de heredoc `'EOF'`, usar `chr(92)` no lugar de `'\'`.
+- **Push do agente bloqueado** pelo classificador de permissões; o usuário roda `git -C F:\Projetos_2\Visualizer_2027 push origin main` no terminal.
+- **`start_session` não escala modelo:** só aceita modelo igual ou mais barato que o da sessão que inicia; para Fable/Opus, o usuário abre a sessão manualmente.

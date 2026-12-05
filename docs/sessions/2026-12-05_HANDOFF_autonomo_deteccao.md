@@ -1,0 +1,39 @@
+# HANDOFF — modo autônomo, detecção L/R "nível stems" (2026-12-05, 08:16–12:00 UTC)
+Fonte de estado detalhada: `2026-12-05_ESTADO_AUTONOMO.md`. Placar por canal: `2026-12-05_PLACAR_DETECCAO.md`. Contrato: `DATA_ENGINE_CONTRATO.md` § Acréscimos 2026-12-05 (manhã).
+
+## Situação real (5 linhas, enviada ao usuário ~11:55 UTC)
+1. Muito bom: tempo 1 (0,965), compasso (5/5, 0/20 falso), hat (0,86–0,89), notas do baixo (0,84), pan médio por instrumento (erro ≤ 0,02), erro de tempo ≤ 5 ms.
+2. Bom, abaixo da meta: snare 0,80; voz 0,74/0,87; leads 0,78/0,91; envelope do baixo 0,69/0,88; acordes AUC 0,78; seções 22/35.
+3. Fraco: kick em música real (0,64 ajuste / 0,72 teste; só Candy 0,97 e Idaho 0,86 passam); tempo 1 em hip-hop de sample (Shoop 1×3).
+4. Ressalva: stems de referência ≈ saída do Demucs (forma de onda corr 0,98–0,99) → números aproximados; verdade independente = bench sintético + escuta.
+5. Nível stems de verdade: separação por modelo (lab: ~0,9 em todos os envelopes); para o PRODUTO falta separador com licença comercial (decisão do usuário).
+
+## O que entrou no analisador (todos EXPERIMENT; exportação = `scripts/audio/run_export.py` → `lab/export/*.full.v02.json`, 9 faixas, v4 final 11:47)
+- Bateria: `assets/audio/bench/tuned6.json` (D1 nmf_flux + D2 veto por decaimento/prior de grade), padrão do `run_export`. tuned4/5 intactos.
+- Voz: `vocal.vocal_activity` → `curves.vocal_env/vocal_conf/vocal_active` (V2). Leads: `curves.lead_env2` = `vocal.lead_activity.env` (INT1); legado em `lead_env2_legacy`.
+- Baixo: `bass.bass_activity` → `curves.bass_env` (centro por coerência L/R + HPSS 61×31; B3); legado `bass_env_legacy`; `bass_conf`.
+- Estéreo: bloco `stereo` (L1): `static` (pan/width/activity por canal) + curvas a 10 qps.
+- Seções: `structure.NOV_K = 2` (SEC1; reverter = 4).
+- Correções: deriva de quadros do vocal_env antigo (hop 220 a 22,05 kHz); métrica a 10 qps para voz/leads no `test_export_envelopes.py` (o 0,51 era log duplo).
+- Custo: exportação completa 1,25–1,43× tempo real (CPU).
+
+## Laboratório (não produto)
+- E1: Demucs htdemucs separou as 6 faixas (`lab/sep/`), ~35 s de relógio por minuto de áudio. Teto inflado (Demucs vs stems ≈ Demucs).
+- Licenças (`HANDOFF_frente_E1_separacao.md`): nenhum separador pronto com pesos/dados de licença limpa para venda; Spleeter (MIT) é o de menor risco, a conferir no LICENSE.
+
+## NEGATIVOS do dia (não repetir; detalhes nos handoffs de cada frente)
+Veto de kick por nota do baixo (Basic Pitch marca nota no próprio kick); decaimento como veto geral; Basic Pitch na voz; chroma do side para melodia; salience harmônica + Viterbi para melodia (MEL1, 0,49 vs 0,58); autossimilaridade xadrez e canais por banda nas seções; HPSS kernel 101 e banda 40–200 no baixo; ridge com todos os atributos no baixo (sobreajusta).
+
+## Pendências do USUÁRIO
+- **Escuta consolidada** `2026-12-05_ESCUTA_CONSOLIDADA.md` (`lab/escuta2/`, 7 itens, resposta numa linha `1A 2B 3nenhuma 4sim ...`). Desbloqueia o kick e o tempo 1.
+- **Separador do produto** (Spleeter a conferir / consulta sobre pesos do Demucs / treino próprio).
+- Formato compacto das curvas (Blue Monday 6,1 MB em JSON).
+- Promoção a CANON (usar o PLACAR).
+- Permissão de push: o push 2 automático foi bloqueado pelo classificador; feito com o "PUSH" do usuário (`fb966dc..ccc5285`).
+
+## Próximos passos (fila)
+1. Com a escuta: corrigir gabarito de kick (Sweet/Love Missile/Mambo) e refazer o ajuste do kick; tempo 1 nas 4 faixas inusitadas.
+2. Se o usuário escolher separador: integrar separação opcional no pipeline (modo "stems internos") e medir com verdade independente.
+3. Gabarito independente: bench sintético com acompanhamento real (E-GMD) também para voz/baixo.
+4. Seções: validar NOV_K=2 numa faixa nova anotada por escuta.
+5. Animação (T1/T2 no Blender) só depois de o coordenador julgar o nível atingido (mandato).

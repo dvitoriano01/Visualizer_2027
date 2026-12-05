@@ -1,5 +1,5 @@
 # ESTADO AUTÔNOMO — fonte ÚNICA para retomar após resumo de contexto ou troca de janela (2026-12-05)
-**Leia isto primeiro.** Atualize a cada marco (data/hora UTC). Detalhes: `PROGRESSO_FABLE_A.md` (linhas por marco), `2026-12-05_HANDOFF_analise_musical.md`, `2026-12-05_PLANO_AUTONOMO.md`, handoffs por frente `2026-12-05_HANDOFF_frente_*.md`.
+**Leia isto primeiro** (e o handoff `2026-12-05_HANDOFF_autonomo_deteccao.md`). Atualize a cada marco (data/hora UTC). Detalhes: `PROGRESSO_FABLE_A.md` (linhas por marco), `2026-12-05_HANDOFF_analise_musical.md`, `2026-12-05_PLANO_AUTONOMO.md`, handoffs por frente `2026-12-05_HANDOFF_frente_*.md`.
 
 ## Mandato do usuário (08:16 UTC, indo dormir)
 - **Prioridade: detecção de áudio L/R (mix) em NÍVEL DE STEMS**: cada instrumento detectado com a precisão de quem tivesse os stems. Animações (T1/T2 no Blender) ficam para DEPOIS, como laboratório, quando o coordenador julgar o nível atingido.
@@ -63,3 +63,4 @@ Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de parida
 - 11:13 UTC: **PUSH 2 BLOQUEADO** pelo classificador de permissões do Claude Code (motivo informado: vazamento de informação sensível). Pela regra do CLAUDE.md, não contornei. 38 commits locais à frente de origin/main (maior arquivo 5,7 MB). Push depende do usuário: ele pode rodar `git push origin main` ou ajustar a permissão.
 - 11:47 UTC: reexportação v4 (código final: tuned6, voz V2, baixo B3, leads INT1, bloco stereo) 9/9 sem erro em `lab/export/*.full.v02.json`. ESC2 CONCLUÍDO (b9ec1a6): pacote `lab/escuta2/` + `2026-12-05_ESCUTA_CONSOLIDADA.md`; o usuário não pode ouvir por enquanto (escuta fica pendente). Uso 69%, reset 13:30.
 - 11:53 UTC: **PUSH 2 feito com o "PUSH" do usuário** `fb966dc..ccc5285`.
+- 11:55 UTC: **MEL1 CONCLUÍDO (48a9d6b), NEGATIVO**: melodia por salience+Viterbi 0,49 e chroma+Viterbi 0,575 vs base 0,577; fica o chroma CQT do mid. **Handoff do dia escrito: `2026-12-05_HANDOFF_autonomo_deteccao.md`** (situação real, o que entrou, negativos, pendências, fila). Uso 72%, reset 13:30. Nenhum agente rodando.

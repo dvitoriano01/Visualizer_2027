@@ -41,3 +41,6 @@ assets/audio/sweet_clip_*.wav
 
 # Musicas comerciais de referencia: so locais, nunca no Git
 reference/Audio Reference/
+
+# Benchmark sintetico: wavs gerados localmente (reprodutiveis pela semente)
+assets/audio/bench/*.wav

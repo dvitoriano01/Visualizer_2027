@@ -8,6 +8,7 @@ from analyser.onsets import detect_drums
 ROOT = r'F:/Projetos_2/Visualizer_2027/'; D = r'C:/Projetos/SpaceAndTime/reference/audio_stems/SWEET DISPOSITION EDIT/'
 P = json.load(open(ROOT + 'assets/audio/bench/tuned4.json')); a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 REF = {k: v['ref'] for k, v in json.load(open(ROOT + 'assets/audio/analysis/beats_eval.json')).items()}; REF['SWEET DISPOSITION [AUDIO TEST] EDIT'] = 129.0
+for g in glob.glob(ROOT + 'assets/audio/analysis/gt_*.json'): G = json.load(open(g)); REF[os.path.splitext(os.path.basename(G['mix']))[0]] = G['bpm_label']
 out = {'octave': {}, 'key': {}, 'chroma': {}}
 ok = lambda est, tru: abs(est - tru) / tru < 0.02
 
@@ -15,12 +16,12 @@ def octave(path, truth):
     x, sr = librosa.load(path, sr=44100, mono=True); tr = tempo.track(x, sr); b = grid.extend_beats(tr['beats'], len(x) / sr)
     ev = detect_drums(x, sr, P); dr = {c: [dict(t=t, strength=s) for t, s in ev[c]] for c in ev}; oc = music.tempo_octave(tr['bpm'], b, dr)
     alts = [oc['bpm']] + oc['octave_alternatives']
-    return dict(truth=truth, base=round(tr['bpm'], 2), new=oc['bpm'], rule=oc['rule'], off_ratio=oc['snare_offbeat_ratio'], base_ok=ok(tr['bpm'], truth), new_ok=ok(oc['bpm'], truth),
+    return dict(truth=truth, base=round(tr['bpm'], 2), new=oc['bpm'], rule=oc['rule'], off_ratio=oc['snare_beat_rate'], base_ok=ok(tr['bpm'], truth), new_ok=ok(oc['bpm'], truth),
                 in_alts=any(ok(v, truth) for v in alts)), x, sr, b
 
 for jf in sorted(glob.glob(ROOT + 'assets/audio/bench/bench_*.json')):
     m = json.load(open(jf)); r, *_ = octave(os.path.join(os.path.dirname(jf), m['arquivo']), m['bpm']); out['octave']['bench/' + m['arquivo']] = r
-songs = [D + 'SWEET DISPOSITION [AUDIO TEST] EDIT.wav'] + [f for f in glob.glob(ROOT + 'reference/Audio Reference/Musicas/*.mp3') if os.path.splitext(os.path.basename(f))[0] in REF] + a
+songs = [D + 'SWEET DISPOSITION [AUDIO TEST] EDIT.wav'] + [json.load(open(g))['mix'] for g in sorted(glob.glob(ROOT + 'assets/audio/analysis/gt_*.json'))] + [f for f in glob.glob(ROOT + 'reference/Audio Reference/Musicas/*.mp3') if os.path.splitext(os.path.basename(f))[0] in REF and f not in [json.load(open(g))['mix'] for g in glob.glob(ROOT + 'assets/audio/analysis/gt_*.json')]] + a
 for f in songs:
     nm = os.path.splitext(os.path.basename(f))[0]; r, x, sr, b = octave(f, REF.get(nm, 0) or 1.0); out['octave'][nm] = r
     if nm.startswith('SWEET'):

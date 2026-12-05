@@ -20,7 +20,7 @@ def click(sr, f, n=0.035, amp=0.5):
     t = np.arange(int(n * sr)) / sr; return amp * np.sin(2 * np.pi * f * t) * np.exp(-t / 0.008)
 
 def svg(name, r, dur, gt=None):
-    W, H, X = 1600, 300 if gt else 220, lambda t: 20 + (W - 40) * t / dur; s = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" font-family="sans-serif" font-size="12">' % (W, H), '<rect width="100%%" height="100%%" fill="#111"/>']
+    W, H, X = 1600, 300 if gt else 220, lambda t: 20 + (W - 40) * t / dur; s = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" font-family="sans-serif" font-size="12">' % (W, H), '<rect width="100%" height="100%" fill="#111"/>']
     s.append('<text x="20" y="18" fill="#eee" font-size="14">%s | BPM %s (alt %s) | tonalidade %s | frase %d compassos</text>' % (name, r['tempo']['bpm'], r['tempo']['octave_alternatives'], r['music']['key']['key'], r['music']['phrase_len']))
     y = 30; s.append('<text x="20" y="%d" fill="#aaa">secoes (estimado)</text>' % (y + 12)); y += 16
     for sec in r['music']['sections']:

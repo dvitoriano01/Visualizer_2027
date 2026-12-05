@@ -101,8 +101,27 @@ def beat_pitch_class(t, midi, beats, min_voiced=0.2, skip=0.0):
         if vf[i] >= min_voiced: pc[i] = int(np.bincount(v % 12, minlength=12).argmax())
     return pc, vf
 
-def transcribe_bass(x, sr, kick_t=None, post=None):
-    """-> dict(notes [[t0,t1,midi,forca]], frame_t, frame_midi (-1 silencio; apos filtros), frame_sal, kick_drop). Reusa 'post' se ja calculado."""
+def default_low_frames(post, hi=BASS_HI):
+    """Pitch por quadro a partir das notas PADRAO do Basic Pitch (onset .5, frame .3, melodia), so ate 'hi'; a nota mais grave vence."""
+    from basic_pitch.note_creation import model_output_to_notes
+    _, ne = model_output_to_notes(post, onset_thresh=0.5, frame_thresh=0.3, min_note_len=11, melodia_trick=True); t = post['t']; out = -np.ones(len(t), int)
+    for s0, e0, p_, *_ in sorted([n for n in ne if n[2] <= hi], key=lambda n: -n[2]): out[(t >= s0) & (t < e0)] = p_
+    return out
+
+def transcribe_bass(x, sr, kick_t=None, post=None, fill=True):
+    """-> dict(notes [[t0,t1,midi,forca]], frame_t, frame_midi (-1 silencio; apos filtros), frame_sal, kick_drop). Reusa 'post' se ja calculado.
+    fill=True: onde o decodificador grave (limiar 0,25, preciso mas mudo em parte das faixas) nao tem nota, usa a nota mais grave do Basic Pitch padrao
+    (medido em 6 faixas com stems: test_music_multi.py)."""
     post = post if post is not None else bp_posteriors(x, sr); p, s = bass_line(post)
-    nt, dropped = kick_clean(segment_notes(post, p, s), kick_t)
-    return dict(notes=nt, frame_t=post['t'], frame_midi=frames_from_notes(nt, post['t']), frame_sal=s, kick_drop=dropped, post=post)
+    nt, dropped = kick_clean(segment_notes(post, p, s), kick_t); fm = frames_from_notes(nt, post['t'])
+    if fill:
+        d = default_low_frames(post); gap = (fm < 0) & (d >= 0); fm = np.where(gap, d, fm)
+        extra = []; t = post['t']; i = 0
+        while i < len(fm):
+            if not gap[i]: i += 1; continue
+            j = i
+            while j + 1 < len(fm) and gap[j + 1] and fm[j + 1] == fm[i]: j += 1
+            if t[min(j + 1, len(t) - 1)] - t[i] >= 0.07: extra.append([round(float(t[i]), 4), round(float(t[min(j + 1, len(t) - 1)]), 4), int(fm[i]), 0.0])
+            i = j + 1
+        extra, d2 = kick_clean(extra, kick_t); dropped += d2; nt = sorted(nt + extra); fm = frames_from_notes(nt, post['t'])
+    return dict(notes=nt, frame_t=post['t'], frame_midi=fm, frame_sal=s, kick_drop=dropped, post=post)

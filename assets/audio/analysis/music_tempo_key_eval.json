@@ -1,0 +1,468 @@
+{
+ "octave": {
+  "bench/bench_breakbeat_acc_0dB.wav": {
+   "truth": 100,
+   "base": 100.0,
+   "new": 100.0,
+   "rule": "tracker",
+   "off_ratio": 0.23,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_breakbeat_acc_m6dB.wav": {
+   "truth": 100,
+   "base": 100.01,
+   "new": 100.01,
+   "rule": "tracker",
+   "off_ratio": 0.203,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_breakbeat_acc_p6dB.wav": {
+   "truth": 100,
+   "base": 100.0,
+   "new": 100.0,
+   "rule": "tracker",
+   "off_ratio": 0.258,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_breakbeat_solo.wav": {
+   "truth": 100,
+   "base": 100.01,
+   "new": 100.01,
+   "rule": "tracker",
+   "off_ratio": 0.247,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_dnb_acc_0dB.wav": {
+   "truth": 170,
+   "base": 85.0,
+   "new": 85.0,
+   "rule": "tracker",
+   "off_ratio": 0.094,
+   "base_ok": false,
+   "new_ok": false,
+   "in_alts": true
+  },
+  "bench/bench_dnb_acc_m6dB.wav": {
+   "truth": 170,
+   "base": 85.0,
+   "new": 85.0,
+   "rule": "tracker",
+   "off_ratio": 0.096,
+   "base_ok": false,
+   "new_ok": false,
+   "in_alts": true
+  },
+  "bench/bench_dnb_acc_p6dB.wav": {
+   "truth": 170,
+   "base": 85.0,
+   "new": 85.0,
+   "rule": "tracker",
+   "off_ratio": 0.134,
+   "base_ok": false,
+   "new_ok": false,
+   "in_alts": true
+  },
+  "bench/bench_dnb_solo.wav": {
+   "truth": 170,
+   "base": 85.0,
+   "new": 85.0,
+   "rule": "tracker",
+   "off_ratio": 0.047,
+   "base_ok": false,
+   "new_ok": false,
+   "in_alts": true
+  },
+  "bench/bench_four_floor_acc_0dB.wav": {
+   "truth": 128,
+   "base": 127.99,
+   "new": 127.99,
+   "rule": "tracker",
+   "off_ratio": 0.0,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_four_floor_acc_m6dB.wav": {
+   "truth": 128,
+   "base": 128.0,
+   "new": 128.0,
+   "rule": "tracker",
+   "off_ratio": 0.0,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_four_floor_acc_p6dB.wav": {
+   "truth": 128,
+   "base": 127.99,
+   "new": 127.99,
+   "rule": "tracker",
+   "off_ratio": 0.033,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_four_floor_solo.wav": {
+   "truth": 128,
+   "base": 128.01,
+   "new": 128.01,
+   "rule": "tracker",
+   "off_ratio": 0.0,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_house16_acc_0dB.wav": {
+   "truth": 124,
+   "base": 124.01,
+   "new": 124.01,
+   "rule": "tracker",
+   "off_ratio": 0.04,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_house16_acc_m6dB.wav": {
+   "truth": 124,
+   "base": 124.0,
+   "new": 124.0,
+   "rule": "tracker",
+   "off_ratio": 0.0,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_house16_acc_p6dB.wav": {
+   "truth": 124,
+   "base": 124.02,
+   "new": 124.02,
+   "rule": "tracker",
+   "off_ratio": 0.086,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_house16_solo.wav": {
+   "truth": 124,
+   "base": 124.0,
+   "new": 124.0,
+   "rule": "tracker",
+   "off_ratio": 0.0,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_synco_acc_0dB.wav": {
+   "truth": 112,
+   "base": 112.07,
+   "new": 112.07,
+   "rule": "tracker",
+   "off_ratio": 0.083,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_synco_acc_m6dB.wav": {
+   "truth": 112,
+   "base": 112.07,
+   "new": 112.07,
+   "rule": "tracker",
+   "off_ratio": 0.071,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_synco_acc_p6dB.wav": {
+   "truth": 112,
+   "base": 112.01,
+   "new": 112.01,
+   "rule": "tracker",
+   "off_ratio": 0.13,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_synco_solo.wav": {
+   "truth": 112,
+   "base": 112.01,
+   "new": 112.01,
+   "rule": "tracker",
+   "off_ratio": 0.112,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "bench/bench_trap_acc_0dB.wav": {
+   "truth": 140,
+   "base": 70.01,
+   "new": 70.01,
+   "rule": "tracker",
+   "off_ratio": 0.052,
+   "base_ok": false,
+   "new_ok": false,
+   "in_alts": true
+  },
+  "bench/bench_trap_acc_m6dB.wav": {
+   "truth": 140,
+   "base": 70.01,
+   "new": 70.01,
+   "rule": "tracker",
+   "off_ratio": 0.0,
+   "base_ok": false,
+   "new_ok": false,
+   "in_alts": true
+  },
+  "bench/bench_trap_acc_p6dB.wav": {
+   "truth": 140,
+   "base": 70.1,
+   "new": 70.1,
+   "rule": "tracker",
+   "off_ratio": 0.17,
+   "base_ok": false,
+   "new_ok": false,
+   "in_alts": true
+  },
+  "bench/bench_trap_solo.wav": {
+   "truth": 140,
+   "base": 70.05,
+   "new": 70.05,
+   "rule": "tracker",
+   "off_ratio": 0.0,
+   "base_ok": false,
+   "new_ok": false,
+   "in_alts": true
+  },
+  "SWEET DISPOSITION [AUDIO TEST] EDIT": {
+   "truth": 129.0,
+   "base": 128.91,
+   "new": 128.91,
+   "rule": "tracker",
+   "off_ratio": 0.197,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "Alphaville - Big In Japan (Long Version)": {
+   "truth": 104.2,
+   "base": 104.17,
+   "new": 104.17,
+   "rule": "tracker",
+   "off_ratio": 0.098,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "Eurythmics - Sweet Dreams (12 Inch)": {
+   "truth": 126.0,
+   "base": 126.01,
+   "new": 126.01,
+   "rule": "tracker",
+   "off_ratio": 0.067,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "F.Y.C - Don`t Look Back": {
+   "truth": 141.3,
+   "base": 141.28,
+   "new": 141.28,
+   "rule": "tracker",
+   "off_ratio": 0.13,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "Falco - Rock Me Amadeus (12 inch remix)": {
+   "truth": 89.1,
+   "base": 89.14,
+   "new": 89.14,
+   "rule": "tracker",
+   "off_ratio": 0.402,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "Midnight Oil - Beds Are Burning (Remix)": {
+   "truth": 119.0,
+   "base": 118.97,
+   "new": 118.97,
+   "rule": "tracker",
+   "off_ratio": 0.01,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "New Order - Blue Monday": {
+   "truth": 130.5,
+   "base": 130.4,
+   "new": 130.4,
+   "rule": "tracker",
+   "off_ratio": 0.075,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "Outkast - Hey Ya (Remix)": {
+   "truth": 79.5,
+   "base": 79.5,
+   "new": 79.5,
+   "rule": "tracker",
+   "off_ratio": 0.146,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "Peter Schilling - Major Tom (Coming Home) (Special Extended Club Version)": {
+   "truth": 161.1,
+   "base": 161.11,
+   "new": 161.11,
+   "rule": "tracker",
+   "off_ratio": 0.161,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "Psycho Killer - Talking Heads": {
+   "truth": 123.7,
+   "base": 128.76,
+   "new": 128.76,
+   "rule": "tracker",
+   "off_ratio": 0.376,
+   "base_ok": false,
+   "new_ok": false,
+   "in_alts": false
+  },
+  "Salt 'N Pepa - Shoop (Mixx-It Remix)": {
+   "truth": 96.9,
+   "base": 97.08,
+   "new": 97.08,
+   "rule": "tracker",
+   "off_ratio": 0.004,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "Wham - I'm your man (Extended stimulation 12' Mix)": {
+   "truth": 131.6,
+   "base": 131.54,
+   "new": 131.54,
+   "rule": "tracker",
+   "off_ratio": 0.216,
+   "base_ok": true,
+   "new_ok": true,
+   "in_alts": true
+  },
+  "_resumo_bench": {
+   "n": 24,
+   "base_ok": 16,
+   "new_ok": 16,
+   "in_alts": 24
+  },
+  "_resumo_real": {
+   "n": 12,
+   "base_ok": 11,
+   "new_ok": 11,
+   "in_alts": 11
+  }
+ },
+ "key": {
+  "SWEET DISPOSITION [AUDIO TEST] EDIT": {
+   "new": "F# minor",
+   "new_second": "D major",
+   "new_margin": 0.232,
+   "relative_ambiguous": false,
+   "base_chroma_full": "F# minor"
+  },
+  "Alphaville - Big In Japan (Long Version)": {
+   "new": "D# minor",
+   "new_second": "F# major",
+   "new_margin": 0.249,
+   "relative_ambiguous": true,
+   "base_chroma_full": "D# minor"
+  },
+  "Eurythmics - Sweet Dreams (12 Inch)": {
+   "new": "C minor",
+   "new_second": "C major",
+   "new_margin": 0.304,
+   "relative_ambiguous": false,
+   "base_chroma_full": "C minor"
+  },
+  "F.Y.C - Don`t Look Back": {
+   "new": "G major",
+   "new_second": "G minor",
+   "new_margin": 0.044,
+   "relative_ambiguous": false,
+   "base_chroma_full": "G major"
+  },
+  "Falco - Rock Me Amadeus (12 inch remix)": {
+   "new": "B minor",
+   "new_second": "D major",
+   "new_margin": 0.114,
+   "relative_ambiguous": true,
+   "base_chroma_full": "F# minor"
+  },
+  "Midnight Oil - Beds Are Burning (Remix)": {
+   "new": "E minor",
+   "new_second": "C major",
+   "new_margin": 0.027,
+   "relative_ambiguous": false,
+   "base_chroma_full": "E minor"
+  },
+  "New Order - Blue Monday": {
+   "new": "D minor",
+   "new_second": "A minor",
+   "new_margin": 0.069,
+   "relative_ambiguous": false,
+   "base_chroma_full": "D minor"
+  },
+  "Outkast - Hey Ya (Remix)": {
+   "new": "C major",
+   "new_second": "E minor",
+   "new_margin": 0.153,
+   "relative_ambiguous": false,
+   "base_chroma_full": "E minor"
+  },
+  "Peter Schilling - Major Tom (Coming Home) (Special Extended Club Version)": {
+   "new": "E minor",
+   "new_second": "E major",
+   "new_margin": 0.134,
+   "relative_ambiguous": false,
+   "base_chroma_full": "E minor"
+  },
+  "Psycho Killer - Talking Heads": {
+   "new": "E major",
+   "new_second": "E minor",
+   "new_margin": 0.14,
+   "relative_ambiguous": false,
+   "base_chroma_full": "E major"
+  },
+  "Salt 'N Pepa - Shoop (Mixx-It Remix)": {
+   "new": "C major",
+   "new_second": "C minor",
+   "new_margin": 0.015,
+   "relative_ambiguous": false,
+   "base_chroma_full": "E minor"
+  },
+  "Wham - I'm your man (Extended stimulation 12' Mix)": {
+   "new": "D major",
+   "new_second": "G major",
+   "new_margin": 0.067,
+   "relative_ambiguous": false,
+   "base_chroma_full": "G minor"
+  }
+ },
+ "chroma": {
+  "sweet_leads_cos_base_chroma_cqt_mix": 0.803,
+  "sweet_leads_cos_new_hpss_c3": 0.833,
+  "sweet_leads_argmax_acc_base": 0.261,
+  "sweet_leads_argmax_acc_new": 0.46
+ }
+}

@@ -55,7 +55,7 @@ def downbeat_phase(F, meter=4, weights=CUE_W):
     o = np.sort(tot); conf = float((o[-1] - o[-2]) / (np.abs(tot).sum() + 1e-9))
     return int(np.argmax(tot)), conf, {c: [round(float(u), 3) for u in cues[c][0]] + [round(cues[c][1], 3)] for c in cues} | {'total': [round(float(u), 3) for u in tot]}
 
-def downbeat_track(F, meter=4, weights=CUE_W, eps=0.03):   # eps=0,03: recupera 3/3 cortes controlados na Sweet sem saltos espurios (test_music_structure)
+def downbeat_track(F, meter=4, weights=CUE_W, eps=0.03, guard=True):   # guard+eps medidos: 4 faixas reais F 0,748 (global 0,741; sem trava 0,58), Sweet editada 0,68 (global 0,47)   # eps=0,03: recupera 3/3 cortes controlados na Sweet sem saltos espurios (test_music_structure)
     """Tempo 1 LOCAL (Viterbi): estado = posicao da batida no compasso (0 = tempo 1); avanca 1 por batida, salto raro (eps) para absorver batida
     pulada pelo rastreador ou edicao (compasso cortado). Evidencia por batida = pistas z-normalizadas, pesadas pela separabilidade GLOBAL de cada
     pista (a mesma de downbeat_phase), para que uma pista que nao separa fases nesta faixa (ex.: bateria na Sweet) nao mande.
@@ -64,8 +64,11 @@ def downbeat_track(F, meter=4, weights=CUE_W, eps=0.03):   # eps=0,03: recupera 
     harm = _change(F['chroma']); bass = _change(F['bchroma']) * (F['bass_e'] / (np.percentile(F['bass_e'], 95) + 1e-9)).clip(0, 1)
     k = F['low'] / (F['low'].std() + 1e-9); sn = F['mid'] / (F['mid'].std() + 1e-9); drum_b = k - sn
     e = np.log1p(F['rms'] / (np.median(F['rms']) + 1e-9)); nov = np.array([abs(e[i:i + 4].mean() - e[max(0, i - 4):i].mean()) if i >= 4 and i + 4 <= len(e) else 0 for i in range(len(e))])
-    z = lambda v: (v - np.median(v)) / (v.std() + 1e-9)
-    db = weights['harm'] * rel['harm'] * z(harm) + weights['bass'] * rel['bass'] * z(bass) + weights['nov'] * rel['nov'] * z(nov); dr = weights['drum'] * rel['drum'] * z(drum_b)
+    def zc(v, pair=False):   # escala CONSISTENTE com downbeat_phase: (v - media) / contraste de fase da pista -> soma por fase = vetor global normalizado
+        i = np.arange(len(v)); m = np.array([v[(i - p) % meter == 0].mean() for p in range(meter)])
+        if pair and meter == 4: m = np.array([(m[p] + m[(p + 2) % meter]) / 2 for p in range(meter)])
+        return (v - v.mean()) / (np.abs(m - m.mean()).max() + 1e-9)
+    db = weights['harm'] * rel['harm'] * zc(harm) + weights['bass'] * rel['bass'] * zc(bass) + weights['nov'] * rel['nov'] * zc(nov); dr = weights['drum'] * rel['drum'] * zc(drum_b, True) / 2
     n = len(db); E = np.zeros((n, meter))
     E[:, 0] = db + dr
     if meter == 4: E[:, 2] = dr; E[:, 1] = -dr; E[:, 3] = -dr
@@ -75,7 +78,10 @@ def downbeat_track(F, meter=4, weights=CUE_W, eps=0.03):   # eps=0,03: recupera 
             prev = (s_ - 1) % meter; c = D[i - 1] + lj; c[prev] = D[i - 1, prev] + la; j = int(np.argmax(c)); D[i, s_] = c[j] + E[i, s_]; Bk[i, s_] = j
     st = np.zeros(n, int); st[-1] = int(np.argmax(D[-1]))
     for i in range(n - 1, 0, -1): st[i - 1] = Bk[i, st[i]]
-    jumps = int(np.sum(st[1:] != (st[:-1] + 1) % meter)); return np.where(st == 0)[0], st, jumps
+    jumps = int(np.sum(st[1:] != (st[:-1] + 1) % meter)); dom = int(np.bincount((np.arange(n) - st) % meter).argmax())
+    if guard and dom != ph:   # trava: o rastreamento local so vale se a fase dominante dele concorda com a global (Mambo: salto espurio derrubava F 0,99 -> 0,20)
+        st = (np.arange(n) - ph) % meter; jumps = 0
+    return np.where(st == 0)[0], st, jumps
 
 def bar_features(F, db_idx):
     """Agrega features por compasso; compasso k = batidas [db_idx[k], db_idx[k+1]) (aceita compassos irregulares apos salto)."""

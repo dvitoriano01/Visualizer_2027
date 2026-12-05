@@ -26,13 +26,20 @@ def snare_offbeat_ratio(beats, snare_t, snare_s=None):
         elif 0.35 < ph < 0.65: off += ww
     return off / (on + off) if on + off > 0 else 0.0, on + off
 
-def tempo_octave(bpm, beats, drums=None, ratio_double=0.6, max_bpm=200.0):
-    """-> dict(bpm (escolhido), bpm_tracker, octave_alternatives [/2, x2], rule, snare_offbeat_ratio). So DOBRA quando o backbeat cai no contratempo
-    (evidencia de ritmo); nunca divide automaticamente (meio-tempo de trap e musicalmente valido): a alternativa fica no contrato."""
-    r, n = (0.0, 0) if not drums or not len(drums.get('snare', [])) else snare_offbeat_ratio(beats, [e['t'] if isinstance(e, dict) else e[0] for e in drums['snare']],
-                                                                                              [e.get('strength', 1.0) if isinstance(e, dict) else e[1] for e in drums['snare']])
-    out = dict(bpm_tracker=round(float(bpm), 2), snare_offbeat_ratio=round(float(r), 3), rule='tracker')
-    if r >= ratio_double and 2 * bpm <= max_bpm and n >= 8: out['bpm'] = round(2 * float(bpm), 2); out['rule'] = 'dobro (snare no contratempo)'
+def beat_rate(beats, times, tol=0.06):
+    """Fracao das batidas (sem 1 s das pontas) que tem um evento a <= tol."""
+    b = np.asarray(beats); t = np.asarray(times, float); b = b[(b > b[0] + 1) & (b < b[-1] - 1)] if len(b) > 4 else b
+    return float(np.mean([np.any(np.abs(t - v) < tol) for v in b])) if len(t) and len(b) else 0.0
+
+def tempo_octave(bpm, beats, drums=None, snare_min=0.75, kick_max=0.6, max_bpm=200.0):
+    """-> dict(bpm (escolhido), bpm_tracker, octave_alternatives [/2, x2], rule, snare_beat_rate, kick_beat_rate, snare_offbeat_ratio).
+    DOBRA quando o rastreador travou no meio-tempo: o snare cai em quase TODA batida rastreada (>= snare_min) e o kick em poucas (<= kick_max).
+    Medido (test_music_tempo_key.py): dnb/trap sinteticos 0,80-1,00; 17 faixas reais 0,33-0,68 (nenhuma dispara). Nunca divide automaticamente.
+    NEGATIVO (2026-12-05): 'snare no contratempo' nao serve: o rastreador alinha as batidas NOS snares do dnb (contratempo 0,05-0,13)."""
+    ts = lambda c: [e['t'] if isinstance(e, dict) else e[0] for e in (drums or {}).get(c, [])]
+    sr_, kr_ = beat_rate(beats, ts('snare')), beat_rate(beats, ts('kick')); off, _ = snare_offbeat_ratio(beats, ts('snare')) if ts('snare') else (0.0, 0)
+    out = dict(bpm_tracker=round(float(bpm), 2), snare_beat_rate=round(sr_, 3), kick_beat_rate=round(kr_, 3), snare_offbeat_ratio=round(float(off), 3), rule='tracker')
+    if sr_ >= snare_min and kr_ <= kick_max and 2 * bpm <= max_bpm: out['bpm'] = round(2 * float(bpm), 2); out['rule'] = 'dobro (snare em toda batida, kick raro: meio-tempo)'
     else: out['bpm'] = round(float(bpm), 2)
     out['octave_alternatives'] = [round(out['bpm'] / 2, 2), round(out['bpm'] * 2, 2)]; return out
 

@@ -8,3 +8,6 @@
 | Pista de bateria contradiz harmonia no tempo 1 (Sweet: acento da bateria em 1/3) | 2026-12-05 | 2 | Média | pesar pistas pela separabilidade na faixa; base kick/snare errava 1×3 (frente A) |
 | Modo frígio lido como maior (Candy Shop; Freaky era erro do RÓTULO) | 2026-12-05 | 1 | Baixa | rótulos do separador falham: usar key_verified (frente A) |
 | Seções em faixas longas: poucas fronteiras | 2026-12-05 | 3 | Média | limiar global; usar adaptativo por janela (frente A) |
+
+| Tempo 1 (fase do compasso) em faixas "inusitadas" (hip-hop de sample, remix, new wave) | 2026-12-04 | escutas 12-04 e 12-05 (Hey Ya, Falco, Turn the Lights, Psycho Killer, Shoop) | ALTA — próxima frente de alto nível |
+| Gabaritos derivados de NMF/heurística inflados (kick v1, caixa v1 e v2, kick v2 em Sweet/Love) | 2026-12-05 | 4 escutas | ALTA — gabarito por escuta/anotação, não por heurística |

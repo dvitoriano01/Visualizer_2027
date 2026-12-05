@@ -25,3 +25,9 @@ Arquivos: `lab/escuta5/mambo_kick_A.wav` (gabarito v2, 20 kicks) e `mambo_kick_B
 Ouvir: nesse trecho existe bumbo audível nos bips de A?
 Resposta: `existe bumbo: sim|não|só pulso grave fraco`
 Desbloqueia: **sim** → o detector perde kicks reais, reabrir KICK5 (escore); **não/pulso fraco** → o gabarito v2 está ambíguo ali, Mambo sai da conta do kick e o F1 de teste sobe sem mexer no detector.
+
+## RESPOSTAS DO USUÁRIO (2026-12-05 ~16:20 UTC)
+- Kick v2 (escuta3): **Sweet sobra; Love Missile sobra; Mambo ok** → gabarito v2 ainda inflado em Sweet/Love Missile; Mambo confiável.
+- Tempo 1 (escuta2): **Hey Ya falta e o bip cai na CAIXA; Falco falta; Turn the Lights desloca; Psycho Killer desloca** → tempo 1 ERRADO nas 4 faixas "inusitadas" (fase do compasso; em Hey Ya o UM cai no tempo da caixa).
+- Caixa (escuta4): **"muitas notas misturadas em todas"** → gabarito da caixa v1 E v2 ruins nas 3 faixas; nenhum serve de verdade.
+- Mambo 8–23 s (escuta5): **A ok** → os 18 kicks perdidos pelo tuned9 são reais (pulsos graves sem ataque).

@@ -58,3 +58,20 @@ Tudo a partir da MIX L/R; stems só como gabarito. Nada instalado, nenhum peso b
 ## ATUALIZAÇÃO (fim do bloco) — validação humana
 - **Escuta do usuário:** cliques do tempo 1 e bips de frase "perfeitamente encaixados" na Sweet e no Blue Monday → `assets/audio/analysis/escuta_usuario.json`. Blue Monday passa a ser faixa VALIDADA para tempo 1/frases.
 - **Tonalidades verificadas pelo usuário:** Freaky 1 = Ré MAIOR (Beatport; o rótulo do separador "D minor" estava errado — nosso detector acertava); Candy Shop = Fá# frígio (família menor; nosso "F# major" erra o modo); Blue Monday = Dó maior / Ré dórico (nosso "D minor" acerta o centro dórico). Tonalidade agora **5/6 exatas** (base 2/6). Lição: rótulos do separador são úteis mas falham; preferir fonte verificada (`key_verified` nos gt_*.json).
+
+## Continuação (2026-12-05, 2º bloco — Opus 5.5, esforço alto, brief `BRIEF_A2_continuacao_analise_musical.md`)
+Sem subagentes, nada instalado. Base fixada por `test_music_multi.py`: tempo 1 0,748 (4 faixas), baixo 0,844, tonalidade 5/6, oitava 5/6 (6/6 nas alternativas), afinação 2,05 Hz — idêntica ao fim do 1º bloco.
+
+| Fila | Resultado (base → novo) | Script |
+|---|---|---|
+| (2) Tempo 1 hip-hop (Candy) | Diagnóstico pelo stem Drums: o GABARITO da Candy põe o tempo 1 em cima do SNARE (snare 0,90 nas posições 0/2 do gabarito; kick 0,87/0,89 nas 1/3). Na MIX, baixo + novidade + bateria apontam a posição 1 (= nosso resultado); só a troca de chroma geral aponta a 0. Com o nosso tempo 1, snare nos 16 avos 4/12 e kick em 1, 2&, 3, 3a (padrão hip-hop coerente). **Se a escuta confirmar "A", tempo 1 médio 0,748 → ~1,00 sem mudar código.** | `test_music_downbeat_drums.py`, `test_music_downbeat_cues.py`, `test_music_listen_ab.py` |
+| (3) Integração frente B | `music.to_v02` / `music.analyse_v02` (pipeline.py intocado); `bar_pos16` pelo tempo 1 novo; `leads_chroma` a 25 qps; Blue Monday 7,5 min = 1,24 MB; 0,15–0,17× tempo real; checagens OK nas 7 faixas. Ver `DATA_ENGINE_CONTRATO.md` § Exportação. | `test_music_export.py` (JSON em `lab/export/`, LOCAL) |
+| (4) Seções longas | Contraste espectral por compasso (`structure.TIMBRE_W=0,25`, `TIMBRE_DIMS='contrast'`): fronteiras 15/35 → 17/35 (Idaho 0,31 → 0,44; Mambo 0,50 → 1,00; Love Missile 0,54 → 0,46; Sweet 0,90 igual; Freaky igual). Ganho pequeno, escolhido entre 7 variantes nos mesmos dados (risco de sobreajuste); reverter = `TIMBRE_W=0`. | `test_music_sections_timbre.py`, `test_music_sections_long.py` |
+| (5) Modos | 7 modelos diatônicos sobre a tônica estimada: 2/7 (Candy frígio ✓, Blue Monday dórico ✓; erra Sweet/Idaho→dórico, Freaky→lídio, Mambo/Love Missile→frígio). NÃO adotado. | `test_music_modes.py` |
+
+**NEGATIVOS novos (não repetir):** (8) "kick no tempo 1" não separa 1 de 3 (Candy 0,87/0,89, Idaho 0,85/0,83, Sweet 0,61/0,62); (9) MFCC por compasso nas seções derruba o Love Missile (0,54 → 0,23); (10) modelos de modo sobre o perfil de leads+baixo: perfil dominado pela tônica, 2/7.
+**Lição:** gabarito de tempo 1 por "troca de chroma nos stems" falha quando a harmonia antecipa (Candy); exigir concordância com a bateria do stem (tempo 1 não cai em snare de backbeat) ao montar gabaritos.
+
+**Escuta pendente (usuário, enviadas ao celular):** `lab/escuta/Candy_Shop_tempo1_{A,B,C}.wav` (A = nosso detector, B = 2ª opção do gabarito, C = gabarito atual) → responder A/B/C; `lab/escuta/{Salt…Shoop, Usher…Yeah, Ja_Rule…Wonder}_cliques.wav` (trecho 0:30–1:30; Ja Rule teve 1 salto de fase) → "certo" ou "adiantado/atrasado 1 tempo". Ao receber: gravar em `escuta_usuario.json`, corrigir `gt_Candy_Shop.json` (downbeats) se for A/B e rodar `test_music_multi.py`.
+
+**Próximos (fila A, em ordem):** (A1) registrar a escuta e recalcular; (A2) se hip-hop falhar na escuta: pista de backbeat "snare nunca no 1" com veto forte quando a separação kick/snare for clara; (A3) frente B consome `music.analyse_v02` no `export.py` e na E6; (A4) seções: validar `TIMBRE_W` em faixas NOVAS antes de promover (anotar fronteiras por escuta numa faixa longa); (A5) modos: só com perfil de acordes (não de notas) e mais rótulos verificados — prioridade baixa.

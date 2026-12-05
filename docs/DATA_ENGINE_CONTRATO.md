@@ -40,5 +40,11 @@ Acrescenta ao esquema (tudo em segundos; nada lido de stems):
 - `bpm` só difere de `bpm_tracker` (dobro) quando o snare cai em ≥ 75% das batidas rastreadas e o kick em ≤ 60% (rastreador preso no meio-tempo); o meio-tempo nunca é imposto: fica em `octave_alternatives`. `downbeats_s` local só vale se a fase dominante concordar com a global (trava).
 - Mapeamento sugerido: `downbeat`/`phrase_*` → gatilhos de câmera/troca de cena; `sections.label == drop` → verbo de reação forte; `bass_midi`/`bass_beat_pc` → altura/cor do elemento grave; `leads_chroma` → paleta/brilho por classe de altura.
 
+## Exportação v0.2 com análise musical (EXPERIMENT 2026-12-05, continuação)
+- `music.analyse_v02(x, sr, params, source)` = `pipeline.analyse` (bateria) + `tempo.track` + `analyse_music` → dict do contrato; `music.to_v02(base, m, source)` só junta (para o exportador da frente B, que acrescenta `energy`/bandas/`*_env` e grava). `pipeline.py` não muda.
+- `events.kick|snare|hat[].bar_pos16` = semicolcheia 0..15 contada do **tempo 1 da análise musical** (`tempo.downbeats_s`), não do `grid.bar_phase` antigo (que erra 1×3); `meta.bar_pos16_ref` registra isso. `null` fora das batidas.
+- `curves.leads_chroma` a **25 qps** (`curves.leads_chroma_fps`), 2 casas; `bass_midi`/`bass_active` a `curves.fps` (100). Tamanho medido (JSON compacto): Sweet 75 s = 207 KB; Private Idaho 4 min = 683 KB; Blue Monday 7,5 min = 1,24 MB (a 100 qps o `leads_chroma` sozinho seria 2,6 MB). Ritmo ~2,7 KB/s; com as 11 curvas de bandas a 100 qps da frente B, faixas longas passam de ~3 MB → npz/binário continua em aberto.
+- Custo: 0,14–0,17× a duração (Blender headless, CPU).
+
 ## Em aberto
 Formato binário (npz) para faixas longas; compressão de curvas; confiança por evento; separação `side`; notas/chroma (bass/leads) com validação.

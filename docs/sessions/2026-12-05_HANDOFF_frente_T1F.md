@@ -35,3 +35,10 @@ Regressão ponta a ponta 0,965 (igual); `test_music_structure` (Sweet editada, r
 - `07_psycho_tempo1.wav` (sem deslocamento)
 Perguntas A/B/C sugeridas por faixa: (A) bip no UM certo e constante, (B) bip regular mas na batida errada, (C) ainda falta/pula.
 Regenerar: `blender -b --factory-startup --python scripts/audio/test_t1f_listen.py` (precisa do cache `lab/t1f/*.pkl`).
+
+## Adendo: Turn The Lights Off, bip salta ~14,7 s da faixa (escuta7: Hey Ya, Falco, Psycho OK)
+- **Não é corte de edição no arquivo** (test_t1f_cut.py: sem salto de amostra nem de fluxo espectral; o padrão rítmico repete com período 1,82 s: 10,08/11,90/13,72/15,54/17,36). **Também não é troca de fase do compasso** (saltos 0).
+- **Causa: deslize da grade do rastreador DP numa intro sem bateria detectada.** Entre 13,25 e 15,3 s há 5 batidas a 0,40–0,42 s (esperado 0,455) e a grade seguinte fica ~meia batida adiantada; intervalo de UM 1,63 s ali. Suporte de pulso (kick+snare): grade anterior estendida 2,46; grade rastreada depois 0,27; confirma que a anterior é a correta.
+- **Correção**: `tempo.regularize(beats, pulse, ratio=...)` (corridas regulares separadas por trecho irregular <= 8 intervalos, desalinhadas > 0,15 período; vence a de maior suporte de pulso; refaz a outra na grade vencedora). Com `ratio=1.0` o Turn fica com UM constante (1,80–1,82 s, 0 saltos, 0 batidas fora do período). **NÃO ligada ao `analyse_music`**: ligada, piorava Mambo (F 1,00→0,20), Idaho e Ja Rule (grade real legitimamente irregular); com `ratio=3` protege essas faixas mas deixa de corrigir o Turn (suporte 1,54 x 0,92, sem separar de forma segura de Idaho/Psycho). Sem critério geral seguro, não generalizei (risco de sobreajuste). Saída por enquanto: ajuste manual/por faixa ou critério melhor (ex.: consistência do padrão rítmico de 1 compasso).
+- `lab/escuta7/06_turnlights_tempo1.wav` regenerado com a grade corrigida (EXPERIMENTAL, test_t1f_listen_turn.py). Quando o usuário ouvir: se o bip ficar contínuo, a hipótese de deslize de grade está confirmada.
+- Ressincronização se fosse corte no arquivo: não aplicável aqui.

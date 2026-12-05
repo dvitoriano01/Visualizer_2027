@@ -47,3 +47,42 @@ def _track(x, sr):
     """-> dict(bpm_comb, beats (s), bpm_dp). Os tempos de batida seguem a convencao de centro de janela (2048): soma n/2/sr."""
     pulse, env = onset_envs(x, sr); g = est_bpm(pulse); b = dp_beats(env, g); bpm = 60.0 / np.polyfit(np.arange(len(b)), b, 1)[0]
     return dict(bpm_comb=g, bpm=float(bpm), beats=b + BEAT_OFFSET_S)
+
+DEBUG_W = None
+WOBBLE_TOL, WOBBLE_MAX, WOBBLE_MIS, WOBBLE_RATIO = 0.06, 8, 0.15, 3.0   # T1F (WOBBLE_RATIO: so corrige se o suporte de pulso de uma corrida e >= 3x o da outra; Turn 1,11 x 0,27; sem isso Mambo/Idaho/Ja Rule pioravam)
+
+def _runs(b, tol, min_run):
+    d = np.diff(b); med = np.median(d); good = np.abs(d / med - 1) <= tol; runs, i = [], 0   # corridas de batidas [a, c] com intervalos bons
+    while i < len(d):
+        if good[i]:
+            j = i
+            while j + 1 < len(d) and good[j + 1]: j += 1
+            if j - i + 1 >= min_run: runs.append((i, j + 1))
+            i = j + 1
+        else: i += 1
+    return runs
+
+def regularize(beats, pulse, tol=WOBBLE_TOL, max_wobble=WOBBLE_MAX, mis=WOBBLE_MIS, min_run=4, ratio=WOBBLE_RATIO):
+    """Corrige DESLIZE de grade do rastreador DP (T1F, Turn The Lights Off: 5 batidas a 0,41 s numa intro sem bateria deslocaram a grade meia batida e o UM 'pulou' a 14,7 s; o arquivo NAO tem corte:
+    o padrao ritmico mantem periodo 1,82 s). Corridas regulares (|d/mediana-1| <= tol) separadas por trechos irregulares de ate max_wobble intervalos: se a seguinte esta deslocada mais que
+    mis*periodo da grade da anterior, fica a de MAIOR suporte no envelope de pulso (kick+snare, 100 qps) medio nas proprias batidas; a outra + o trecho irregular sao regeneradas na grade vencedora.
+    Sem desalinhamento: devolve as batidas inalteradas. pulse = primeiro retorno de onset_envs."""
+    b = np.asarray(beats, float).copy()
+    if len(b) < 2 * min_run + 2: return b
+    sup = lambda a, c: float(np.mean([pulse[min(len(pulse) - 1, max(0, int(round(t * 100))))] for t in b[a:c + 1]]))
+    for _ in range(20):
+        runs = _runs(b, tol, min_run); changed = False
+        for (a0, c0), r in zip(runs[:-1], runs[1:]):
+            if not 0 < r[0] - c0 <= max_wobble: continue
+            P0 = float(np.median(np.diff(b[a0:c0 + 1]))); dev = (b[r[0]] - b[a0]) / P0; dev = dev - np.round(dev)
+            if abs(dev) <= mis: continue
+            s0, s1 = sup(a0, c0), sup(*r)
+            if DEBUG_W is not None: DEBUG_W.append((round(float(b[a0]), 1), round(float(b[c0]), 1), round(float(b[r[0]]), 1), round(float(b[r[1]]), 1), round(s0, 2), round(s1, 2), round(float(dev), 2)))
+            if max(s0, s1) < ratio * min(s0, s1): continue
+            if s0 >= s1:   # anterior vence: refaz de c0 ate o fim da seguinte
+                n = int(round((b[r[1]] - b[c0]) / P0)); b = np.r_[b[:c0], b[c0] + P0 * np.arange(0, n + 1), b[r[1] + 1:]]
+            else:                        # seguinte vence: refaz da anterior ate o inicio da seguinte, para tras
+                P1 = float(np.median(np.diff(b[r[0]:r[1] + 1]))); n = int(round((b[r[0]] - b[a0]) / P1)); b = np.r_[b[:a0], b[r[0]] - P1 * np.arange(n, 0, -1), b[r[0]:]]
+            changed = True; break
+        if not changed: break
+    return b

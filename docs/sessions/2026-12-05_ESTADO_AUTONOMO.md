@@ -5,7 +5,8 @@
 - **Prioridade: detecção de áudio L/R (mix) em NÍVEL DE STEMS**: cada instrumento detectado com a precisão de quem tivesse os stems. Animações (T1/T2 no Blender) ficam para DEPOIS, como laboratório, quando o coordenador julgar o nível atingido.
 - **≥ 6 h de trabalho** (até ≥ 14:16 UTC), **2 janelas de 5 h** autorizadas, tentar 100% de cada uma.
 - **Commits a cada progresso; PUSH a cada 3 h** (autorizado pelo usuário): push 1 = 08:16 UTC (`c12bc30..fb966dc`); **push 2 ≈ 11:15 UTC; push 3 ≈ 14:15 UTC**. Antes de cada push: medir arquivos (> 50 MB nunca; mp4/.blend grandes ficam locais).
-- Não perder contexto: este arquivo + memória (`mandato-autonomo-2026-12-05`).
+- Não perder contexto: este arquivo + memória (`mandato-autonomo-2026-12-05`, `fechar-antes-de-95`).
+- **REGRA (usuário, 08:30 UTC): antes de a janela chegar a 95%, atualizar docs + handoff, agentes fecharem com commit e fazer PUSH.** Começar o fechamento a ~85%. Checar `get_usage` a cada marco.
 - Limites que continuam: nada instalado; separação por modelo (Demucs etc.) só com autorização dupla (CLAUDE.md META E LIMITE); Blender só headless (MCP do Blender desconectado; reconectar é do usuário; a porta 9876 é do Space & Time).
 
 ## Metas "nível stems" (gabarito = stems Sweet + 5 faixas do usuário; escuta do usuário)
@@ -40,3 +41,4 @@ Escuta "inusitado" (8 faixas, `ESCUTA_PENDENTE.md`); formato compacto das curvas
 - 08:20 UTC: lançados D1 (bateria nível stems, Opus) e V1 (voz/leads, Opus); S e S2 pausados com handoff. Crons da sessão: push 2 às 11:13 UTC, push 3 às 14:13 UTC, heartbeat a cada hora no minuto :47 (apagar ao fim do mandato). Pistas da cena para D1: Mambo sem hat após 3,9 s do trecho; Candy 9 kicks/10 s; Sweet sem snare antes do drop.
 - ~08:40 UTC: B2 concluído (ver tabela de agentes). **Limite de uso da conta atingido**: D1 e V1 receberam ordem de fechar com commit + handoff. Ao retomar: ler os handoffs de D1/V1, integrar no `analyse_v02`/`export.py`, reexportar, push 2.
 - Fila depois de D1/V1/B2: (1) coordenador integra `vocal.py` e `tuned5` no `music.analyse_v02`/`export.py` e reexporta; (2) "L/R": panorama por instrumento (posição estéreo de kick/snare/hat/baixo/voz/leads) como curva do contrato; (3) leads: melodia principal; (4) tempo 1 em hip-hop de sample (Shoop 1×3) com mais escuta.
+- 08:30 UTC: **janela 2 iniciada** (0%, reset 13:30 UTC; semana 23%). D1 e V1 tinham sido cortados pelo limite (sem commit; arquivos no disco: `analyser/vocal.py`, `test_drums_align/common/gt/gt_synth.py`) e foram RETOMADOS com a mesma memória, agora com commit + handoff a cada marco. Push 2 às 11:13 UTC; o push 3 (14:13 UTC) cai DEPOIS do reset das 13:30 → fazer o fechamento + push antes de 95% desta janela (~13:00 UTC no máximo).

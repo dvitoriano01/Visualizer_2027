@@ -13,7 +13,7 @@ Quando o usuário trouxer anotações da escuta dos cliques ou MIDI (GMD/E-GMD):
 ## E — TETO DE MEDIÇÃO (só com autorização de download de pesos)
 Demucs como limite superior (nunca produto). Antes: pedir ao usuário nome/origem/tamanho dos pesos e a licença.
 
-## RODANDO 2026-12-05 (modo ACELERADO, plano em `2026-12-05_PLANO_AUTONOMO.md`)
+## (HISTÓRICO, encerrado) RODANDO 2026-12-05 manhã (modo ACELERADO, plano em `2026-12-05_PLANO_AUTONOMO.md`)
 - **B (Sonnet):** `analyser/export.py` + `run_export.py` + `test_export.py`; curvas de bandas, `kick/snare/hat_env`, `bass_env`, `lead_env`; `lab/export/<slug>.full.v02.json` de 8 faixas. Handoff: `2026-12-05_HANDOFF_frente_B_export.md`.
 - **S (Opus):** template T1 "Túnel rúnico fraturado" (`scripts/blender/lab_t1_tunel/`), Cycles cinematográfico, 5 canais → 5 verbos, clipes de 10 s com áudio. Handoff: `2026-12-05_HANDOFF_frente_S_T1.md`.
 - **A (coordenador Opus):** escuta "inusitado", compasso 3/4×4/4, `vocal_env`, confiança/fallback.
@@ -21,3 +21,10 @@ Demucs como limite superior (nunca produto). Antes: pedir ao usuário nome/orige
 - **(08:35Z) S2 (Opus) RODANDO:** template T2 "Terreno de monólitos e símbolos" (`scripts/blender/lab_t2_monolitos/`), ≥ 4 músicas diferentes do T1 + 1 áudio do Space & Time + variante de tema; texturas das bibliotecas permitidas com origem registrada; GPU compartilhada com S (checar `Get-Process blender`). Handoff: `2026-12-05_HANDOFF_frente_S2_T2.md`.
 - **B2 (Sonnet) RODANDO:** validação dos envelopes vs stems + correção de defasagem em `export.py`.
 - Fila depois: (S3, Opus) T3 "Cristais/polígonos em queda + túnel de luz" com outra família de verbos; (B3, Sonnet) reexportar as 8 faixas com `chord_change` + `vocal_env` (passar o estéreo `x_lr`) e o formato que o usuário escolher.
+
+## FILA PARA A PRÓXIMA SESSÃO (atualizada 2026-12-05 ~16:15 UTC; detalhe no handoff `2026-12-05_HANDOFF_autonomo_deteccao.md` § FECHAMENTO)
+1. (coordenador) Aplicar as respostas de `2026-12-05_ESCUTAS_PENDENTES.md`.
+2. (Sonnet) KICK6: pulso grave sem ataque — só se a escuta5 confirmar bumbo em Mambo 8–23 s.
+3. (Sonnet) SNARE2: refazer a caixa com o gabarito escolhido pela escuta4.
+4. (Sonnet) LEAD4 Love Missile / VOZ5 Freaky (atributos novos, sempre com estimativa sem contaminação).
+5. (Opus) mais gabaritos independentes (bench sintético com acompanhamento real) para reduzir o sobreajuste de 3 faixas.

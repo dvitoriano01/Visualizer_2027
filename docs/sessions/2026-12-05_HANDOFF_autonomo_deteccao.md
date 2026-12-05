@@ -44,3 +44,22 @@ Veto de kick por nota do baixo (Basic Pitch marca nota no próprio kick); decaim
 - Escuta: usuário validou o metrônomo (todas as batidas). Pendente: escuta3 (3 kicks v2) + tempo 1 (4 faixas), enviados 14:20.
 - Rodando: KICK3 (Sonnet, recall Freaky/Mambo + precisão Love Missile → tuned8) e BAIXO2 (Opus, baixo × kick longo).
 - Push 3 bloqueado pelo classificador; aguarda "PUSH" do usuário. Handoff final ao fim da janela 3.
+
+## FECHAMENTO DA JANELA 3 (~16:15 UTC, uso 84%)
+**Exportação atual** (`run_export.py` → `lab/export/*.full.v02.json`, v11, 9 faixas, 0,31–0,36× tempo real):
+- Kick `tuned9` (KICK3 escore logístico + KICK4 2º modelo para 808): F1 vs gabarito v2 ajuste 0,837 / teste 0,818 / bench 0,969/0,919 / 808 sintético 0,54.
+- Baixo: `bass_activity` com `kick_sub` mono (BAIXO3): 0,686 → **0,705** (AUC 0,888), nenhuma faixa cai.
+- Voz: `vocal_activity(variant='v3mix')` (VOZ3): 0,738 → **0,760** (AUC 0,877).
+- Leads: `lead_activity(variant='lead3all')` (LEAD3): 0,748 → **0,765** (AUC 0,916).
+- Placar completo: `2026-12-05_PLACAR_DETECCAO.md` (QA2). Escutas pendentes, numa lista só: `2026-12-05_ESCUTAS_PENDENTES.md`.
+
+**Bloqueado pela ESCUTA do usuário (prioridade 1 da próxima sessão):**
+1. Kick v2 (escuta3) e Mambo 8–23 s (escuta5: existe bumbo? KICK5 mostrou que 18/19 perdidos estão lá) → decide se o gabarito v2 vale e se o kick já está ~0,85.
+2. Caixa A×B (escuta4) → o gabarito v1 da caixa está inflado (SNARE1); sem escuta, a caixa não tem número confiável.
+3. Tempo 1 em 4 faixas (escuta2 04–07).
+
+**NEGATIVOS da tarde (não repetir):** tuned10 (caixa logística, LOFO 0,16); tuned8_grid; KICK5 periodicidade ±1 batida; VOZ4 vibrato/jitter de f0 (piora generalização); veto por nota do baixo (manhã).
+
+**Fila (próxima sessão):** (1) aplicar as escutas → gabaritos v2 → refazer kick/caixa; (2) pulso grave sem ataque (fluxo 40–120 Hz com subtração da cauda) se a escuta5 disser "A certo"; (3) Love Missile leads (0,60) e Freaky voz (0,64); (4) seções numa faixa nova anotada por escuta; (5) mais faixas com gabarito (sobreajuste com 3 faixas de treino é o risco nº 1); (6) animação (T1/T2) quando o coordenador julgar o nível atingido.
+
+**Push:** push 3 agendado foi BLOQUEADO pelo classificador; ~48 commits locais aguardam "PUSH" do usuário.

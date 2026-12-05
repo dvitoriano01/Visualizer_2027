@@ -12,3 +12,9 @@ Exportador JSON v0.2 (eventos + curvas, segundos): usar `music.analyse_v02(x, sr
 Quando o usuário trouxer anotações da escuta dos cliques ou MIDI (GMD/E-GMD): montar gabarito independente, misturas controladas (bateria MIDI + stems), recalcular F1 em música real.
 ## E — TETO DE MEDIÇÃO (só com autorização de download de pesos)
 Demucs como limite superior (nunca produto). Antes: pedir ao usuário nome/origem/tamanho dos pesos e a licença.
+
+## RODANDO 2026-12-05 (modo ACELERADO, plano em `2026-12-05_PLANO_AUTONOMO.md`)
+- **B (Sonnet):** `analyser/export.py` + `run_export.py` + `test_export.py`; curvas de bandas, `kick/snare/hat_env`, `bass_env`, `lead_env`; `lab/export/<slug>.full.v02.json` de 8 faixas. Handoff: `2026-12-05_HANDOFF_frente_B_export.md`.
+- **S (Opus):** template T1 "Túnel rúnico fraturado" (`scripts/blender/lab_t1_tunel/`), Cycles cinematográfico, 5 canais → 5 verbos, clipes de 10 s com áudio. Handoff: `2026-12-05_HANDOFF_frente_S_T1.md`.
+- **A (coordenador Opus):** escuta "inusitado", compasso 3/4×4/4, `vocal_env`, confiança/fallback.
+- **Próximos na fila (lançar quando um terminar):** (S2, Opus) template T2 "Terreno de polígonos + monólitos de símbolos" com câmera em travelling e outra família de verbos; (B2, Sonnet) render em lote: mesma cena × 5 músicas (prova da regra de ouro) + tabela de tempo de render; (A2, Sonnet) comparação com librosa/madmom-free nas 21 faixas de BPM conhecido (frente C, só medição).

@@ -41,3 +41,8 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
 - iter05: vídeo de 6 s (`render_c1_video.py`: aproximação de 2,5 m + balanço lateral de 0,25 m), `renders/iterations/c1_iter05_caverna_dolly.mp4` (local). Render em ~1 min (emissão, 8 amostras, GPU).
 - Uso: `build_c1.py -- imagem <foto> tunel <iter> [vp_x vp_y]`, depois `render_c1_video.py -- <saida.mp4> [s]` sobre `blender/lab_c1_imagem.blend`.
 - Próximo: ponto de fuga automático (linhas), câmera dirigida pelo áudio (kick = empurrão, tempo 1 = troca de pose), recorte 16:9 de fotos em retrato. Para fotos que não são túnel (praça, paisagem), continua valendo a decisão da fonte de profundidade por IA.
+
+## C2 — foto como BG do template T1/ANIM1 (pedido do usuário, ~23:00Z)
+- `c2_bg_template.py` abre `blender/lab_t1_anim1_*.blend`, esconde T1_Tunel/T1_Terreno e põe o cenário C1 atrás, alinhado à câmera do T1 no quadro do meio. near = 1,6 × distância ao núcleo; far = 14 ×; emissão do BG 0,7. Elementos, animação, luzes e áudio intactos.
+- iter01 (Sweet + caverna, modo túnel, quadros 30/150/270), imagem LOCAL (contém a foto): a caverna lê bem atrás do núcleo, das fraturas e das runas. A poeira e a gradação roxa do T1 tingem a foto (ajustar a gradação por tema).
+- Modo `horizonte` (planos abertos) já está no script; ainda não foi testado.

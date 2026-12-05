@@ -63,7 +63,7 @@ def _export_full(x, sr, params, source, x_lr, legacy, fe=None):
         cv['lead_env2'], le2 = _lead_side(x_lr, sr, n, cv['lead_env'])
     else: cv['lead_env2'], le2 = None, 'legado (HPSS do side) nao calculado: legacy=False'
     if x_lr is not None:
-        from . import vocal as _V; cv['lead_env2_legacy'] = cv['lead_env2']; cv['lead_env2'] = _norm(_V.lead_activity(x_lr, sr, FPS, _F=F, fe=fe)['env'], n); le2 = 'com estereo: vocal.lead_activity (INT1: ridge sobre side harmonico+estabilidade+contexto, atributos de _lean compartilhados com a voz); legado em lead_env2_legacy: ' + le2
+        from . import vocal as _V; cv['lead_env2_legacy'] = cv['lead_env2']; cv['lead_env2'] = _norm(_V.lead_activity(x_lr, sr, FPS, _F=F, fe=fe, variant='lead3all')['env'], n); le2 = 'com estereo: vocal.lead_activity (INT1: ridge sobre side harmonico+estabilidade+contexto, atributos de _lean compartilhados com a voz); legado em lead_env2_legacy: ' + le2
         J['stereo'] = _stereo(x_lr, sr, fe); fe.drop()
     meta = J['meta']; st = meta['status']
     for k in NEW: st[k] = 'experimental'

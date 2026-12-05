@@ -4,7 +4,7 @@ from .dsp import stft_mag, log_mag, superflux, local_thresh, pick_peaks
 DEFAULT = {
     'hop': 220, 'r': 0.0,            # r: competicao entre classes (0 = desligada)
     'kick':  dict(n=2048, lo=35,   hi=120,   lag=2, maxw=0, k=2.0, floor=0.5, gap=.06, lat_ms=0.0),
-    'snare': dict(n=1024, lo=1500, hi=5500,  lag=2, maxw=1, k=8.0, floor=0.5, gap=.07, lat_ms=0.0),
+    'snare': dict(n=1024, lo=1500, hi=5500,  lag=2, maxw=1, k=8.0, floor=0.5, gap=.07, lat_ms=0.0),    # bandas largas (media geometrica) testadas: pior (F1 snare teste 0,57 x 0,74) - ver NEGATIVOS no handoff
     'hat':   dict(n=512,  lo=8000, hi=16000, lag=2, maxw=1, k=2.0, floor=0.3, gap=.03, lat_ms=0.0),
 }
 CLASSES = ('kick', 'snare', 'hat')
@@ -13,7 +13,11 @@ def curves(x, sr, P):
     """Curvas de onset (superflux) por classe, no passo hop."""
     out = {}
     for c in CLASSES:
-        q = P[c]; S, fr = stft_mag(x, sr, q['n'], P['hop']); out[c] = superflux(log_mag(S), fr, q['lo'], q['hi'], q['lag'], q['maxw'])
+        q = P[c]; S, fr = stft_mag(x, sr, q['n'], P['hop']); L = log_mag(S)
+        if q.get('bands'):    # ruido de banda larga: media geometrica dos fluxos (normalizados) de varias sub-bandas
+            fl = [superflux(L, fr, lo, hi, q['lag'], q['maxw']) for lo, hi in q['bands']]
+            fl = [np.clip(f / (np.percentile(f, 99.5) + 1e-9), 1e-3, None) for f in fl]; out[c] = np.exp(np.mean(np.log(fl), axis=0))
+        else: out[c] = superflux(L, fr, q['lo'], q['hi'], q['lag'], q['maxw'])
     return out
 
 def peaks_from_curves(cur, sr, P):

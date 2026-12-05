@@ -6,37 +6,37 @@
   "kick": {
    "n_truth": 206,
    "n_pred": 152,
-   "tp": 86,
-   "fp": 66,
-   "fn": 120,
-   "precision": 0.566,
-   "recall": 0.417,
-   "f1": 0.48,
-   "fp_per_min": 52.83,
+   "tp": 99,
+   "fp": 53,
+   "fn": 107,
+   "precision": 0.651,
+   "recall": 0.481,
+   "f1": 0.553,
+   "fp_per_min": 42.43,
    "tol_ms": 50.0,
    "err_ms": {
-    "mean": 27.4,
-    "median": 30.0,
-    "mean_abs": 31.2,
-    "std": 18.9
+    "mean": -14.2,
+    "median": -23.2,
+    "mean_abs": 18.4,
+    "std": 14.7
    }
   },
   "snare": {
    "n_truth": 76,
    "n_pred": 93,
-   "tp": 21,
-   "fp": 72,
-   "fn": 55,
-   "precision": 0.226,
-   "recall": 0.276,
-   "f1": 0.249,
-   "fp_per_min": 57.64,
+   "tp": 27,
+   "fp": 66,
+   "fn": 49,
+   "precision": 0.29,
+   "recall": 0.355,
+   "f1": 0.32,
+   "fp_per_min": 52.83,
    "tol_ms": 50.0,
    "err_ms": {
-    "mean": 30.5,
-    "median": 30.0,
-    "mean_abs": 30.5,
-    "std": 7.9
+    "mean": -16.5,
+    "median": -23.2,
+    "mean_abs": 20.0,
+    "std": 13.3
    }
   },
   "hat": {
@@ -55,23 +55,23 @@
  },
  "confusao": {
   "snare": {
-   "snare": 21,
-   "kick": 14,
-   "perdido": 41
+   "snare": 26,
+   "kick": 24,
+   "perdido": 26
   },
   "kick": {
-   "kick": 83,
-   "snare": 45,
-   "perdido": 78
+   "kick": 91,
+   "snare": 56,
+   "perdido": 59
   },
   "hat": {
-   "snare": 2,
-   "kick": 3,
-   "perdido": 43
+   "snare": 3,
+   "kick": 6,
+   "perdido": 39
   },
   "extra": {
-   "kick": 52,
-   "snare": 25
+   "kick": 31,
+   "snare": 8
   }
  }
 }

@@ -21,7 +21,7 @@ def score(P, cj):
     for c, (tp, fp, fn) in tot.items(): p = tp / max(1, tp + fp); rc = tp / max(1, tp + fn); f[c] = 2 * p * rc / max(1e-9, p + rc)
     return f
 best = None
-for fk, fs, fh, r in itertools.product([0.3, 0.5, 0.8], [0.3, 0.5, 0.8], [0.2, 0.4, 0.8], [0.0, 0.5, 0.8, 1.2]):
+for fk, fs, fh, r in itertools.product([0.3, 0.5, 0.8], [0.1, 0.2, 0.3, 0.5], [0.2, 0.4, 0.8], [0.0, 0.5, 0.8, 1.2]):
     P = copy.deepcopy(DEFAULT); P['kick']['floor'], P['snare']['floor'], P['hat']['floor'], P['r'] = fk, fs, fh, r
     f = score(P, 'treino'); mean = sum(f.values()) / 3
     if best is None or mean > best[0]: best = (mean, (fk, fs, fh, r), f, P)

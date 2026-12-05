@@ -43,10 +43,10 @@ def refine(i, e):                                      # ancora o onset no inici
     while j > 1 and e[j - 1] < e[j] and i - j < 6: j -= 1
     return j
 
-def events(P, fl, e, cap=None):
+def events(P, fl, e, cap=None, n_win=2048):
     if not P: return []
     m = max(s for _, s in P)
-    return [{'t': round(refine(i, e) / AN, 3), 'f': round(min(1.0, 0.4 + 0.6 * s / m), 2)} for i, s in P]
+    return [{'t': round((i * HOP + n_win / 2) / SR, 4), 'f': round(min(1.0, 0.4 + 0.6 * s / m), 2)} for i, s in P]   # tempo = CENTRO da janela (sem recuo); validado no benchmark sintetico
 
 def chroma(S, fr, lo, hi):
     m = (fr >= lo) & (fr < hi); pc = (np.round(12 * np.log2(fr[m] / 440.0) + 69).astype(int)) % 12
@@ -82,7 +82,7 @@ if st['Drums'] is not None:
 if st['Bass'] is not None:
     S, fr = stft(st['Bass'], 8192)
     e = band(S, fr, 30, 400); B = peaks(flux(e), 1.6, win_s=0.8, min_gap=0.10)
-    res['onsets']['bass_note'] = events(B, None, e)
+    res['onsets']['bass_note'] = events(B, None, e, n_win=8192)
     m = (fr >= 30) & (fr < 300); idx = S[:, m].argmax(axis=1); f0 = fr[m][idx]
     res['curves'].update(env_bass=norm01(to_fps(e, 'mean')).round(3).tolist(), bass_f0_hz=to_fps(f0, 'mean').round(1).tolist(),
                          bass_chroma=to_fps(chroma(S, fr, 30, 400), 'mean').round(2).tolist())
@@ -91,14 +91,14 @@ if st['Bass'] is not None:
 if st['Leads'] is not None:
     S, fr = stft(st['Leads'], 8192)
     e = band(S, fr, 150, 5000); L = peaks(flux(e), 1.8, win_s=0.8, min_gap=0.08)
-    res['onsets']['lead_note'] = events(L, None, e)
+    res['onsets']['lead_note'] = events(L, None, e, n_win=8192)
     res['curves'].update(env_leads=norm01(to_fps(e, 'mean')).round(3).tolist(), leads_chroma=to_fps(chroma(S, fr, 150, 4000), 'mean').round(2).tolist())
 
 # ---- VOCALS ----
 if st['Vocals'] is not None:
     S, fr = stft(st['Vocals'], 4096)
     e = band(S, fr, 150, 6000); V = peaks(flux(e), 2.0, win_s=0.8, min_gap=0.12)
-    res['onsets']['vocal_onset'] = events(V, None, e)
+    res['onsets']['vocal_onset'] = events(V, None, e, n_win=4096)
     res['curves']['env_vocals'] = norm01(to_fps(e, 'mean')).round(3).tolist()
 
 # ---- Gabarito: Metronome (batidas) ----

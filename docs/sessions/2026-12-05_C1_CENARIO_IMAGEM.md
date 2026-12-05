@@ -60,3 +60,12 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
 - Erros corrigidos no caminho: o fechamento binário apagava a borda de cima (o céu nunca tocava o topo); a fachada azul virava céu; nuvens texturizadas não entravam.
 - iter05–09 (`c2_iterNN_extrusor.png`, LOCAIS, contêm as fotos). A vista de origem fica idêntica. Com a câmera entrando ~0,4 × near, o resultado é limpo; com movimentos grandes (0,9 de 1,3–2,6) sobram esticões em rochas e palmeiras. Limite prático da câmera: ~0,4 × near de deslocamento e ±4° de órbita.
 - Próximo: elementos do T1 DENTRO do volume (entre as camadas, com oclusão), luz do núcleo sobre o relevo, névoa por profundidade.
+
+## C2 v2 — ELEMENTOS DENTRO DA FOTO (`06_camadas.py` + `c2_dentro.py`)
+- Abre `lab_t1_anim1_*.blend`, esconde túnel/terreno/poeira e monta a foto EM CAMADAS na câmera do T1. Escala: o núcleo fica a `C2_ALVO` (2,5) × near dentro do volume da foto, então as camadas da frente passam diante dele.
+- Material da foto = emissão (0,65) + difuso (0,8): a luz do núcleo ilumina o relevo e os fragmentos projetam sombra na foto. O mundo fica em 0 (a luz ambiente vem da foto).
+- Lente × 0,75 (enquadramento mais aberto). A foto cobre um campo 1/0,82 mais largo que o quadro (`C2_OVER`).
+- **A foto acompanha 75% do movimento da câmera** (`C2_FOLLOW`, câmera interpolada: lerp da posição, slerp da rotação). A câmera do T1 anda ~8 m (de 23,7 a 15,9 m do núcleo); com a foto parada, o chão esticava (iter10).
+- iter10–12 (LOCAIS): **Hey Ya + sala abandonada** convence (octógono no corredor, luz nas paredes e no chão). **Sweet + praia**: octógono na areia, sombras na água; no fim (q270) a água ainda estica e sobra uma faixa escura fina na borda do q150.
+- iter13: vídeo da sala com áudio (`c2_iter13_dentro_heyya_sala.mp4`, local).
+- Próximo: gradação de cor por foto (hoje vale a pós roxa do T1); névoa por profundidade; reduzir o esticão do chão perto da câmera (limitar o near da foto à frente da câmera interpolada); mais fotos.

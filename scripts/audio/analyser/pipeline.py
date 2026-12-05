@@ -6,8 +6,11 @@ from . import tempo, grid
 
 SNARE_THETA = 0.5
 
-def analyse(x, sr, params, snare_profile=True):
-    ev = detect_drums(x, sr, params); tr = tempo.track(x, sr); dur = len(x) / sr; b = grid.extend_beats(tr['beats'], dur)
+def analyse(x, sr, params, snare_profile=None, x_lr=None):
+    # D1 (2026-12-05): snare_profile=None -> automatico: so no detector antigo (tuned4); no 'nmf_flux' (tuned5) o filtro PIORA o snare
+    # (gabarito de stems, ajuste 0,82 -> 0,71). x_lr: estereo opcional (n, 2) repassado ao detector.
+    if snare_profile is None: snare_profile = (params or {}).get('method') != 'nmf_flux'
+    ev = detect_drums(x, sr, params, x_lr=x_lr); tr = tempo.track(x, sr); dur = len(x) / sr; b = grid.extend_beats(tr['beats'], dur)
     ks = {c: (np.array([t for t, _ in ev[c]]), np.array([s for _, s in ev[c]])) for c in ev}
     ph, conf = grid.bar_phase(b, {'kick': ks['kick'], 'snare': ks['snare']})
     pos = {c: grid.position_index(ks[c][0], b, ph) for c in ev}

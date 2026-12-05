@@ -83,6 +83,15 @@ def nmf_kl_fixed(V, W, iters=60, seed=0):
     for _ in range(iters + 1): H *= (W.T @ (V / (W @ H + 1e-9))) / ws
     return H
 
+def nmf_kl_partial(V, W0, nfree, mask, iters=60, seed=0):
+    """KL-NMF: as primeiras colunas de W0 ficam FIXAS (bateria); as 'nfree' ultimas aprendem com a faixa (baixo), restritas pela mascara."""
+    rng = np.random.default_rng(seed); W = W0.copy(); H = rng.uniform(.1, 1, (W.shape[1], V.shape[1])).astype(np.float32) * V.mean(); f = W.shape[1] - nfree
+    for _ in range(iters):
+        H *= (W.T @ (V / (W @ H + 1e-9))) / (W.sum(0)[:, None] + 1e-9)
+        Wf = W[:, f:] * ((V / (W @ H + 1e-9)) @ H[f:].T) / (H[f:].sum(1)[None, :] + 1e-9) * mask[:, None]; W[:, f:] = Wf / (Wf.sum(0, keepdims=True) + 1e-9)
+    H *= (W.T @ (V / (W @ H + 1e-9))) / (W.sum(0)[:, None] + 1e-9)
+    return H
+
 def _log_flux(B, g, lag):
     L = np.log1p(g * B / (np.percentile(B, 99.9) + 1e-9)); return np.maximum(L - np.vstack([np.repeat(L[:1], lag, 0), L[:-lag]]), 0).T
 
@@ -93,7 +102,12 @@ def detect_drums_nmf(x, sr, P, x_lr=None, return_curves=False):
         Ss, _ = stft_mag((x_lr[:, 0] - x_lr[:, 1]) * 0.5, sr, P['n'], P['hop']); Vs = _log_flux(to_bands(Ss, fr, edges), P['g'], P['lag'])
         hm = c >= P.get('side_lo', 3000)
         if Vs.shape == V.shape: V[hm] += P['side_hat'] * Vs[hm]
-    H = nmf_kl_fixed(V, nmf_priors(edges, P['click'], P['kw'], P['body'], P['tom']), P['iters'])
+    W0 = nmf_priors(edges, P['click'], P['kw'], P['body'], P['tom']); nb = int(P.get('bass_comps', 0))
+    if nb:                                  # componentes livres p/ o baixo (ataques de nota sem clique): serie harmonica inicial, suporte < bass_hi
+        lc = np.log2(c); m = (c < P.get('bass_hi', 1000)).astype(np.float32)
+        Wb = [sum(np.exp(-0.5 * ((lc - np.log2(f0 * h)) / 0.15) ** 2) / h for h in range(1, 7)) * m + 1e-4 for f0 in np.geomspace(41, 110, nb)]
+        Wb = np.stack(Wb, 1).astype(np.float32); W0 = np.hstack([W0, Wb / Wb.sum(0, keepdims=True)]); H = nmf_kl_partial(V, W0, nb, m, P['iters'])
+    else: H = nmf_kl_fixed(V, W0, P['iters'])
     fps = sr / P['hop']; out = {}; cur = {}
     if P.get('click_gate'):
         hi = (c >= 2000) & (c < 8000); dh = V[hi].sum(0); dh = dh / (np.percentile(dh, 99.5) + 1e-9)

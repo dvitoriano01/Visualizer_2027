@@ -25,6 +25,9 @@ Preencher conforme cada template for migrado/criado (ver `TEMPLATES_CATALOGO.md`
 | Parâmetro | Onde | Faixa | Efeito |
 |---|---|---|---|
 | (exemplo) `HUD_Gain` | empty de controle do HUD | 0–1 | intensidade da camada HUD |
+| `react.<canal>` (T1, EXPERIMENT ANIM1) | `scripts/blender/lab_t1_tunel/t1_params.py` | 0–1 | ganho por reação (batida, tempo 1, frase, seção, contratempo, high, baixo, leads, voz, sub, energia; kick/snare/hat individuais = 0). Mapa completo: `docs/sessions/2026-12-05_HANDOFF_frente_ANIM1.md` |
+
+**Canais novos no controlador `AUDIO_BANDS` do T1 (ANIM1):** `beat`, `downbeat`, `bar_phase` (0..1 entre tempos 1), `backbeat` (tempos 2 e 4 da grade), `phrase`, `section_gain`, `energy`, `sub`, `bass_s`, `mid_s`, `high_s`, `bass_env`, `lead_env`, `vocal_env` (keyframes lineares por quadro). Batida e tempo 1 vêm da grade validada por escuta; kick/snare individuais não alimentam o verbo principal.
 
 ## 3. Parâmetros herdados do Core (referência)
 Core, aros, Fonte e piso LED do Space & Time: `C:\Projetos\SpaceAndTime\docs\PARAMETROS_ANIMACAO.md` (`ARMOR_*`, `BFLY_*`, `RING_Spin_*`, `LED_*`, `ROW_*`, `Piso_LED_*`, `BaseLED_*`, `Anel_*`...). Não duplicar aqui; linkar.

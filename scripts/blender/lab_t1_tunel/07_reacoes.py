@@ -1,12 +1,14 @@
 # T1 / 07 — REACOES: cada canal com um VERBO diferente, ataque/decaimento proprios e inercia (molas). Regra 8: o nucleo manda.
-#   kick  -> nucleo: scale_punch (mola com overshoot) + pico de emissao/luz; onda que percorre os aneis (atraso = distancia
-#            ao nucleo / velocidade) com LED interno; micro-tremor de camera.
-#   snare -> fragmentos do portal: disperse/reassemble (cada peca com direcao, atraso, massa e giro proprios).
-#   hat   -> runas de parede cintilam em SEQUENCIA (perseguicao do inicio do tunel ate o nucleo).
-#   baixo -> terreno ondula (amplitude e velocidade da onda) e sobe; luz grave magenta do nucleo; nota -> altura/cor do nucleo.
-#   leads -> halo de 12 simbolos: brilho por classe de altura (leads_chroma) x lead_env, cor fixa por classe.
-#   estrutura -> downbeat: empurrao/roll de camera; phrase_4/8: corte de plano; drop: explosao do portal + abertura do tunel
-#            + clarao do nucleo + plano de drop; breakdown: calmaria (ganho de secao baixo).
+# ANIM1 (2026-12-05): o verbo principal saiu do kick (detector fraco na mix) para a GRADE validada por escuta. Ganhos: PARAMS['react'].
+#   batida + acento no tempo 1 -> nucleo: scale_punch (mola com overshoot) + pico de emissao/luz; onda que percorre os aneis
+#            (atraso = distancia ao nucleo / velocidade) com LED interno; giro da gaiola.   [kick individual: react.kick, 0]
+#   contratempo da grade (tempos 2 e 4) x energia mid -> fragmentos do portal: disperse/reassemble.   [snare: react.snare, 0]
+#   colcheias da grade x energia high (com gate) -> runas de parede em SEQUENCIA.   [hat: react.hat, 0]
+#   baixo (bass_env) -> terreno ondula e sobe; luz grave magenta; nota -> altura/cor do nucleo.
+#   leads (lead_env2 x leads_chroma) -> halo de 12 simbolos; troca de acorde e frase de 4 -> giro do halo.
+#   voz (vocal_env, FRACO) -> contraluz fria do fim do tunel (intensidade baixa).   sub -> micro-tremor.   energia -> base dos LEDs.
+#   estrutura -> tempo 1: empurrao/roll + tremor curto; phrase_4/8: clarao longo do nucleo + corte de plano; mudanca de secao:
+#            abertura parcial do portal + clarao; drop: explosao do portal + abertura do tunel + clarao + plano de drop.
 # Tudo e bake de keyframes a partir dos sinais (t1_signals.Signals): trocar o JSON/audio = rebuild, cena e materiais iguais.
 import math, random
 import numpy as np

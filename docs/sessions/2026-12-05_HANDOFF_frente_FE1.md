@@ -11,4 +11,9 @@ Escopo: so os 3 passos de baixo risco de `2026-12-05_PERF1_perfil_exportacao.md`
 Linha de base: chave `int1` em `assets/audio/analysis/export_envelopes_eval.json` (6 faixas). Chave nova: `fe1_p3` (passos 1-3 acumulados; rodar 6 faixas por passo nao coube nos ~35 min). Logs locais: `lab/fe1/`. Resultados: ver secao abaixo.
 
 ## Resultados
-(preenchido ao fim da rodada)
+- Tempo (Private Idaho, 245 s, `test_perf_export.py --noprof`, rodando em paralelo com o placar): 342,4 s (1,40x) -> 294,3 s (1,20x). `_lead_side` 37,6 s -> 0; `lead_activity` 16,4 s -> 0,02 s; `tempo.track` 3x, 7,6 s -> 3x, 2,6 s (1 STFT real). Sobram `_lean` 152 s, stereo 54 s, leads_chroma 17 s, HPSS direto 30 s (alvo do `fmax`).
+- Metricas (`fe1_p3`, 6 faixas, media): bass_env 0,686/0,878, lead_env 0,447/0,698, vocal_env 0,508/0,826, kick 0,486/0,779, snare 0,543/0,810, hat 0,644/0,881: IDENTICAS a `int1` (corr/AUC). `lead_env2` (agora = `lead_activity`) 0,703/0,903 = `lead_env3` de `int1` (0,652/0,847 era o legado). Queda maxima 0,000 (limite 0,005). `lead_env2_10` (0,748) nao e comparavel ao `lead_env3_10` (0,783): o teste aplica log duplo a `lead_env2` (logdom=False); artefato do teste, nao regressao.
+- Validacao so acumulada (passos 1-3 juntos), nao por passo; como nenhuma metrica mudou, nao houve reversao.
+
+## Proximo
+`fmax` no HPSS (PERF1 item 3, ~-120 s), depois FrontEnd formal.

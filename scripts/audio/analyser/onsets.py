@@ -37,7 +37,8 @@ def compete(pk, norm, rmat, w=3):
         for i in pk[c]:
             ok = True
             for o, r in (rmat.get(c) or {}).items():
-                if r > 0 and norm[c][i] < r * norm[o][max(0, i - w):i + w + 1].max(): ok = False; break
+                seg = norm[o][max(0, i - w):i + w + 1]   # guarda (2026-12-05): curvas de classes com comprimentos diferentes quebravam no fim do audio (Hey Ya)
+                if r > 0 and len(seg) and norm[c][i] < r * seg.max(): ok = False; break
             if ok: keep.append(i)
         out[c] = np.array(keep, int)
     return out

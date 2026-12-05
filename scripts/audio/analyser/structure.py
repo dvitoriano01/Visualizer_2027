@@ -91,9 +91,9 @@ def downbeat_track(F, meter=4, weights=CUE_W, eps=0.03, guard=True, parity_sep=P
         st = (np.arange(n) - ph) % meter; jumps = 0
     return np.where(st == 0)[0], st, jumps
 
-def bar_features(F, db_idx):
+def bar_features(F, db_idx, meter=4):
     """Agrega features por compasso; compasso k = batidas [db_idx[k], db_idx[k+1]) (aceita compassos irregulares apos salto)."""
-    ed = list(db_idx) + [min(len(F['rms']), db_idx[-1] + 4)] if len(db_idx) else []
+    ed = list(db_idx) + [min(len(F['rms']), db_idx[-1] + meter)] if len(db_idx) else []
     seg = [(a, b) for a, b in zip(ed[:-1], ed[1:]) if b > a]; nb = len(seg)
     ch = np.array([F['chroma'][:, a:b].mean(1) for a, b in seg]); bc = np.array([F['bchroma'][:, a:b].mean(1) for a, b in seg])
     lv = lambda v: np.array([np.log1p(v[a:b].mean() / (np.median(v) + 1e-9)) for a, b in seg])
@@ -156,14 +156,31 @@ def sections(B, nov, q, L, min_gap=4):
         if k + 1 < len(out) and out[k + 1]['label'] == 'drop' and out[k]['loud'] > out[k - 1]['loud'] + 0.1: out[k]['label'] = 'build'
     return out
 
-def analyse_structure(x, sr, beats, meter=4):
+METER_MARGIN = 0.3   # 3/4 so se a autocorrelacao (harm+baixo+kick) em 3 batidas superar a de 4 por esta folga (test_music_meter.py: 4/4 reais folga 0,60..1,14 p/ 4; 3/4 editadas 0,82..1,35 p/ 3)
+
+def meter_estimate(F, margin=None):
+    """Compasso 3 x 4 pela periodicidade das pistas por batida: media da autocorrelacao normalizada nos atrasos m, 2m, 4m da troca de chroma,
+    da troca do baixo e do kick; 3 so com folga (conservador: errar 4/4 para 3/4 quebra a musica mais comum). Retorna (meter, {3: s3, 4: s4})."""
+    harm = _change(F['chroma']); bass = _change(F['bchroma']) * (F['bass_e'] / (np.percentile(F['bass_e'], 95) + 1e-9)).clip(0, 1); k = F['low'] / (F['low'].std() + 1e-9)
+    sc = {}
+    for m in (3, 4):
+        tot = 0.0
+        for v in (harm, bass, k):
+            v = v - v.mean(); den = (v * v).sum() + 1e-9; tot += float(np.mean([(v[L:] * v[:-L]).sum() / den for L in (m, 2 * m, 4 * m) if L < len(v)] or [0]))
+        sc[m] = round(tot, 3)
+    mg = METER_MARGIN if margin is None else margin
+    return (3 if sc[3] - sc[4] >= mg else 4), sc
+
+def analyse_structure(x, sr, beats, meter=None):
     """-> dict(downbeats_s, bar_phase, bar_phase_confidence, cues, phrases{4,8,16: inicios em s}, phrase_offset_bars, phrase_len, sections)."""
-    F = beat_features(x, sr, beats); ph, conf, cues = downbeat_phase(F, meter); dbi, pos, jumps = downbeat_track(F, meter)
-    B = bar_features(F, dbi); nov = bar_novelty(B)
+    F = beat_features(x, sr, beats); msc = None
+    if meter is None: meter, msc = meter_estimate(F)
+    ph, conf, cues = downbeat_phase(F, meter); dbi, pos, jumps = downbeat_track(F, meter)
+    B = bar_features(F, dbi, meter); nov = bar_novelty(B)
     q, Ld, contrast = phrase_grid(nov); bt = B['t']; P = float(np.median(np.diff(bt))) if len(bt) > 1 else 0
     tb = lambda i: float(bt[i]) if i < len(bt) else float(bt[-1] + (i - len(bt) + 1) * P)
     secs = sections(B, nov, q, Ld)
     for s in secs: s['t0'] = round(tb(s['bar0']), 4); s['t1'] = round(tb(s['bar1']), 4)
-    return dict(downbeats_s=[round(float(t), 4) for t in bt], bar_phase=ph, bar_phase_confidence=round(conf, 3), cues=cues, phase_jumps=jumps, phase_dominance=round(float(np.bincount((np.arange(len(pos)) - pos) % meter).max() / len(pos)), 3),
+    return dict(meter=int(meter), meter_scores=msc, downbeats_s=[round(float(t), 4) for t in bt], bar_phase=ph, bar_phase_confidence=round(conf, 3), cues=cues, phase_jumps=jumps, phase_dominance=round(float(np.bincount((np.arange(len(pos)) - pos) % meter).max() / len(pos)), 3),
                 bar_novelty=[round(float(v), 3) for v in nov], phrase_offset_bars=int(q), phrase_len=int(Ld), phrase_contrast={str(k): round(v, 3) for k, v in contrast.items()},
                 phrases={str(L): [round(tb(i), 4) for i in range(q % L, B['nb'], L)] for L in (4, 8, 16)}, sections=secs)

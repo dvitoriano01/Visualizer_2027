@@ -1,0 +1,362 @@
+{
+ "Sweet 4/4": {
+  "scores": {
+   "3": {
+    "ac": {
+     "harm": 0.042,
+     "bass": 0.179,
+     "energy": 0.551,
+     "kick": 0.438,
+     "chroma_sim": 0.884
+    },
+    "sep": {
+     "harm": 0.012,
+     "bass": 0.052,
+     "energy": 0.065,
+     "kick": 0.041
+    }
+   },
+   "4": {
+    "ac": {
+     "harm": 0.283,
+     "bass": 0.517,
+     "energy": 0.513,
+     "kick": 0.487,
+     "chroma_sim": 0.901
+    },
+    "sep": {
+     "harm": 0.804,
+     "bass": 0.842,
+     "energy": 0.122,
+     "kick": 0.355
+    }
+   }
+  },
+  "db_F_meter3": 0.354,
+  "db_F_meter4": 1.0
+ },
+ "Sweet 3/4": {
+  "scores": {
+   "3": {
+    "ac": {
+     "harm": 0.217,
+     "bass": 0.487,
+     "energy": 0.634,
+     "kick": 0.455,
+     "chroma_sim": 0.91
+    },
+    "sep": {
+     "harm": 0.516,
+     "bass": 0.685,
+     "energy": 0.013,
+     "kick": 0.279
+    }
+   },
+   "4": {
+    "ac": {
+     "harm": -0.007,
+     "bass": -0.025,
+     "energy": 0.505,
+     "kick": 0.286,
+     "chroma_sim": 0.879
+    },
+    "sep": {
+     "harm": 0.514,
+     "bass": 0.412,
+     "energy": 0.102,
+     "kick": 0.324
+    }
+   }
+  },
+  "db_F_meter3": 0.987,
+  "db_F_meter4": 0.464
+ },
+ "Blue Monday 4/4": {
+  "scores": {
+   "3": {
+    "ac": {
+     "harm": 0.13,
+     "bass": 0.091,
+     "energy": 0.246,
+     "kick": 0.312,
+     "chroma_sim": 0.942
+    },
+    "sep": {
+     "harm": 0.109,
+     "bass": 0.057,
+     "energy": 0.034,
+     "kick": 0.025
+    }
+   },
+   "4": {
+    "ac": {
+     "harm": 0.579,
+     "bass": 0.563,
+     "energy": 0.568,
+     "kick": 0.526,
+     "chroma_sim": 0.966
+    },
+    "sep": {
+     "harm": 1.024,
+     "bass": 0.647,
+     "energy": 0.246,
+     "kick": 0.352
+    }
+   }
+  },
+  "db_F_meter3": 0.329,
+  "db_F_meter4": 0.992
+ },
+ "Blue Monday 3/4": {
+  "scores": {
+   "3": {
+    "ac": {
+     "harm": 0.566,
+     "bass": 0.521,
+     "energy": 0.67,
+     "kick": 0.497,
+     "chroma_sim": 0.967
+    },
+    "sep": {
+     "harm": 0.79,
+     "bass": 0.652,
+     "energy": 0.342,
+     "kick": 0.263
+    }
+   },
+   "4": {
+    "ac": {
+     "harm": -0.191,
+     "bass": 0.086,
+     "energy": 0.387,
+     "kick": 0.341,
+     "chroma_sim": 0.951
+    },
+    "sep": {
+     "harm": 0.126,
+     "bass": 0.457,
+     "energy": 0.224,
+     "kick": 0.205
+    }
+   }
+  },
+  "db_F_meter3": 0.733,
+  "db_F_meter4": 0.31
+ },
+ "Mambo 4/4": {
+  "scores": {
+   "3": {
+    "ac": {
+     "harm": 0.064,
+     "bass": 0.025,
+     "energy": 0.659,
+     "kick": 0.01,
+     "chroma_sim": 0.871
+    },
+    "sep": {
+     "harm": 0.109,
+     "bass": 0.11,
+     "energy": 0.023,
+     "kick": 0.182
+    }
+   },
+   "4": {
+    "ac": {
+     "harm": 0.251,
+     "bass": 0.104,
+     "energy": 0.542,
+     "kick": 0.238,
+     "chroma_sim": 0.881
+    },
+    "sep": {
+     "harm": 0.386,
+     "bass": 0.546,
+     "energy": 0.076,
+     "kick": 0.37
+    }
+   }
+  },
+  "db_F_meter3": 0.333,
+  "db_F_meter4": 1.0
+ },
+ "Mambo 3/4": {
+  "scores": {
+   "3": {
+    "ac": {
+     "harm": 0.3,
+     "bass": 0.057,
+     "energy": 0.542,
+     "kick": 0.309,
+     "chroma_sim": 0.872
+    },
+    "sep": {
+     "harm": 0.344,
+     "bass": 0.376,
+     "energy": 0.069,
+     "kick": 0.377
+    }
+   },
+   "4": {
+    "ac": {
+     "harm": -0.036,
+     "bass": -0.047,
+     "energy": 0.376,
+     "kick": 0.177,
+     "chroma_sim": 0.845
+    },
+    "sep": {
+     "harm": 0.14,
+     "bass": 0.556,
+     "energy": 0.118,
+     "kick": 0.602
+    }
+   }
+  },
+  "db_F_meter3": 0.985,
+  "db_F_meter4": 0.276
+ },
+ "Private Idaho 4/4": {
+  "scores": {
+   "3": {
+    "ac": {
+     "harm": 0.1,
+     "bass": 0.25,
+     "energy": 0.394,
+     "kick": 0.231,
+     "chroma_sim": 0.959
+    },
+    "sep": {
+     "harm": 0.026,
+     "bass": 0.021,
+     "energy": 0.026,
+     "kick": 0.025
+    }
+   },
+   "4": {
+    "ac": {
+     "harm": 0.121,
+     "bass": 0.566,
+     "energy": 0.462,
+     "kick": 0.527,
+     "chroma_sim": 0.967
+    },
+    "sep": {
+     "harm": 0.364,
+     "bass": 0.876,
+     "energy": 0.442,
+     "kick": 0.794
+    }
+   }
+  },
+  "db_F_meter3": 0.338,
+  "db_F_meter4": 0.988
+ },
+ "Private Idaho 3/4": {
+  "scores": {
+   "3": {
+    "ac": {
+     "harm": 0.097,
+     "bass": 0.453,
+     "energy": 0.525,
+     "kick": 0.546,
+     "chroma_sim": 0.972
+    },
+    "sep": {
+     "harm": 0.275,
+     "bass": 0.574,
+     "energy": 0.405,
+     "kick": 0.789
+    }
+   },
+   "4": {
+    "ac": {
+     "harm": 0.013,
+     "bass": 0.069,
+     "energy": 0.279,
+     "kick": -0.079,
+     "chroma_sim": 0.958
+    },
+    "sep": {
+     "harm": 0.144,
+     "bass": 0.147,
+     "energy": 0.072,
+     "kick": 0.079
+    }
+   }
+  },
+  "db_F_meter3": 0.908,
+  "db_F_meter4": 0.294
+ },
+ "Candy Shop 4/4": {
+  "scores": {
+   "3": {
+    "ac": {
+     "harm": 0.027,
+     "bass": -0.063,
+     "energy": 0.246,
+     "kick": 0.212,
+     "chroma_sim": 0.901
+    },
+    "sep": {
+     "harm": 0.109,
+     "bass": 0.089,
+     "energy": 0.057,
+     "kick": 0.027
+    }
+   },
+   "4": {
+    "ac": {
+     "harm": 0.054,
+     "bass": 0.018,
+     "energy": 0.678,
+     "kick": 0.708,
+     "chroma_sim": 0.931
+    },
+    "sep": {
+     "harm": 0.21,
+     "bass": 0.363,
+     "energy": 1.13,
+     "kick": 1.019
+    }
+   }
+  },
+  "db_F_meter3": 0.264,
+  "db_F_meter4": 0.87
+ },
+ "Candy Shop 3/4": {
+  "scores": {
+   "3": {
+    "ac": {
+     "harm": 0.014,
+     "bass": 0.421,
+     "energy": 0.549,
+     "kick": 0.428,
+     "chroma_sim": 0.92
+    },
+    "sep": {
+     "harm": 0.052,
+     "bass": 0.899,
+     "energy": 0.854,
+     "kick": 0.886
+    }
+   },
+   "4": {
+    "ac": {
+     "harm": 0.041,
+     "bass": -0.142,
+     "energy": -0.16,
+     "kick": -0.239,
+     "chroma_sim": 0.877
+    },
+    "sep": {
+     "harm": 0.119,
+     "bass": 0.185,
+     "energy": 0.094,
+     "kick": 0.186
+    }
+   }
+  },
+  "db_F_meter3": 0.578,
+  "db_F_meter4": 0.205
+ }
+}

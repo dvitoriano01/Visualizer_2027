@@ -1,0 +1,127 @@
+{
+ "Alphaville - Big In Japan (Long Version)": {
+  "meter": 4,
+  "s3": 0.701,
+  "s4": 1.15,
+  "folga4": 0.449
+ },
+ "Eurythmics - Sweet Dreams (12 Inch).mp3": {
+  "meter": 4,
+  "s3": 0.398,
+  "s4": 1.216,
+  "folga4": 0.818
+ },
+ "F.Y.C - Don`t Look Back.mp3": {
+  "meter": 4,
+  "s3": 1.035,
+  "s4": 2.048,
+  "folga4": 1.013
+ },
+ "Falco - Rock Me Amadeus (12 inch remix).": {
+  "meter": 4,
+  "s3": 0.38,
+  "s4": 0.965,
+  "folga4": 0.585
+ },
+ "Ja Rule feat. R. Kelly, Ashanti - Wonder": {
+  "meter": 4,
+  "s3": -0.2,
+  "s4": 0.742,
+  "folga4": 0.942
+ },
+ "Midnight Oil - Beds Are Burning (Remix).": {
+  "meter": 4,
+  "s3": 0.103,
+  "s4": 0.787,
+  "folga4": 0.684
+ },
+ "New Order - Blue Monday.mp3": {
+  "meter": 4,
+  "s3": 0.533,
+  "s4": 1.668,
+  "folga4": 1.135
+ },
+ "Outkast - Hey Ya (Remix).mp3": {
+  "meter": 4,
+  "s3": 0.244,
+  "s4": 0.424,
+  "folga4": 0.18
+ },
+ "Pet Shop Boys - West end girls (Shep Pet": {
+  "meter": 4,
+  "s3": 0.347,
+  "s4": 1.083,
+  "folga4": 0.736
+ },
+ "Peter Schilling - Major Tom (Coming Home": {
+  "meter": 4,
+  "s3": 0.501,
+  "s4": 1.405,
+  "folga4": 0.904
+ },
+ "Psycho Killer - Talking Heads.mp3": {
+  "meter": 4,
+  "s3": 0.121,
+  "s4": 0.747,
+  "folga4": 0.626
+ },
+ "Salt 'N Pepa - Shoop (Mixx-It Remix).mp3": {
+  "meter": 4,
+  "s3": 0.604,
+  "s4": 1.764,
+  "folga4": 1.16
+ },
+ "Sigue Sigue Sputnik - Love Missile F111 ": {
+  "meter": 4,
+  "s3": 0.655,
+  "s4": 0.67,
+  "folga4": 0.015
+ },
+ "The B-52S - Private Idaho (Remix ).mp3": {
+  "meter": 4,
+  "s3": 0.58,
+  "s4": 1.214,
+  "folga4": 0.634
+ },
+ "Usher Ft. Lil' Jon & Ludacris - Yeah (Pr": {
+  "meter": 4,
+  "s3": 0.238,
+  "s4": 1.567,
+  "folga4": 1.329
+ },
+ "Wham - I'm your man (Extended stimulatio": {
+  "meter": 4,
+  "s3": 0.6,
+  "s4": 1.237,
+  "folga4": 0.637
+ },
+ "Candy Shop [Sample].mp3": {
+  "meter": 4,
+  "s3": 0.177,
+  "s4": 0.78,
+  "folga4": 0.603
+ },
+ "Freaky 1 [Sample].mp3": {
+  "meter": 4,
+  "s3": 0.151,
+  "s4": 0.466,
+  "folga4": 0.315
+ },
+ "Mambo [Sample].mp3": {
+  "meter": 4,
+  "s3": 0.099,
+  "s4": 0.592,
+  "folga4": 0.493
+ },
+ "Turn The Lights Off [Sample].mp3": {
+  "meter": 4,
+  "s3": 0.596,
+  "s4": 1.4,
+  "folga4": 0.804
+ },
+ "RESUMO": {
+  "n": 20,
+  "meter3": 0,
+  "menor_folga4": 0.015
+ }
+}

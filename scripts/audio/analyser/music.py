@@ -92,7 +92,7 @@ def analyse_music(x, sr, tempo, grid=None, drums=None, curves_fps=100):
     db = st['downbeats_s']
     return dict(
         tempo=dict(bpm=oc['bpm'], bpm_tracker=oc['bpm_tracker'], octave_alternatives=oc['octave_alternatives'], octave_rule=oc['rule'],
-                   beats_s=[round(float(b), 4) for b in beats if 0 <= b <= dur], downbeats_s=db, bar_phase_confidence=st['bar_phase_confidence'], phase_jumps=st['phase_jumps']),
+                   meter=st['meter'], meter_scores=st['meter_scores'], beats_s=[round(float(b), 4) for b in beats if 0 <= b <= dur], downbeats_s=db, bar_phase_confidence=st['bar_phase_confidence'], phase_jumps=st['phase_jumps']),
         events=dict(bass_note=[dict(t=n[0], dur=round(n[1] - n[0], 4), midi=n[2], pc=NOTE[n[2] % 12], strength=n[3]) for n in B['notes']],
                     downbeat=[dict(t=t, strength=1.0) for t in db],
                     phrase_4=[dict(t=t) for t in st['phrases']['4']], phrase_8=[dict(t=t) for t in st['phrases']['8']], phrase_16=[dict(t=t) for t in st['phrases']['16']]),

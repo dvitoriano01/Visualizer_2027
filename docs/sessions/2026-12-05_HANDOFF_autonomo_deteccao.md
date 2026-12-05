@@ -89,3 +89,11 @@ Veto de kick por nota do baixo (Basic Pitch marca nota no próprio kick); decaim
 - Packs liberados (só leitura, Vandalism/Vengeance) e seleção feita: `2026-12-05_PACKS_SELECAO.md`. O brief do GT2 é o 1º da fila.
 - **C1 — cenário a partir de imagem** (nova frente, EXPERIMENT): `2026-12-05_C1_CENARIO_IMAGEM.md`. Blender 100% procedural, des-projeção pela câmera da foto; erro 0,01–0,04 em câmera movida. **Decisão aberta:** fonte de profundidade (DA V2 Small local, licença Apache-2.0 / MiDaS / profundidade do usuário). Instalação só com dupla confirmação.
 - C1 iter03–05: profundidade procedural "túnel" (sem IA) para fotos de ponto de fuga único; vídeo de prova `c1_iter05_caverna_dolly.mp4` (local). Fotos de teste em `assets/images/` (ignoradas pelo Git). Retomar pela seção Iter03–05 do doc C1.
+
+## FECHAMENTO FINAL DO DIA (~23:15Z, janela ~99%) — LER PRIMEIRO NA RETOMADA
+- **Prioridade 1: C2 v2**, a foto do usuário como ELEMENTO PRINCIPAL. Plano em `FILA_DE_AGENTES.md` (última seção). Feedback do usuário sobre C2 iter01–03: "sem profundidade, muito cortada, o octógono toma conta". Recomeçar do zero se necessário: os .blend `lab_c2_*.blend` (cópias, locais) são descartáveis; os originais `lab_t1_anim1_*.blend` estão intactos (16:57/16:58).
+- C1/C2: scripts em `scripts/blender/lab_c1_cenario_img/` (C1 iter01–05, C2 iter01–03), doc `2026-12-05_C1_CENARIO_IMAGEM.md`. Profundidade sem IA: `tunel` e `horizonte`. Fonte por IA continua decisão aberta (nada instalado).
+- Fotos de teste: `assets/images/` (21; ignoradas pelo Git; as imagens derivadas ficam locais).
+- **Prioridade 2: GT2 com os packs** (`2026-12-05_PACKS_SELECAO.md`; E: só leitura; nada copiado).
+- Pendências do usuário: escuta10 (hat); vídeos VAL; section_flash do ANIM1.
+- Heartbeat cron b3fa4bf3 ativo (30 min).

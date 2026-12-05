@@ -131,6 +131,8 @@ def sections(B, nov, q, L, min_gap=4):
         if s['low'] < lowm - 0.35: s['label'] = 'breakdown'
         if k > 0 and s['low'] - out[k - 1]['low'] > 0.35 and out[k - 1]['low'] < lowm: s['label'] = 'drop'
         if k + 1 < len(out) and s['label'] != 'drop' and out[k + 1]['low'] - s['low'] > 0.35 and (low[s['bar1'] - 1] - low[s['bar0']]) > 0.1: s['label'] = 'build' if s['label'] != 'breakdown' else 'breakdown'
+    for k in range(1, len(out)):   # secao logo antes de um drop e mais forte que a anterior = build-up (subida antes do drop)
+        if k + 1 < len(out) and out[k + 1]['label'] == 'drop' and out[k]['loud'] > out[k - 1]['loud'] + 0.1: out[k]['label'] = 'build'
     return out
 
 def analyse_structure(x, sr, beats, meter=4):

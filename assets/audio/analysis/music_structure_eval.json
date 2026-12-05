@@ -48,71 +48,122 @@
    1
   ],
   "stability": 1.0,
-  "phrase_offset": 7,
+  "phase_jumps": 0,
+  "track_dominant": 1.0,
+  "phrase_offset": 8,
   "phrase_len": 16,
   "phrase_contrast": {
-   "4": 0.028,
-   "8": 0.158,
-   "16": 0.372
+   "4": 0.047,
+   "8": 0.175,
+   "16": 0.334
   },
   "sections": [
    [
     0,
-    5,
+    4,
     "main"
    ],
    [
-    5,
-    15,
+    4,
+    16,
     "breakdown"
    ],
    [
-    15,
-    23,
-    "breakdown"
+    16,
+    24,
+    "build"
    ],
    [
-    23,
+    24,
     40,
     "drop"
    ]
   ],
-  "secs": 6.2,
+  "secs": 6.4,
   "db_F_base": 0.0,
   "db_F_new": 1.0,
   "beat_F": 1.0,
   "bounds_main_recall": "2/3",
-  "bounds_est_precision_vs_allGT": "3/3",
+  "bounds_est_precision_vs_allGT": "2/3",
   "est_bounds_s": [
-   9.84,
-   28.47,
-   43.37
+   7.98,
+   30.35,
+   45.23
   ],
   "labels_s": {
    "main": [
     [
      0.5,
-     9.8
+     8.0
     ]
    ],
    "breakdown": [
     [
-     9.8,
-     28.5
-    ],
+     8.0,
+     30.4
+    ]
+   ],
+   "build": [
     [
-     28.5,
-     43.4
+     30.4,
+     45.2
     ]
    ],
    "drop": [
     [
-     43.4,
+     45.2,
      75.0
     ]
    ]
   },
+  "label_bar_acc": 0.9,
+  "drop_bar_err": [
+   0
+  ],
   "new_phase_err_beats": 0,
   "base_phase_err_beats": 2
- }
+ },
+ "sweet_editada": [
+  {
+   "F_global": 0.325,
+   "F_local": 0.7,
+   "jumps": 2,
+   "cuts": [
+    [
+     50,
+     1
+    ],
+    [
+     110,
+     2
+    ]
+   ]
+  },
+  {
+   "F_global": 0.625,
+   "F_local": 0.937,
+   "jumps": 2,
+   "cuts": [
+    [
+     30,
+     3
+    ],
+    [
+     90,
+     1
+    ]
+   ]
+  },
+  {
+   "F_global": 0.45,
+   "F_local": 1.0,
+   "jumps": 1,
+   "cuts": [
+    [
+     70,
+     2
+    ]
+   ]
+  }
+ ]
 }

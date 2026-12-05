@@ -27,5 +27,18 @@ Contrato entre o analisador e os motores visuais (Blender/Unreal). Não é CANON
 ## Mapeamento para o Blender/Unreal
 `events` → keyframes de impulso (verbos de reação) em `AUDIO_BANDS`; `curves` → propriedades keyframeadas ou textura/MPC. O motor decide ataque/decaimento; o analisador não suaviza para localizar.
 
+## Análise musical (EXPERIMENT 2026-12-05, `analyser/music.py: analyse_music(x, sr, tempo, grid, drums)`)
+Acrescenta ao esquema (tudo em segundos; nada lido de stems):
+```
+"tempo":  {"bpm", "bpm_tracker", "octave_alternatives": [bpm/2, bpm*2], "octave_rule", "beats_s", "downbeats_s", "bar_phase_confidence", "phase_jumps"},
+"events": {"bass_note": [{"t","dur","midi","pc","strength"}], "downbeat": [{"t","strength"}], "phrase_4"|"phrase_8"|"phrase_16": [{"t"}]},
+"curves": {"bass_midi": [...] (0 = sem nota), "bass_active": [0|1], "leads_chroma": [[12 valores 0..1] por quadro]},
+"music":  {"key": {"key": "B minor", "second", "margin", "relative_ambiguous"}, "bass_beat_pc": ["B", null, ...],
+           "sections": [{"t0","t1","label": main|breakdown|build|drop,"bar0","bar1"}], "phrase_len", "phrase_offset_bars", "status": {...}}
+```
+- `downbeats_s` vem de rastreamento LOCAL (Viterbi; aceita batida pulada/edição); `phase_jumps` = quantas vezes a fase do compasso saltou.
+- `bpm` só difere de `bpm_tracker` quando o backbeat cai no contratempo (dobro); o meio-tempo nunca é imposto: fica em `octave_alternatives`.
+- Mapeamento sugerido: `downbeat`/`phrase_*` → gatilhos de câmera/troca de cena; `sections.label == drop` → verbo de reação forte; `bass_midi`/`bass_beat_pc` → altura/cor do elemento grave; `leads_chroma` → paleta/brilho por classe de altura.
+
 ## Em aberto
 Formato binário (npz) para faixas longas; compressão de curvas; confiança por evento; separação `side`; notas/chroma (bass/leads) com validação.

@@ -1,0 +1,96 @@
+"""Analise musical a partir da MIX (EXPERIMENT 2026-12-05): oitava do BPM (alternativas x2 / /2 com escolha pelo ritmo), chroma de leads,
+tonalidade, baixo (notes.py) e estrutura (structure.py), juntando tudo no contrato do Data Engine (docs/DATA_ENGINE_CONTRATO.md, segundos).
+Ponto de ligacao proposto (sem mudar pipeline.py): r = pipeline.analyse(...); r.update(analyse_music(x, sr, tempo=tempo.track(x, sr), grid=None, drums=r['events']))."""
+import numpy as np
+from . import notes as N, structure as S
+
+NOTE = 'C C# D D# E F F# G G# A A# B'.split()
+# Perfis de tonalidade (Krumhansl-Kessler; dominio publico em literatura de cognicao musical)
+KK_MAJ = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
+KK_MIN = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
+
+def _lr():
+    import lab_env, librosa  # noqa: F401
+    return librosa
+
+# ---------------- oitava do BPM ----------------
+def snare_offbeat_ratio(beats, snare_t, snare_s=None):
+    """Fracao (ponderada pela forca) dos snares que caem no CONTRATEMPO (meio da batida, fase 0,35..0,65) contra os que caem NA batida (fase < 0,15
+    ou > 0,85). Se a batida estimada e a metade da real, o backbeat (2 e 4 reais) cai no contratempo."""
+    b = np.asarray(beats); t = np.asarray(snare_t, float); w = np.ones(len(t)) if snare_s is None else np.asarray(snare_s, float); on = off = 0.0
+    for x, ww in zip(t, w):
+        i = np.searchsorted(b, x) - 1
+        if i < 0 or i + 1 >= len(b): continue
+        ph = (x - b[i]) / (b[i + 1] - b[i])
+        if ph < 0.15 or ph > 0.85: on += ww
+        elif 0.35 < ph < 0.65: off += ww
+    return off / (on + off) if on + off > 0 else 0.0, on + off
+
+def tempo_octave(bpm, beats, drums=None, ratio_double=0.6, max_bpm=200.0):
+    """-> dict(bpm (escolhido), bpm_tracker, octave_alternatives [/2, x2], rule, snare_offbeat_ratio). So DOBRA quando o backbeat cai no contratempo
+    (evidencia de ritmo); nunca divide automaticamente (meio-tempo de trap e musicalmente valido): a alternativa fica no contrato."""
+    r, n = (0.0, 0) if not drums or not len(drums.get('snare', [])) else snare_offbeat_ratio(beats, [e['t'] if isinstance(e, dict) else e[0] for e in drums['snare']],
+                                                                                              [e.get('strength', 1.0) if isinstance(e, dict) else e[1] for e in drums['snare']])
+    out = dict(bpm_tracker=round(float(bpm), 2), snare_offbeat_ratio=round(float(r), 3), rule='tracker')
+    if r >= ratio_double and 2 * bpm <= max_bpm and n >= 8: out['bpm'] = round(2 * float(bpm), 2); out['rule'] = 'dobro (snare no contratempo)'
+    else: out['bpm'] = round(float(bpm), 2)
+    out['octave_alternatives'] = [round(out['bpm'] / 2, 2), round(out['bpm'] * 2, 2)]; return out
+
+def double_beats(beats):
+    """Insere o ponto medio entre batidas (usado quando a oitava escolhida e o dobro)."""
+    b = np.asarray(beats); return np.sort(np.r_[b, (b[:-1] + b[1:]) / 2])
+
+# ---------------- chroma e tonalidade ----------------
+def leads_chroma(x, sr, beats=None, hop=512, sr_an=22050):
+    """Chroma harmonico SEM graves: HPSS (parte harmonica) e CQT a partir de C3 (tira baixo e kick). Retorna (t, chroma 12 x n) e, se beats, por batida."""
+    librosa = _lr(); y = librosa.resample(np.asarray(x, np.float32), orig_sr=sr, target_sr=sr_an) if sr != sr_an else np.asarray(x, np.float32)
+    yh = librosa.effects.harmonic(y, margin=2.0)
+    C = librosa.feature.chroma_cqt(y=yh, sr=sr_an, hop_length=hop, fmin=librosa.note_to_hz('C3'), n_octaves=5)
+    t = librosa.frames_to_time(np.arange(C.shape[1]), sr=sr_an, hop_length=hop)
+    if beats is None: return t, C, None
+    fr = np.clip(librosa.time_to_frames(beats, sr=sr_an, hop_length=hop), 0, C.shape[1] - 1)
+    Cb = librosa.util.sync(C, fr, aggregate=np.median)[:, 1:len(beats)]; return t, C, Cb
+
+def estimate_key(chroma_list, weights=None):
+    """Tonalidade por correlacao com os perfis KK (24 tonalidades). chroma_list = matrizes 12 x n (ex.: leads e baixo), somadas com 'weights'.
+    Retorna dict(key 'B minor', tonic, mode, score, second, margin, relative_ambiguous)."""
+    w = weights or [1.0] * len(chroma_list); prof = sum(wi * (M / (M.sum(0, keepdims=True) + 1e-9)).mean(1) for wi, M in zip(w, chroma_list))
+    sc = []
+    for k in range(12):
+        sc.append((np.corrcoef(prof, np.roll(KK_MAJ, k))[0, 1], k, 'major')); sc.append((np.corrcoef(prof, np.roll(KK_MIN, k))[0, 1], k, 'minor'))
+    sc.sort(reverse=True); (s1, k1, m1), (s2, k2, m2) = sc[0], sc[1]
+    rel = (m1 != m2) and ((k1 + 9) % 12 == k2 if m1 == 'major' else (k1 + 3) % 12 == k2)
+    return dict(key='%s %s' % (NOTE[k1], m1), tonic=NOTE[k1], mode=m1, score=round(float(s1), 3), second='%s %s' % (NOTE[k2], m2), margin=round(float(s1 - s2), 3),
+                relative_ambiguous=bool(rel), profile=[round(float(v), 4) for v in prof / prof.max()])
+
+# ---------------- integracao ----------------
+def analyse_music(x, sr, tempo, grid=None, drums=None, curves_fps=100):
+    """Analise musical completa no contrato (segundos). tempo = saida de analyser.tempo.track (bpm, beats); grid = None (usa grid.extend_beats) ou batidas
+    ja estendidas; drums = events do pipeline (para filtro de kick do baixo e oitava do BPM). Retorna dict com chaves do contrato v0.2 + 'music'."""
+    from . import grid as G
+    dur = len(x) / sr; beats = np.asarray(grid) if grid is not None else G.extend_beats(tempo['beats'], dur)
+    oc = tempo_octave(tempo['bpm'], beats, drums)
+    if oc['rule'].startswith('dobro'): beats = double_beats(beats)
+    st = S.analyse_structure(x, sr, beats)
+    kick = [e['t'] if isinstance(e, dict) else e[0] for e in (drums or {}).get('kick', [])] or None
+    B = N.transcribe_bass(x, sr, kick_t=kick); post = B.pop('post')
+    tl, Cl, Clb = leads_chroma(x, sr, beats); bpc, bvf = N.beat_pitch_class(B['frame_t'], B['frame_midi'], beats)
+    bass_chroma = np.zeros((12, len(bpc)))
+    for i, p in enumerate(bpc):
+        if p >= 0: bass_chroma[p, i] = bvf[i]
+    key = estimate_key([Clb, bass_chroma + 1e-6], [1.0, 0.5])
+    tc = np.arange(0, dur, 1.0 / curves_fps)
+    f0 = np.interp(tc, B['frame_t'], np.where(B['frame_midi'] >= 0, B['frame_midi'], 0).astype(float)); f0[np.interp(tc, B['frame_t'], (B['frame_midi'] < 0).astype(float)) > 0.5] = 0
+    lc = np.array([np.interp(tc, tl, Cl[k]) for k in range(12)]); lc = lc / (lc.max(0, keepdims=True) + 1e-9)
+    db = st['downbeats_s']
+    return dict(
+        tempo=dict(bpm=oc['bpm'], bpm_tracker=oc['bpm_tracker'], octave_alternatives=oc['octave_alternatives'], octave_rule=oc['rule'],
+                   beats_s=[round(float(b), 4) for b in beats if 0 <= b <= dur], downbeats_s=db, bar_phase_confidence=st['bar_phase_confidence'], phase_jumps=st['phase_jumps']),
+        events=dict(bass_note=[dict(t=n[0], dur=round(n[1] - n[0], 4), midi=n[2], pc=NOTE[n[2] % 12], strength=n[3]) for n in B['notes']],
+                    downbeat=[dict(t=t, strength=1.0) for t in db],
+                    phrase_4=[dict(t=t) for t in st['phrases']['4']], phrase_8=[dict(t=t) for t in st['phrases']['8']], phrase_16=[dict(t=t) for t in st['phrases']['16']]),
+        curves=dict(fps=curves_fps, bass_midi=[round(float(v), 2) for v in f0], bass_active=[int(v > 0) for v in f0],
+                    leads_chroma=[[round(float(v), 3) for v in col] for col in lc.T]),
+        music=dict(key=key, bass_beat_pc=[(NOTE[p] if p >= 0 else None) for p in bpc], sections=[dict(t0=s['t0'], t1=s['t1'], label=s['label'], bar0=s['bar0'], bar1=s['bar1']) for s in st['sections']],
+                   phrase_len=st['phrase_len'], phrase_offset_bars=st['phrase_offset_bars'],
+                   status=dict(downbeat='experimental (Sweet F 1,00; cortes 3/3)', bass='experimental (Sweet altura/batida 0,91)', key='experimental', sections='experimental')))

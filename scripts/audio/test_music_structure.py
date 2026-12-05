@@ -42,6 +42,9 @@ def run(path, gt=None):
         lab = {s['label']: [] for s in S['sections']}
         for s in S['sections']: lab[s['label']].append((round(s['t0'], 1), round(s['t1'], 1)))
         r['labels_s'] = lab
+        gl = np.array(['main'] * 8 + ['breakdown'] * 8 + ['build'] * 8 + ['drop'] * 16); el = np.array(['?'] * 40, dtype=object)
+        for s in S['sections']: el[s['bar0']:min(40, s['bar1'])] = s['label']
+        r['label_bar_acc'] = round(float(np.mean(gl == el)), 3); r['drop_bar_err'] = [s['bar0'] - 24 for s in S['sections'] if s['label'] == 'drop']
         # tempo 1: deslocamento do primeiro downbeat estimado em batidas relativo ao GT (0 = certo, 2 = errou 1x3, 1/3 = errou par/impar)
         r['new_phase_err_beats'] = int(round(((new_db[np.argmin(abs(new_db - ref[2]))] - ref[2]) / (60 / tr['bpm'])))) % 4
         r['base_phase_err_beats'] = int(round(((base_db[np.argmin(abs(base_db - ref[2]))] - ref[2]) / (60 / tr['bpm'])))) % 4
@@ -50,8 +53,8 @@ def run(path, gt=None):
 out['sweet'] = run(MIX, GT); print('SWEET', json.dumps(out['sweet']))
 
 # Sweet EDITADA (gabarito controlado de salto de fase): remove 1 batida em ~23 s e 2 batidas em ~51 s (cortes na grade do gabarito, crossfade 5 ms).
-def edited():
-    x, sr = librosa.load(MIX, sr=44100, mono=True); bt = np.array(GT['beats_s']); db = np.array(GT['downbeats_s']); cuts = [(50, 1), (110, 2)]; segs = []; last = 0; removed = []
+def edited(cuts):
+    x, sr = librosa.load(MIX, sr=44100, mono=True); bt = np.array(GT['beats_s']); db = np.array(GT['downbeats_s']); segs = []; last = 0; removed = []
     for i, nb in cuts: a, c = int(bt[i] * sr), int(bt[i + nb] * sr); segs.append(x[last:a]); removed.append((bt[i], bt[i + nb])); last = c
     segs.append(x[last:]); f = 220
     y = segs[0]
@@ -63,8 +66,8 @@ def edited():
     dur = len(y) / sr; tr = tempo.track(y, sr); b = grid.extend_beats(tr['beats'], dur); F = structure.beat_features(y, sr, b)
     ph, _, _ = structure.downbeat_phase(F); dbi, pos, jumps = structure.downbeat_track(F); ref = np.array(ref)
     fg = mir_eval.beat.f_measure(ref, b[ph::4], 0.07); fl = mir_eval.beat.f_measure(ref, b[dbi], 0.07)
-    return dict(F_global=round(fg, 3), F_local=round(fl, 3), jumps=jumps, removed_beats=[1, 2])
-out['sweet_editada'] = edited(); print('SWEET_EDITADA', out['sweet_editada'])
+    return dict(F_global=round(fg, 3), F_local=round(fl, 3), jumps=jumps, cuts=cuts)
+out['sweet_editada'] = [edited(c) for c in ([(50, 1), (110, 2)], [(30, 3), (90, 1)], [(70, 2)])]; print('SWEET_EDITADA', out['sweet_editada'])
 for f in OTHERS:
     nm = os.path.basename(f)[:40]; out[nm] = run(f); r = out[nm]
     print('%-40s bpm %6.2f base %d new %d(%.2f) stab %.2f jumps %d dom %.2f win %s phr q%d L%d secs %s' % (nm, r['bpm'], r['base_phase'], r['new_phase'], r['new_conf'], r['stability'], r['phase_jumps'], r['track_dominant'], ''.join(map(str, r['window_phases'])), r['phrase_offset'], r['phrase_len'], [(a_, l[0]) for a_, _, l in r['sections']]))

@@ -25,7 +25,7 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [x] **3 vídeos de validação** (2026-12-06 ~05:35Z, enviados; `c3_iter15_*.mp4`). Estrada saiu ANTES das correções iter15; corredor e caverna já com elas. Avaliação do usuário em `ESCUTAS_SEGUNDA.md` § C1. Obs.: Mambo usa o T1 antigo (reações anteriores ao ANIM1).
 - [ ] **Esticão à esquerda na caverna mehmet / manchas nos troncos** (RECORRENTE).
 - [ ] **Placas soltas no neon de Tóquio** (foto pu).
-- [ ] Gerar o ANIM1 (reações novas) para Mambo/Candy, para os testes não dependerem do T1 antigo.
+- [x] ANIM1 gerado para Mambo e Candy (2026-12-06: `blender/lab_t1_anim1_mambo.blend`, `lab_t1_anim1_candy.blend`, locais; build_t1.py <m> auto). Teste: `c3_iter16_dentro_mambo_caverna_rochas.png`. Candy acende só 3 colcheias nas runas (gate high 0,30) — conferir na escuta do hat.
 - [ ] Créditos de licença do Depth Anything V2 Small no produto (Apache-2.0) e reserva procedural documentados no SaaS.
 - [ ] CUDA para o PyTorch (hoje CPU, ~5 s/foto): bloqueado por disco (F: ~19 GB livres); só com autorização.
 

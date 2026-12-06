@@ -3,7 +3,15 @@ Regra: todo item novo entra aqui no mesmo turno em que aparece; ao concluir, mar
 Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 
 ## 1. Audio Analyser (meta: CLAUDE.md § META E LIMITE)
-- [~] **GT2 + estudos dos packs** (Vandalism/Vengeance, só leitura): gabarito independente por instrumento (bateria, baixo, leads, voz, estrutura, BPM) + GT1 v2 com timbres reais + placar + escutas. Agente Opus lançado 2026-12-06 ~04:45Z. Entrega: `2026-12-06_HANDOFF_frente_GT2.md`. Roteiro: `2026-12-05_PACKS_SELECAO.md`.
+- [x] **GT2 v1** (2026-12-06, commits 20a195c/d7657f6; `2026-12-06_HANDOFF_frente_GT2.md`): 50 mixagens com verdade por construção a partir de 25 kits; kick2 0,93/0,91 (meta atingida em EDM 4x4; tuned4 0,43); rufos snare2 0,73; BPM 50/50; tom 0,78–0,91; baixo notas F1 0,43; leads AUC 0,92; voz AUC 0,78 (dispara sem voz).
+- [ ] **ALTA — fase da batida no contratempo** (8/36 mixagens; tempo 1 erra meia batida): ancorar a fase no kick do kick2 (GT2 como régua).
+- [ ] **BPM ×4/3** (3 erros nas mixes do produtor; ×2/÷2 não apareceu em 126–140).
+- [ ] **GT2 v1.1**: caixa backbeat e hat com nível casado ao Drum Mix do kit (régua v1 inválida para eles; com o clap do kit snare2 = 0,84).
+- [ ] **Detector de build-up** por densidade/crescendo (molde dos rufos MIDI: ~9 → 24,5 notas/compasso, velocidade 88 → 117); hoje 13/36.
+- [ ] **Voz**: a curva dispara sem voz (média 0,49 em kits sem voz) — corrigir piso/gate.
+- [ ] **Tom em Vandalism** (só a tônica 11/22) e **kick dos kits Vandalism** (só 6/16 com verdade confiável).
+- [ ] **GT1 v2** com timbres VEH (nomes não batem com `gt1_kits`; caminho no handoff GT2 §7.8).
+- [U] **Escuta E2** (9 arquivos em `lab/gt2/escuta/`) → decide se o kick2 entra na exportação.
 - [ ] **Kick (kick2)**: refazer/medir sobre o GT2 (GT1: 0,603; P 0,92 / R 0,45; falsos 3,7/min). Pulsos graves fracos de Mambo 8–23 s e 808. Congelado até GT2/escuta (ISSUE-2026-12-05-02).
 - [ ] **Caixa (snare2)**: camada 1 backbeat (GT1 0,738) + camada 2 fills/ghosts/rolls (0,670); build-up negativo; não generaliza em Sweet/Mambo reais. Regra do usuário 4x4 (memória `snare-regra-4x4`). Depois do GT2.
 - [U] **Hat2**: 0,888 no GT1 (meta atingida). Falta a **escuta10** do usuário (ok / sobra / falta) para integrar.

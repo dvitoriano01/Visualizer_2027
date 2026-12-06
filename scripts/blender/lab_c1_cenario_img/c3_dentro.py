@@ -17,7 +17,9 @@ def _mod(fn):
 
 F01, G, F08, F09 = _mod('01_fonte_teste.py'), _mod('07_foto3d_gn.py'), _mod('08_profundidade_pistas.py'), _mod('09_profundidade_ia.py')
 E = os.environ.get
-D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=float(E('C3_LENS', 0.55)), fol=float(E('C3_FOLLOW', 0.75)),
+D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=float(E('C3_LENS', 0.8)), fol=float(E('C3_FOLLOW', 0.75)),
+         centro=E('C3_CENTRO', '1') == '1', fundo_frac=0.03, centro_v=0.5, centro_max=15.0,   # iter11: o fundo da foto no eixo do nucleo
+         # lente: x0,55 (iter09/10) dava 22 mm no repouso e 16 mm no drop -> bordas e elemento esticados (feedback 2026-12-06)
          alvo=float(E('C3_ALVO', 1.8)), over=0.82, perto_min_rel=0.25, longe_rel=4.0, pct=50, spp=24,
          mat=dict(emit=0.55, diffuse=0.8, bump=0.6), suave=(1.06, 1.2), suav=2, relevo=0.02, fundo_rec=0.97)
 a = sys.argv[sys.argv.index('--') + 1:]; it, tag, foto, qs = int(a[0]), a[1], a[2], [int(q) for q in a[3].split(',')]
@@ -51,6 +53,16 @@ src.data.animation_data_clear(); src.data.lens = cam.data.lens * D['over']; src.
 # profundidade por IA (09) + estruturas finas suaves; escala: a mediana do centro da foto fica a alvo x distancia ao nucleo
 rgb = F08.F05.load_small(foto, F08.X['work_w']).astype(np.float32); d = F09.ia_disparity(rgb); d, _ = F09.afina(d)
 _, rel, _ = F08.depth_cues(foto); far = dn * D['alvo'] * D['longe_rel']
+if D['centro']:   # gira a camera da foto para o ponto mais FUNDO da foto (fim do corredor/estrada) cair no eixo do nucleo
+    import math
+    from scipy import ndimage as ndi
+    ds = ndi.gaussian_filter(d, 6.0); ys, xs = np.nonzero(ds <= np.percentile(ds, 100 * D['fundo_frac'])); hh, wd = d.shape
+    u, v = (xs.mean() + 0.5) / wd, (ys.mean() + 0.5) / hh   # linha 0 = BAIXO -> v cresce para cima
+    lim = math.radians(D['centro_max']); sw = src.data.sensor_width
+    th = max(-lim, min(lim, math.atan((u - 0.5) * sw / src.data.lens)))
+    al = max(-lim, min(lim, D['centro_v'] * math.atan((v - 0.5) * sw * hh / wd / src.data.lens)))
+    src.matrix_world = src.matrix_world @ Matrix.Rotation(-al, 4, 'X') @ Matrix.Rotation(th, 4, 'Y')
+    print('C3D centro: fundo da foto em u %.2f v %.2f -> giro %.1f / %.1f graus' % (u, v, math.degrees(th), math.degrees(al)), flush=True)
 near = F09.calibra_perto(d, dn * D['alvo'], dn * D['perto_min_rel'], far)
 os.makedirs(P.LAB, exist_ok=True); pre = P.LAB + '/c3d_%s' % tag
 F01.save_gray(d, pre + '_prof.exr', True); F01.save_gray(rel, pre + '_relevo.exr', True)

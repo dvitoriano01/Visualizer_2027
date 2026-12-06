@@ -99,3 +99,7 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 - Anel de energia no plano fechado final: escala dividida pelo aumento do tamanho aparente (lente/distancia ao nucleo) -> mantem o tamanho do plano geral.
 - iter16 (teste das correcoes iter15, c3_iter16_visao.png): rochas sem faixa escura (centro 8/8 graus, sobra pela lente mais aberta); estrada/Hey Ya com o anel do mesmo tamanho no plano fechado. OK.
 - ANIM1 Mambo/Candy gerados (build_t1.py <m> auto); caverna/Mambo ANIM1 com rochas: c3_iter16_dentro_mambo_caverna_rochas.png.
+
+## 2026-12-06 C3 iter17: feedback dos videos iter15 — "so a Mambo mostrou interacao ambiente + elementos + musica + camera; o resto parece tela de fundo"
+- Medido: Mambo (T1 antigo) = dolly reto 10 m, giro 1,4 graus; ANIM1 (Sweet/Hey Ya) = 9 m com 2 m lateral, 2,4 m vertical e giro 8 graus. A foto seguia 90% de TUDO -> no ANIM1 ela "gruda" na camera.
+- Muda: (1) o AVANCO da camera (eixo de visao inicial) segue so 30% -> a camera entra na foto; lateral/vertical/giro seguem 90% (sem distorcer). (2) anel de energia ganha luz pontual que pulsa com o sinal (ilumina chao/paredes).

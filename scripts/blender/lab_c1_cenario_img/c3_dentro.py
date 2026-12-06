@@ -17,7 +17,7 @@ def _mod(fn):
 
 F01, G, F08, F09 = _mod('01_fonte_teste.py'), _mod('07_foto3d_gn.py'), _mod('08_profundidade_pistas.py'), _mod('09_profundidade_ia.py')
 E = os.environ.get
-D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=float(E('C3_LENS', 0.8)), fol=float(E('C3_FOLLOW', 0.9)),   # iter12: 0,75 borrava a parede perto no drop; 1,0 = sem paralaxe
+D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=float(E('C3_LENS', 0.8)), fol=float(E('C3_FOLLOW', 0.9)), fol_frente=float(E('C3_FOLLOW_FRENTE', 0.3)),   # iter12: 0,75 borrava a parede perto no drop; 1,0 = sem paralaxe
          centro=E('C3_CENTRO', '1') == '1', fundo_frac=0.03, centro_v=0.5, centro_max=8.0, centro_zona=(0.25, 0.80, 0.15, 0.85),   # iter11: o fundo da foto no eixo do nucleo. iter15: busca so na zona central (linhas de baixo p/ cima, colunas) e giro <= 8 graus (rochas: o ceu no canto girava 17 e mostrava a borda)
          # lente: x0,55 (iter09/10) dava 22 mm no repouso e 16 mm no drop -> bordas e elemento esticados (feedback 2026-12-06)
          alvo=float(E('C3_ALVO', 1.8)), over=0.85, perto_min_rel=0.25, longe_rel=4.0, pct=50, spp=24,   # over sobre a lente MAIS ABERTA do clipe (iter15; antes 0,82 e 0,72 sobre a de repouso, sem sobra no drop)
@@ -104,9 +104,10 @@ if D['fol'] > 0:   # a foto acompanha fol do movimento da camera (paralaxe real 
     emp = bpy.data.objects.new('C3_FOTO_seguidor', None); sc.collection.objects.link(emp)
     for o in fotos: o.parent = emp
     C0 = cam.matrix_world.copy(); l0, q0, _ = C0.decompose(); C0i = C0.inverted(); emp.rotation_mode = 'QUATERNION'
+    fw = (q0 @ Vector((0, 0, -1))).normalized()   # iter17: o avanco (dolly) da camera ENTRA na foto (segue pouco); lateral/vertical/giro seguem fol
     for f in range(sc.frame_start, sc.frame_end + 1):
-        sc.frame_set(f); lf, qf, _ = cam.matrix_world.decompose()
-        emp.matrix_world = Matrix.LocRotScale(l0.lerp(lf, D['fol']), q0.slerp(qf, D['fol']), None) @ C0i
+        sc.frame_set(f); lf, qf, _ = cam.matrix_world.decompose(); dl = lf - l0; ax = fw * dl.dot(fw)
+        emp.matrix_world = Matrix.LocRotScale(l0 + ax * D['fol_frente'] + (dl - ax) * D['fol'], q0.slerp(qf, D['fol']), None) @ C0i
         emp.keyframe_insert('location', frame=f); emp.keyframe_insert('rotation_quaternion', frame=f)
 for ln in [s for s in E('C3_EXCL', 'T1_Contraluz').split(',') if s]:   # so o nucleo ilumina o relevo da foto
     lo = bpy.data.objects.get(ln)

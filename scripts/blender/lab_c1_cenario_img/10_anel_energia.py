@@ -11,6 +11,7 @@ A = dict(raio_frac=0.55,          # raio do aro / raio medio do portal
          abre=0.45,                # iter14: 0,9 dominava o plano final. Escala extra no pico do sinal (drop: o aro se abre como onda)
          ext_raio=1.22, ext_esp=0.6, ext_brilho=0.3, ext_atraso=3,   # aro externo: mais largo, mais fino, mais fraco, atrasado (quadros)
          suave=2,                  # media movel do sinal (quadros)
+         luz_w=900.0,               # iter17: luz do aro (W x (0,3 + ganho x sinal)); 0 = sem luz
          compensa=1.0,             # iter15: 1 = o aro mantem o tamanho aparente do plano geral quando a camera chega perto
          no_nucleo=True)           # iter12b: aro na PROFUNDIDADE do nucleo (no plano do portal ele descentrava nos planos fechados por paralaxe)
 
@@ -51,5 +52,11 @@ def aplica(sc, col_frag='T1_Fraturas'):
             v = (1.0 + A['abre'] * sa[i]) / max(1.0, ap[i]) ** A['compensa']; o.scale = (v, v, v); o.keyframe_insert('scale', frame=f)
             o['glow'] = A['brilho'] * br * (0.5 + A['brilho_ganho'] * sa[i]); o.keyframe_insert('["glow"]', frame=f)
         out.append(o)
+    if A['luz_w'] > 0:   # iter17: o aro tambem ILUMINA a foto (pulso nas batidas acende chao e paredes)
+        ld = bpy.data.lights.new('C3_Anel_luz', 'POINT'); ld.color = A['cor']; ld.shadow_soft_size = r * 0.6
+        lo = bpy.data.objects.new('C3_Anel_luz', ld); sc.collection.objects.link(lo); lo.location = tuple(cen)
+        for i, f in enumerate(range(f0, f1 + 1)):
+            ld.energy = A['luz_w'] * (0.3 + A['brilho_ganho'] * s[i]); ld.keyframe_insert('energy', frame=f)
+        out.append(lo)
     sc.frame_set(f0)
     return out, 'anel r %.2f m (portal %.2f m), sinal medio %.2f' % (r, r_med, float(s.mean()))

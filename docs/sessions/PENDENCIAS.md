@@ -23,6 +23,7 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [x] Clarão do drop contido (joelho nas chaves de luz; iter14).
 - [x] **Faixa escura (rochas)** e **anel grande no plano final**: corrigidos (iter15) e testados (iter16, `c3_iter16_*.png`, 2026-12-06).
 - [x] **3 vídeos de validação** (2026-12-06 ~05:35Z, enviados; `c3_iter15_*.mp4`). Estrada saiu ANTES das correções iter15; corredor e caverna já com elas. Avaliação do usuário em `ESCUTAS_SEGUNDA.md` § C1. Obs.: Mambo usa o T1 antigo (reações anteriores ao ANIM1).
+- [~] **"Parece tela de fundo"** (feedback 2026-12-06 sobre os vídeos iter15; só a Mambo convenceu): iter17 testa avanço da câmera DENTRO da foto (segue 30% do dolly) + luz do anel pulsando. Próximo: quadros → vídeo se evoluir.
 - [ ] **Esticão à esquerda na caverna mehmet / manchas nos troncos** (RECORRENTE).
 - [ ] **Placas soltas no neon de Tóquio** (foto pu).
 - [x] ANIM1 gerado para Mambo e Candy (2026-12-06: `blender/lab_t1_anim1_mambo.blend`, `lab_t1_anim1_candy.blend`, locais; build_t1.py <m> auto). Teste: `c3_iter16_dentro_mambo_caverna_rochas.png`. Candy acende só 3 colcheias nas runas (gate high 0,30) — conferir na escuta do hat.

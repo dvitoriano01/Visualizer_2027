@@ -141,3 +141,19 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
   1. Interiores e cenas sem céu ficam "longe demais". A normalização por percentil comprime a faixa: corredor da porta, quarto escuro, praia com pedras. A IA dá profundidade inversa relativa (escala e deslocamento desconhecidos), então falta o mapeamento por foto para PERTO/LONGE.
   2. Ainda sobra esticão nos saltos grandes, como a parede da caverna mehmet. Precisa de corte de bordas + fundo preenchido.
   3. Recolocar a luz do elemento DENTRO do volume certo de cada foto.
+
+### C3 iter07 — IA + três ajustes (aprovados pelo usuário: "Aprovo a IA")
+- **Perto/longe por foto:** a saída da IA vira profundidade inversa pura (`modo='razao'`). O PERTO é calibrado para a mediana do centro da foto ficar a 12 m (`alvo_centro`), com mínimo de 2 m (`perto_min`). Com 0,8 m, o chão colava na lente e o truck/dolly abriam vazio, como no teste iter93.
+- **Corte de bordas 1,15 + CAMADA DE FUNDO:** o fundo usa a disparidade mínima da vizinhança (21 px), suavizada e 3% atrás. A COR do fundo é reconstruída por inpainting na faixa dos objetos da frente (`09.fundo_cor`, que usa o inpaint do 05).
+- **Elemento no volume:** fica a 55% da distância mediana do centro, no eixo, um pouco abaixo. A potência cresce com a distância².
+- **Imagens** (locais): `c3_iter07_ia2_p1..p3.png`. Cada linha mostra foto | prof IA | truck do iter06 | truck novo | dolly novo.
+- **Funciona:**
+  - O elemento agora fica DENTRO da cena e ilumina o chão e as paredes: estrada, becos, corredores, NY com STOP e sombras, praia.
+  - Os interiores ganharam paralaxe: a sala da porta e o corredor.
+  - O dolly convence na maioria das fotos.
+- **Falta:**
+  1. Estruturas finas (árvores secas, fios) viram "confete": o corte de bordas deixa buracos, e aparece o céu do fundo.
+  2. Tóquio neon: pedaços do chão viram placas soltas na frente.
+  3. Caverna mehmet: ainda há esticão à esquerda e borda serrilhada no dolly.
+  4. O elemento é só um placeholder (esfera branca).
+- Próximo, sugerido: corte adaptativo (desligar em regiões de estrutura fina/alta frequência) e borda suave. Depois, os elementos do T1 e o áudio dentro da foto.

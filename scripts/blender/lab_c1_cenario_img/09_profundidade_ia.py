@@ -9,7 +9,7 @@ import os, sys, types, importlib.util, numpy as np
 ROOT = 'F:/Projetos_2/Visualizer_2027'
 sys.path.append(ROOT + '/lab/site'); sys.path.append(ROOT + '/lab/models/Depth-Anything-V2')
 HERE = os.path.dirname(os.path.abspath(__file__))
-X = dict(pesos=ROOT + '/lab/models/depth_anything_v2_vits.pth', entrada=518, mult=14, pct_lo=1, pct_hi=99, threads=8,
+X = dict(modo='razao', pesos=ROOT + '/lab/models/depth_anything_v2_vits.pth', entrada=518, mult=14, pct_lo=1, pct_hi=99, threads=8,
          media=(0.485, 0.456, 0.406), desvio=(0.229, 0.224, 0.225), cfg=dict(encoder='vits', features=64, out_channels=[48, 96, 192, 384]))
 _MODELO = None
 
@@ -46,5 +46,37 @@ def ia_disparity(rgb):
     t = (t - torch.tensor(X['media'])[None, :, None, None]) / torch.tensor(X['desvio'])[None, :, None, None]
     with torch.no_grad(): d = modelo()(t)                          # (1, h, w): profundidade INVERSA relativa (maior = perto)
     d = F.interpolate(d[:, None], (H, W), mode='bilinear', align_corners=False)[0, 0].numpy()[::-1]
-    lo, hi = np.percentile(d, X['pct_lo']), np.percentile(d, X['pct_hi'])
-    return np.clip((d - lo) / (hi - lo + 1e-9), 0, 1).astype(np.float32)
+    hi = np.percentile(d, X['pct_hi'])
+    if X['modo'] == 'percentil':   # iter06: o mais longe da foto vira o LONGE -> interiores ficam "longe demais"
+        lo = np.percentile(d, X['pct_lo']); return np.clip((d - lo) / (hi - lo + 1e-9), 0, 1).astype(np.float32)
+    # 'razao' (iter07+): trata a saida como profundidade inversa PURA (deslocamento ~0): z = PERTO * hi/d. Uma parede ao fundo
+    # com 1/3 da disparidade do chao fica a ~3x PERTO; so o que a rede da ~0 (ceu, horizonte) chega ao LONGE.
+    return np.clip(d / (hi + 1e-9), 0, 1).astype(np.float32)
+
+
+def fundo(d, janela=21, suave=4.0):
+    """Disparidade da CAMADA DE FUNDO: em cada ponto, o lado mais LONGE da vizinhanca (minimo da disparidade) e suavizado.
+    Atras de cada salto de profundidade o fundo continua: quando a camada da frente e cortada na borda, aparece o fundo, nao o vazio."""
+    from scipy import ndimage as ndi
+    return np.clip(ndi.gaussian_filter(ndi.minimum_filter(d, janela), suave), 0, 1).astype(np.float32)
+
+
+def z_de(d, perto, longe):
+    """Mesma conta do Foto3D: disparidade [0,1] -> distancia."""
+    return 1.0 / (d * (1.0 / perto - 1.0 / longe) + 1.0 / longe)
+
+
+def calibra_perto(d, alvo, perto_min, longe):
+    """PERTO por foto: escolhe a distancia do ponto mais proximo para que a MEDIANA do centro da foto fique a 'alvo' metros.
+    Assim a camera anda o mesmo tanto 'dentro' de qualquer foto (sala, caverna ou paisagem), em vez de o chao colado na
+    lente ditar a escala (iter07a: na sala da porta a parede ficava a ~30 m e quase nao havia paralaxe)."""
+    hh, wd = d.shape; cen = float(np.median(d[int(hh * 0.3):int(hh * 0.7), int(wd * 0.3):int(wd * 0.7)]))
+    return float(np.clip(alvo * max(cen, 1e-3), perto_min, longe * 0.5))   # z ~ perto/d -> mediana do centro = alvo
+
+
+def fundo_cor(rgb, d, df, margem=0.04):
+    """Cor da CAMADA DE FUNDO: na faixa em que a foto mostra um objeto da frente (d bem acima do fundo local), a cor e
+    reconstruida a partir do fundo em volta (inpainting do 05) -> quando a camera anda, atras do objeto aparece o fundo."""
+    import importlib.util
+    sp = importlib.util.spec_from_file_location('ext05', os.path.join(HERE, '05_extrusor.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    return m.inpaint(rgb, (d - df) < margem)

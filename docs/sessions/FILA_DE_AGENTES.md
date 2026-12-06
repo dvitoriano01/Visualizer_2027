@@ -63,3 +63,11 @@ Plano (executar em `c2_bg_template.py` → v2, parâmetros no dict C2; um passo 
 3. **Octógono/composição:** a foto fica no centro, livre. Núcleo e runas menores (~0,6), anel de fraturas empurrado para fora (raio ~1,6×) como moldura/vinheta. Conversar se mudar o conceito do T1.
 4. **Pós por foto:** sem a gradação roxa fixa; o mundo e o rebatimento são tingidos pela cor média da foto.
 Entrega: caverna (Sweet) e praia (Hey Ya), quadros-chave + .blend (cópia) + vídeo curto; documentar em `2026-12-05_C1_CENARIO_IMAGEM.md` § C2 v2.
+
+## FILA ATUALIZADA 2026-12-06 ~06:30Z (após o GT2 v1; detalhe em `2026-12-06_HANDOFF_frente_GT2.md` e `PENDENCIAS.md`)
+Semanal em 76% com 2,5 dias até o reset: preferir Sonnet; Opus só com OK do usuário.
+1. **FASE (Sonnet, aguarda OK do usuário):** fase da batida no contratempo (8/36 mixagens do GT2; tempo 1 erra meia batida) — ancorar a fase no kick do kick2; atacar BPM ×4/3 (3 erros nas mixes do produtor). Régua: GT2 (divisão por kit, teste uma vez). Arquivos: tempo.py/grid.py/structure.py (um escritor).
+2. **GT2 v1.1 (Sonnet):** caixa backbeat e hat com nível casado ao Drum Mix do kit; refazer a régua de snare2/hat2.
+3. **BUILDUP (Sonnet/Opus):** detector de build-up por densidade/crescendo a partir do molde dos rufos MIDI (`assets/audio/gt2/estudo_rolls.json`).
+4. **VOZ-GATE (Sonnet):** curva de voz dispara sem voz (média 0,49 em kits sem voz).
+5. Depois da escuta E2: decidir a integração do kick2 na exportação.

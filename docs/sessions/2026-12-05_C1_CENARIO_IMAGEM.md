@@ -167,3 +167,14 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
   - **Hey Ya + estrada (ha-sanh):** o octógono flutua sobre o asfalto real entre as árvores, com a luz quente no chão.
   - **Sweet + corredor de palha (jdgromov):** os fragmentos fazem SOMBRA no chão da foto, e o núcleo ilumina as paredes. É a primeira vez que a ilusão "dentro da foto" fecha de verdade.
   - Blends (cópias): `blender/lab_c3_dentro_heyya_estrada.blend`, `blender/lab_c3_dentro_sweet_beco.blend`. Os originais `lab_t1_anim1_*` ficaram intactos.
+
+## C3 iter10–17 (2026-12-06, madrugada) — T1 dentro da foto: correções pelo feedback do usuário
+- **iter10** (vídeo corredor/Sweet): "muito distorcido". Medido: lente ×0,55 = 22 mm repouso / 16 mm drop.
+- **iter11:** lente ×0,8 (32/23 mm); a câmera da foto gira para o ponto mais FUNDO da foto cair no eixo do núcleo.
+- **iter12:** portal octogonal "pesava a cena" → **anel de energia** (`10_anel_energia.py`: aro fino + aro externo, mesmo sinal dos fragmentos lido das chaves assadas). Foto segue 90% (75% borrava a parede perto; 100% = sem paralaxe). Montagem de quadros em grade 3×2 (decisão por quadros, vídeo só para validar — memória `quadros-em-vez-de-video`).
+- **iter13:** anel na profundidade do núcleo (no plano do portal descentrava por paralaxe). Bateria em 6 fotos (corredor, caverna, estrada, rochas, praia, neon).
+- **iter14:** clarão do drop contido (joelho nas chaves de `T1_Nucleo_Luz`/heat: acima de 2×/3× o repouso só 25% passa); anel abre 0,45; **portal de rochas a 70%** (`C3_PORTAL=rochas`), alternado com o anel de energia.
+- **iter15/16:** centralização só na zona central (giro ≤ 8°; nas rochas o céu no canto girava 17°), sobra da foto pela lente MAIS ABERTA do clipe (×0,85), anel com tamanho aparente constante nos planos fechados. Vídeos `c3_iter15_{estrada_heyya,corredor_sweet,caverna_mambo}.mp4`. ANIM1 gerado para Mambo e Candy.
+- **Feedback dos vídeos iter15:** "só a Mambo mostrou interação ambiente + elementos + música + câmera; o resto parece tela de fundo". Medido: Mambo (T1 antigo) = dolly reto, giro 1,4°; ANIM1 = lateral 2 m, vertical 2,4 m, giro 8°, e a foto seguia 90% de tudo.
+- **iter17:** o AVANÇO da câmera segue só 30% (a câmera entra na foto); lateral/vertical/giro 90%; o anel de energia ganha luz pontual pulsando. Vídeo `c3_iter17_corredor_sweet.mp4` aguarda o usuário (roteiro `ESCUTAS_SEGUNDA.md` § C2).
+- Padrões atuais de `c3_dentro.py`: lente ×0,8, fol 0,9, fol_frente 0,3, over 0,85 sobre a lente mínima, centro na zona central ≤ 8°, clarão com joelho, `C3_PORTAL` = anel (padrão) | rochas (×0,7).

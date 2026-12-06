@@ -106,8 +106,10 @@ tiles = []
 for q in qs:
     sc.frame_set(q); f = P.LAB + '/c3d_%s_q%04d.png' % (tag, q); sc.render.filepath = f; bpy.ops.render.render(write_still=True)
     img = bpy.data.images.load(f); w, h = img.size; px = np.empty(w * h * 4, np.float32); img.pixels.foreach_get(px); tiles.append(px.reshape(h, w, 4)); bpy.data.images.remove(img)
-h, w = tiles[0].shape[:2]; g = 6; out = np.zeros((h, len(tiles) * w + (len(tiles) - 1) * g, 4), np.float32); out[..., 3] = 1
-for i, t in enumerate(tiles): out[:, i * (w + g):i * (w + g) + w] = t
-o = bpy.data.images.new('c3d', out.shape[1], h); o.pixels.foreach_set(out.ravel()); o.filepath_raw = P.ITER + '/c3_iter%02d_dentro_%s.png' % (it, tag); o.file_format = 'PNG'; o.save()
+h, w = tiles[0].shape[:2]; g = 6; nc = min(3, len(tiles)); nl = (len(tiles) + nc - 1) // nc   # grade de 3 colunas (quadros = decisao, sem video)
+out = np.zeros((nl * h + (nl - 1) * g, nc * w + (nc - 1) * g, 4), np.float32); out[..., 3] = 1
+for i, t in enumerate(tiles):
+    y = (nl - 1 - i // nc) * (h + g); x = (i % nc) * (w + g); out[y:y + h, x:x + w] = t   # linha 0 = BAIXO -> 1o quadro no topo
+o = bpy.data.images.new('c3d', out.shape[1], out.shape[0]); o.pixels.foreach_set(out.ravel()); o.filepath_raw = P.ITER + '/c3_iter%02d_dentro_%s.png' % (it, tag); o.file_format = 'PNG'; o.save()
 print('C3D FIM', o.filepath_raw, flush=True)
 if E('C3_SAVE'): sc.frame_set(qs[len(qs) // 2]); bpy.ops.wm.save_as_mainfile(filepath=E('C3_SAVE'), copy=True); print('C3D SALVO', E('C3_SAVE'), flush=True)

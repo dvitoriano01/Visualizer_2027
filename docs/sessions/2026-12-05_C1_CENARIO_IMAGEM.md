@@ -74,3 +74,19 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
 - iter15: 4 fotos a mais (cavernas francesco/mehmet, beco neon, rochas yana), quadro 120 do Sweet. Todas leem "dentro", mas o octógono intacto ocupa ~1/3 do quadro (a reclamação do usuário).
 - iter16–17: **a lente do T1 é ANIMADA** (1 curva). O multiplicador simples era sobrescrito, então agora as chaves são escaladas (helper `_fcurves`, compatível com as ações em camadas do Blender 5). **Lente × 0,55 (novo padrão):** o octógono encolhe e a foto vira protagonista.
 - Próximos: névoa por profundidade; reduzir o esticão do chão perto da câmera; vídeo com a lente nova; depois, a reação ao áudio própria da foto (relevo pulsando com o kick, câmera).
+
+## C3 — C1 REFEITO EM GEOMETRY NODES NATIVO (`07_foto3d_gn.py` + `build_c3_gn.py`) — EXPERIMENT, aguardando portão
+- Node group **"Foto3D"** (nativo, ao vivo no Blender, sem malha pré-calculada). Grade → cada ponto vai pelo RAIO da câmera da foto, na profundidade do mapa: `z = 1/(d·(1/perto − 1/longe) + 1/longe)`, com branco = perto. É a mesma conta do C1.
+- Entradas editáveis no Blender: Foto, Profundidade, Perto, Longe, Lente, Sensor, Aspecto, Resolução, Corte de bordas (100 = desligado) e **Sobra**. A Sobra (1,5, padrão) faz a grade passar da borda da foto, com a textura em MIRROR: a câmera anda sem ver o vazio. Ela substitui o cartão de fundo do C1.
+- Blender 5.2: os valores do modificador não aceitam id-props, então cada foto ganha uma cópia do grupo com os padrões ajustados.
+- Comparação **C1 × GN** (diferença média por pose):
+
+| Iter | origem | dolly | truck | pedestal | órbita | Observação |
+|---|---|---|---|---|---|---|
+| 01 | 0,0001 | 0,0011 | 0,0244 | 0,0225 | 0,0004 | sem a sobra, faixa cinza no truck e no pedestal |
+| 02 | | | 0,0155 | 0,0098 | | Sobra 1,2 com EXTEND: ainda falta um pouco e a borda sai riscada |
+| **03** | 0,0002 | 0,0012 | 0,0103 | 0,0065 | 0,0002 | **Sobra 1,5 com MIRROR: sem vazio** |
+
+- Resultado: o GN reproduz o C1 (origem, dolly e órbita praticamente idênticos). No truck e no pedestal o GN cobre a borda que o C1 preenchia com o cartão.
+- Arquivo para abrir: `blender/lab_c3_foto3d_caverna.blend` (local).
+- Próximo, depois da aprovação: a ilusão de ótica do objetivo, em passos. (1) Mais fotos de `assets/images/`. (2) Iluminação sobre o relevo (difuso + luz do elemento). (3) Efeitos de câmera (DOF, névoa por profundidade, lente). (4) Só então os elementos do T1 e o áudio.

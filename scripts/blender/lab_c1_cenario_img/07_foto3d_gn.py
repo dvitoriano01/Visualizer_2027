@@ -1,0 +1,100 @@
+# C3 / 07 — "Foto3D": node group NATIVO de Geometry Nodes (EXPERIMENT 2026-12-06). Mesma conta do C1 (aprovado), agora
+# ao vivo no Blender: grade -> cada ponto vai ao longo do RAIO da camera da foto, na profundidade lida do mapa (branco = perto).
+# Objeto com o modificador fica na posicao da camera da foto (coordenadas locais = espaco da camera, olhando para -Z).
+# Entradas: Foto, Profundidade, Perto, Longe, Lente (mm), Sensor (mm), Aspecto (altura/largura), Resolucao, Corte de bordas.
+import bpy
+
+
+def _n(nt, t, loc, **kw):
+    n = nt.nodes.new(t); n.location = loc
+    for k, v in kw.items(): setattr(n, k, v)
+    return n
+
+
+def _math(nt, op, loc, a=None, b=None):
+    m = _n(nt, 'ShaderNodeMath', loc, operation=op)
+    if a is not None: m.inputs[0].default_value = a
+    if b is not None: m.inputs[1].default_value = b
+    return m
+
+
+def build_group(name='Foto3D'):
+    if name in bpy.data.node_groups: bpy.data.node_groups.remove(bpy.data.node_groups[name])
+    ng = bpy.data.node_groups.new(name, 'GeometryNodeTree'); I = ng.interface; L = ng.links.new
+    I.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    for nm, st, dv in (('Foto', 'NodeSocketImage', None), ('Profundidade', 'NodeSocketImage', None), ('Perto', 'NodeSocketFloat', 4.0),
+                       ('Longe', 'NodeSocketFloat', 45.0), ('Lente', 'NodeSocketFloat', 35.0), ('Sensor', 'NodeSocketFloat', 36.0),
+                       ('Aspecto', 'NodeSocketFloat', 0.5625), ('Resolucao', 'NodeSocketInt', 480), ('Corte de bordas', 'NodeSocketFloat', 100.0), ('Sobra', 'NodeSocketFloat', 1.5),
+                       ('Material', 'NodeSocketMaterial', None)):
+        s = I.new_socket(nm, in_out='INPUT', socket_type=st)
+        if dv is not None: s.default_value = dv
+    gi = _n(ng, 'NodeGroupInput', (-1400, 0)); go = _n(ng, 'NodeGroupOutput', (1400, 0))
+    # grade: Resolucao vertices na largura, Resolucao*Aspecto na altura
+    vy = _math(ng, 'MULTIPLY', (-1200, -200)); L(gi.outputs['Resolucao'], vy.inputs[0]); L(gi.outputs['Aspecto'], vy.inputs[1])
+    gr = _n(ng, 'GeometryNodeMeshGrid', (-1000, 200)); gr.inputs['Size X'].default_value = 1.0; gr.inputs['Size Y'].default_value = 1.0
+    L(gi.outputs['Resolucao'], gr.inputs['Vertices X']); L(vy.outputs[0], gr.inputs['Vertices Y'])
+    # SOBRA: a grade passa da borda da foto (UV alem de 0..1, textura em MIRROR espelha a borda, sem riscos esticados) -> a camera anda sem ver o vazio
+    c0 = _n(ng, 'ShaderNodeVectorMath', (-1000, -50), operation='SUBTRACT'); c0.inputs[1].default_value = (0.5, 0.5, 0.0); L(gr.outputs['UV Map'], c0.inputs[0])
+    c1 = _n(ng, 'ShaderNodeVectorMath', (-900, -50), operation='SCALE'); L(c0.outputs[0], c1.inputs[0]); L(gi.outputs['Sobra'], c1.inputs['Scale'])
+    uvo = _n(ng, 'ShaderNodeVectorMath', (-800, -50), operation='ADD'); uvo.inputs[1].default_value = (0.5, 0.5, 0.0); L(c1.outputs[0], uvo.inputs[0])
+    st = _n(ng, 'GeometryNodeStoreNamedAttribute', (-800, 200), data_type='FLOAT2', domain='CORNER'); st.inputs['Name'].default_value = 'UVMap'
+    L(gr.outputs['Mesh'], st.inputs['Geometry']); L(uvo.outputs[0], st.inputs['Value'])
+    # profundidade: disparidade d -> z = 1 / (d*(1/perto - 1/longe) + 1/longe)
+    tx = _n(ng, 'GeometryNodeImageTexture', (-800, -150)); tx.interpolation = 'Linear'; tx.extension = 'MIRROR'
+    L(gi.outputs['Profundidade'], tx.inputs['Image']); L(uvo.outputs[0], tx.inputs['Vector'])
+    sep = _n(ng, 'FunctionNodeSeparateColor', (-600, -150)); L(tx.outputs['Color'], sep.inputs['Color'])
+    ip = _math(ng, 'DIVIDE', (-600, -350), a=1.0); L(gi.outputs['Perto'], ip.inputs[1])
+    il = _math(ng, 'DIVIDE', (-600, -500), a=1.0); L(gi.outputs['Longe'], il.inputs[1])
+    k = _math(ng, 'SUBTRACT', (-400, -400)); L(ip.outputs[0], k.inputs[0]); L(il.outputs[0], k.inputs[1])
+    ma = _n(ng, 'ShaderNodeMath', (-200, -300), operation='MULTIPLY_ADD'); L(sep.outputs[0], ma.inputs[0]); L(k.outputs[0], ma.inputs[1]); L(il.outputs[0], ma.inputs[2])
+    z = _math(ng, 'DIVIDE', (0, -300), a=1.0); L(ma.outputs[0], z.inputs[1])
+    # raio da camera: x = (u-0,5)*sensor/lente*z ; y = (v-0,5)*sensor*aspecto/lente*z ; posicao = (x, y, -z)
+    uv = _n(ng, 'ShaderNodeSeparateXYZ', (-600, 450)); L(uvo.outputs[0], uv.inputs[0])
+    sl = _math(ng, 'DIVIDE', (-600, 650)); L(gi.outputs['Sensor'], sl.inputs[0]); L(gi.outputs['Lente'], sl.inputs[1])
+    sla = _math(ng, 'MULTIPLY', (-400, 650)); L(sl.outputs[0], sla.inputs[0]); L(gi.outputs['Aspecto'], sla.inputs[1])
+    ux = _math(ng, 'SUBTRACT', (-400, 500), b=0.5); L(uv.outputs['X'], ux.inputs[0])
+    uy = _math(ng, 'SUBTRACT', (-400, 400), b=0.5); L(uv.outputs['Y'], uy.inputs[0])
+    xr = _math(ng, 'MULTIPLY', (-200, 550)); L(ux.outputs[0], xr.inputs[0]); L(sl.outputs[0], xr.inputs[1])
+    yr = _math(ng, 'MULTIPLY', (-200, 420)); L(uy.outputs[0], yr.inputs[0]); L(sla.outputs[0], yr.inputs[1])
+    xz = _math(ng, 'MULTIPLY', (200, 550)); L(xr.outputs[0], xz.inputs[0]); L(z.outputs[0], xz.inputs[1])
+    yz = _math(ng, 'MULTIPLY', (200, 420)); L(yr.outputs[0], yz.inputs[0]); L(z.outputs[0], yz.inputs[1])
+    nz = _math(ng, 'MULTIPLY', (200, 280), b=-1.0); L(z.outputs[0], nz.inputs[0])
+    cmb = _n(ng, 'ShaderNodeCombineXYZ', (400, 420)); L(xz.outputs[0], cmb.inputs['X']); L(yz.outputs[0], cmb.inputs['Y']); L(nz.outputs[0], cmb.inputs['Z'])
+    sp = _n(ng, 'GeometryNodeSetPosition', (600, 200)); L(st.outputs['Geometry'], sp.inputs['Geometry']); L(cmb.outputs[0], sp.inputs['Position'])
+    # corte de bordas: apaga arestas cujo salto de profundidade (razao) passa do limite (100 = desligado, estica como o C1)
+    ev = _n(ng, 'GeometryNodeInputMeshEdgeVertices', (600, -100))
+    s1 = _n(ng, 'ShaderNodeSeparateXYZ', (800, -50)); s2 = _n(ng, 'ShaderNodeSeparateXYZ', (800, -200))
+    L(ev.outputs['Position 1'], s1.inputs[0]); L(ev.outputs['Position 2'], s2.inputs[0])
+    mx = _math(ng, 'MINIMUM', (950, -50)); mn = _math(ng, 'MAXIMUM', (950, -200))   # z e negativo: o MIN e o mais longe
+    L(s1.outputs['Z'], mx.inputs[0]); L(s2.outputs['Z'], mx.inputs[1]); L(s1.outputs['Z'], mn.inputs[0]); L(s2.outputs['Z'], mn.inputs[1])
+    rt = _math(ng, 'DIVIDE', (1100, -100)); L(mx.outputs[0], rt.inputs[0]); L(mn.outputs[0], rt.inputs[1])
+    gt = _math(ng, 'GREATER_THAN', (1250, -100)); L(rt.outputs[0], gt.inputs[0]); L(gi.outputs['Corte de bordas'], gt.inputs[1])
+    dg = _n(ng, 'GeometryNodeDeleteGeometry', (900, 200), domain='EDGE'); L(sp.outputs['Geometry'], dg.inputs['Geometry']); L(gt.outputs[0], dg.inputs['Selection'])
+    sm = _n(ng, 'GeometryNodeSetMaterial', (1150, 200)); L(dg.outputs['Geometry'], sm.inputs['Geometry']); L(gi.outputs['Material'], sm.inputs['Material'])
+    L(sm.outputs['Geometry'], go.inputs['Geometry'])
+    return ng
+
+
+def photo_material(img, name='Foto3D_mat'):
+    """Emissao com a foto (como no C1), lida pelo atributo UVMap gravado no node group."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    uvn = nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map = 'UVMap'
+    tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = img; tx.extension = 'MIRROR'; tx.interpolation = 'Cubic'
+    em = nt.nodes.new('ShaderNodeEmission'); out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(uvn.outputs['UV'], tx.inputs['Vector']); nt.links.new(tx.outputs['Color'], em.inputs['Color']); nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    return m
+
+
+def add_foto3d(sc, cam_matrix, foto_path, depth_path, near, far, lens, sensor, res=480, cut=100.0, name='Foto3D'):
+    """Cria o objeto com o modificador Foto3D na posicao da camera da foto. Devolve o objeto."""
+    ng = bpy.data.node_groups.get('Foto3D') or build_group()
+    img = bpy.data.images.load(foto_path, check_existing=True); dep = bpy.data.images.load(depth_path, check_existing=False)
+    dep.colorspace_settings.name = 'Non-Color'; W, H = img.size
+    me = bpy.data.meshes.new(name); ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob); ob.matrix_world = cam_matrix
+    vals = {'Foto': img, 'Profundidade': dep, 'Perto': near, 'Longe': far, 'Lente': lens, 'Sensor': sensor, 'Aspecto': H / W,
+            'Resolucao': res, 'Corte de bordas': cut, 'Material': photo_material(img)}
+    ng = ng.copy(); ng.name = 'Foto3D_' + name   # Blender 5.2: valores do modificador nao aceitam id-props -> cada foto ganha uma copia do grupo com os PADROES ajustados
+    for it in ng.interface.items_tree:
+        if getattr(it, 'in_out', '') == 'INPUT' and it.name in vals: it.default_value = vals[it.name]
+    md = ob.modifiers.new('Foto3D', 'NODES'); md.node_group = ng
+    return ob

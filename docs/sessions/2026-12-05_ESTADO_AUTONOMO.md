@@ -151,3 +151,4 @@ Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de parida
 - 23:31 UTC: RETOMADA pós-reset (janela 0%, semana 62%). C2 v2: profundidade para qualquer imagem (diretriz: animação DENTRO da imagem). Sem agentes (trabalho visual sequencial, eu mesmo).
 - 23:53 UTC (heartbeat): uso 11% (4h36), semana 63%; 0 agentes. Sem lançamento: diretriz do usuário = profundidade/animação na foto antes do analisador (eu mesmo, sequencial); vídeo C2 iter13 renderizando.
 - 00:23 UTC (heartbeat): uso 17% (4h06), semana 64%; 0 agentes; sem lançamento (aguardando o 'ok' do onboarding pedido pelo usuário). Vídeo C2 iter18 entregue.
+- 00:53 UTC (heartbeat): uso 18% (3h36), semana 64%; 0 agentes; sem lançamento (aguardando o usuário decidir refazer o C1 em Geometry Nodes nativo).

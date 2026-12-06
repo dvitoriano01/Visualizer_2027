@@ -11,6 +11,7 @@ A = dict(raio_frac=0.55,          # raio do aro / raio medio do portal
          abre=0.45,                # iter14: 0,9 dominava o plano final. Escala extra no pico do sinal (drop: o aro se abre como onda)
          ext_raio=1.22, ext_esp=0.6, ext_brilho=0.3, ext_atraso=3,   # aro externo: mais largo, mais fino, mais fraco, atrasado (quadros)
          suave=2,                  # media movel do sinal (quadros)
+         compensa=1.0,             # iter15: 1 = o aro mantem o tamanho aparente do plano geral quando a camera chega perto
          no_nucleo=True)           # iter12b: aro na PROFUNDIDADE do nucleo (no plano do portal ele descentrava nos planos fechados por paralaxe)
 
 
@@ -28,9 +29,12 @@ def aplica(sc, col_frag='T1_Fraturas'):
     frags = list(bpy.data.collections[col_frag].all_objects); f0, f1 = sc.frame_start, sc.frame_end
     sc.frame_set(f0); p0 = np.array([tuple(o.matrix_world.translation) for o in frags])
     cen = p0.mean(0); r_med = float(np.median(np.hypot(p0[:, 0] - cen[0], p0[:, 2] - cen[2])))   # portal no plano XZ (tunel em Y)
-    sig = []
+    sig, ap = [], []   # ap: tamanho aparente relativo (lente / distancia ao nucleo) -> o aro nao cresce nos planos fechados
+    nob = bpy.data.objects['T1_Nucleo']
     for f in range(f0, f1 + 1):
         sc.frame_set(f); p = np.array([tuple(o.matrix_world.translation) for o in frags]); sig.append(float(np.linalg.norm(p - p0, axis=1).mean()))
+        ap.append(sc.camera.data.lens / (nob.matrix_world.translation - sc.camera.matrix_world.translation).length)
+    ap = np.array(ap) / ap[0]
     s = np.array(sig); k = 2 * A['suave'] + 1; s = np.convolve(np.pad(s, A['suave'], mode='edge'), np.ones(k) / k, 'valid')
     s = np.clip(s / (s.max() + 1e-9), 0, 1)
     r = A['raio_frac'] * r_med
@@ -44,7 +48,7 @@ def aplica(sc, col_frag='T1_Fraturas'):
         o = bpy.context.object; o.name = nome; o.data.materials.append(_mat(nome + '_mat', A['cor'])); o.visible_shadow = False
         o['glow'] = 0.0; sa = np.concatenate([np.full(atr, s[0]), s])[:len(s)]
         for i, f in enumerate(range(f0, f1 + 1)):
-            v = 1.0 + A['abre'] * sa[i]; o.scale = (v, v, v); o.keyframe_insert('scale', frame=f)
+            v = (1.0 + A['abre'] * sa[i]) / max(1.0, ap[i]) ** A['compensa']; o.scale = (v, v, v); o.keyframe_insert('scale', frame=f)
             o['glow'] = A['brilho'] * br * (0.5 + A['brilho_ganho'] * sa[i]); o.keyframe_insert('["glow"]', frame=f)
         out.append(o)
     sc.frame_set(f0)

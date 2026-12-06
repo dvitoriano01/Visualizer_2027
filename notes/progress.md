@@ -93,3 +93,7 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 - Portal de rochas (fraturas do T1) reduzido a 70% em torno do proprio centro (C3_PORTAL=rochas, C3_ROCHAS).
 - Bateria: corredor/estrada/praia = energia; caverna/rochas/neon = rochas.
 - iter14 resultado (c3_iter14_visao_geral.png): drop nao lava mais a foto (joelho funcionou); anel de rochas a 70% cabe na cena (caverna e neon muito bons); anel de energia ainda grande no plano fechado final (9,2 s); rochas: canto/faixa escura na borda direita persiste nos quadros finais (sobra x0,72 nao bastou -> investigar se e buraco do corte suave na borda da foto).
+
+## 2026-12-06 C3 iter15 (pendencias da iter14)
+- Rochas, faixa escura: (1) o "ponto mais fundo" era o ceu no canto (u 0,70 v 0,93) -> giro de 17 graus; agora busca so na zona central (20-75% da altura, 15-85% da largura) e giro <= 8 graus; (2) a sobra era calculada pela lente de REPOUSO, e no drop a lente abre (32 -> 23 mm) e a sobra zerava; agora camera da foto = lente MAIS ABERTA do clipe x 0,85.
+- Anel de energia no plano fechado final: escala dividida pelo aumento do tamanho aparente (lente/distancia ao nucleo) -> mantem o tamanho do plano geral.

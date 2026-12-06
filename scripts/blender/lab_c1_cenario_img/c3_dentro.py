@@ -18,9 +18,9 @@ def _mod(fn):
 F01, G, F08, F09 = _mod('01_fonte_teste.py'), _mod('07_foto3d_gn.py'), _mod('08_profundidade_pistas.py'), _mod('09_profundidade_ia.py')
 E = os.environ.get
 D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=float(E('C3_LENS', 0.8)), fol=float(E('C3_FOLLOW', 0.9)),   # iter12: 0,75 borrava a parede perto no drop; 1,0 = sem paralaxe
-         centro=E('C3_CENTRO', '1') == '1', fundo_frac=0.03, centro_v=0.5, centro_max=15.0,   # iter11: o fundo da foto no eixo do nucleo
+         centro=E('C3_CENTRO', '1') == '1', fundo_frac=0.03, centro_v=0.5, centro_max=8.0, centro_zona=(0.25, 0.80, 0.15, 0.85),   # iter11: o fundo da foto no eixo do nucleo. iter15: busca so na zona central (linhas de baixo p/ cima, colunas) e giro <= 8 graus (rochas: o ceu no canto girava 17 e mostrava a borda)
          # lente: x0,55 (iter09/10) dava 22 mm no repouso e 16 mm no drop -> bordas e elemento esticados (feedback 2026-12-06)
-         alvo=float(E('C3_ALVO', 1.8)), over=0.72, perto_min_rel=0.25, longe_rel=4.0, pct=50, spp=24,   # over 0,82 -> 0,72 (iter14: borda da foto aparecia nas rochas)
+         alvo=float(E('C3_ALVO', 1.8)), over=0.85, perto_min_rel=0.25, longe_rel=4.0, pct=50, spp=24,   # over sobre a lente MAIS ABERTA do clipe (iter15; antes 0,82 e 0,72 sobre a de repouso, sem sobra no drop)
          rochas_esc=float(E('C3_ROCHAS', 0.7)),   # portal de rochas reduzido para nao extrapolar a cena
          clarao={'T1_Nucleo_Luz': ('energy', 2.0, 0.25), 'T1_Nucleo_Coracao': ('["heat"]', 3.0, 0.25)},   # joelho: acima de k x repouso so 25% passa (drop lavava a foto)
          mat=dict(emit=0.55, diffuse=0.8, bump=0.6), suave=(1.06, 1.2), suav=2, relevo=0.02, fundo_rec=0.97)
@@ -68,14 +68,17 @@ for on, (dp, k, passa) in D['clarao'].items():   # clarao do drop: joelho suave 
 nuc =bpy.data.objects.get('T1_Nucleo'); sc.frame_set(sc.frame_start)
 dn = (nuc.matrix_world.translation - cam.matrix_world.translation).length
 src = bpy.data.objects.new('C3_cam_foto', cam.data.copy()); sc.collection.objects.link(src); src.matrix_world = cam.matrix_world.copy()
-src.data.animation_data_clear(); src.data.lens = cam.data.lens * D['over']; src.data.sensor_fit = 'HORIZONTAL'
+lmin = min([cam.data.lens] + [fc.evaluate(f) for fc in _fcurves(cam.data) if fc.data_path == 'lens' for f in range(sc.frame_start, sc.frame_end + 1)])   # iter15: sobra pela lente MAIS ABERTA do clipe
+src.data.animation_data_clear(); src.data.lens = lmin * D['over']; src.data.sensor_fit = 'HORIZONTAL'
 # profundidade por IA (09) + estruturas finas suaves; escala: a mediana do centro da foto fica a alvo x distancia ao nucleo
 rgb = F08.F05.load_small(foto, F08.X['work_w']).astype(np.float32); d = F09.ia_disparity(rgb); d, _ = F09.afina(d)
 _, rel, _ = F08.depth_cues(foto); far = dn * D['alvo'] * D['longe_rel']
 if D['centro']:   # gira a camera da foto para o ponto mais FUNDO da foto (fim do corredor/estrada) cair no eixo do nucleo
     import math
     from scipy import ndimage as ndi
-    ds = ndi.gaussian_filter(d, 6.0); ys, xs = np.nonzero(ds <= np.percentile(ds, 100 * D['fundo_frac'])); hh, wd = d.shape
+    ds = ndi.gaussian_filter(d, 6.0); hh, wd = d.shape; z0, z1, x0, x1 = D['centro_zona']; ds = ds.copy(); zona = np.zeros_like(ds, bool)
+    zona[int(hh * (1 - z1)):int(hh * (1 - z0)), int(wd * x0):int(wd * x1)] = True; ds[~zona] = np.inf   # linha 0 = BAIXO: corta o alto (ceu) e as bordas
+    ys, xs = np.nonzero(ds <= np.percentile(ds[zona], 100 * D['fundo_frac']))
     u, v = (xs.mean() + 0.5) / wd, (ys.mean() + 0.5) / hh   # linha 0 = BAIXO -> v cresce para cima
     lim = math.radians(D['centro_max']); sw = src.data.sensor_width
     th = max(-lim, min(lim, math.atan((u - 0.5) * sw / src.data.lens)))

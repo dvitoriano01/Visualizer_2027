@@ -38,3 +38,26 @@ Kick v2 (3 faixas), tempo 1 inusitado (4), caixa A × B (3), Mambo kick A × B. 
 - Voz 0,508/0,826 na exportação (era log duplo na medida; INT1 corrigiu para 0,74/0,87); leads `lead_env2` 0,652/0,847.
 - Tempo 1 0,965; compasso 5/5 e 0/20; seções 22/35; pan ≤ 0,02; acordes AUC 0,78.
 - Ressalva da manhã que permanece: quase todo gabarito vem de stems ≈ Demucs; verdade independente = bench sintético + escuta.
+
+## GT2 — verdade independente dos PACKS do usuário (2026-12-06; detalhe em `2026-12-06_HANDOFF_frente_GT2.md`)
+Verdade por construção: 50 mixagens L/R de 25 construction kits (loops do produtor remontados em intro/groove/breakdown/build-up/drop),
+rolls com MIDI do produtor (VUF1), one-shots reais VEH; BPM/tom do nome do kit; mais 24 Complete Mix do produtor (BPM/tom). Divisão por kit;
+dev = treino+validação (36), teste (14) lido UMA vez. Só medição; nada integrado.
+| Canal | GT2 dev | GT2 teste | Status |
+|---|---|---|---|
+| Kick — kick2 (EXPERIMENT) | 0,929 (P 0,97) | 0,908 | **atingido em EDM 4x4** (GT1 0,60 continua abaixo) |
+| Kick — tuned4 (exportação) | 0,393 | 0,431 | abaixo (baixo vira kick) |
+| Rolls do build-up — snare2 | 0,699 | 0,734 | abaixo, mas útil (tuned4 0,09) |
+| Caixa backbeat / hat | — | — | **régua inválida no GT2 v1** (one-shots programados baixos demais); refazer v1.1 |
+| BPM | 50/50 mixes; produtor 21/24 | — | ×2/÷2 não apareceu em 126–140; erro novo ×4/3 (3) |
+| Fase da batida | contratempo em 8/36 mixes | 1/14 | **problema novo de prioridade alta** (tempo 1 meia batida fora) |
+| Tempo 1 (com batida em fase) | 20/25 certo | 8/12 | abaixo de 0,95 |
+| Tonalidade MIREX | Vengeance 0,907; Vandalism só tônica 11/22; produtor 0,78 | 0,49 | perto (Vengeance) / abaixo |
+| Baixo notas F1 onset / +classe | 0,425 / 0,369 | 0,286 / 0,236 | abaixo (1ª medida independente) |
+| Baixo `bass_env` corr / AUC | 0,441 / 0,866 | 0,483 / 0,834 | AUC atingida; corr abaixo |
+| Leads `lead_env2` corr / AUC | 0,632 / 0,920 | 0,678 / 0,941 | AUC atingida |
+| Leads chroma top-1 / top-3 vs MIDI | 0,690 / 0,890 | 0,771 / 0,973 | melhor que no stem |
+| Voz `vocal_env` corr / AUC | 0,496 / 0,780 (n 8) | 0,667 / 0,844 | abaixo; dispara sem voz (média 0,49) |
+| Fronteiras de seção (phrase_8) | F 0,795 (R 0,97) | 0,725 | sobra fronteira |
+| Build-up (snare2) | 13/36 | 5/14 | falho (como no GT1) |
+Escutas pendentes: `ESCUTAS_SEGUNDA.md` item E2 (9 arquivos em `lab/gt2/escuta/`).

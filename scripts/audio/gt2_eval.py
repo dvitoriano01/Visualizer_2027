@@ -126,6 +126,13 @@ def main():
                 else: bu['falsos'] += 1
             bu['acerto'] += int(ok)
             db = g.setdefault('downbeat', Acc()); db.add(J['downbeats_s'], X['tempo']['downbeats_s'], tol=0.07) if False else db.add(J['downbeats_s'], X['tempo']['downbeats_s'])
+            bt = 60.0 / J['bpm']; pbeats = np.asarray(X['tempo']['beats_s'], float)
+            if len(pbeats):   # fase da batida: mediana do desvio (fracao de batida) -> em fase / contratempo / outra
+                off = np.median(((pbeats / bt) + 0.5) % 1 - 0.5); fb = g.setdefault('fase_batida', {})
+                c = 'em_fase' if abs(off) < 0.15 else ('contratempo' if abs(off) > 0.35 else 'outra'); fb[c] = fb.get(c, 0) + 1
+                pdb = np.asarray(X['tempo']['downbeats_s'], float)
+                if len(pdb) and c == 'em_fase':   # tempo 1 (so com batida em fase): deslocamento em batidas mod 4
+                    k = int(np.median(np.round(pdb / bt).astype(int) % 4)); fd = g.setdefault('tempo1_desloc_batidas', {}); fd[str(k)] = fd.get(str(k), 0) + 1
             bnd = [s['ini'] for s in J['secoes'][1:]]; pb = [e['t'] for e in X['events'].get('phrase_8', [])]
             sb = g.setdefault('fronteiras_phrase8', dict(tp=0, np=0, nt=0)); P = match(bnd, pb, tol=bar)
             sb['tp'] += len(P); sb['np'] += len(pb); sb['nt'] += len(bnd)

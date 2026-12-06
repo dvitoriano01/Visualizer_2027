@@ -9,8 +9,18 @@ O que observar: os bips caem nos chimbais? Sobram bips (onde não há hat)? Falt
 Suspeitas do agente: Mambo talvez esteja PERDENDO hats (20 bips, ~0,5 por batida); Candy com POUCOS (5 bips).
 Resposta por faixa: `ok` / `sobra` / `falta` / `fora do tempo`.
 
-### E2 — GT2 (packs) — escutas de 3 kits  [A GERAR pelo agente do GT2; este item será preenchido quando ele entregar]
-Formato previsto ("so1"): bip só no tempo 1 ou bip agudo nos eventos; perguntas A/B/C. Ver `2026-12-06_HANDOFF_frente_GT2.md` quando existir.
+### E2 — GT2 (packs) — escutas de 3 kits (gerado 2026-12-06; detalhe em `2026-12-06_HANDOFF_frente_GT2.md` §6)
+Pasta `lab\gt2\escuta\` (música −12 dB + bip). Kits: **VDX1_134BPM_** = You & Me (Vengeance), **128_C_Palma_** = Palma De Mallorca
+(Vandalism), **03_A** = Shocking CK 3 nº 03. Tempos exatos de cada trecho em `lab\gt2\escuta\info.json`.
+- **E2a — kick da VERDADE** (`VDX1_134BPM__kick_verdade.wav`, `128_C_Palma__kick_verdade.wav`, `03_A_kick_verdade.wav`; groove, compassos 8–16,
+  ~15 s): bip agudo em cada kick do gabarito. Observar se cada bip cai num kick e se falta kick sem bip. Resposta por kit: `ok` / `sobra` / `falta`.
+  (Em Palma e 03 o kick do gabarito foi derivado do grave do loop; esta escuta o valida.)
+- **E2b — rufo do build-up** (`<kit>_rufo_A.wav` e `<kit>_rufo_B.wav`; compassos 22–33, ~20 s, do fim do breakdown ao início do drop): bip mais
+  agudo (3,5 kHz). Um arquivo é a verdade MIDI do produtor, o outro é o detector snare2 (ordem sorteada, chave em `info.json`). Pergunta: qual
+  acompanha melhor o rufo da caixa? Resposta por kit: `A` / `B` / `C` (iguais).
+- **E2c — tempo 1 detectado** (`<kit>_so1.wav`; compassos 20–36, ~30 s): bip SÓ no tempo 1 que a exportação achou. Observar se cai no "UM"
+  (entrada do drop = um "UM"). Resposta por kit: `ok` / `adiantado` / `atrasado` / `fora`. (A medida já indica meia batida fora em You & Me e 03.)
+Exemplo de resposta: `E2a ok/ok/sobra · E2b A/B/C · E2c fora/ok/fora`.
 
 ## V — VÍDEOS DE VALIDAÇÃO DAS CURVAS (olho + ouvido)
 ### V1 — Curvas de voz, leads e baixo (vídeos VAL) — decide a promoção a CANON da "curva de atividade"

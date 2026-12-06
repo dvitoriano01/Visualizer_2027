@@ -67,7 +67,7 @@ def vuf_pairs():
     out = []
     for w in sorted(glob.glob(VUF + 'VUF1 Snares&FX Pairs 140BPM/*SNARE*.wav')):
         key = os.path.basename(w).replace('VUF1 140BPM ', '').replace('.wav', '').lower()
-        if key in mids:
+        if key in mids:   # obs.: 1 dos 44 .MID nao e SMF valido (nunca sorteado no GT2 v1; o estudo de rolls o ignora)
             fx = w.replace(' SNARE ', ' FX ')
             out.append(dict(snare=w, midi=mids[key], fx=fx if os.path.exists(fx) else None, bars=int(re.search(r'(\d+)Bar', w).group(1))))
     return out

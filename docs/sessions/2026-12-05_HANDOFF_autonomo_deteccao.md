@@ -104,3 +104,7 @@ Veto de kick por nota do baixo (Basic Pitch marca nota no próprio kick); decaim
 2. Depois: importar a animação e a reação ao áudio do T1/ANIM1.
 3. Depois: voltar às pendências do analisador (GT2/packs etc.).
 Retomada automática às 20:31 locais (23:31Z). Resultados enviados ao celular (SendUserFile) a cada passo visual.
+
+## JANELA 5 (pós-reset 23:30Z) — C2 v2 em andamento
+- Extrusor procedural (`05_extrusor.py`) + camadas + elementos dentro (`06_camadas.py`, `c2_dentro.py`). Padrões: alvo 2,5×near, foto segue 75% da câmera, sem contraluz na foto (light linking), lente ×0,55 (chaves escaladas). Detalhes e iterações: doc C1 § C2 v2 (iter05–17). Vídeo iter13 (sala/Hey Ya) enviado.
+- Retomar: névoa por profundidade, esticão do chão perto da câmera, vídeo com a lente nova, reação ao áudio da foto; DEPOIS, as pendências do analisador (GT2 packs).

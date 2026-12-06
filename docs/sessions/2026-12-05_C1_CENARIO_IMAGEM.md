@@ -71,3 +71,6 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
 - Próximo: gradação de cor por foto (hoje vale a pós roxa do T1); névoa por profundidade; reduzir o esticão do chão perto da câmera (limitar o near da foto à frente da câmera interpolada); mais fotos.
 - iter13: vídeo de 10 s com áudio (render ~10 min, 50%, 16 amostras), enviado ao celular.
 - **Lilás explicado e resolvido (iter14):** vinha do contraluz azul do T1 (área, 4054 W) somado às luzes laranja/magenta do núcleo sobre a parte difusa da foto. Agora o light linking exclui a foto do `T1_Contraluz` (`C2_EXCL`, padrão) e só o núcleo ilumina o relevo. As cores da foto voltam e a luz laranja do núcleo bate nas paredes.
+- iter15: 4 fotos a mais (cavernas francesco/mehmet, beco neon, rochas yana), quadro 120 do Sweet. Todas leem "dentro", mas o octógono intacto ocupa ~1/3 do quadro (a reclamação do usuário).
+- iter16–17: **a lente do T1 é ANIMADA** (1 curva). O multiplicador simples era sobrescrito, então agora as chaves são escaladas (helper `_fcurves`, compatível com as ações em camadas do Blender 5). **Lente × 0,55 (novo padrão):** o octógono encolhe e a foto vira protagonista.
+- Próximos: névoa por profundidade; reduzir o esticão do chão perto da câmera; vídeo com a lente nova; depois, a reação ao áudio própria da foto (relevo pulsando com o kick, câmera).

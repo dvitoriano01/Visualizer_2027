@@ -11,7 +11,7 @@ import c1_params as P
 sp = importlib.util.spec_from_file_location('c2l', os.path.join(HERE, '06_camadas.py')); L = importlib.util.module_from_spec(sp); sp.loader.exec_module(L)
 
 E = os.environ.get
-D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), alvo=float(E('C2_ALVO', 2.5)), lens=float(E('C2_LENS', 0.75)),
+D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), alvo=float(E('C2_ALVO', 2.5)), lens=float(E('C2_LENS', 0.55)),
          emit=float(E('C2_EMIT', 0.65)), diff=float(E('C2_DIFF', 0.8)), pct=50, spp=24)
 a = sys.argv[sys.argv.index('--') + 1:]; it, tag, foto, qs = int(a[0]), a[1], a[2], [int(q) for q in a[3].split(',')]
 sc = bpy.context.scene; cam = sc.camera
@@ -21,7 +21,20 @@ for n in D['hide_col']:
 for n in D['hide_obj']:
     o = bpy.data.objects.get(n)
     if o: o.hide_render = o.hide_viewport = True
+def _fcurves(idb):
+    ad = getattr(idb, 'animation_data', None); act = ad.action if ad else None
+    if not act: return []
+    if hasattr(act, 'fcurves') and len(getattr(act, 'fcurves', [])): return list(act.fcurves)
+    out = []   # Blender 5.x: acoes em camadas (slots)
+    for ly in getattr(act, 'layers', []):
+        for st in ly.strips:
+            for cb in getattr(st, 'channelbags', []): out += list(cb.fcurves)
+    return out
+lens_fc = [fc for fc in _fcurves(cam.data) if fc.data_path == 'lens']
+for fc in lens_fc:   # a lente do T1 e ANIMADA: escala as chaves (senao o multiplicador some no proximo quadro)
+    for kp in fc.keyframe_points: kp.co[1] *= D['lens']; kp.handle_left[1] *= D['lens']; kp.handle_right[1] *= D['lens']
 cam.data.lens *= D['lens']
+print('C2D lente animada:', len(lens_fc), 'curvas', flush=True)
 nuc = bpy.data.objects.get('T1_Nucleo'); path = []
 for f in (sc.frame_start, (sc.frame_start + sc.frame_end) // 2, sc.frame_end):
     sc.frame_set(f); path.append((f, tuple(round(v, 2) for v in cam.matrix_world.translation), round((nuc.matrix_world.translation - cam.matrix_world.translation).length, 2)))

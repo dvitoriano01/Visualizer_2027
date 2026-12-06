@@ -157,3 +157,13 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
   3. Caverna mehmet: ainda há esticão à esquerda e borda serrilhada no dolly.
   4. O elemento é só um placeholder (esfera branca).
 - Próximo, sugerido: corte adaptativo (desligar em regiões de estrutura fina/alta frequência) e borda suave. Depois, os elementos do T1 e o áudio dentro da foto.
+
+### C3 iter08–09 — A (bordas) + B (T1 DENTRO da Foto3D com IA)
+- **iter08 (21 fotos):** corte suave por transparência (atributo `estica`, (1,06; 1,2)) e estruturas finas suaves (`09.afina`). O "confete" das árvores sumiu; sobra um esticão leve nos troncos e na borda esquerda da caverna mehmet (RECORRENTE). A máscara por imagem (`C3_MASC=1`, iter95) piorou e ficou só como opção.
+- **iter09 (`c3_dentro.py`):**
+  - Monta o T1 com a Foto3D: frente + fundo reconstruído, a foto segue 75% da câmera, lente ×0,55.
+  - Escala: a mediana do centro da foto fica a 1,8 × a distância até o núcleo.
+  - Só o núcleo ilumina a foto (light linking sem o T1_Contraluz).
+  - **Hey Ya + estrada (ha-sanh):** o octógono flutua sobre o asfalto real entre as árvores, com a luz quente no chão.
+  - **Sweet + corredor de palha (jdgromov):** os fragmentos fazem SOMBRA no chão da foto, e o núcleo ilumina as paredes. É a primeira vez que a ilusão "dentro da foto" fecha de verdade.
+  - Blends (cópias): `blender/lab_c3_dentro_heyya_estrada.blend`, `blender/lab_c3_dentro_sweet_beco.blend`. Os originais `lab_t1_anim1_*` ficaram intactos.

@@ -127,3 +127,4 @@ Retomada automática às 20:31 locais (23:31Z). Resultados enviados ao celular (
     - Rodando: iter08 nas 21 fotos (`c3_iter08_ia2_p*.png`).
   - **B (T1 dentro da foto):** script `c3_dentro.py`, com o esqueleto do c2_dentro + Foto3D com IA. Nunca sobrescreve os `lab_t1_anim1_*.blend`; o `C3_SAVE` salva cópia. Próximo: rodar nas melhores fotos (estrada ha-sanh, beco jdgromov, corredor iban/quang, NY STOP lukas) com o Hey Ya e o Sweet, e depois um vídeo com áudio.
   - Pendente recorrente: esticão à esquerda na caverna mehmet (borda + camada de fundo).
+- **iter09 FEITO:** o T1 dentro da Foto3D com IA convence: estrada com Hey Ya, corredor com Sweet (fragmentos com sombra no chão da foto). Próximo, com OK: vídeo com áudio; mais fotos; polir o esticão recorrente; depois o analisador (GT2/packs).

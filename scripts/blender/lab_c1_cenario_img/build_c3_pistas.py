@@ -13,6 +13,9 @@ def _mod(fn):
 
 
 F01, F03, G, F08 = _mod('01_fonte_teste.py'), _mod('03_camera.py'), _mod('07_foto3d_gn.py'), _mod('08_profundidade_pistas.py')
+IA = os.environ.get('C3_FONTE') == 'ia'   # ia: profundidade do Depth Anything V2 Small (09); linha = foto | prof pistas | prof IA | truck pistas | truck IA
+F09 = _mod('09_profundidade_ia.py') if IA else None
+PFX = 'c3i' if IA else 'c3p'
 T = dict(pct=40, spp=24, poses=('dolly_in_1.5m', 'truck_0.8m'), rows_page=7, gap=6,
          suav=2, relevo=0.02, mat=dict(emit=0.55, diffuse=0.8, bump=0.6),
          luz_pos=(0.0, -0.8, -13.0), luz_w=900.0, luz_cor=(1.0, 0.45, 0.15), luz_raio=0.25)
@@ -53,8 +56,9 @@ for k, foto in enumerate(fotos):
     cam = bpy.data.objects.new('C3_cam_fonte', cd); sc.collection.objects.link(cam); cam.matrix_world = Matrix.Identity(4)
     im = bpy.data.images.load(os.path.join(pasta, foto), check_existing=True); W, H = im.size; ww, wh = P.WORK_W, int(round(P.WORK_W * H / W / 2)) * 2
     sc.render.resolution_x, sc.render.resolution_y = ww, wh
-    d, rel, info = F08.depth_cues(os.path.join(pasta, foto))
-    dp, rp = P.LAB + '/c3p_%s_prof.exr' % tag, P.LAB + '/c3p_%s_relevo.exr' % tag; F01.save_gray(d, dp, True); F01.save_gray(rel, rp, True)
+    d, rel, info = F08.depth_cues(os.path.join(pasta, foto)); d_pistas = d
+    if IA: d = F09.ia_disparity(F08.F05.load_small(os.path.join(pasta, foto), F08.X['work_w']).astype(np.float32)); info = dict(fonte='IA DA-V2 Small')
+    dp, rp = P.LAB + '/%s_%s_prof.exr' % (PFX, tag), P.LAB + '/%s_%s_relevo.exr' % (PFX, tag); F01.save_gray(d, dp, True); F01.save_gray(rel, rp, True)
     G.add_foto3d(sc, cam.matrix_world.copy(), os.path.join(pasta, foto), dp, P.NEAR, P.FAR, P.FOCAL_MM, P.SENSOR_MM, res=P.GRID_COLS,
                  name='Foto3D_' + tag, detail_path=rp, mat=T['mat'], **{'Suavizar': T['suav'], 'Relevo': T['relevo']})
     ld = bpy.data.lights.new('C3_elemento_luz', 'POINT'); ld.energy = T['luz_w']; ld.color = T['luz_cor']; ld.shadow_soft_size = T['luz_raio']
@@ -65,9 +69,12 @@ for k, foto in enumerate(fotos):
     el.visible_shadow = False
     cams = dict(F03.make_pose_cameras(sc, cam)); tiles = []
     for pn in T['poses']:
-        sc.camera = cams[pn]; f = P.LAB + '/c3p_%s_%s.png' % (tag, pn); sc.render.filepath = f; bpy.ops.render.render(write_still=True); tiles.append(rgb_png(f))
+        sc.camera = cams[pn]; f = P.LAB + '/%s_%s_%s.png' % (PFX, tag, pn); sc.render.filepath = f; bpy.ops.render.render(write_still=True); tiles.append(rgb_png(f))
     th, tw = tiles[0].shape[:2]; src = fit(F08.F05.load_small(os.path.join(pasta, foto), tw), th, tw)
     row = [src, fit(d, th, tw), fit(rel, th, tw)] + tiles; g = T['gap']
+    if IA:
+        tp = P.LAB + '/c3p_%s_truck_0.8m.png' % tag; antes = rgb_png(tp) if os.path.exists(tp) else np.zeros_like(tiles[-1])
+        row = [src, fit(d_pistas, th, tw), fit(d, th, tw), fit(antes, th, tw), tiles[-1]]
     R = np.full((th, len(row) * tw + (len(row) - 1) * g, 3), 0.1, np.float32)
     for j, x in enumerate(row): R[:, j * (tw + g):j * (tw + g) + tw] = x
     rows.append(R); print('C3P', k + 1, '/', len(fotos), tag, info, flush=True)
@@ -77,4 +84,4 @@ for p in range(0, len(rows), T['rows_page']):
     out = np.full((Hm, Wm, 3), 0.1, np.float32); y = Hm
     for r in pg:   # Image.pixels: linha 0 = BAIXO -> a 1a foto fica no topo
         y -= r.shape[0]; out[y:y + r.shape[0], :r.shape[1]] = r; y -= g
-    fn = P.ITER + '/c3_iter%02d_pistas_p%d.png' % (it, p // T['rows_page'] + 1); save_rgb(fn, out); print('C3P PAGINA', fn, flush=True)
+    fn = P.ITER + '/c3_iter%02d_%s_p%d.png' % (it, 'ia' if IA else 'pistas', p // T['rows_page'] + 1); save_rgb(fn, out); print('C3P PAGINA', fn, flush=True)

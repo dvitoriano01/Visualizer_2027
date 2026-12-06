@@ -124,3 +124,20 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
   3. A confiança do ponto de fuga sai baixa na maioria (só 7 de 21 passam de 0,07), então o centro vira o padrão.
   4. Sem o corte de bordas, o truck "derrete" nos saltos (prédios, letreiros).
 - **Conclusão:** as pistas sem IA atendem o tipo "túnel/corredor", que é o do nosso produto (túnel). Para "qualquer foto" no nível do zForm, a estrutura precisa da IA local (decisão do usuário). Ajustes baratos possíveis: tirar das pistas de neblina as altas luzes saturadas, chão mais forte, corte de bordas ~1,3 com preenchimento.
+
+### C3 iter06 — profundidade por IA LOCAL (Depth Anything V2 Small) × pistas, 21 fotos
+- **Autorização:** usuário, 2026-12-06 ~01:45Z, com dupla confirmação ("Confirmo").
+  - Licença Apache-2.0, conferida no Hugging Face e no README oficial. Base/Large são CC-BY-NC e NÃO devem ser usados.
+  - Código: `git clone` oficial em `lab/models/Depth-Anything-V2`. Pesos `lab/models/depth_anything_v2_vits.pth`, 99 MB, sha256 715fade1…, igual ao publicado.
+  - Tudo fora do Git e 100% local. Roda na CPU com o PyTorch 2.15+cpu que já estava no `lab/site`: ~5 s por foto, sem nada instalado.
+  - O código foi revisado: sem rede nem subprocess. O cv2 e o torchvision do pré-processamento do repositório entram como stubs, e o pré-processamento é nosso.
+- Script `09_profundidade_ia.py`. No teste, `C3_FONTE=ia build_c3_pistas.py`. Cada linha mostra foto | prof pistas | prof IA | truck pistas | truck IA.
+- **Resultado:** a IA vence com folga em quase todas as fotos.
+  - Silhuetas certas: palmeiras, árvores, pessoas, postes, letreiros, estalactites.
+  - Céu no infinito sem detector.
+  - Paredes e chão contínuos.
+  - O truck quase não "derrete" mais (becos, Tóquio, NY, praia, corredor).
+- **Pendências:**
+  1. Interiores e cenas sem céu ficam "longe demais". A normalização por percentil comprime a faixa: corredor da porta, quarto escuro, praia com pedras. A IA dá profundidade inversa relativa (escala e deslocamento desconhecidos), então falta o mapeamento por foto para PERTO/LONGE.
+  2. Ainda sobra esticão nos saltos grandes, como a parede da caverna mehmet. Precisa de corte de bordas + fundo preenchido.
+  3. Recolocar a luz do elemento DENTRO do volume certo de cada foto.

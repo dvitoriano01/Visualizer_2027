@@ -80,3 +80,22 @@ def fundo_cor(rgb, d, df, margem=0.04):
     import importlib.util
     sp = importlib.util.spec_from_file_location('ext05', os.path.join(HERE, '05_extrusor.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
     return m.inpaint(rgb, (d - df) < margem)
+
+
+def afina(d, limiar=0.04, raio=8.0, dens_a=0.12, dens_b=0.35, borra=6.0):
+    """ESTRUTURAS FINAS (galhos, fios, folhagem, letreiros miudos): onde os saltos de profundidade sao DENSOS, a profundidade
+    vira uma camada suave (media local). Galho fino nao tem como ganhar volume real; como camada unica ele se move junto,
+    sem 'confete' de buracos. Saltos isolados (parede x corredor) continuam nitidos para o corte suave."""
+    from scipy import ndimage as ndi
+    g = np.hypot(ndi.sobel(d, 0), ndi.sobel(d, 1)) / 8.0
+    dens = ndi.gaussian_filter((g > limiar).astype(np.float32), raio)
+    w = np.clip((dens - dens_a) / (dens_b - dens_a), 0, 1); w = w * w * (3 - 2 * w)
+    return (d * (1 - w) + ndi.gaussian_filter(d, borra) * w).astype(np.float32), w
+
+
+def mascara_borda(d, perto, longe, janela=7, a=1.12, b=1.4):
+    """Mascara de CORTE SUAVE no espaco da imagem: razao z_longe/z_perto numa janela (a IA faz a borda em rampa de varios
+    pixels, entao a razao entre vizinhos da malha nunca passa do limiar). 0 = mantem, 1 = transparente (aparece o fundo)."""
+    from scipy import ndimage as ndi
+    r = z_de(ndi.minimum_filter(d, janela), perto, longe) / z_de(ndi.maximum_filter(d, janela), perto, longe)
+    w = np.clip((r - a) / (b - a), 0, 1); return (w * w * (3 - 2 * w)).astype(np.float32)

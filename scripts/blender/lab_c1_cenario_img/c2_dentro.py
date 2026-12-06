@@ -58,6 +58,15 @@ if fol > 0:
         sc.frame_set(f); lf, qf, _ = cam.matrix_world.decompose()
         Ci = Matrix.LocRotScale(l0.lerp(lf, fol), q0.slerp(qf, fol), None); emp.matrix_world = Ci @ C0i
         emp.keyframe_insert('location', frame=f); emp.keyframe_insert('rotation_quaternion', frame=f)
+poe = float(E('C2_POEIRA', 0))   # >0: religa a poeira volumetrica do T1 com a densidade multiplicada (fachos de luz do nucleo DENTRO da foto)
+po = bpy.data.objects.get('T1_Poeira')
+if po and poe > 0:
+    po.hide_render = po.hide_viewport = False
+    for s in po.material_slots:
+        if s.material and s.material.use_nodes:
+            for n in s.material.node_tree.nodes:
+                if 'Density' in n.inputs and not n.inputs['Density'].is_linked: n.inputs['Density'].default_value *= poe
+                elif n.type == 'MATH' and n.label.lower().startswith('dens'): n.inputs[1].default_value *= poe
 excl = [s for s in E('C2_EXCL', 'T1_Contraluz').split(',') if s]   # luzes do template que NAO tocam a foto (light linking): so o nucleo ilumina o relevo
 for ln in excl:
     lo = bpy.data.objects.get(ln)
@@ -65,6 +74,7 @@ for ln in excl:
     rc = bpy.data.collections.new('C2_excl_' + ln); lo.light_linking.receiver_collection = rc
     for c in cols:
         for o in c.objects: rc.objects.link(o)
+    if po and poe > 0: rc.objects.link(po)   # o contraluz azul tambem nao tinge a poeira
     for co in rc.collection_objects: co.light_linking.link_state = 'EXCLUDE'
 print('C2D foto', {k: v for k, v in info.items() if k != 'malha'}, flush=True)
 sc.render.resolution_percentage = D['pct']; sc.cycles.samples = D['spp']; sc.render.image_settings.file_format = 'PNG'

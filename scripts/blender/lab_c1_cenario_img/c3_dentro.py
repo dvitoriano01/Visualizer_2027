@@ -1,0 +1,99 @@
+# C3 / passo B — ANIMACAO DO T1 DENTRO DA FOTO, agora com o Foto3D (07) + profundidade por IA (09). EXPERIMENT 2026-12-06.
+# Mesmo esqueleto do c2_dentro (C2 v2, pausado), trocando as camadas do extrusor pela Foto3D com IA: frente com corte suave +
+# camada de fundo reconstruida. Abre um .blend do ANIM1 (T1), esconde tunel/terreno/poeira; animacao, luzes e audio intactos.
+# blender -b <lab_t1_anim1_*.blend> --python c3_dentro.py -- <iter> <tag> <foto> <q1,q2,q3>
+#   env: C3_LENS (mult. da lente, 0.55), C3_FOLLOW (0.75), C3_ALVO (mediana do centro da foto = C3_ALVO x distancia ao nucleo, 1.8),
+#        C3_EXCL (luzes que nao tocam a foto, T1_Contraluz), C3_SAVE (.blend COPIA; o original nunca e sobrescrito)
+import bpy, sys, os, importlib.util, numpy as np
+from mathutils import Matrix
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path: sys.path.insert(0, HERE)
+import c1_params as P
+
+
+def _mod(fn):
+    sp = importlib.util.spec_from_file_location('m' + fn[:2], os.path.join(HERE, fn)); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+
+
+F01, G, F08, F09 = _mod('01_fonte_teste.py'), _mod('07_foto3d_gn.py'), _mod('08_profundidade_pistas.py'), _mod('09_profundidade_ia.py')
+E = os.environ.get
+D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=float(E('C3_LENS', 0.55)), fol=float(E('C3_FOLLOW', 0.75)),
+         alvo=float(E('C3_ALVO', 1.8)), over=0.82, perto_min_rel=0.25, longe_rel=4.0, pct=50, spp=24,
+         mat=dict(emit=0.55, diffuse=0.8, bump=0.6), suave=(1.06, 1.2), suav=2, relevo=0.02, fundo_rec=0.97)
+a = sys.argv[sys.argv.index('--') + 1:]; it, tag, foto, qs = int(a[0]), a[1], a[2], [int(q) for q in a[3].split(',')]
+sc = bpy.context.scene; cam = sc.camera
+for n in D['hide_col']:
+    c = bpy.data.collections.get(n)
+    if c: c.hide_render = c.hide_viewport = True
+for n in D['hide_obj']:
+    o = bpy.data.objects.get(n)
+    if o: o.hide_render = o.hide_viewport = True
+
+
+def _fcurves(idb):
+    ad = getattr(idb, 'animation_data', None); act = ad.action if ad else None
+    if not act: return []
+    if hasattr(act, 'fcurves') and len(getattr(act, 'fcurves', [])): return list(act.fcurves)
+    out = []   # Blender 5.x: acoes em camadas
+    for ly in getattr(act, 'layers', []):
+        for st in ly.strips:
+            for cb in getattr(st, 'channelbags', []): out += list(cb.fcurves)
+    return out
+
+
+for fc in [fc for fc in _fcurves(cam.data) if fc.data_path == 'lens']:   # lente ANIMADA: escala as chaves
+    for kp in fc.keyframe_points: kp.co[1] *= D['lens']; kp.handle_left[1] *= D['lens']; kp.handle_right[1] *= D['lens']
+cam.data.lens *= D['lens']
+nuc = bpy.data.objects.get('T1_Nucleo'); sc.frame_set(sc.frame_start)
+dn = (nuc.matrix_world.translation - cam.matrix_world.translation).length
+src = bpy.data.objects.new('C3_cam_foto', cam.data.copy()); sc.collection.objects.link(src); src.matrix_world = cam.matrix_world.copy()
+src.data.animation_data_clear(); src.data.lens = cam.data.lens * D['over']; src.data.sensor_fit = 'HORIZONTAL'
+# profundidade por IA (09) + estruturas finas suaves; escala: a mediana do centro da foto fica a alvo x distancia ao nucleo
+rgb = F08.F05.load_small(foto, F08.X['work_w']).astype(np.float32); d = F09.ia_disparity(rgb); d, _ = F09.afina(d)
+_, rel, _ = F08.depth_cues(foto); far = dn * D['alvo'] * D['longe_rel']
+near = F09.calibra_perto(d, dn * D['alvo'], dn * D['perto_min_rel'], far)
+os.makedirs(P.LAB, exist_ok=True); pre = P.LAB + '/c3d_%s' % tag
+F01.save_gray(d, pre + '_prof.exr', True); F01.save_gray(rel, pre + '_relevo.exr', True)
+df = F09.fundo(d); F01.save_gray(df * D['fundo_rec'], pre + '_fundo.exr', True)
+cor = F09.fundo_cor(rgb, d, df); ci = bpy.data.images.new('c3cor', cor.shape[1], cor.shape[0]); px = np.ones(cor.shape[:2] + (4,), np.float32); px[..., :3] = cor
+ci.pixels.foreach_set(px.ravel()); ci.filepath_raw = pre + '_fundo_cor.png'; ci.file_format = 'PNG'; ci.save(); bpy.data.images.remove(ci)
+lens, sensor = src.data.lens, src.data.sensor_width
+fb = G.add_foto3d(sc, src.matrix_world.copy(), pre + '_fundo_cor.png', pre + '_fundo.exr', near, far, lens, sensor, res=P.GRID_COLS // 2,
+                  name='C3_FOTO_fundo', detail_path=pre + '_relevo.exr', mat=D['mat'], **{'Suavizar': D['suav']})
+ff = G.add_foto3d(sc, src.matrix_world.copy(), foto, pre + '_prof.exr', near, far, lens, sensor, res=P.GRID_COLS,
+                  name='C3_FOTO_frente', detail_path=pre + '_relevo.exr', mat=dict(D['mat'], suave=D['suave']), **{'Suavizar': D['suav'], 'Relevo': D['relevo']})
+fotos = [fb, ff]
+if sc.world and sc.world.node_tree:
+    try: sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.0   # a luz ambiente vem da foto (emissao)
+    except Exception: pass
+if D['fol'] > 0:   # a foto acompanha fol do movimento da camera (paralaxe real porem contida)
+    emp = bpy.data.objects.new('C3_FOTO_seguidor', None); sc.collection.objects.link(emp)
+    for o in fotos: o.parent = emp
+    C0 = cam.matrix_world.copy(); l0, q0, _ = C0.decompose(); C0i = C0.inverted(); emp.rotation_mode = 'QUATERNION'
+    for f in range(sc.frame_start, sc.frame_end + 1):
+        sc.frame_set(f); lf, qf, _ = cam.matrix_world.decompose()
+        emp.matrix_world = Matrix.LocRotScale(l0.lerp(lf, D['fol']), q0.slerp(qf, D['fol']), None) @ C0i
+        emp.keyframe_insert('location', frame=f); emp.keyframe_insert('rotation_quaternion', frame=f)
+for ln in [s for s in E('C3_EXCL', 'T1_Contraluz').split(',') if s]:   # so o nucleo ilumina o relevo da foto
+    lo = bpy.data.objects.get(ln)
+    if not lo: continue
+    rc = bpy.data.collections.new('C3_excl_' + ln); lo.light_linking.receiver_collection = rc
+    for o in fotos: rc.objects.link(o)
+    for co in rc.collection_objects: co.light_linking.link_state = 'EXCLUDE'
+print('C3D foto: dist nucleo %.1f m, perto %.2f, longe %.1f' % (dn, near, far), flush=True)
+sc.render.resolution_percentage = D['pct']; sc.cycles.samples = D['spp']; sc.render.image_settings.file_format = 'PNG'
+pr = bpy.context.preferences.addons['cycles'].preferences
+for tp in ('OPTIX', 'CUDA'):
+    try:
+        pr.compute_device_type = tp; pr.get_devices(); [setattr(x, 'use', x.type == tp) for x in pr.devices]
+        if any(x.type == tp for x in pr.devices): sc.cycles.device = 'GPU'; break
+    except Exception: pass
+tiles = []
+for q in qs:
+    sc.frame_set(q); f = P.LAB + '/c3d_%s_q%04d.png' % (tag, q); sc.render.filepath = f; bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(f); w, h = img.size; px = np.empty(w * h * 4, np.float32); img.pixels.foreach_get(px); tiles.append(px.reshape(h, w, 4)); bpy.data.images.remove(img)
+h, w = tiles[0].shape[:2]; g = 6; out = np.zeros((h, len(tiles) * w + (len(tiles) - 1) * g, 4), np.float32); out[..., 3] = 1
+for i, t in enumerate(tiles): out[:, i * (w + g):i * (w + g) + w] = t
+o = bpy.data.images.new('c3d', out.shape[1], h); o.pixels.foreach_set(out.ravel()); o.filepath_raw = P.ITER + '/c3_iter%02d_dentro_%s.png' % (it, tag); o.file_format = 'PNG'; o.save()
+print('C3D FIM', o.filepath_raw, flush=True)
+if E('C3_SAVE'): sc.frame_set(qs[len(qs) // 2]); bpy.ops.wm.save_as_mainfile(filepath=E('C3_SAVE'), copy=True); print('C3D SALVO', E('C3_SAVE'), flush=True)

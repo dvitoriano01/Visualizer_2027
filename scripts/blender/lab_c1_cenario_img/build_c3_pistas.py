@@ -20,7 +20,7 @@ PFX = 'c3j' if V2 else ('c3i' if IA else 'c3p')
 T = dict(pct=40, spp=24, poses=('dolly_in_1.5m', 'truck_0.8m'), rows_page=7, gap=6,
          suav=2, relevo=0.02, mat=dict(emit=0.55, diffuse=0.8, bump=0.6),
          luz_pos=(0.0, -0.8, -13.0), luz_w=900.0, luz_cor=(1.0, 0.45, 0.15), luz_raio=0.25,
-         corte=1.15, fundo_rec=0.97, luz_frac=0.55, alvo_centro=12.0, perto_min=2.0)   # V2: razao z_longe/z_perto entre vizinhos que corta; fundo um pouco atras; elemento a 55% da distancia do centro
+         corte=1.15, suave=(1.06, 1.2), fundo_rec=0.97, luz_frac=0.55, alvo_centro=12.0, perto_min=2.0)   # V2: razao z_longe/z_perto entre vizinhos que corta; fundo um pouco atras; elemento a 55% da distancia do centro
 
 
 def rgb_png(path):
@@ -61,16 +61,19 @@ for k, foto in enumerate(fotos):
     d, rel, info = F08.depth_cues(os.path.join(pasta, foto)); d_pistas = d
     if IA: d = F09.ia_disparity(F08.F05.load_small(os.path.join(pasta, foto), F08.X['work_w']).astype(np.float32)); info = dict(fonte='IA DA-V2 Small')
     dp, rp = P.LAB + '/%s_%s_prof.exr' % (PFX, tag), P.LAB + '/%s_%s_relevo.exr' % (PFX, tag); F01.save_gray(d, dp, True); F01.save_gray(rel, rp, True)
-    ex = {'Suavizar': T['suav'], 'Relevo': T['relevo']}; near = P.NEAR
+    ex = {'Suavizar': T['suav'], 'Relevo': T['relevo']}; near = P.NEAR; mat_frente = T['mat']
     if V2:   # PERTO calibrado por foto + FRENTE cortada nos saltos + FUNDO (lado longe, cor reconstruida) aparecendo no corte
+        d, wfin = F09.afina(d); F01.save_gray(d, dp, True); info['fino_%'] = round(100 * float((wfin > 0.5).mean()), 1)
         near = F09.calibra_perto(d, T['alvo_centro'], T['perto_min'], P.FAR); info['perto'] = round(near, 2)
-        df = F09.fundo(d); ex['Corte de bordas'] = T['corte']; dbp = P.LAB + '/%s_%s_fundo.exr' % (PFX, tag); F01.save_gray(df * T['fundo_rec'], dbp, True)
+        mk = P.LAB + '/%s_%s_mascara.exr' % (PFX, tag); F01.save_gray(F09.mascara_borda(d, near, P.FAR), mk, True)
+        mki = bpy.data.images.load(mk, check_existing=False); mki.colorspace_settings.name = 'Non-Color'
+        df = F09.fundo(d); mat_frente = dict(T['mat'], suave=mki if os.environ.get('C3_MASC') == '1' else T['suave']); dbp = P.LAB + '/%s_%s_fundo.exr' % (PFX, tag); F01.save_gray(df * T['fundo_rec'], dbp, True)   # padrao: corte suave pela malha (iter94); a mascara de imagem (C3_MASC=1) piorou as arvores (iter95)
         cor = F09.fundo_cor(F08.F05.load_small(os.path.join(pasta, foto), d.shape[1]).astype(np.float32), d, df); cbp = P.LAB + '/%s_%s_fundo_cor.png' % (PFX, tag)
         save_rgb(cbp, cor)
         G.add_foto3d(sc, cam.matrix_world.copy(), cbp, dbp, near, P.FAR, P.FOCAL_MM, P.SENSOR_MM, res=P.GRID_COLS // 2,
                      name='Foto3D_fundo_' + tag, detail_path=rp, mat=T['mat'], **{'Suavizar': T['suav']})
     G.add_foto3d(sc, cam.matrix_world.copy(), os.path.join(pasta, foto), dp, near, P.FAR, P.FOCAL_MM, P.SENSOR_MM, res=P.GRID_COLS,
-                 name='Foto3D_' + tag, detail_path=rp, mat=T['mat'], **ex)
+                 name='Foto3D_' + tag, detail_path=rp, mat=mat_frente, **ex)
     lpos, lw, lr = T['luz_pos'], T['luz_w'], T['luz_raio']
     if V2:   # elemento DENTRO do volume: a uma fracao da distancia mediana do centro da foto, potencia ~ distancia^2
         hh, wd = d.shape; cen = d[int(hh * 0.3):int(hh * 0.7), int(wd * 0.3):int(wd * 0.7)]

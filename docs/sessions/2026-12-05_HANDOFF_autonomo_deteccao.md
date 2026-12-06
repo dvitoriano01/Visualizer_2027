@@ -119,3 +119,11 @@ Retomada automática às 20:31 locais (23:31Z). Resultados enviados ao celular (
 - **C3 iter05 (pistas sem IA, 21 fotos):** relevo + bump + luz do elemento funcionam em TODAS as fotos (manter). A estrutura por pistas acerta túneis, corredores e ruas, e erra em altas luzes, céu claro e cenas abertas. DECISÃO ABERTA: ajustar as pistas ou IA local. Blend: `blender/lab_c3_pistas.blend`.
 - **C3 iter06 — IA LOCAL AUTORIZADA E TESTADA** (Depth Anything V2 Small, Apache-2.0, CPU, `lab/models/`). Supera as pistas em quase todas as 21 fotos. Próximo: normalizar PERTO/LONGE por foto, corte de bordas com fundo, luz do elemento no volume; depois os elementos do T1 e o áudio. Blend: `blender/lab_c3_ia.blend`.
 - **C3 iter07 (usuário aprovou a IA):** perto/longe por foto, corte de bordas com fundo reconstruído e elemento no volume. O elemento já ilumina o chão e as paredes por dentro da foto em ~15 de 21. Falta: estruturas finas viram confete, placas soltas no neon, serrilhado na caverna. **Pendente do usuário:** aprovar o DA-V2 Small NO PRODUTO (SaaS) como CANON; a licença permite, com créditos. Blend: `blender/lab_c3_ia2.blend`.
+- **Usuário (~02:40Z 06/12): "A e depois B na sequência".**
+  - **A (bordas):**
+    - Corte suave por transparência: atributo de face `estica` no Foto3D, material com `suave=(1,06; 1,2)`. Não apaga geometria, então não há buracos nem ilhas.
+    - Estruturas finas viram uma camada suave (`09.afina`), o que acaba com o "confete".
+    - A máscara de imagem (`09.mascara_borda`, `C3_MASC=1`) piorou as árvores (iter95) e ficou só como opção.
+    - Rodando: iter08 nas 21 fotos (`c3_iter08_ia2_p*.png`).
+  - **B (T1 dentro da foto):** script `c3_dentro.py`, com o esqueleto do c2_dentro + Foto3D com IA. Nunca sobrescreve os `lab_t1_anim1_*.blend`; o `C3_SAVE` salva cópia. Próximo: rodar nas melhores fotos (estrada ha-sanh, beco jdgromov, corredor iban/quang, NY STOP lukas) com o Hey Ya e o Sweet, e depois um vídeo com áudio.
+  - Pendente recorrente: esticão à esquerda na caverna mehmet (borda + camada de fundo).

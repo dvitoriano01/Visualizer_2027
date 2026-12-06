@@ -85,7 +85,11 @@ def build_group(name='Foto3D'):
     L(s1.outputs['Z'], mx.inputs[0]); L(s2.outputs['Z'], mx.inputs[1]); L(s1.outputs['Z'], mn.inputs[0]); L(s2.outputs['Z'], mn.inputs[1])
     rt = _math(ng, 'DIVIDE', (1100, -100)); L(mx.outputs[0], rt.inputs[0]); L(mn.outputs[0], rt.inputs[1])
     gt = _math(ng, 'GREATER_THAN', (1250, -100)); L(rt.outputs[0], gt.inputs[0]); L(gi.outputs['Corte de bordas'], gt.inputs[1])
-    dg = _n(ng, 'GeometryNodeDeleteGeometry', (900, 200), domain='EDGE'); L(sp.outputs['Geometry'], dg.inputs['Geometry']); L(gt.outputs[0], dg.inputs['Selection'])
+    # ESTICA (face): media da razao longe/perto das arestas da face. O material usa para o CORTE SUAVE (face esticada -> transparente,
+    # aparece a camada de fundo) sem apagar geometria: sem buracos serrilhados nem "ilhas" de chao soltas.
+    sf = _n(ng, 'GeometryNodeStoreNamedAttribute', (750, 350), data_type='FLOAT', domain='FACE'); sf.inputs['Name'].default_value = 'estica'
+    L(sp.outputs['Geometry'], sf.inputs['Geometry']); L(rt.outputs[0], sf.inputs['Value'])
+    dg = _n(ng, 'GeometryNodeDeleteGeometry', (900, 200), domain='EDGE'); L(sf.outputs['Geometry'], dg.inputs['Geometry']); L(gt.outputs[0], dg.inputs['Selection'])
     # RECORTE DO FUNDO (a mascara do zForm): apaga o que e mais longe que o limiar de disparidade (-1 = desligado).
     # Abre um PORTAL na foto: atras dele entra o NOSSO cenario 3D (tunel, elementos), a foto vira a moldura de perto.
     ma2 = _n(ng, 'GeometryNodeInputNamedAttribute', (900, -300), data_type='FLOAT'); ma2.inputs['Name'].default_value = 'disp'
@@ -96,7 +100,7 @@ def build_group(name='Foto3D'):
     return ng
 
 
-def photo_material(img, name='Foto3D_mat', detail=None, emit=1.0, diffuse=0.0, bump=0.0, rough=0.85):
+def photo_material(img, name='Foto3D_mat', detail=None, emit=1.0, diffuse=0.0, bump=0.0, rough=0.85, suave=None):
     """Emissao com a foto (como no C1), lida pelo atributo UVMap gravado no node group.
     diffuse > 0: soma um Principled difuso com a cor da foto (a luz dos nossos elementos cai no relevo);
     detail + bump > 0: Bump pelo mapa de relevo (passa-alta) -> a luz pega na textura fina da foto."""
@@ -113,7 +117,17 @@ def photo_material(img, name='Foto3D_mat', detail=None, emit=1.0, diffuse=0.0, b
     if detail is not None and bump > 0:
         td = nt.nodes.new('ShaderNodeTexImage'); td.image = detail; td.extension = 'MIRROR'; Lk(uvn.outputs['UV'], td.inputs['Vector'])
         bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; Lk(td.outputs['Color'], bp.inputs['Height']); Lk(bp.outputs['Normal'], bs.inputs['Normal'])
-    ad = nt.nodes.new('ShaderNodeAddShader'); Lk(em.outputs['Emission'], ad.inputs[0]); Lk(bs.outputs['BSDF'], ad.inputs[1]); Lk(ad.outputs['Shader'], out.inputs['Surface'])
+    ad = nt.nodes.new('ShaderNodeAddShader'); Lk(em.outputs['Emission'], ad.inputs[0]); Lk(bs.outputs['BSDF'], ad.inputs[1]); sh = ad.outputs['Shader']
+    if suave is not None and not isinstance(suave, tuple):   # CORTE SUAVE por MASCARA de imagem (09.mascara_borda): 1 = transparente
+        tm = nt.nodes.new('ShaderNodeTexImage'); tm.image = suave; tm.extension = 'EXTEND'; Lk(uvn.outputs['UV'], tm.inputs['Vector'])
+        tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader'); Lk(tm.outputs['Color'], mx.inputs['Fac'])
+        Lk(sh, mx.inputs[1]); Lk(tr.outputs['BSDF'], mx.inputs[2]); sh = mx.outputs['Shader']
+    elif suave:   # CORTE SUAVE: (a, b) = razao 'estica' em que a face comeca a sumir e some de todo (transparente -> camada de fundo)
+        at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'estica'; mr = nt.nodes.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'
+        mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = suave; Lk(at.outputs['Fac'], mr.inputs['Value'])
+        tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mx = nt.nodes.new('ShaderNodeMixShader'); Lk(mr.outputs['Result'], mx.inputs['Fac'])
+        Lk(sh, mx.inputs[1]); Lk(tr.outputs['BSDF'], mx.inputs[2]); sh = mx.outputs['Shader']
+    Lk(sh, out.inputs['Surface'])
     return m
 
 

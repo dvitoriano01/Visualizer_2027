@@ -85,3 +85,11 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 ## 2026-12-06 C3 iter13: nucleo "fora do centro" no plano final + bateria em outras fotos
 - Medido (quadros 245-290, plano fechado com lente 36 mm): nucleo em 0,50/0,53-0,55 (leve empurrao de batida da camera), mas o ANEL em 0,45/0,44: ele estava no plano do portal, 5 m a frente do nucleo, e a paralaxe do plano fechado o descentrava.
 - Muda: anel na profundidade do nucleo, raio escalado para o mesmo tamanho aparente no plano geral. Bateria de 6 quadros (Sweet) em 6 fotos de tipos diferentes: corredor, caverna, estrada com arvores, rochas, praia/horizonte, beco neon.
+- iter13 resultado (c3_iter13_visao_geral.png): anel centrado em todas. Caverna, estrada e neon convencem; corredor ok. Problemas comuns: (1) clarao do drop (4,2 s) lava a cena em todas; (2) anel grande demais no plano fechado final; (3) rochas: faixa escura na borda direita nos quadros 160/215 (borda da foto aparece; sobra insuficiente); (4) praia: folha de palmeira na frente do nucleo no repouso (oclusao correta pela profundidade, mas esconde o elemento).
+
+## 2026-12-06 C3 iter14: correcoes da bateria + anel de energia ALTERNADO com anel de rochas (pedido do usuario)
+- Clarao do drop: joelho nas chaves do T1_Nucleo_Luz (acima de 2x repouso so 25% passa; pico era 7,7x) e do heat do coracao (3x).
+- Anel de energia abre 0,45 (era 0,9). Sobra da foto: lente da camera da foto x0,72 (era 0,82).
+- Portal de rochas (fraturas do T1) reduzido a 70% em torno do proprio centro (C3_PORTAL=rochas, C3_ROCHAS).
+- Bateria: corredor/estrada/praia = energia; caverna/rochas/neon = rochas.
+- iter14 resultado (c3_iter14_visao_geral.png): drop nao lava mais a foto (joelho funcionou); anel de rochas a 70% cabe na cena (caverna e neon muito bons); anel de energia ainda grande no plano fechado final (9,2 s); rochas: canto/faixa escura na borda direita persiste nos quadros finais (sobra x0,72 nao bastou -> investigar se e buraco do corte suave na borda da foto).

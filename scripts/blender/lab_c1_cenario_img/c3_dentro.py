@@ -5,7 +5,7 @@
 #   env: C3_LENS (mult. da lente, 0.55), C3_FOLLOW (0.75), C3_ALVO (mediana do centro da foto = C3_ALVO x distancia ao nucleo, 1.8),
 #        C3_EXCL (luzes que nao tocam a foto, T1_Contraluz), C3_SAVE (.blend COPIA; o original nunca e sobrescrito)
 import bpy, sys, os, importlib.util, numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path: sys.path.insert(0, HERE)
 import c1_params as P
@@ -20,12 +20,20 @@ E = os.environ.get
 D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=float(E('C3_LENS', 0.8)), fol=float(E('C3_FOLLOW', 0.9)),   # iter12: 0,75 borrava a parede perto no drop; 1,0 = sem paralaxe
          centro=E('C3_CENTRO', '1') == '1', fundo_frac=0.03, centro_v=0.5, centro_max=15.0,   # iter11: o fundo da foto no eixo do nucleo
          # lente: x0,55 (iter09/10) dava 22 mm no repouso e 16 mm no drop -> bordas e elemento esticados (feedback 2026-12-06)
-         alvo=float(E('C3_ALVO', 1.8)), over=0.82, perto_min_rel=0.25, longe_rel=4.0, pct=50, spp=24,
+         alvo=float(E('C3_ALVO', 1.8)), over=0.72, perto_min_rel=0.25, longe_rel=4.0, pct=50, spp=24,   # over 0,82 -> 0,72 (iter14: borda da foto aparecia nas rochas)
+         rochas_esc=float(E('C3_ROCHAS', 0.7)),   # portal de rochas reduzido para nao extrapolar a cena
+         clarao={'T1_Nucleo_Luz': ('energy', 2.0, 0.25), 'T1_Nucleo_Coracao': ('["heat"]', 3.0, 0.25)},   # joelho: acima de k x repouso so 25% passa (drop lavava a foto)
          mat=dict(emit=0.55, diffuse=0.8, bump=0.6), suave=(1.06, 1.2), suav=2, relevo=0.02, fundo_rec=0.97)
 a = sys.argv[sys.argv.index('--') + 1:]; it, tag, foto, qs = int(a[0]), a[1], a[2], [int(q) for q in a[3].split(',')]
 sc = bpy.context.scene; cam = sc.camera
 if E('C3_PORTAL', 'anel') == 'anel':   # iter12: o portal octogonal pesava a cena -> anel de energia fino (10), mesmo sinal
     _, rep = _mod('10_anel_energia.py').aplica(sc); D['hide_col'] += ('T1_Fraturas',); print('C3D', rep, flush=True)
+elif E('C3_PORTAL') == 'rochas' and D['rochas_esc'] != 1.0:   # iter14: portal de rochas do T1, reduzido em torno do proprio centro
+    fr = list(bpy.data.collections['T1_Fraturas'].all_objects); sc.frame_set(sc.frame_start)
+    c0 = sum((o.matrix_world.translation for o in fr), Vector()) / len(fr)
+    emp = bpy.data.objects.new('C3_Rochas_escala', None); sc.collection.objects.link(emp); emp.location = c0
+    for o in fr: o.parent = emp; o.matrix_parent_inverse = Matrix.Translation(-c0)
+    emp.scale = (D['rochas_esc'],) * 3; print('C3D portal de rochas x%.2f' % D['rochas_esc'], flush=True)
 for n in D['hide_col']:
     c = bpy.data.collections.get(n)
     if c: c.hide_render = c.hide_viewport = True
@@ -48,7 +56,16 @@ def _fcurves(idb):
 for fc in [fc for fc in _fcurves(cam.data) if fc.data_path == 'lens']:   # lente ANIMADA: escala as chaves
     for kp in fc.keyframe_points: kp.co[1] *= D['lens']; kp.handle_left[1] *= D['lens']; kp.handle_right[1] *= D['lens']
 cam.data.lens *= D['lens']
-nuc = bpy.data.objects.get('T1_Nucleo'); sc.frame_set(sc.frame_start)
+for on, (dp, k, passa) in D['clarao'].items():   # clarao do drop: joelho suave sobre as chaves ja assadas (so nesta copia)
+    ob = bpy.data.objects.get(on)
+    if not ob: continue
+    for fc in [fc for fc in _fcurves(ob.data if ob.type == 'LIGHT' else ob) if fc.data_path == dp]:
+        rep = float(np.median([fc.evaluate(f) for f in range(sc.frame_start, sc.frame_start + 100)])); lim = k * max(rep, 1e-6)
+        for kp in fc.keyframe_points:
+            for p in (kp.co, kp.handle_left, kp.handle_right):
+                if p[1] > lim: p[1] = lim + (p[1] - lim) * passa
+        print('C3D clarao %s %s: repouso %.0f, joelho %.0f' % (on, dp, rep, lim), flush=True)
+nuc =bpy.data.objects.get('T1_Nucleo'); sc.frame_set(sc.frame_start)
 dn = (nuc.matrix_world.translation - cam.matrix_world.translation).length
 src = bpy.data.objects.new('C3_cam_foto', cam.data.copy()); sc.collection.objects.link(src); src.matrix_world = cam.matrix_world.copy()
 src.data.animation_data_clear(); src.data.lens = cam.data.lens * D['over']; src.data.sensor_fit = 'HORIZONTAL'

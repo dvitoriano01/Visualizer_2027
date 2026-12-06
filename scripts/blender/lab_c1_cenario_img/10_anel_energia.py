@@ -8,7 +8,7 @@ import bpy, math, numpy as np
 A = dict(raio_frac=0.55,          # raio do aro / raio medio do portal
          espessura=0.03, segs=(160, 10), cor=(1.0, 0.55, 0.22),
          brilho=5.0, brilho_ganho=2.5,  # emissao = brilho x (0,5 + ganho x sinal)
-         abre=0.9,                 # escala extra no pico do sinal (drop: o aro se abre como onda)
+         abre=0.45,                # iter14: 0,9 dominava o plano final. Escala extra no pico do sinal (drop: o aro se abre como onda)
          ext_raio=1.22, ext_esp=0.6, ext_brilho=0.3, ext_atraso=3,   # aro externo: mais largo, mais fino, mais fraco, atrasado (quadros)
          suave=2,                  # media movel do sinal (quadros)
          no_nucleo=True)           # iter12b: aro na PROFUNDIDADE do nucleo (no plano do portal ele descentrava nos planos fechados por paralaxe)

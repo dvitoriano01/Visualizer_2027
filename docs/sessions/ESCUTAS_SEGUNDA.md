@@ -1,0 +1,38 @@
+# O QUE OUVIR / VER NA SEGUNDA-FEIRA (2026-12-08) — roteiro único
+Criado em 2026-12-06 a pedido do usuário ("Documente tudo que eu preciso ouvir depois"). Atualizado a cada nova escuta gerada (inclusive as do GT2). Cada item diz: o arquivo, o que observar e o formato da resposta. Responder tudo numa linha no fim, ex.: `E1 ok · E2 sobra · V1 A · ...`.
+Arquivos `lab/` e vídeos são LOCAIS (fora do Git). Caminhos relativos a `F:\Projetos_2\Visualizer_2027`.
+
+## E — ESCUTAS DO ANALISADOR (fone; volume médio)
+### E1 — Hat (chimbal) novo `hat2` (escuta10) — destrava a integração do hat
+Arquivos: `lab/escuta10/sweet_hat2.wav` (Sweet 35–50 s), `lab/escuta10/mambo_hat2.wav` (Mambo 8–23 s), `lab/escuta10/candy_hat2.wav` (Candy 7,5–22,5 s). Música a −18 dB + **bip agudo (2,5 kHz) em cada hat detectado**.
+O que observar: os bips caem nos chimbais? Sobram bips (onde não há hat)? Faltam (hats sem bip)?
+Suspeitas do agente: Mambo talvez esteja PERDENDO hats (20 bips, ~0,5 por batida); Candy com POUCOS (5 bips).
+Resposta por faixa: `ok` / `sobra` / `falta` / `fora do tempo`.
+
+### E2 — GT2 (packs) — escutas de 3 kits  [A GERAR pelo agente do GT2; este item será preenchido quando ele entregar]
+Formato previsto ("so1"): bip só no tempo 1 ou bip agudo nos eventos; perguntas A/B/C. Ver `2026-12-06_HANDOFF_frente_GT2.md` quando existir.
+
+## V — VÍDEOS DE VALIDAÇÃO DAS CURVAS (olho + ouvido)
+### V1 — Curvas de voz, leads e baixo (vídeos VAL) — decide a promoção a CANON da "curva de atividade"
+Arquivos: `renders/iterations/val_Sweet.mp4` (Sweet 40–60 s) e `renders/iterations/val_Love_Missile.mp4` (Love Missile 177–197 s). 20 s cada. Gráfico com 3 faixas, de cima para baixo: **VOZ (laranja)**, **LEADS (verde)**, **BAIXO (azul)**; cursor branco acompanha o som.
+O que observar: cada curva SOBE quando o instrumento toca e DESCE quando para? Atraso visível?
+Resposta por curva: `A` acompanha bem / `B` acompanha com atraso ou exagero / `C` não acompanha.
+
+## C — CENA COM FOTO (C3) — vídeos de validação (já enviados ao celular)
+### C1 — 3 vídeos de 10 s, músicas diferentes (animação, distorção, viabilidade)
+Arquivos: `renders/iterations/c3_iter15_estrada_heyya.mp4` (anel de energia, Hey Ya), `c3_iter15_corredor_sweet.mp4` (anel de energia, Sweet), `c3_iter15_caverna_mambo.mp4` (anel de rochas, Mambo — usa o T1 ANTIGO, reações anteriores ao ANIM1).
+O que observar: (a) paredes/bordas distorcidas? (b) o elemento parece DENTRO da foto? (c) a reação à música convence? (d) algo "quebra" (faixa escura, esticão, buraco)?
+Resposta por vídeo: `a ok/ruim · b sim/não · c sim/não · d <onde>`.
+
+## A — ANIMAÇÃO (ANIM1)
+### A1 — Clarão de troca de seção (`section_flash` 0,5 → 0,3?)
+Arquivo: `renders/iterations/anim1_heyya_1.mp4` (Hey Ya 34,7–44,7 s), por volta de **7 s** (quadro 210: troca de seção + tempo 1 + corte para plano próximo no mesmo instante).
+O que observar: o brilho estoura demais nesse momento?
+Resposta: `baixar` / `manter`.
+
+## D — DECISÕES (sem áudio)
+- D1 Formato compacto das curvas (o JSON da Blue Monday tem 6,1 MB): `npz` / `curvas decimadas` / `binário` / `tanto faz`.
+- D2 Push dos commits locais (C3 iter05–15, CANON Depth Anything, pendências): `PUSH` / `depois`.
+- D3 Qualidade cinemática do ANIM1: conversar antes de mexer (marcar um momento).
+
+Lista completa de pendências (não só escutas): `docs/sessions/PENDENCIAS.md`.

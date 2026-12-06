@@ -40,6 +40,6 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [ ] Handoff do dia 2026-12-06 ao encerrar a sessão (estado, decisões, pendências → apontar para este arquivo).
 - [ ] Atualizar `FILA_DE_AGENTES.md` quando o GT2 entregar (próximos briefs: KICK/SNARE sobre GT2, oitava do BPM, seções).
 
-## 5. Decisões em aberto (do usuário)
+## 5. Decisões em aberto (do usuário) — roteiro de escuta para segunda-feira: `ESCUTAS_SEGUNDA.md`
 - [U] Escuta10 (hat), vídeos VAL, section_flash, formato das curvas, push.
 - [U] Após os vídeos C3: aprovar a cena com foto para seguir (mais fotos/músicas, qualidade final de render).

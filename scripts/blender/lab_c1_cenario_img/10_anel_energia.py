@@ -10,7 +10,8 @@ A = dict(raio_frac=0.55,          # raio do aro / raio medio do portal
          brilho=5.0, brilho_ganho=2.5,  # emissao = brilho x (0,5 + ganho x sinal)
          abre=0.9,                 # escala extra no pico do sinal (drop: o aro se abre como onda)
          ext_raio=1.22, ext_esp=0.6, ext_brilho=0.3, ext_atraso=3,   # aro externo: mais largo, mais fino, mais fraco, atrasado (quadros)
-         suave=2)                  # media movel do sinal (quadros)
+         suave=2,                  # media movel do sinal (quadros)
+         no_nucleo=True)           # iter12b: aro na PROFUNDIDADE do nucleo (no plano do portal ele descentrava nos planos fechados por paralaxe)
 
 
 def _mat(nome, cor):
@@ -32,7 +33,11 @@ def aplica(sc, col_frag='T1_Fraturas'):
         sc.frame_set(f); p = np.array([tuple(o.matrix_world.translation) for o in frags]); sig.append(float(np.linalg.norm(p - p0, axis=1).mean()))
     s = np.array(sig); k = 2 * A['suave'] + 1; s = np.convolve(np.pad(s, A['suave'], mode='edge'), np.ones(k) / k, 'valid')
     s = np.clip(s / (s.max() + 1e-9), 0, 1)
-    r = A['raio_frac'] * r_med; out = []
+    r = A['raio_frac'] * r_med
+    if A['no_nucleo']:   # mesmo tamanho aparente no plano geral, centro = nucleo
+        cpos = np.array(tuple(sc.camera.matrix_world.translation)); nuc = np.array(tuple(bpy.data.objects['T1_Nucleo'].matrix_world.translation))
+        r *= np.linalg.norm(nuc - cpos) / np.linalg.norm(cen - cpos); cen = nuc
+    out = []
     for nome, rr, esp, br, atr in (('C3_Anel', r, A['espessura'], 1.0, 0), ('C3_Anel_ext', r * A['ext_raio'], A['espessura'] * A['ext_esp'], A['ext_brilho'], A['ext_atraso'])):
         bpy.ops.mesh.primitive_torus_add(major_radius=rr, minor_radius=esp, major_segments=A['segs'][0], minor_segments=A['segs'][1],
                                          location=tuple(cen), rotation=(math.pi / 2, 0, 0))

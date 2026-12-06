@@ -81,3 +81,7 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 ## 2026-12-06 C3 iter12: portal octogonal pesado + paredes ainda distorcidas no repouso (feedback do usuario)
 - Muda: portal fraturado escondido -> anel de energia fino (10_anel_energia.py), mesmo sinal dos fragmentos (deslocamento medio assado).
 - Paredes: teste da causa. Variante A segue 75% da camera (paralaxe); variante B segue 100% (reprojecao exata da foto). Se B ficar limpa, a distorcao vem da paralaxe sobre a profundidade da IA; se nao, vem da propria foto (lente do fotografo).
+
+## 2026-12-06 C3 iter13: nucleo "fora do centro" no plano final + bateria em outras fotos
+- Medido (quadros 245-290, plano fechado com lente 36 mm): nucleo em 0,50/0,53-0,55 (leve empurrao de batida da camera), mas o ANEL em 0,45/0,44: ele estava no plano do portal, 5 m a frente do nucleo, e a paralaxe do plano fechado o descentrava.
+- Muda: anel na profundidade do nucleo, raio escalado para o mesmo tamanho aparente no plano geral. Bateria de 6 quadros (Sweet) em 6 fotos de tipos diferentes: corredor, caverna, estrada com arvores, rochas, praia/horizonte, beco neon.

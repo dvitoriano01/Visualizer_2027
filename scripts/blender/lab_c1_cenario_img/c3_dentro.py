@@ -17,13 +17,15 @@ def _mod(fn):
 
 F01, G, F08, F09 = _mod('01_fonte_teste.py'), _mod('07_foto3d_gn.py'), _mod('08_profundidade_pistas.py'), _mod('09_profundidade_ia.py')
 E = os.environ.get
-D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=float(E('C3_LENS', 0.8)), fol=float(E('C3_FOLLOW', 0.75)),
+D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=float(E('C3_LENS', 0.8)), fol=float(E('C3_FOLLOW', 0.9)),   # iter12: 0,75 borrava a parede perto no drop; 1,0 = sem paralaxe
          centro=E('C3_CENTRO', '1') == '1', fundo_frac=0.03, centro_v=0.5, centro_max=15.0,   # iter11: o fundo da foto no eixo do nucleo
          # lente: x0,55 (iter09/10) dava 22 mm no repouso e 16 mm no drop -> bordas e elemento esticados (feedback 2026-12-06)
          alvo=float(E('C3_ALVO', 1.8)), over=0.82, perto_min_rel=0.25, longe_rel=4.0, pct=50, spp=24,
          mat=dict(emit=0.55, diffuse=0.8, bump=0.6), suave=(1.06, 1.2), suav=2, relevo=0.02, fundo_rec=0.97)
 a = sys.argv[sys.argv.index('--') + 1:]; it, tag, foto, qs = int(a[0]), a[1], a[2], [int(q) for q in a[3].split(',')]
 sc = bpy.context.scene; cam = sc.camera
+if E('C3_PORTAL', 'anel') == 'anel':   # iter12: o portal octogonal pesava a cena -> anel de energia fino (10), mesmo sinal
+    _, rep = _mod('10_anel_energia.py').aplica(sc); D['hide_col'] += ('T1_Fraturas',); print('C3D', rep, flush=True)
 for n in D['hide_col']:
     c = bpy.data.collections.get(n)
     if c: c.hide_render = c.hide_viewport = True

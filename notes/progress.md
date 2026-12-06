@@ -77,3 +77,7 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 - Diferencas: bordas esticadas ja no repouso; no drop o elemento central perde proporcao; elemento parece fora do centro do corredor.
 - Medido: lente 22 mm no repouso e 15,8 mm no drop (x0,55 sobre 40/28,7 mm) = grande-angular extrema -> perspectiva esticada nas bordas e no elemento. O nucleo ESTA no centro da tela (0,50/0,50), mas o fundo do corredor (ponto de fuga da foto) fica a direita -> o elemento nao esta no eixo do corredor.
 - Muda: lente x0,55 -> x0,8 (32 mm repouso, ~23 mm drop); camera da foto girada para o ponto mais FUNDO da foto (centroide dos 3% mais longe na profundidade IA) cair no eixo do nucleo (horizontal inteiro, vertical pela metade, limite 15 graus).
+
+## 2026-12-06 C3 iter12: portal octogonal pesado + paredes ainda distorcidas no repouso (feedback do usuario)
+- Muda: portal fraturado escondido -> anel de energia fino (10_anel_energia.py), mesmo sinal dos fragmentos (deslocamento medio assado).
+- Paredes: teste da causa. Variante A segue 75% da camera (paralaxe); variante B segue 100% (reprojecao exata da foto). Se B ficar limpa, a distorcao vem da paralaxe sobre a profundidade da IA; se nao, vem da propria foto (lente do fotografo).

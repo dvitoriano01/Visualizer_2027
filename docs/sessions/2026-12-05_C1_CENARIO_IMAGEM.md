@@ -90,3 +90,21 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
 - Resultado: o GN reproduz o C1 (origem, dolly e órbita praticamente idênticos). No truck e no pedestal o GN cobre a borda que o C1 preenchia com o cartão.
 - Arquivo para abrir: `blender/lab_c3_foto3d_caverna.blend` (local).
 - Próximo, depois da aprovação: a ilusão de ótica do objetivo, em passos. (1) Mais fotos de `assets/images/`. (2) Iluminação sobre o relevo (difuso + luz do elemento). (3) Efeitos de câmera (DOF, névoa por profundidade, lente). (4) Só então os elementos do T1 e o áudio.
+
+### C3 — referência zForm (prints do usuário, 2026-12-06): o que é e o que aproveitamos
+- **A pilha do zForm:**
+  - mapa de profundidade feito por IA (`98_depth.jpg`, silhuetas nítidas);
+  - plano com Subdivision Simple (8 níveis);
+  - Displace (UV, direção Normal, força 4, meio 0,5);
+  - Smooth (fator 2, 5 repetições);
+  - Solidify (0,01 m, preenchendo a borda);
+  - transparência/Boolean que **recorta o fundo distante**. A abertura da caverna fica vazia e outra coisa entra atrás.
+- **Já temos no Foto3D (nativo):**
+  - o deslocamento, só que pelo RAIO da câmera (perspectiva correta), enquanto o Displace pela Normal é paralelo e deforma quando a câmera anda;
+  - **Suavizar** (Blur Attribute, N passadas = o Smooth);
+  - **Recorte do fundo** (limiar de disparidade = a máscara).
+  - O Solidify não faz falta na câmera da foto, porque só vira problema com órbita grande.
+- **iter04** (`c3_iter04_gn_x_c1.png`, Suavizar 3, Recorte 0,05, aros emissivos de placeholder atrás):
+  - o PORTAL funciona: o nosso 3D aparece pelo buraco, com paralaxe certa nas 5 poses;
+  - mas o buraco sai no LUGAR ERRADO (meio da parede), porque a profundidade túnel é um palpite pelo ponto de fuga e não acerta o fim real da caverna.
+- **Conclusão:** os modificadores são a parte fácil. A qualidade do zForm vem do MAPA DE PROFUNDIDADE (IA), e a fonte de profundidade é a decisão em aberto do usuário. Instalar modelo, pesos ou PyTorch exige autorização expressa e dupla confirmação.

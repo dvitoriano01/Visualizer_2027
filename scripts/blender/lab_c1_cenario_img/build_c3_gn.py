@@ -28,7 +28,17 @@ cam = bpy.data.objects.new('C3_cam_fonte', cd); sc.collection.objects.link(cam);
 im = bpy.data.images.load(foto); W, H = im.size; ww, wh = P.WORK_W, int(round(P.WORK_W * H / W / 2)) * 2
 sc.render.resolution_x, sc.render.resolution_y = ww, wh
 d = F04.tunnel_disparity(ww, wh, vp); dp = P.LAB + '/c3_disp_tunel.exr'; F01.save_gray(d, dp, True)
-ob = G.add_foto3d(sc, cam.matrix_world.copy(), foto, dp, P.NEAR, P.FAR, P.FOCAL_MM, P.SENSOR_MM, res=P.GRID_COLS)
+E = os.environ.get   # C3_SUAV (passadas), C3_RECORTE (limiar de disparidade), C3_PORTAL (1 = placeholder do nosso 3D atras)
+ext = {'Suavizar': int(E('C3_SUAV', 0)), 'Recorte do fundo': float(E('C3_RECORTE', -1))}
+ob = G.add_foto3d(sc, cam.matrix_world.copy(), foto, dp, P.NEAR, P.FAR, P.FOCAL_MM, P.SENSOR_MM, res=P.GRID_COLS, **ext)
+if E('C3_PORTAL'):   # PLACEHOLDER do nosso cenario atras do portal: aros emissivos (tunel neutro) no raio do ponto de fuga
+    mt = bpy.data.materials.new('C3_portal_aro'); mt.use_nodes = True; bs = mt.node_tree.nodes['Principled BSDF']
+    bs.inputs['Emission Color'].default_value = (1.0, 0.35, 0.05, 1); bs.inputs['Emission Strength'].default_value = 6.0; bs.inputs['Base Color'].default_value = (0, 0, 0, 1)
+    kx = (vp[0] - 0.5) * P.SENSOR_MM / P.FOCAL_MM; ky = (vp[1] - 0.5) * P.SENSOR_MM * wh / ww / P.FOCAL_MM
+    for i, zz in enumerate(range(28, 90, 5)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.035, major_segments=64, minor_segments=8, location=(kx * zz, ky * zz, -zz))
+        t = bpy.context.object; t.name = 'C3_portal_aro_%02d' % i; t.scale = (2.4, 1.35, 1.0); t.data.materials.append(mt)
+    print('C3 portal: aros', i + 1, flush=True)
 cams = F03.make_pose_cameras(sc, cam)
 sc.render.engine = 'CYCLES'; pr = bpy.context.preferences.addons['cycles'].preferences
 for tp in ('OPTIX', 'CUDA'):

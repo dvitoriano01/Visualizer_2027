@@ -108,3 +108,8 @@ Retomada automática às 20:31 locais (23:31Z). Resultados enviados ao celular (
 ## JANELA 5 (pós-reset 23:30Z) — C2 v2 em andamento
 - Extrusor procedural (`05_extrusor.py`) + camadas + elementos dentro (`06_camadas.py`, `c2_dentro.py`). Padrões: alvo 2,5×near, foto segue 75% da câmera, sem contraluz na foto (light linking), lente ×0,55 (chaves escaladas). Detalhes e iterações: doc C1 § C2 v2 (iter05–17). Vídeo iter13 (sala/Hey Ya) enviado.
 - Retomar: névoa por profundidade, esticão do chão perto da câmera, vídeo com a lente nova, reação ao áudio da foto; DEPOIS, as pendências do analisador (GT2 packs).
+
+### DECISÃO DO USUÁRIO (~00:45Z 06/12) — C2 v2 REPROVADO, recomeçar o tema "imagem como cenário"
+"Não estou gostando de nada disso. Perdemos a consistência após o primeiro teste de image to depth. Precisamos voltar ao início do assunto de usar imagem como background. Volte às ferramentas nativas do Blender para transformar imagens 2D em 3D e/ou outra opção melhor."
+- C2 v2 (extrusor procedural, camadas, `c2_dentro.py`) fica como EXPERIMENT pausado, só referência. Não continuar sem novo OK.
+- Recomeçar pelas ferramentas NATIVAS do Blender (Images as Planes, Displace, Geometry Nodes, UV Project/projeção de câmera), com comparação lado a lado e portão de aprovação antes de integrar ao T1.

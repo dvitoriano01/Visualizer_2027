@@ -45,6 +45,14 @@ if fol > 0:
         sc.frame_set(f); lf, qf, _ = cam.matrix_world.decompose()
         Ci = Matrix.LocRotScale(l0.lerp(lf, fol), q0.slerp(qf, fol), None); emp.matrix_world = Ci @ C0i
         emp.keyframe_insert('location', frame=f); emp.keyframe_insert('rotation_quaternion', frame=f)
+excl = [s for s in E('C2_EXCL', 'T1_Contraluz').split(',') if s]   # luzes do template que NAO tocam a foto (light linking): so o nucleo ilumina o relevo
+for ln in excl:
+    lo = bpy.data.objects.get(ln)
+    if not lo: continue
+    rc = bpy.data.collections.new('C2_excl_' + ln); lo.light_linking.receiver_collection = rc
+    for c in cols:
+        for o in c.objects: rc.objects.link(o)
+    for co in rc.collection_objects: co.light_linking.link_state = 'EXCLUDE'
 print('C2D foto', {k: v for k, v in info.items() if k != 'malha'}, flush=True)
 sc.render.resolution_percentage = D['pct']; sc.cycles.samples = D['spp']; sc.render.image_settings.file_format = 'PNG'
 pr = bpy.context.preferences.addons['cycles'].preferences

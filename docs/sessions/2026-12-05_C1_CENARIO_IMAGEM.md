@@ -69,3 +69,5 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
 - iter10–12 (LOCAIS): **Hey Ya + sala abandonada** convence (octógono no corredor, luz nas paredes e no chão). **Sweet + praia**: octógono na areia, sombras na água; no fim (q270) a água ainda estica e sobra uma faixa escura fina na borda do q150.
 - iter13: vídeo da sala com áudio (`c2_iter13_dentro_heyya_sala.mp4`, local).
 - Próximo: gradação de cor por foto (hoje vale a pós roxa do T1); névoa por profundidade; reduzir o esticão do chão perto da câmera (limitar o near da foto à frente da câmera interpolada); mais fotos.
+- iter13: vídeo de 10 s com áudio (render ~10 min, 50%, 16 amostras), enviado ao celular.
+- **Lilás explicado e resolvido (iter14):** vinha do contraluz azul do T1 (área, 4054 W) somado às luzes laranja/magenta do núcleo sobre a parte difusa da foto. Agora o light linking exclui a foto do `T1_Contraluz` (`C2_EXCL`, padrão) e só o núcleo ilumina o relevo. As cores da foto voltam e a luz laranja do núcleo bate nas paredes.

@@ -158,3 +158,4 @@ Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de parida
 - 2026-12-06T02:53Z heartbeat: janela 49% (reset 04:30Z), semanal 68%. Nenhum agente; video c3_iter10 (Sweet no corredor, com audio) renderizando. Pendente do usuario: DA-V2 Small no produto. Agentes do analisador NAO lancados (ordem do usuario).
 - 2026-12-06 03:21Z heartbeat (1x/h, Normal): janela 5 h 58%, reset 04:30Z; semanal 69%; nenhum agente; render do video C3 iter11 em curso; fila nao lancada (ordem do usuario: profundidade -> animacao -> analisador).
 - 2026-12-06 04:21Z heartbeat (1x/h, Normal): janela 5 h 65%, reset em 9 min; semanal 70%; nenhum agente; bateria C3 iter14 em curso; fila nao lancada (ordem do usuario).
+- 2026-12-06 05:21Z heartbeat (1x/h, Normal): janela 5 h 16% (reset 09:30Z), semanal 73%; 1 Opus rodando (GT2 packs); videos C3 iter15 renderizando; nada lancado (ja ha 1 Opus).

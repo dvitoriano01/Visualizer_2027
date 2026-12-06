@@ -154,3 +154,4 @@ Tempo 1 0,748→0,965 (gabarito da Candy corrigido pela escuta); trava de parida
 - 00:53 UTC (heartbeat): uso 18% (3h36), semana 64%; 0 agentes; sem lançamento (aguardando o usuário decidir refazer o C1 em Geometry Nodes nativo).
 - 2026-12-06T01:23Z heartbeat: janela 31% (reset 04:30Z), semanal 66%. Nenhum agente; teste C3 de pistas (21 fotos) rodando no Blender. NAO lancei agentes do analisador: a ordem do usuario e profundidade -> T1/audio -> analisador.
 - 2026-12-06T01:53Z heartbeat: janela 37% (reset 04:30Z), semanal 67%. Nenhum agente. C3 iter06 (IA local DA-V2 Small) feito, aguardando o portao do usuario. Agentes do analisador NAO lancados (ordem: profundidade -> T1/audio -> analisador).
+- 2026-12-06T02:23Z heartbeat: janela 42% (reset 04:30Z), semanal 67%. Nenhum agente. C3 iter07 feito (be35ffe), aguardando a escolha do usuario: A (bordas) ou B (T1/audio na foto). Agentes do analisador NAO lancados (ordem do usuario).

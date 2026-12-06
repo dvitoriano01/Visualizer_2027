@@ -1,0 +1,45 @@
+# PENDÊNCIAS — lista única e viva (criada 2026-12-06 a pedido do usuário: "vá listando todas as pendências na documentação para não deixarmos nada pra trás")
+Regra: todo item novo entra aqui no mesmo turno em que aparece; ao concluir, marcar [x] com data e onde ficou registrado (commit/doc). Fontes consolidadas: handoffs de 05–06/12, `FILA_DE_AGENTES.md`, `RECORRENTES.md`, `2026-12-05_ESCUTAS_PENDENTES.md`, `notes/progress.md`.
+Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
+
+## 1. Audio Analyser (meta: CLAUDE.md § META E LIMITE)
+- [~] **GT2 + estudos dos packs** (Vandalism/Vengeance, só leitura): gabarito independente por instrumento (bateria, baixo, leads, voz, estrutura, BPM) + GT1 v2 com timbres reais + placar + escutas. Agente Opus lançado 2026-12-06 ~04:45Z. Entrega: `2026-12-06_HANDOFF_frente_GT2.md`. Roteiro: `2026-12-05_PACKS_SELECAO.md`.
+- [ ] **Kick (kick2)**: refazer/medir sobre o GT2 (GT1: 0,603; P 0,92 / R 0,45; falsos 3,7/min). Pulsos graves fracos de Mambo 8–23 s e 808. Congelado até GT2/escuta (ISSUE-2026-12-05-02).
+- [ ] **Caixa (snare2)**: camada 1 backbeat (GT1 0,738) + camada 2 fills/ghosts/rolls (0,670); build-up negativo; não generaliza em Sweet/Mambo reais. Regra do usuário 4x4 (memória `snare-regra-4x4`). Depois do GT2.
+- [U] **Hat2**: 0,888 no GT1 (meta atingida). Falta a **escuta10** do usuário (ok / sobra / falta) para integrar.
+- [U] **Baixo/voz/leads — validade**: curva de atividade candidata a CANON; aguardam a resposta do usuário aos vídeos `val_*.mp4` (`2026-12-05_VALIDADE_MEDICOES.md`).
+- [ ] **Oitava do BPM** (×2/÷2: Hey Ya, B-52's, dnb, trap): saída com alternativas. RECORRENTE alta (frente C).
+- [ ] **Seções em faixas longas**: poucas fronteiras; limiar adaptativo por janela; validar NOV_K=2 numa faixa nova anotada por escuta.
+- [ ] **Frente A restos**: A4 validar `TIMBRE_W` em faixa longa nova anotada; A5 modos por perfil de acordes (baixa). Não refinar baixo (0,844) nem oitava (21/24).
+- [U] **Formato compacto das curvas** (Blue Monday 6,1 MB em JSON): escolher formato (npz / curvas decimadas / binário).
+- [ ] **Data engine → Blender (frente B)**: ligar `music.analyse_v02` + curvas ao `build_e6.py` no lugar do `sweet_disposition_kicksnare.json`; vídeo de 10 s.
+- [ ] **Reexportação v13+**: após confirmar a exportação com T1F/T1G/T1H, apagar `lab/anim1/*.tempo_overlay.json`.
+- [U] **Promoção a CANON** das medições aprovadas (usar o PLACAR).
+- [ ] **Teto de medição (frente E)**: Demucs só como limite superior de P&D, só com autorização de pesos. Produto = DSP próprio (memória `produto-dsp-proprio`).
+
+## 2. Cenário a partir da foto (C3) — CANON: Depth Anything V2 Small no produto
+- [x] Lente ×0,8, foto centrada no fundo (iter11, 2026-12-06, commit 17fadda).
+- [x] Anel de energia no lugar do portal octogonal; alternado com o portal de rochas a 70% (iter12–14).
+- [x] Clarão do drop contido (joelho nas chaves de luz; iter14).
+- [~] **Faixa escura na borda direita (rochas)** e **anel grande no plano fechado final**: corrigidos no código (iter15: zona central + giro ≤ 8°, sobra pela lente mais aberta, tamanho aparente constante); FALTA testar (bateria curta após os vídeos).
+- [~] **3 vídeos de validação** (estrada/Hey Ya/anel, corredor/Sweet/anel, caverna/Mambo/rochas): renderizando; enviar ao usuário. Obs.: Mambo usa o T1 antigo (reações anteriores ao ANIM1).
+- [ ] **Esticão à esquerda na caverna mehmet / manchas nos troncos** (RECORRENTE).
+- [ ] **Placas soltas no neon de Tóquio** (foto pu).
+- [ ] Gerar o ANIM1 (reações novas) para Mambo/Candy, para os testes não dependerem do T1 antigo.
+- [ ] Créditos de licença do Depth Anything V2 Small no produto (Apache-2.0) e reserva procedural documentados no SaaS.
+- [ ] CUDA para o PyTorch (hoje CPU, ~5 s/foto): bloqueado por disco (F: ~19 GB livres); só com autorização.
+
+## 3. Animação (T1 / ANIM1)
+- [U] `section_flash` 0,5 → 0,3 (Hey Ya, quadro 210) — pergunta aberta ao usuário.
+- [U] Qualidade cinemática do ANIM1 — conversar antes de mudar.
+- [ ] Templates seguintes da fila (T2 monólitos já iniciado; T3 cristais/túnel de luz) depois da validação da cena com foto.
+
+## 4. Gestão e repositório
+- [U] **Push**: muitos commits locais desde bfcd96a (C3 iter05–15, CANON DA-V2, heartbeats). Pedir "PUSH" no fim do bloco; medir arquivos grandes antes.
+- [x] Heartbeat 1×/hora no Normal, a cada 30 min no Acelerado (2026-12-06; memória `economizar-contexto`).
+- [ ] Handoff do dia 2026-12-06 ao encerrar a sessão (estado, decisões, pendências → apontar para este arquivo).
+- [ ] Atualizar `FILA_DE_AGENTES.md` quando o GT2 entregar (próximos briefs: KICK/SNARE sobre GT2, oitava do BPM, seções).
+
+## 5. Decisões em aberto (do usuário)
+- [U] Escuta10 (hat), vídeos VAL, section_flash, formato das curvas, push.
+- [U] Após os vídeos C3: aprovar a cena com foto para seguir (mais fotos/músicas, qualidade final de render).

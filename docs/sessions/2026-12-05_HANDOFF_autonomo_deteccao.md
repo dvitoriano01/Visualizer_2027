@@ -129,3 +129,6 @@ Retomada automática às 20:31 locais (23:31Z). Resultados enviados ao celular (
   - Pendente recorrente: esticão à esquerda na caverna mehmet (borda + camada de fundo).
 - **iter09 FEITO:** o T1 dentro da Foto3D com IA convence: estrada com Hey Ya, corredor com Sweet (fragmentos com sombra no chão da foto). Próximo, com OK: vídeo com áudio; mais fotos; polir o esticão recorrente; depois o analisador (GT2/packs).
 - **DECISÃO CANON (usuário, ~03:00Z 06/12): "Ok, seguimos com o Depth Anything!"** O DA-V2 Small entra no PRODUTO, com créditos e reserva procedural. Ver GENERAL_GUIDE §6.
+
+## 2026-12-06 — LISTA ÚNICA DE PENDÊNCIAS
+Todas as pendências passam a viver em `docs/sessions/PENDENCIAS.md` (pedido do usuário). Ler junto com este handoff na retomada.

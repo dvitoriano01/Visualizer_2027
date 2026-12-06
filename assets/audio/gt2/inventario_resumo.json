@@ -1,0 +1,962 @@
+[
+ {
+  "kit": "VDX1 128BPM - Frontline Kit - D#minor",
+  "pack": "Vengeance - Dance Expl",
+  "bpm": 128.0,
+  "key": [
+   3,
+   "minor"
+  ],
+  "mix_dur": [
+   103.125
+  ],
+  "wav_por_cat": {
+   "mix": 1,
+   "bass": 8,
+   "clap": 1,
+   "crash": 2,
+   "drum_mix": 1,
+   "kick": 2,
+   "outro": 3,
+   "lead": 16,
+   "fx": 3,
+   "vocal": 8
+  },
+  "mid": 11,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   9,
+   10,
+   11,
+   12,
+   15,
+   16,
+   17,
+   18,
+   20,
+   23
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "VDX1 134BPM - Discotheque Kit - Aminor",
+  "pack": "Vengeance - Dance Expl",
+  "bpm": 134.0,
+  "key": [
+   9,
+   "minor"
+  ],
+  "mix_dur": [
+   64.701
+  ],
+  "wav_por_cat": {
+   "mix": 1,
+   "bass": 12,
+   "crash": 1,
+   "drum_mix": 1,
+   "kick": 2,
+   "outro": 7,
+   "lead": 4,
+   "clap": 1,
+   "fx": 2,
+   "vocal": 2
+  },
+  "mid": 9,
+  "mid_sem_tempo": 4,
+  "compassos_partes": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   8,
+   9,
+   16
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "VDX1 134BPM - You & Me Kit - Dminor",
+  "pack": "Vengeance - Dance Expl",
+  "bpm": 134.0,
+  "key": [
+   2,
+   "minor"
+  ],
+  "mix_dur": [
+   90.448,
+   90.448
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 8,
+   "crash": 1,
+   "drum_mix": 1,
+   "kick": 2,
+   "outro": 12,
+   "fill": 1,
+   "lead": 15,
+   "fx": 5,
+   "vocal": 6
+  },
+  "mid": 9,
+  "mid_sem_tempo": 9,
+  "compassos_partes": [
+   0,
+   1,
+   2,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   14,
+   15,
+   16,
+   17,
+   18
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "VDX1 138BPM - Awake Kit - Fminor",
+  "pack": "Vengeance - Dance Expl",
+  "bpm": 138.0,
+  "key": [
+   5,
+   "minor"
+  ],
+  "mix_dur": [
+   74.783
+  ],
+  "wav_por_cat": {
+   "mix": 1,
+   "bass": 4,
+   "crash": 3,
+   "drum_mix": 1,
+   "kick": 2,
+   "outro": 3,
+   "snare": 1,
+   "lead": 15,
+   "fx": 5,
+   "vocal": 2
+  },
+  "mid": 9,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   0,
+   1,
+   2,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   11,
+   16,
+   17,
+   18
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "VDX1 138BPM - Forever Kit - Dmajor",
+  "pack": "Vengeance - Dance Expl",
+  "bpm": 138.0,
+  "key": [
+   2,
+   "major"
+  ],
+  "mix_dur": [
+   90.435
+  ],
+  "wav_por_cat": {
+   "mix": 1,
+   "bass": 8,
+   "outro": 12,
+   "crash": 4,
+   "drum_mix": 1,
+   "kick": 2,
+   "snare": 1,
+   "lead": 13,
+   "fx": 3,
+   "hat": 1,
+   "vocal": 7
+  },
+  "mid": 10,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   8,
+   10,
+   12,
+   13,
+   15,
+   16,
+   17,
+   19
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "VDX1 139BPM - Hold Me Kit - G#major",
+  "pack": "Vengeance - Dance Expl",
+  "bpm": 139.0,
+  "key": [
+   8,
+   "major"
+  ],
+  "mix_dur": [
+   88.058
+  ],
+  "wav_por_cat": {
+   "mix": 1,
+   "bass": 8,
+   "crash": 3,
+   "drum_mix": 1,
+   "kick": 3,
+   "outro": 4,
+   "snare": 2,
+   "lead": 10,
+   "fx": 5,
+   "clap": 1
+  },
+  "mid": 7,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   12,
+   16,
+   19,
+   24
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "VDX1 140BPM - Babe Kit - Eminor",
+  "pack": "Vengeance - Dance Expl",
+  "bpm": 140.0,
+  "key": [
+   4,
+   "minor"
+  ],
+  "mix_dur": [
+   90.857
+  ],
+  "wav_por_cat": {
+   "mix": 1,
+   "bass": 2,
+   "crash": 2,
+   "drum_mix": 1,
+   "kick": 2,
+   "outro": 5,
+   "lead": 2,
+   "vocal": 2,
+   "fx": 1
+  },
+  "mid": 10,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   0,
+   1,
+   4,
+   6,
+   8,
+   9,
+   16,
+   18,
+   19,
+   24,
+   35
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "VDX1 140BPM - Dominator Kit - G#minor",
+  "pack": "Vengeance - Dance Expl",
+  "bpm": 140.0,
+  "key": [
+   8,
+   "minor"
+  ],
+  "mix_dur": [
+   89.143
+  ],
+  "wav_por_cat": {
+   "mix": 1,
+   "bass": 4,
+   "crash": 1,
+   "drum_mix": 1,
+   "kick": 2,
+   "outro": 3,
+   "snare": 1,
+   "lead": 21,
+   "vocal": 4,
+   "fx": 4,
+   "hat": 2
+  },
+  "mid": 9,
+  "mid_sem_tempo": 9,
+  "compassos_partes": [
+   0,
+   1,
+   2,
+   4,
+   5,
+   8,
+   9,
+   10,
+   11,
+   16,
+   17,
+   19
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "VDX1 140BPM - Dr. Rude Kit - Cminor",
+  "pack": "Vengeance - Dance Expl",
+  "bpm": 140.0,
+  "key": [
+   0,
+   "minor"
+  ],
+  "mix_dur": [],
+  "wav_por_cat": {
+   "bass": 2,
+   "crash": 1,
+   "drum_mix": 1,
+   "kick": 2,
+   "outro": 2,
+   "snare": 2,
+   "lead": 2
+  },
+  "mid": 0,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   0,
+   1,
+   2,
+   4,
+   5,
+   6,
+   8,
+   13,
+   20
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "126_D#_Ibiza",
+  "pack": "Vandalism Shocking Con",
+  "bpm": 126.0,
+  "key": [
+   3,
+   null
+  ],
+  "mix_dur": [
+   49.529,
+   49.529
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "lead": 10,
+   "fx": 6,
+   "bass": 1,
+   "clap": 1,
+   "drum_mix": 2
+  },
+  "mid": 5,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   2,
+   4,
+   5,
+   6,
+   8,
+   9
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   24
+  ]
+ },
+ {
+  "kit": "128_A#_Crazy Girls",
+  "pack": "Vandalism Shocking Con",
+  "bpm": 128.0,
+  "key": [
+   10,
+   null
+  ],
+  "mix_dur": [
+   48.76,
+   48.76
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 2,
+   "fx": 4,
+   "fill": 1,
+   "lead": 8,
+   "drum_mix": 2
+  },
+  "mid": 6,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   24
+  ]
+ },
+ {
+  "kit": "128_B_Sun&Love",
+  "pack": "Vandalism Shocking Con",
+  "bpm": 128.0,
+  "key": [
+   11,
+   null
+  ],
+  "mix_dur": [
+   46.88,
+   46.885
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 2,
+   "lead": 8,
+   "fx": 4,
+   "hat": 1,
+   "drum_mix": 2,
+   "snare": 1
+  },
+  "mid": 4,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   1,
+   4,
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   24
+  ]
+ },
+ {
+  "kit": "128_C#_Beautiful Life",
+  "pack": "Vandalism Shocking Con",
+  "bpm": 128.0,
+  "key": [
+   1,
+   null
+  ],
+  "mix_dur": [
+   46.88,
+   46.88
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 2,
+   "fx": 5,
+   "lead": 10,
+   "drum_mix": 2,
+   "snare": 1
+  },
+  "mid": 5,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   4,
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   24
+  ]
+ },
+ {
+  "kit": "128_C_Palma De Malllorca",
+  "pack": "Vandalism Shocking Con",
+  "bpm": 128.0,
+  "key": [
+   0,
+   null
+  ],
+  "mix_dur": [
+   48.755,
+   48.755
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 2,
+   "snare": 1,
+   "lead": 6,
+   "fx": 3,
+   "drum_mix": 2
+  },
+  "mid": 4,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   1,
+   2,
+   4,
+   8,
+   16
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   24
+  ]
+ },
+ {
+  "kit": "128_D#_Inception",
+  "pack": "Vandalism Shocking Con",
+  "bpm": 128.0,
+  "key": [
+   3,
+   null
+  ],
+  "mix_dur": [
+   45.952,
+   46.885
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 1,
+   "fx": 4,
+   "lead": 4,
+   "drum_mix": 2,
+   "snare": 2
+  },
+  "mid": 2,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   24
+  ]
+ },
+ {
+  "kit": "128_D_Drive Me Mad",
+  "pack": "Vandalism Shocking Con",
+  "bpm": 128.0,
+  "key": [
+   2,
+   null
+  ],
+  "mix_dur": [
+   45.01,
+   45.01
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 1,
+   "fx": 2,
+   "lead": 4,
+   "drum_mix": 2
+  },
+  "mid": 3,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   24
+  ]
+ },
+ {
+  "kit": "128_D_Feelings",
+  "pack": "Vandalism Shocking Con",
+  "bpm": 128.0,
+  "key": [
+   2,
+   null
+  ],
+  "mix_dur": [
+   45.942,
+   45.01
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 2,
+   "fx": 7,
+   "lead": 6,
+   "drum_mix": 2,
+   "snare": 1
+  },
+  "mid": 4,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   2,
+   4,
+   5,
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   24
+  ]
+ },
+ {
+  "kit": "128_E_Revolution",
+  "pack": "Vandalism Shocking Con",
+  "bpm": 128.0,
+  "key": [
+   4,
+   null
+  ],
+  "mix_dur": [
+   38.442,
+   37.51
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 4,
+   "crash": 1,
+   "fx": 4,
+   "lead": 12,
+   "drum_mix": 2,
+   "outro": 1
+  },
+  "mid": 6,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   24
+  ]
+ },
+ {
+  "kit": "134_A#_District",
+  "pack": "Vandalism Shocking Con",
+  "bpm": 134.0,
+  "key": [
+   10,
+   null
+  ],
+  "mix_dur": [
+   35.513,
+   35.83
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 4,
+   "fx": 2,
+   "drum_mix": 2,
+   "outro": 6,
+   "lead": 3
+  },
+  "mid": 2,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   1,
+   3,
+   4,
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   24
+  ]
+ },
+ {
+  "kit": "01",
+  "pack": "Vandalism.Shocking.Con",
+  "bpm": 128.0,
+  "key": [
+   8,
+   null
+  ],
+  "mix_dur": [
+   30.942,
+   30.942
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "lead": 3,
+   "drum_mix": 2
+  },
+  "mid": 3,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "02",
+  "pack": "Vandalism.Shocking.Con",
+  "bpm": 128.0,
+  "key": [
+   3,
+   null
+  ],
+  "mix_dur": [
+   46.88,
+   45.942
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 1,
+   "fx": 2,
+   "lead": 2,
+   "drum_mix": 2
+  },
+  "mid": 4,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   4,
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "03",
+  "pack": "Vandalism.Shocking.Con",
+  "bpm": 128.0,
+  "key": [
+   1,
+   null
+  ],
+  "mix_dur": [
+   46.88,
+   46.88
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "lead": 4,
+   "bass": 1,
+   "fx": 1,
+   "drum_mix": 2
+  },
+  "mid": 5,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   4,
+   8,
+   9
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "04",
+  "pack": "Vandalism.Shocking.Con",
+  "bpm": 128.0,
+  "key": [
+   0,
+   null
+  ],
+  "mix_dur": [
+   46.88
+  ],
+  "wav_por_cat": {
+   "mix": 1,
+   "bass": 2,
+   "crash": 1,
+   "fx": 2,
+   "fill": 1,
+   "lead": 2,
+   "drum_mix": 3
+  },
+  "mid": 3,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   2,
+   4,
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "05",
+  "pack": "Vandalism.Shocking.Con",
+  "bpm": 128.0,
+  "key": [
+   2,
+   null
+  ],
+  "mix_dur": [
+   47.817,
+   46.88
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 1,
+   "fx": 2,
+   "lead": 2,
+   "drum_mix": 1
+  },
+  "mid": 2,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   4,
+   8,
+   9
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ },
+ {
+  "kit": "06",
+  "pack": "Vandalism.Shocking.Con",
+  "bpm": 128.0,
+  "key": [
+   10,
+   null
+  ],
+  "mix_dur": [
+   45.942,
+   45.942
+  ],
+  "wav_por_cat": {
+   "mix": 2,
+   "bass": 1,
+   "fx": 1,
+   "lead": 3,
+   "drum_mix": 3
+  },
+  "mid": 4,
+  "mid_sem_tempo": 0,
+  "compassos_partes": [
+   4,
+   8
+  ],
+  "sr": [
+   44100
+  ],
+  "bits": [
+   16
+  ]
+ }
+]

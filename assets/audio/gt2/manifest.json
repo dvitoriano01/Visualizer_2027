@@ -1,0 +1,2171 @@
+[
+ {
+  "id": "VDX1_128BPM_Frontline_Kit_D_minor_A",
+  "conjunto": "treino",
+  "kit": "VDX1 128BPM - Frontline Kit - D#minor",
+  "bpm": 128.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 80,
+   "hat_open": 16,
+   "perc_top": 176,
+   "crash": 1,
+   "snare_fill": 16,
+   "snare_roll": 163
+  },
+  "notas": {
+   "bass": 160,
+   "lead": 160
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Flashy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Fragile SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Frontline Kit Bassline/VDX1 Frontline Kit 128BPM Bass Guitar 01 WET.wav",
+    "midi": "VDX1 Frontline Kit MIDI/VDX1 Frontline Kit 128BPM Bass Guitar.mid",
+    "score": 0.65,
+    "lag_ms": 15.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Frontline Kit Melody & Synth/VDX1 Frontline Kit 128BPM Pizzi 02 WET.wav",
+    "midi": "VDX1 Frontline Kit MIDI/VDX1 Frontline Kit 128BPM Pizzi 02.mid",
+    "score": 0.889,
+    "lag_ms": 9.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "VDX1 Frontline Kit Melody & Synth/VDX1 Frontline Kit 128BPM Short Strings WET.wav",
+    "midi": "VDX1 Frontline Kit MIDI/VDX1 Frontline Kit 128BPM Short Strings.mid",
+    "score": 0.964,
+    "lag_ms": 10.0,
+    "notas_validas": true
+   },
+   "vocal": "VDX1 Frontline Kit Vocals/VDX1 Frontline Kit 128BPM Vocal Pt1 WET.wav"
+  }
+ },
+ {
+  "id": "VDX1_128BPM_Frontline_Kit_D_minor_B",
+  "conjunto": "treino",
+  "kit": "VDX1 128BPM - Frontline Kit - D#minor",
+  "bpm": 128.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 368,
+   "hat_open": 16,
+   "crash": 1,
+   "snare_fill": 16,
+   "snare_roll": 88
+  },
+  "notas": {
+   "bass": 256,
+   "lead": 160
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Flashy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Reload SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Frontline Kit Bassline/VDX1 Frontline Kit 128BPM Bass Guitar 01 WET.wav",
+    "midi": "VDX1 Frontline Kit MIDI/VDX1 Frontline Kit 128BPM Bass Guitar.mid",
+    "score": 0.65,
+    "lag_ms": 15.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Frontline Kit Melody & Synth/VDX1 Frontline Kit 128BPM Pizzi 01 WET.wav",
+    "midi": "VDX1 Frontline Kit MIDI/VDX1 Frontline Kit 128BPM Pizzi 01.mid",
+    "score": 0.873,
+    "lag_ms": 9.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "VDX1 Frontline Kit Melody & Synth/VDX1 Frontline Kit 128BPM Pizzi 02 WET.wav",
+    "midi": "VDX1 Frontline Kit MIDI/VDX1 Frontline Kit 128BPM Pizzi 02.mid",
+    "score": 0.889,
+    "lag_ms": 9.0,
+    "notas_validas": true
+   },
+   "vocal": "VDX1 Frontline Kit Vocals/VDX1 Frontline Kit 128BPM Vocal Pt3 WET.wav"
+  }
+ },
+ {
+  "id": "VDX1_134BPM_Discotheque_Kit_Aminor_A",
+  "conjunto": "treino",
+  "kit": "VDX1 134BPM - Discotheque Kit - Aminor",
+  "bpm": 134.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 80,
+   "hat_open": 16,
+   "perc_top": 192,
+   "crash": 1,
+   "ghost": 14,
+   "snare_fill": 29,
+   "snare_roll": 133
+  },
+  "notas": {
+   "bass": 60,
+   "lead": 480
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Faith SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Discotheque Kit Bassline/VDX1 Discotheque Kit 134BPM Bassline 02.wav",
+    "midi": "VDX1 Discotheque Kit MIDI/VDX1 Discotheque Kit 134BPM Bassline 01.mid",
+    "score": 0.875,
+    "lag_ms": 28.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Discotheque Kit Melody & Synth/VDX1 Discotheque Kit 134BPM SynthChord 02 WET.wav",
+    "midi": "VDX1 Discotheque Kit MIDI/VDX1 Discotheque Kit 134BPM SynthChord 02.mid",
+    "score": 0.906,
+    "lag_ms": 11.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "VDX1 Discotheque Kit Melody & Synth/VDX1 Discotheque Kit 134BPM SynthChord 01 WET.wav",
+    "midi": "VDX1 Discotheque Kit MIDI/VDX1 Discotheque Kit 134BPM SynthChord 01.mid",
+    "score": 0.954,
+    "lag_ms": 7.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "VDX1_134BPM_Discotheque_Kit_Aminor_B",
+  "conjunto": "treino",
+  "kit": "VDX1 134BPM - Discotheque Kit - Aminor",
+  "bpm": 134.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 368,
+   "hat_open": 16,
+   "crash": 1,
+   "ghost": 14,
+   "snare_fill": 29,
+   "snare_roll": 133
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 480
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Faith SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Discotheque Kit Bassline/VDX1 Discotheque Kit 134BPM SquareBass 03 WET.wav",
+    "midi": "VDX1 Discotheque Kit MIDI/VDX1 Discotheque Kit 134BPM Square 01.mid",
+    "score": 0.5,
+    "lag_ms": 2.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "VDX1 Discotheque Kit Melody & Synth/VDX1 Discotheque Kit 134BPM SynthChord 02 WET.wav",
+    "midi": "VDX1 Discotheque Kit MIDI/VDX1 Discotheque Kit 134BPM SynthChord 02.mid",
+    "score": 0.906,
+    "lag_ms": 11.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "VDX1 Discotheque Kit Melody & Synth/VDX1 Discotheque Kit 134BPM SynthChord 01 WET.wav",
+    "midi": "VDX1 Discotheque Kit MIDI/VDX1 Discotheque Kit 134BPM SynthChord 01.mid",
+    "score": 0.954,
+    "lag_ms": 7.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "VDX1_134BPM_You_Me_Kit_Dminor_A",
+  "conjunto": "validacao",
+  "kit": "VDX1 134BPM - You & Me Kit - Dminor",
+  "bpm": 134.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 80,
+   "hat_open": 16,
+   "perc_top": 66,
+   "crash": 1,
+   "snare_fill": 12,
+   "snare_roll": 68
+  },
+  "notas": {
+   "bass": 64,
+   "lead": 240
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Lawl SNARE 1Bar.wav",
+   "roll": "VUF1 140BPM Killer SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 You & Me Kit Bassline/VDX1 You & Me Kit 134BPM EBass Intro WET.wav",
+    "midi": "VDX1 You & Me Kit MIDI/VDX1 You & Me Kit 134BPM Bass Intro.mid",
+    "score": 0.835,
+    "lag_ms": 25.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 You & Me Kit Melody & Synth/VDX1 You & Me Kit 134BPM Piano Pluck WET.wav",
+    "midi": "VDX1 You & Me Kit MIDI/VDX1 You & Me Kit 134BPM Piano Pluck.mid",
+    "score": 0.951,
+    "lag_ms": 27.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "VDX1 You & Me Kit Melody & Synth/VDX1 You & Me Kit 134BPM SpaceGuitar WET.wav",
+    "midi": "VDX1 You & Me Kit MIDI/VDX1 You & Me Kit 134BPM SpaceGuitar.mid",
+    "score": 0.562,
+    "lag_ms": 37.0,
+    "notas_validas": true
+   },
+   "vocal": "VDX1 You & Me Kit Vocals/VDX1 You & Me Kit 134BPM Break Vocal WET.wav"
+  }
+ },
+ {
+  "id": "VDX1_134BPM_You_Me_Kit_Dminor_B",
+  "conjunto": "validacao",
+  "kit": "VDX1 134BPM - You & Me Kit - Dminor",
+  "bpm": 134.0,
+  "n": {
+   "kick": 96,
+   "snare_backbeat": 32,
+   "hat_closed": 368,
+   "hat_open": 16,
+   "crash": 1,
+   "snare_fill": 12,
+   "ghost": 11,
+   "snare_roll": 109
+  },
+  "notas": {
+   "bass": 128,
+   "lead": 240
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Lawl SNARE 1Bar.wav",
+   "roll": "VUF1 140BPM PerfectLife SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 You & Me Kit Bassline/VDX1 You & Me Kit 134BPM HighBass Intro WET.wav",
+    "midi": "VDX1 You & Me Kit MIDI/VDX1 You & Me Kit 134BPM Bass Intro.mid",
+    "score": 0.901,
+    "lag_ms": 1.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 You & Me Kit Melody & Synth/VDX1 You & Me Kit 134BPM Piano Pluck WET.wav",
+    "midi": "VDX1 You & Me Kit MIDI/VDX1 You & Me Kit 134BPM Piano Pluck.mid",
+    "score": 0.951,
+    "lag_ms": 27.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "VDX1 You & Me Kit Melody & Synth/VDX1 You & Me Kit 134BPM SpaceGuitar WET.wav",
+    "midi": "VDX1 You & Me Kit MIDI/VDX1 You & Me Kit 134BPM SpaceGuitar.mid",
+    "score": 0.562,
+    "lag_ms": 37.0,
+    "notas_validas": true
+   },
+   "vocal": "VDX1 You & Me Kit Vocals/VDX1 You & Me Kit 134BPM Break Vocal WET.wav"
+  }
+ },
+ {
+  "id": "VDX1_138BPM_Awake_Kit_Fminor_A",
+  "conjunto": "treino",
+  "kit": "VDX1 138BPM - Awake Kit - Fminor",
+  "bpm": 138.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 80,
+   "hat_open": 16,
+   "perc_top": 120,
+   "crash": 1,
+   "ghost": 14,
+   "snare_fill": 29,
+   "snare_roll": 133
+  },
+  "notas": {
+   "bass": 120,
+   "lead": 0
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Faith SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Awake Kit Bassline/VDX1 Awake Kit 138BPM Bassline 02 WET.wav",
+    "midi": "VDX1 Awake Kit MIDI/VDX1 Awake Kit 138BPM Bassline 02.mid",
+    "score": 0.797,
+    "lag_ms": 16.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Awake Kit Melody & Synth/VDX1 Awake Kit 138BPM Atmopad 02.wav",
+    "midi": "VDX1 Awake Kit MIDI/VDX1 Awake Kit 138BPM Atmopad 02.mid",
+    "score": 0.44,
+    "lag_ms": 70.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "VDX1 Awake Kit Melody & Synth/VDX1 Awake Kit 138BPM Atmopad 03.wav",
+    "midi": "VDX1 Awake Kit MIDI/VDX1 Awake Kit 138BPM Atmopad 03.mid",
+    "score": 0.319,
+    "lag_ms": 79.0,
+    "notas_validas": false
+   }
+  }
+ },
+ {
+  "id": "VDX1_138BPM_Awake_Kit_Fminor_B",
+  "conjunto": "treino",
+  "kit": "VDX1 138BPM - Awake Kit - Fminor",
+  "bpm": 138.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 368,
+   "hat_open": 16,
+   "crash": 1,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 72
+  },
+  "notas": {
+   "bass": 192,
+   "lead": 10
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Tuner SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Awake Kit Bassline/VDX1 Awake Kit 138BPM Bassline 02 WET.wav",
+    "midi": "VDX1 Awake Kit MIDI/VDX1 Awake Kit 138BPM Bassline 02.mid",
+    "score": 0.797,
+    "lag_ms": 16.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Awake Kit Melody & Synth/VDX1 Awake Kit 138BPM Melody WET.wav",
+    "midi": "VDX1 Awake Kit MIDI/VDX1 Awake Kit 138BPM Melody.mid",
+    "score": 0.521,
+    "lag_ms": 11.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "VDX1 Awake Kit Melody & Synth/VDX1 Awake Kit 138BPM ShortSynth WET.wav",
+    "midi": "VDX1 Awake Kit MIDI/VDX1 Awake Kit 138BPM ShortSynth.mid",
+    "score": 0.828,
+    "lag_ms": 1.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "VDX1_138BPM_Forever_Kit_Dmajor_A",
+  "conjunto": "teste",
+  "kit": "VDX1 138BPM - Forever Kit - Dmajor",
+  "bpm": 138.0,
+  "n": {
+   "kick": 96,
+   "snare_backbeat": 32,
+   "hat_closed": 80,
+   "hat_open": 16,
+   "perc_top": 256,
+   "crash": 1,
+   "snare_fill": 29,
+   "ghost": 3,
+   "snare_roll": 91
+  },
+  "notas": {
+   "bass": 80,
+   "lead": 0
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Catalyst SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM HansInZeAir SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Forever Kit Bassline/VDX1 Forever Kit 138BPM Bassline 02 WET.wav",
+    "midi": "VDX1 Forever Kit MIDI/VDX1 138BPM Forever Kit Bassline 02.mid",
+    "score": 0.691,
+    "lag_ms": 5.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Forever Kit Melody & Synth/VDX1 Forever Kit 138BPM Pad 01 WET.wav",
+    "midi": "VDX1 Forever Kit MIDI/VDX1 138BPM Forever Kit Pad 01.mid",
+    "score": 0.349,
+    "lag_ms": 70.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "VDX1 Forever Kit Melody & Synth/VDX1 Forever Kit 138BPM Pad 02 WET.wav",
+    "midi": "VDX1 Forever Kit MIDI/VDX1 138BPM Forever Kit Pad 02.mid",
+    "score": 0.249,
+    "lag_ms": -62.0,
+    "notas_validas": false
+   },
+   "vocal": "VDX1 Forever Kit Vocals/VDX1 Forever Kit 138BPM Vocal Refrain WET.wav"
+  }
+ },
+ {
+  "id": "VDX1_138BPM_Forever_Kit_Dmajor_B",
+  "conjunto": "teste",
+  "kit": "VDX1 138BPM - Forever Kit - Dmajor",
+  "bpm": 138.0,
+  "n": {
+   "kick": 96,
+   "snare_backbeat": 32,
+   "hat_closed": 368,
+   "hat_open": 16,
+   "crash": 1,
+   "snare_fill": 29,
+   "ghost": 3,
+   "snare_roll": 91
+  },
+  "notas": {
+   "bass": 192,
+   "lead": 45
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Catalyst SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM HansInZeAir SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Forever Kit Bassline/VDX1 Forever Kit 138BPM FM Bass 02 WET.wav",
+    "midi": "VDX1 Forever Kit MIDI/VDX1 138BPM Forever Kit FM Bass 02.mid",
+    "score": 0.728,
+    "lag_ms": 7.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Forever Kit Melody & Synth/VDX1 Forever Kit 138BPM SmallArp WET.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "VDX1 Forever Kit Melody & Synth/VDX1 Forever Kit 138BPM Melody WET.wav",
+    "midi": "VDX1 Forever Kit MIDI/VDX1 138BPM Forever Kit Melody.mid",
+    "score": 0.876,
+    "lag_ms": 10.0,
+    "notas_validas": true
+   },
+   "vocal": "VDX1 Forever Kit Vocals/VDX1 Forever Kit 138BPM Vocal Refrain WET.wav"
+  }
+ },
+ {
+  "id": "VDX1_139BPM_Hold_Me_Kit_G_major_A",
+  "conjunto": "teste",
+  "kit": "VDX1 139BPM - Hold Me Kit - G#major",
+  "bpm": 139.0,
+  "n": {
+   "kick": 80,
+   "kick_soft": 16,
+   "snare_backbeat": 32,
+   "hat_closed": 80,
+   "hat_open": 16,
+   "perc_top": 160,
+   "crash": 1,
+   "snare_fill": 32,
+   "snare_roll": 123
+  },
+  "notas": {
+   "bass": 120,
+   "lead": 560
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Assumptions SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM RedDust SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Hold Me Kit Bassline/VDX1 Hold Me Kit 139BPM Bassline 03 WET.wav",
+    "midi": "VDX1 Hold Me Kit MIDI/VDX1 Hold Me Kit 139BPM Bassline 03.mid",
+    "score": 0.951,
+    "lag_ms": 5.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Hold Me Kit Melody & Synth/VDX1 Hold Me Kit 139BPM Melody Main WET.wav",
+    "midi": "VDX1 Hold Me Kit MIDI/VDX1 Hold Me Kit 139BPM Melody Main.mid",
+    "score": 0.881,
+    "lag_ms": 10.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "VDX1_139BPM_Hold_Me_Kit_G_major_B",
+  "conjunto": "teste",
+  "kit": "VDX1 139BPM - Hold Me Kit - G#major",
+  "bpm": 139.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 368,
+   "hat_open": 16,
+   "crash": 1,
+   "snare_fill": 32,
+   "snare_roll": 123
+  },
+  "notas": {
+   "bass": 128,
+   "lead": 560
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Assumptions SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM RedDust SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Hold Me Kit Bassline/VDX1 Hold Me Kit 139BPM Bassline 01.wav",
+    "midi": "VDX1 Hold Me Kit MIDI/VDX1 Hold Me Kit 139BPM Short Bassline.mid",
+    "score": 0.765,
+    "lag_ms": 22.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Hold Me Kit Melody & Synth/VDX1 Hold Me Kit 139BPM Melody Main WET.wav",
+    "midi": "VDX1 Hold Me Kit MIDI/VDX1 Hold Me Kit 139BPM Melody Main.mid",
+    "score": 0.881,
+    "lag_ms": 10.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "VDX1_140BPM_Babe_Kit_Eminor_A",
+  "conjunto": "treino",
+  "kit": "VDX1 140BPM - Babe Kit - Eminor",
+  "bpm": 140.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 80,
+   "hat_open": 16,
+   "perc_top": 128,
+   "crash": 1,
+   "snare_fill": 16,
+   "snare_roll": 96,
+   "ghost": 30
+  },
+  "notas": {
+   "bass": 48,
+   "lead": 120
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Flashy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Landscape SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Babe Kit Bassline/VDX1 Babe Kit 140BPM Chorus - Bass.wav",
+    "midi": "VDX1 Babe Kit MIDI/VDX1 Babe Kit 140BPM Chorus - Bass.mid",
+    "score": 0.71,
+    "lag_ms": 5.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Babe Kit Melody & Synth/VDX1 Babe Kit 140BPM Chorus - Lead WET.wav",
+    "midi": "VDX1 Babe Kit MIDI/VDX1 Babe Kit 140BPM Chorus - Lead 01.mid",
+    "score": 0.831,
+    "lag_ms": 15.0,
+    "notas_validas": true
+   },
+   "vocal": "VDX1 Babe Kit Melody & Synth/VDX1 Babe Kit 140BPM Chorus - Voice WET.wav"
+  }
+ },
+ {
+  "id": "VDX1_140BPM_Babe_Kit_Eminor_B",
+  "conjunto": "treino",
+  "kit": "VDX1 140BPM - Babe Kit - Eminor",
+  "bpm": 140.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 368,
+   "hat_open": 16,
+   "crash": 1,
+   "snare_fill": 16,
+   "snare_roll": 79
+  },
+  "notas": {
+   "bass": 64,
+   "lead": 120
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Flashy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM LuckyDancer SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Babe Kit Bassline/VDX1 Babe Kit 140BPM Chorus - Bass.wav",
+    "midi": "VDX1 Babe Kit MIDI/VDX1 Babe Kit 140BPM Chorus - Bass.mid",
+    "score": 0.71,
+    "lag_ms": 5.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Babe Kit Melody & Synth/VDX1 Babe Kit 140BPM Chorus - Lead WET.wav",
+    "midi": "VDX1 Babe Kit MIDI/VDX1 Babe Kit 140BPM Chorus - Lead 01.mid",
+    "score": 0.831,
+    "lag_ms": 15.0,
+    "notas_validas": true
+   },
+   "vocal": "VDX1 Babe Kit Melody & Synth/VDX1 Babe Kit 140BPM Chorus - Voice WET.wav"
+  }
+ },
+ {
+  "id": "VDX1_140BPM_Dominator_Kit_G_minor_A",
+  "conjunto": "treino",
+  "kit": "VDX1 140BPM - Dominator Kit - G#minor",
+  "bpm": 140.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 80,
+   "hat_open": 16,
+   "perc_top": 136,
+   "crash": 1,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 144
+  },
+  "notas": {
+   "bass": 80,
+   "lead": 36
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM SpeedYo SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Dominator Kit Bassline/VDX1 Dominator 140BPM Bassline WET.wav",
+    "midi": "VDX1 Dominator Kit MIDI/VDX1 Dominator 140BPM Bassline.mid",
+    "score": 0.651,
+    "lag_ms": 0.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Dominator Kit Melody & Synth/VDX1 Dominator 140BPM MainLead WET.wav",
+    "midi": "VDX1 Dominator Kit MIDI/VDX1 Dominator 140BPM MainLead.mid",
+    "score": 0.451,
+    "lag_ms": 26.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "VDX1 Dominator Kit Melody & Synth/VDX1 Dominator 140BPM Synth 01 WET.wav",
+    "midi": "VDX1 Dominator Kit MIDI/VDX1 Dominator 140BPM Synth 01.mid",
+    "score": 0.902,
+    "lag_ms": 3.0,
+    "notas_validas": true
+   },
+   "vocal": "VDX1 Dominator Kit Melody & Synth/VDX1 Dominator 140BPM SynthVox WET.wav"
+  }
+ },
+ {
+  "id": "VDX1_140BPM_Dominator_Kit_G_minor_B",
+  "conjunto": "treino",
+  "kit": "VDX1 140BPM - Dominator Kit - G#minor",
+  "bpm": 140.0,
+  "n": {
+   "kick": 96,
+   "clap": 32,
+   "hat_closed": 368,
+   "hat_open": 16,
+   "crash": 1,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 144
+  },
+  "notas": {
+   "bass": 128,
+   "lead": 15
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM SpeedYo SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Dominator Kit Bassline/VDX1 Dominator 140BPM Bassline WET.wav",
+    "midi": "VDX1 Dominator Kit MIDI/VDX1 Dominator 140BPM Bassline.mid",
+    "score": 0.651,
+    "lag_ms": 0.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "VDX1 Dominator Kit Melody & Synth/VDX1 Dominator 140BPM Synth 02 WET.wav",
+    "midi": "VDX1 Dominator Kit MIDI/VDX1 Dominator 140BPM SynthHit.mid",
+    "score": 0.966,
+    "lag_ms": 2.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "VDX1 Dominator Kit Melody & Synth/VDX1 Dominator 140BPM Synth 03 WET.wav",
+    "midi": "VDX1 Dominator Kit MIDI/VDX1 Dominator 140BPM SynthHit.mid",
+    "score": 0.982,
+    "lag_ms": 1.0,
+    "notas_validas": true
+   },
+   "vocal": "VDX1 Dominator Kit Melody & Synth/VDX1 Dominator 140BPM SynthVox WET.wav"
+  }
+ },
+ {
+  "id": "VDX1_140BPM_Dr_Rude_Kit_Cminor_A",
+  "conjunto": "validacao",
+  "kit": "VDX1 140BPM - Dr. Rude Kit - Cminor",
+  "bpm": 140.0,
+  "n": {
+   "kick": 96,
+   "snare_backbeat": 84,
+   "hat_closed": 80,
+   "hat_open": 16,
+   "perc_top": 64,
+   "crash": 1,
+   "snare_fill": 12,
+   "ghost": 11,
+   "snare_roll": 109
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 0
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Lawl SNARE 1Bar.wav",
+   "roll": "VUF1 140BPM PerfectLife SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Dr Rude Kit Bassline/VDX1 Dr. Rude Kit 140BPM Chorus - Bass.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "VDX1 Dr Rude Kit Melody & Synth/VDX1 Dr. Rude Kit 140BPM Chorus - Bells WET.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   }
+  }
+ },
+ {
+  "id": "VDX1_140BPM_Dr_Rude_Kit_Cminor_B",
+  "conjunto": "validacao",
+  "kit": "VDX1 140BPM - Dr. Rude Kit - Cminor",
+  "bpm": 140.0,
+  "n": {
+   "kick": 96,
+   "snare_backbeat": 32,
+   "hat_closed": 368,
+   "hat_open": 16,
+   "crash": 1,
+   "snare_fill": 12,
+   "snare_roll": 68
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 0
+  },
+  "fontes": {
+   "kick": "parte isolada Kick 4_4",
+   "caixa_hat_com_verdade": true,
+   "virada": "VUF1 140BPM Lawl SNARE 1Bar.wav",
+   "roll": "VUF1 140BPM Killer SNARE 8Bars.wav",
+   "bass": {
+    "parte": "VDX1 Dr Rude Kit Bassline/VDX1 Dr. Rude Kit 140BPM Chorus - Bass.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "VDX1 Dr Rude Kit Melody & Synth/VDX1 Dr. Rude Kit 140BPM Chorus - Bells WET.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   }
+  }
+ },
+ {
+  "id": "126_D_Ibiza_A",
+  "conjunto": "treino",
+  "kit": "126_D#_Ibiza",
+  "bpm": 126.0,
+  "n": {
+   "kick_nv": 192,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 144
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 401
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.50 na batida, 8.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM SpeedYo SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/BASSLINE.mid",
+    "score": 0.368,
+    "lag_ms": 2.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Piano_Wet_Clean.wav",
+    "midi": "MIDI/PIANO.mid",
+    "score": 0.944,
+    "lag_ms": 5.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Plucks_Wet.wav",
+    "midi": "MIDI/PLUCK.mid",
+    "score": 0.779,
+    "lag_ms": 2.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "126_D_Ibiza_B",
+  "conjunto": "treino",
+  "kit": "126_D#_Ibiza",
+  "bpm": 126.0,
+  "n": {
+   "kick_nv": 192,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 49
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 0
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.50 na batida, 8.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Mayhem SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/BASSLINE.mid",
+    "score": 0.368,
+    "lag_ms": 2.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Strings_Wet.wav",
+    "midi": "MIDI/STRING.mid",
+    "score": 0.53,
+    "lag_ms": 8.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Arp_2_Wet.wav",
+    "midi": "MIDI/ARP.mid",
+    "score": 0.509,
+    "lag_ms": 4.0,
+    "notas_validas": false
+   }
+  }
+ },
+ {
+  "id": "128_A_Crazy_Girls_A",
+  "conjunto": "treino",
+  "kit": "128_A#_Crazy Girls",
+  "bpm": 128.0,
+  "n": {
+   "kick": 96,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 49
+  },
+  "notas": {
+   "bass": 160,
+   "lead": 384
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; VALIDO: 1.00 na batida, 4.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Mayhem SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Moog.wav",
+    "midi": "MIDI/MOOG.mid",
+    "score": 0.704,
+    "lag_ms": 6.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "WAV/Synth_Wet.wav",
+    "midi": "MIDI/SYNTH.mid",
+    "score": 0.959,
+    "lag_ms": 3.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Lead_2_Wet.wav",
+    "midi": "MIDI/LEAD 2.mid",
+    "score": 0.5,
+    "lag_ms": 9.0,
+    "notas_validas": false
+   }
+  }
+ },
+ {
+  "id": "128_A_Crazy_Girls_B",
+  "conjunto": "treino",
+  "kit": "128_A#_Crazy Girls",
+  "bpm": 128.0,
+  "n": {
+   "kick": 96,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 80
+  },
+  "notas": {
+   "bass": 256,
+   "lead": 408
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; VALIDO: 1.00 na batida, 4.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM LoopyFruits SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Moog.wav",
+    "midi": "MIDI/MOOG.mid",
+    "score": 0.704,
+    "lag_ms": 6.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "WAV/Lead_Wet.wav",
+    "midi": "MIDI/LEAD.mid",
+    "score": 0.932,
+    "lag_ms": 11.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Plucks_Wet.wav",
+    "midi": "MIDI/PLUCK.mid",
+    "score": 0.878,
+    "lag_ms": 10.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_B_Sun_Love_A",
+  "conjunto": "treino",
+  "kit": "128_B_Sun&Love",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 159,
+   "snare_fill": 16,
+   "snare_roll": 53,
+   "ghost": 1
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 780
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.57 na batida, 6.62/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Flashy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Warp SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Chord_Wet.wav",
+    "midi": "MIDI/CHORD.mid",
+    "score": 0.711,
+    "lag_ms": 22.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Pad_Wet.wav",
+    "midi": "MIDI/PAD.mid",
+    "score": 0.91,
+    "lag_ms": 42.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_B_Sun_Love_B",
+  "conjunto": "treino",
+  "kit": "128_B_Sun&Love",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 159,
+   "snare_fill": 16,
+   "snare_roll": 96,
+   "ghost": 30
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 116
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.57 na batida, 6.62/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Flashy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Landscape SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Piano_Wet.wav",
+    "midi": "MIDI/PIANO.mid",
+    "score": 0.953,
+    "lag_ms": 9.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Synth_Wet.wav",
+    "midi": "MIDI/SYNTH.mid",
+    "score": 0.941,
+    "lag_ms": 0.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_C_Beautiful_Life_A",
+  "conjunto": "treino",
+  "kit": "128_C#_Beautiful Life",
+  "bpm": 128.0,
+  "n": {
+   "kick": 90,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 72
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 140
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; VALIDO: 1.00 na batida, 3.75/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Tuner SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass_Wet.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Synth 3_Wet.wav",
+    "midi": "MIDI/SYNTH.mid",
+    "score": 0.615,
+    "lag_ms": 13.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Synth_Wet.wav",
+    "midi": "MIDI/SYNTH.mid",
+    "score": 0.694,
+    "lag_ms": 14.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_C_Beautiful_Life_B",
+  "conjunto": "treino",
+  "kit": "128_C#_Beautiful Life",
+  "bpm": 128.0,
+  "n": {
+   "kick": 90,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 96
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 24
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; VALIDO: 1.00 na batida, 3.75/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Identity SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass_Wet.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Lead_Wet.wav",
+    "midi": "MIDI/LEAD.mid",
+    "score": 0.473,
+    "lag_ms": 17.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Piano_Wet.wav",
+    "midi": "MIDI/PIANO.mid",
+    "score": 0.707,
+    "lag_ms": 19.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_C_Palma_De_Malllorca_A",
+  "conjunto": "treino",
+  "kit": "128_C_Palma De Malllorca",
+  "bpm": 128.0,
+  "n": {
+   "kick": 96,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 72
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 124
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop 2.wav (derivado; VALIDO: 1.00 na batida, 4.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Tuner SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass_Wet.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Guitar_Wet.wav",
+    "midi": "MIDI/GUITAR.mid",
+    "score": 0.839,
+    "lag_ms": 6.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Lead_Wet.wav",
+    "midi": "MIDI/LEAD.mid",
+    "score": 0.819,
+    "lag_ms": 2.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_C_Palma_De_Malllorca_B",
+  "conjunto": "treino",
+  "kit": "128_C_Palma De Malllorca",
+  "bpm": 128.0,
+  "n": {
+   "kick": 96,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 49
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 190
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop 2.wav (derivado; VALIDO: 1.00 na batida, 4.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Mayhem SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass_Wet.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Synth_Wet.wav",
+    "midi": "MIDI/SYNTH.mid",
+    "score": 0.809,
+    "lag_ms": 8.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Guitar_Wet.wav",
+    "midi": "MIDI/GUITAR.mid",
+    "score": 0.839,
+    "lag_ms": 6.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_D_Inception_A",
+  "conjunto": "validacao",
+  "kit": "128_D#_Inception",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 120,
+   "snare_fill": 12,
+   "snare_roll": 68
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 320
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.80 na batida, 5.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Lawl SNARE 1Bar.wav",
+   "roll": "VUF1 140BPM Killer SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/BASSLINE.mid",
+    "score": 0.34,
+    "lag_ms": -45.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Lead 2_Wet.wav",
+    "midi": "MIDI/LEAD.mid",
+    "score": 0.891,
+    "lag_ms": 3.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Lead_Wet.wav",
+    "midi": "MIDI/LEAD.mid",
+    "score": 0.751,
+    "lag_ms": 0.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_D_Inception_B",
+  "conjunto": "validacao",
+  "kit": "128_D#_Inception",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 120,
+   "snare_fill": 12,
+   "ghost": 11,
+   "snare_roll": 109
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 320
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.80 na batida, 5.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Lawl SNARE 1Bar.wav",
+   "roll": "VUF1 140BPM PerfectLife SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/BASSLINE.mid",
+    "score": 0.34,
+    "lag_ms": -45.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Lead 2_Wet.wav",
+    "midi": "MIDI/LEAD.mid",
+    "score": 0.891,
+    "lag_ms": 3.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Lead_Wet.wav",
+    "midi": "MIDI/LEAD.mid",
+    "score": 0.751,
+    "lag_ms": 0.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_D_Drive_Me_Mad_A",
+  "conjunto": "validacao",
+  "kit": "128_D_Drive Me Mad",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 120,
+   "snare_fill": 12,
+   "snare_roll": 103
+  },
+  "notas": {
+   "bass": 140,
+   "lead": 248
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.80 na batida, 5.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Lawl SNARE 1Bar.wav",
+   "roll": "VUF1 140BPM AlienStar SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/BASSLINE.mid",
+    "score": 0.579,
+    "lag_ms": 10.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "WAV/Lead_Wet.wav",
+    "midi": "MIDI/LEAD.mid",
+    "score": 0.629,
+    "lag_ms": -2.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Lead 2_Wet.wav",
+    "midi": "MIDI/LEAD 2.mid",
+    "score": 0.564,
+    "lag_ms": 4.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_D_Drive_Me_Mad_B",
+  "conjunto": "validacao",
+  "kit": "128_D_Drive Me Mad",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 120,
+   "snare_fill": 12,
+   "snare_roll": 153
+  },
+  "notas": {
+   "bass": 224,
+   "lead": 248
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.80 na batida, 5.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Lawl SNARE 1Bar.wav",
+   "roll": "VUF1 140BPM Midnite SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/BASSLINE.mid",
+    "score": 0.579,
+    "lag_ms": 10.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "WAV/Lead_Wet.wav",
+    "midi": "MIDI/LEAD.mid",
+    "score": 0.629,
+    "lag_ms": -2.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Lead 2_Wet.wav",
+    "midi": "MIDI/LEAD 2.mid",
+    "score": 0.564,
+    "lag_ms": 4.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_D_Feelings_A",
+  "conjunto": "teste",
+  "kit": "128_D_Feelings",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 129,
+   "snare_fill": 29,
+   "ghost": 3,
+   "snare_roll": 91
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 116
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.72 na batida, 5.38/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Catalyst SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM HansInZeAir SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass_Wet.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Strings_Wet.wav",
+    "midi": "MIDI/STRING.mid",
+    "score": 0.914,
+    "lag_ms": 5.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Guitar_Wet.wav",
+    "midi": "MIDI/GUITAR.mid",
+    "score": 0.873,
+    "lag_ms": 16.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_D_Feelings_B",
+  "conjunto": "teste",
+  "kit": "128_D_Feelings",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 129,
+   "snare_fill": 29,
+   "ghost": 3,
+   "snare_roll": 91
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 116
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.72 na batida, 5.38/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Catalyst SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM HansInZeAir SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass_Wet.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Strings_Wet.wav",
+    "midi": "MIDI/STRING.mid",
+    "score": 0.914,
+    "lag_ms": 5.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Guitar_Wet.wav",
+    "midi": "MIDI/GUITAR.mid",
+    "score": 0.873,
+    "lag_ms": 16.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_E_Revolution_A",
+  "conjunto": "teste",
+  "kit": "128_E_Revolution",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 93,
+   "snare_fill": 29,
+   "ghost": 3,
+   "snare_roll": 91
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 48
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.90 na batida, 3.88/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Catalyst SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM HansInZeAir SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass 4.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Synth_Wet.wav",
+    "midi": "MIDI/SYNTH.mid",
+    "score": 0.546,
+    "lag_ms": 12.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Lead_Wet.wav",
+    "midi": "MIDI/LEAD.mid",
+    "score": 0.905,
+    "lag_ms": 71.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "128_E_Revolution_B",
+  "conjunto": "teste",
+  "kit": "128_E_Revolution",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 93,
+   "snare_fill": 29,
+   "ghost": 3,
+   "snare_roll": 91
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 48
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; NEUTRO: 0.90 na batida, 3.88/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Catalyst SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM HansInZeAir SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass 2.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Synth_Wet.wav",
+    "midi": "MIDI/SYNTH.mid",
+    "score": 0.546,
+    "lag_ms": 12.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Lead_Wet.wav",
+    "midi": "MIDI/LEAD.mid",
+    "score": 0.905,
+    "lag_ms": 71.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "134_A_District_A",
+  "conjunto": "teste",
+  "kit": "134_A#_District",
+  "bpm": 134.0,
+  "n": {
+   "kick_nv": 108,
+   "snare_fill": 29,
+   "ghost": 3,
+   "snare_roll": 91
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 26
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop.wav (derivado; NEUTRO: 0.67 na batida, 4.50/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Catalyst SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM HansInZeAir SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass_2.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Synth.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Plucks_Wet.wav",
+    "midi": "MIDI/PLUCK.mid",
+    "score": 0.909,
+    "lag_ms": 1.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "134_A_District_B",
+  "conjunto": "teste",
+  "kit": "134_A#_District",
+  "bpm": 134.0,
+  "n": {
+   "kick_nv": 108,
+   "snare_fill": 29,
+   "ghost": 3,
+   "snare_roll": 91
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 26
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop.wav (derivado; NEUTRO: 0.67 na batida, 4.50/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Catalyst SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM HansInZeAir SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass_4.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Synth.wav",
+    "midi": null,
+    "score": 0.0,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Plucks_Wet.wav",
+    "midi": "MIDI/PLUCK.mid",
+    "score": 0.909,
+    "lag_ms": 1.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "01_A",
+  "conjunto": "treino",
+  "kit": "01",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 132,
+   "snare_fill": 16,
+   "snare_roll": 88
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 32
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_2.wav (derivado; NEUTRO: 0.73 na batida, 5.50/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Flashy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Reload SNARE 8Bars.wav",
+   "lead1": {
+    "parte": "WAV/Lead_1.wav",
+    "midi": "MIDI/Lead_1.mid",
+    "score": 0.493,
+    "lag_ms": 11.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Lead_2.wav",
+    "midi": "MIDI/Lead_2.mid",
+    "score": 0.856,
+    "lag_ms": 1.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "01_B",
+  "conjunto": "treino",
+  "kit": "01",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 132,
+   "snare_fill": 16,
+   "snare_roll": 79
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 492
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_2.wav (derivado; NEUTRO: 0.73 na batida, 5.50/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Flashy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM LuckyDancer SNARE 8Bars.wav",
+   "lead1": {
+    "parte": "WAV/Chords.wav",
+    "midi": "MIDI/Chords.mid",
+    "score": 0.698,
+    "lag_ms": 5.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Lead_1.wav",
+    "midi": "MIDI/Lead_1.mid",
+    "score": 0.493,
+    "lag_ms": 11.0,
+    "notas_validas": false
+   }
+  }
+ },
+ {
+  "id": "02_A",
+  "conjunto": "treino",
+  "kit": "02",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 168,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 147
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 48
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_1.wav (derivado; NEUTRO: 0.57 na batida, 7.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Quantum SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/Bass_1.mid",
+    "score": 0.527,
+    "lag_ms": 9.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Lead_2.wav",
+    "midi": "MIDI/Lead.mid",
+    "score": 0.396,
+    "lag_ms": 21.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Lead.wav",
+    "midi": "MIDI/Lead_2.mid",
+    "score": 0.904,
+    "lag_ms": 7.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "02_B",
+  "conjunto": "treino",
+  "kit": "02",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 168,
+   "ghost": 3,
+   "snare_fill": 29,
+   "snare_roll": 96
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 48
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_1.wav (derivado; NEUTRO: 0.57 na batida, 7.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Foxy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Identity SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/Bass_1.mid",
+    "score": 0.527,
+    "lag_ms": 9.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Lead_2.wav",
+    "midi": "MIDI/Lead.mid",
+    "score": 0.396,
+    "lag_ms": 21.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Lead.wav",
+    "midi": "MIDI/Lead_2.mid",
+    "score": 0.904,
+    "lag_ms": 7.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "03_A",
+  "conjunto": "treino",
+  "kit": "03",
+  "bpm": 128.0,
+  "n": {
+   "kick": 93,
+   "snare_fill": 16,
+   "snare_roll": 88
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 210
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; VALIDO: 1.00 na batida, 3.88/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Flashy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Reload SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/Bass.mid",
+    "score": 0.453,
+    "lag_ms": 58.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Arp.wav",
+    "midi": "MIDI/Arp.mid",
+    "score": 0.811,
+    "lag_ms": 6.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Lead.wav",
+    "midi": "MIDI/Lead_1.mid",
+    "score": 0.846,
+    "lag_ms": 6.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "03_B",
+  "conjunto": "treino",
+  "kit": "03",
+  "bpm": 128.0,
+  "n": {
+   "kick": 93,
+   "snare_fill": 16,
+   "snare_roll": 96,
+   "ghost": 30
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 125
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_Full.wav (derivado; VALIDO: 1.00 na batida, 3.88/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Flashy SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM Landscape SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/Bass.mid",
+    "score": 0.453,
+    "lag_ms": 58.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Lead_2.wav",
+    "midi": "MIDI/Lead_2.mid",
+    "score": 0.824,
+    "lag_ms": 12.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Lead_3.wav",
+    "midi": "MIDI/Lead_3.mid",
+    "score": 0.773,
+    "lag_ms": 12.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "04_A",
+  "conjunto": "validacao",
+  "kit": "04",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 168,
+   "snare_fill": 12,
+   "snare_roll": 103
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 54
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_1.wav (derivado; NEUTRO: 0.57 na batida, 7.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Lawl SNARE 1Bar.wav",
+   "roll": "VUF1 140BPM AlienStar SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Subbass.wav",
+    "midi": "MIDI/SubBass.mid",
+    "score": 0.49,
+    "lag_ms": 1.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Lead_2.wav",
+    "midi": "MIDI/Lead.mid",
+    "score": 0.35,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Lead_1.wav",
+    "midi": "MIDI/Lead.mid",
+    "score": 0.671,
+    "lag_ms": 0.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "04_B",
+  "conjunto": "validacao",
+  "kit": "04",
+  "bpm": 128.0,
+  "n": {
+   "kick_nv": 168,
+   "snare_fill": 12,
+   "snare_roll": 153
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 54
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_1.wav (derivado; NEUTRO: 0.57 na batida, 7.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Lawl SNARE 1Bar.wav",
+   "roll": "VUF1 140BPM Midnite SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Subbass.wav",
+    "midi": "MIDI/SubBass.mid",
+    "score": 0.49,
+    "lag_ms": 1.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Lead_2.wav",
+    "midi": "MIDI/Lead.mid",
+    "score": 0.35,
+    "lag_ms": 0.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Lead_1.wav",
+    "midi": "MIDI/Lead.mid",
+    "score": 0.671,
+    "lag_ms": 0.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "05_A",
+  "conjunto": "teste",
+  "kit": "05",
+  "bpm": 128.0,
+  "n": {
+   "kick": 90,
+   "snare_fill": 32,
+   "snare_roll": 123
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 396
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop.wav (derivado; VALIDO: 1.00 na batida, 3.75/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Assumptions SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM RedDust SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/Bass.mid",
+    "score": 0.362,
+    "lag_ms": 16.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Lead_1.wav",
+    "midi": "MIDI/Lead.mid",
+    "score": 0.82,
+    "lag_ms": 8.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Lead_2.wav",
+    "midi": "MIDI/Lead.mid",
+    "score": 0.801,
+    "lag_ms": 6.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "05_B",
+  "conjunto": "teste",
+  "kit": "05",
+  "bpm": 128.0,
+  "n": {
+   "kick": 90,
+   "snare_fill": 32,
+   "snare_roll": 123
+  },
+  "notas": {
+   "bass": 0,
+   "lead": 396
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop.wav (derivado; VALIDO: 1.00 na batida, 3.75/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Assumptions SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM RedDust SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/Bass.mid",
+    "score": 0.362,
+    "lag_ms": 16.0,
+    "notas_validas": false
+   },
+   "lead1": {
+    "parte": "WAV/Lead_1.wav",
+    "midi": "MIDI/Lead.mid",
+    "score": 0.82,
+    "lag_ms": 8.0,
+    "notas_validas": true
+   },
+   "lead2": {
+    "parte": "WAV/Lead_2.wav",
+    "midi": "MIDI/Lead.mid",
+    "score": 0.801,
+    "lag_ms": 6.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "06_A",
+  "conjunto": "teste",
+  "kit": "06",
+  "bpm": 128.0,
+  "n": {
+   "kick": 96,
+   "snare_fill": 29,
+   "ghost": 3,
+   "snare_roll": 91
+  },
+  "notas": {
+   "bass": 12,
+   "lead": 36
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_1.wav (derivado; VALIDO: 1.00 na batida, 4.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Catalyst SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM HansInZeAir SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/Bass.mid",
+    "score": 0.801,
+    "lag_ms": 8.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "WAV/Lead_2.wav",
+    "midi": "MIDI/Lead_2.mid",
+    "score": 0.497,
+    "lag_ms": -24.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Lead_3.wav",
+    "midi": "MIDI/Lead_3.mid",
+    "score": 0.92,
+    "lag_ms": -7.0,
+    "notas_validas": true
+   }
+  }
+ },
+ {
+  "id": "06_B",
+  "conjunto": "teste",
+  "kit": "06",
+  "bpm": 128.0,
+  "n": {
+   "kick": 96,
+   "snare_fill": 29,
+   "ghost": 3,
+   "snare_roll": 91
+  },
+  "notas": {
+   "bass": 16,
+   "lead": 36
+  },
+  "fontes": {
+   "kick": "grave < 150 Hz do loop Loop_1.wav (derivado; VALIDO: 1.00 na batida, 4.00/compasso)",
+   "caixa_hat_com_verdade": false,
+   "virada": "VUF1 140BPM Catalyst SNARE 2Bars.wav",
+   "roll": "VUF1 140BPM HansInZeAir SNARE 8Bars.wav",
+   "bass": {
+    "parte": "WAV/Bass.wav",
+    "midi": "MIDI/Bass.mid",
+    "score": 0.801,
+    "lag_ms": 8.0,
+    "notas_validas": true
+   },
+   "lead1": {
+    "parte": "WAV/Lead_2.wav",
+    "midi": "MIDI/Lead_2.mid",
+    "score": 0.497,
+    "lag_ms": -24.0,
+    "notas_validas": false
+   },
+   "lead2": {
+    "parte": "WAV/Lead_3.wav",
+    "midi": "MIDI/Lead_3.mid",
+    "score": 0.92,
+    "lag_ms": -7.0,
+    "notas_validas": true
+   }
+  }
+ }
+]

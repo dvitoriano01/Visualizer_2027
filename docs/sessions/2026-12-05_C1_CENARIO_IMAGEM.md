@@ -108,3 +108,19 @@ Dolly e pedestal ficam ótimos. Truck até ~0,5 m (em 0,8 m a borda do quadro ap
   - o PORTAL funciona: o nosso 3D aparece pelo buraco, com paralaxe certa nas 5 poses;
   - mas o buraco sai no LUGAR ERRADO (meio da parede), porque a profundidade túnel é um palpite pelo ponto de fuga e não acerta o fim real da caverna.
 - **Conclusão:** os modificadores são a parte fácil. A qualidade do zForm vem do MAPA DE PROFUNDIDADE (IA), e a fonte de profundidade é a decisão em aberto do usuário. Instalar modelo, pesos ou PyTorch exige autorização expressa e dupla confirmação.
+
+### C3 iter05 — profundidade POR PISTAS (sem IA) + RELEVO passa-alta + luz de um elemento nosso, nas 21 fotos
+- O que entrou:
+  - `08_profundidade_pistas.py` soma quatro pistas: caixa/túnel pelo ponto de fuga automático (do 05), neblina (dark channel), nitidez e céu = infinito. O resultado passa por um **filtro guiado** pela luminância, para as bordas da profundidade seguirem as da foto.
+  - Relevo = passa-alta da luminância.
+  - Foto3D: entradas novas **Detalhe** e **Relevo** (deslocamento fino de 2% de z). O material agora é emissão 0,55 + difuso 0,8, com **Bump** de 0,6 pelo relevo.
+  - Teste: esfera emissiva com luz pontual laranja (900 W, a 13 m), placeholder do nosso núcleo.
+- Imagens (locais): `c3_iter05_pistas_p1..p3.png`. Cada linha mostra foto | profundidade | relevo | dolly | truck.
+- **Funciona bem (manter):** RELEVO + BUMP + LUZ. Em todas as fotos a luz do elemento "pega" na textura real (rocha, parede, árvores, asfalto) e dá a sensação de que o elemento está DENTRO da foto. É a parte forte e vale para qualquer foto.
+- **Estrutura razoável:** corredores, túneis, becos e ruas com ponto de fuga central (cavernas mehmet/francesco, becos, corredor da porta, túnel de árvores, ruas de NY). O fundo cai no lugar certo e a paralaxe convence.
+- **Estrutura falha:**
+  1. A neblina lê **luz forte ou branco como "longe"** (neon, janelas, espuma do mar, areia) e gera buracos e deformações.
+  2. O céu não é detectado no pôr do sol ou no céu claro (palmeiras, Chrysler parcial).
+  3. A confiança do ponto de fuga sai baixa na maioria (só 7 de 21 passam de 0,07), então o centro vira o padrão.
+  4. Sem o corte de bordas, o truck "derrete" nos saltos (prédios, letreiros).
+- **Conclusão:** as pistas sem IA atendem o tipo "túnel/corredor", que é o do nosso produto (túnel). Para "qualquer foto" no nível do zForm, a estrutura precisa da IA local (decisão do usuário). Ajustes baratos possíveis: tirar das pistas de neblina as altas luzes saturadas, chão mais forte, corte de bordas ~1,3 com preenchimento.

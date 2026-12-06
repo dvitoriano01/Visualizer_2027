@@ -27,6 +27,7 @@ def build_group(name='Foto3D'):
                        ('Longe', 'NodeSocketFloat', 45.0), ('Lente', 'NodeSocketFloat', 35.0), ('Sensor', 'NodeSocketFloat', 36.0),
                        ('Aspecto', 'NodeSocketFloat', 0.5625), ('Resolucao', 'NodeSocketInt', 480), ('Corte de bordas', 'NodeSocketFloat', 100.0), ('Sobra', 'NodeSocketFloat', 1.5),
                        ('Suavizar', 'NodeSocketInt', 0), ('Recorte do fundo', 'NodeSocketFloat', -1.0),
+                       ('Detalhe', 'NodeSocketImage', None), ('Relevo', 'NodeSocketFloat', 0.0),
                        ('Material', 'NodeSocketMaterial', None)):
         s = I.new_socket(nm, in_out='INPUT', socket_type=st)
         if dv is not None: s.default_value = dv
@@ -55,6 +56,14 @@ def build_group(name='Foto3D'):
     k = _math(ng, 'SUBTRACT', (-400, -400)); L(ip.outputs[0], k.inputs[0]); L(il.outputs[0], k.inputs[1])
     ma = _n(ng, 'ShaderNodeMath', (-200, -300), operation='MULTIPLY_ADD'); L(dn.outputs['Attribute'], ma.inputs[0]); L(k.outputs[0], ma.inputs[1]); L(il.outputs[0], ma.inputs[2])
     z = _math(ng, 'DIVIDE', (0, -300), a=1.0); L(ma.outputs[0], z.inputs[1])
+    # RELEVO: deslocamento FINO pelo mapa de detalhe (passa-alta, 0,5 = plano): z *= 1 - Relevo*(2h-1) (claro = sobressai)
+    tdx = _n(ng, 'GeometryNodeImageTexture', (-800, -650)); tdx.interpolation = 'Linear'; tdx.extension = 'MIRROR'
+    L(gi.outputs['Detalhe'], tdx.inputs['Image']); L(uvo.outputs[0], tdx.inputs['Vector'])
+    sdx = _n(ng, 'FunctionNodeSeparateColor', (-600, -650)); L(tdx.outputs['Color'], sdx.inputs['Color'])
+    h2 = _n(ng, 'ShaderNodeMath', (-400, -650), operation='MULTIPLY_ADD'); h2.inputs[1].default_value = 2.0; h2.inputs[2].default_value = -1.0; L(sdx.outputs[0], h2.inputs[0])
+    hr = _math(ng, 'MULTIPLY', (-200, -650)); L(h2.outputs[0], hr.inputs[0]); L(gi.outputs['Relevo'], hr.inputs[1])
+    hf = _math(ng, 'SUBTRACT', (0, -650), a=1.0); L(hr.outputs[0], hf.inputs[1])
+    zr = _math(ng, 'MULTIPLY', (150, -400)); L(z.outputs[0], zr.inputs[0]); L(hf.outputs[0], zr.inputs[1]); z = zr
     # raio da camera: x = (u-0,5)*sensor/lente*z ; y = (v-0,5)*sensor*aspecto/lente*z ; posicao = (x, y, -z)
     uv = _n(ng, 'ShaderNodeSeparateXYZ', (-600, 450)); L(uvo.outputs[0], uv.inputs[0])
     sl = _math(ng, 'DIVIDE', (-600, 650)); L(gi.outputs['Sensor'], sl.inputs[0]); L(gi.outputs['Lente'], sl.inputs[1])
@@ -87,24 +96,39 @@ def build_group(name='Foto3D'):
     return ng
 
 
-def photo_material(img, name='Foto3D_mat'):
-    """Emissao com a foto (como no C1), lida pelo atributo UVMap gravado no node group."""
-    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+def photo_material(img, name='Foto3D_mat', detail=None, emit=1.0, diffuse=0.0, bump=0.0, rough=0.85):
+    """Emissao com a foto (como no C1), lida pelo atributo UVMap gravado no node group.
+    diffuse > 0: soma um Principled difuso com a cor da foto (a luz dos nossos elementos cai no relevo);
+    detail + bump > 0: Bump pelo mapa de relevo (passa-alta) -> a luz pega na textura fina da foto."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); Lk = nt.links.new
     uvn = nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map = 'UVMap'
     tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = img; tx.extension = 'MIRROR'; tx.interpolation = 'Cubic'
-    em = nt.nodes.new('ShaderNodeEmission'); out = nt.nodes.new('ShaderNodeOutputMaterial')
-    nt.links.new(uvn.outputs['UV'], tx.inputs['Vector']); nt.links.new(tx.outputs['Color'], em.inputs['Color']); nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = emit; out = nt.nodes.new('ShaderNodeOutputMaterial')
+    Lk(uvn.outputs['UV'], tx.inputs['Vector']); Lk(tx.outputs['Color'], em.inputs['Color'])
+    if diffuse <= 0:
+        Lk(em.outputs['Emission'], out.inputs['Surface']); return m
+    bs = nt.nodes.new('ShaderNodeBsdfPrincipled'); bs.inputs['Roughness'].default_value = rough
+    mul = nt.nodes.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
+    mul.inputs[7].default_value = (diffuse, diffuse, diffuse, 1); Lk(tx.outputs['Color'], mul.inputs[6]); Lk(mul.outputs[2], bs.inputs['Base Color'])
+    if detail is not None and bump > 0:
+        td = nt.nodes.new('ShaderNodeTexImage'); td.image = detail; td.extension = 'MIRROR'; Lk(uvn.outputs['UV'], td.inputs['Vector'])
+        bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; Lk(td.outputs['Color'], bp.inputs['Height']); Lk(bp.outputs['Normal'], bs.inputs['Normal'])
+    ad = nt.nodes.new('ShaderNodeAddShader'); Lk(em.outputs['Emission'], ad.inputs[0]); Lk(bs.outputs['BSDF'], ad.inputs[1]); Lk(ad.outputs['Shader'], out.inputs['Surface'])
     return m
 
 
-def add_foto3d(sc, cam_matrix, foto_path, depth_path, near, far, lens, sensor, res=480, cut=100.0, name='Foto3D', **extra):
+def add_foto3d(sc, cam_matrix, foto_path, depth_path, near, far, lens, sensor, res=480, cut=100.0, name='Foto3D', detail_path=None, mat=None, **extra):
     """Cria o objeto com o modificador Foto3D na posicao da camera da foto. Devolve o objeto."""
     ng = bpy.data.node_groups.get('Foto3D') or build_group()
     img = bpy.data.images.load(foto_path, check_existing=True); dep = bpy.data.images.load(depth_path, check_existing=False)
     dep.colorspace_settings.name = 'Non-Color'; W, H = img.size
     me = bpy.data.meshes.new(name); ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob); ob.matrix_world = cam_matrix
     vals = {'Foto': img, 'Profundidade': dep, 'Perto': near, 'Longe': far, 'Lente': lens, 'Sensor': sensor, 'Aspecto': H / W,
-            'Resolucao': res, 'Corte de bordas': cut, 'Material': photo_material(img)}
+            'Resolucao': res, 'Corte de bordas': cut}
+    det = None
+    if detail_path:   # mapa de relevo (passa-alta, 08): deslocamento fino + Bump no material
+        det = bpy.data.images.load(detail_path, check_existing=False); det.colorspace_settings.name = 'Non-Color'; vals['Detalhe'] = det
+    vals['Material'] = photo_material(img, 'Foto3D_mat_' + name, detail=det, **(mat or {}))   # mat: emit, diffuse, bump, rough
     vals.update(extra)   # ex.: {'Suavizar': 5, 'Recorte do fundo': 0.05, 'Sobra': 1.5}
     ng = ng.copy(); ng.name = 'Foto3D_' + name   # Blender 5.2: valores do modificador nao aceitam id-props -> cada foto ganha uma copia do grupo com os PADROES ajustados
     for it in ng.interface.items_tree:

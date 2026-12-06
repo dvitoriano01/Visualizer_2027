@@ -22,7 +22,7 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [x] Anel de energia no lugar do portal octogonal; alternado com o portal de rochas a 70% (iter12–14).
 - [x] Clarão do drop contido (joelho nas chaves de luz; iter14).
 - [~] **Faixa escura na borda direita (rochas)** e **anel grande no plano fechado final**: corrigidos no código (iter15: zona central + giro ≤ 8°, sobra pela lente mais aberta, tamanho aparente constante); FALTA testar (bateria curta após os vídeos).
-- [~] **3 vídeos de validação** (estrada/Hey Ya/anel, corredor/Sweet/anel, caverna/Mambo/rochas): renderizando; enviar ao usuário. Obs.: Mambo usa o T1 antigo (reações anteriores ao ANIM1).
+- [x] **3 vídeos de validação** (2026-12-06 ~05:35Z, enviados; `c3_iter15_*.mp4`). Estrada saiu ANTES das correções iter15; corredor e caverna já com elas. Avaliação do usuário em `ESCUTAS_SEGUNDA.md` § C1. Obs.: Mambo usa o T1 antigo (reações anteriores ao ANIM1).
 - [ ] **Esticão à esquerda na caverna mehmet / manchas nos troncos** (RECORRENTE).
 - [ ] **Placas soltas no neon de Tóquio** (foto pu).
 - [ ] Gerar o ANIM1 (reações novas) para Mambo/Candy, para os testes não dependerem do T1 antigo.

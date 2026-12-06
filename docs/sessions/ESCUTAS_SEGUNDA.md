@@ -20,6 +20,7 @@ Resposta por curva: `A` acompanha bem / `B` acompanha com atraso ou exagero / `C
 
 ## C — CENA COM FOTO (C3) — vídeos de validação (já enviados ao celular)
 ### C1 — 3 vídeos de 10 s, músicas diferentes (animação, distorção, viabilidade)
+Obs.: a estrada saiu ANTES das correções iter15 (borda/anel); corredor e caverna já com elas.
 Arquivos: `renders/iterations/c3_iter15_estrada_heyya.mp4` (anel de energia, Hey Ya), `c3_iter15_corredor_sweet.mp4` (anel de energia, Sweet), `c3_iter15_caverna_mambo.mp4` (anel de rochas, Mambo — usa o T1 ANTIGO, reações anteriores ao ANIM1).
 O que observar: (a) paredes/bordas distorcidas? (b) o elemento parece DENTRO da foto? (c) a reação à música convence? (d) algo "quebra" (faixa escura, esticão, buraco)?
 Resposta por vídeo: `a ok/ruim · b sim/não · c sim/não · d <onde>`.

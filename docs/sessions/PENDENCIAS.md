@@ -21,7 +21,7 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [x] Lente ×0,8, foto centrada no fundo (iter11, 2026-12-06, commit 17fadda).
 - [x] Anel de energia no lugar do portal octogonal; alternado com o portal de rochas a 70% (iter12–14).
 - [x] Clarão do drop contido (joelho nas chaves de luz; iter14).
-- [~] **Faixa escura na borda direita (rochas)** e **anel grande no plano fechado final**: corrigidos no código (iter15: zona central + giro ≤ 8°, sobra pela lente mais aberta, tamanho aparente constante); FALTA testar (bateria curta após os vídeos).
+- [x] **Faixa escura (rochas)** e **anel grande no plano final**: corrigidos (iter15) e testados (iter16, `c3_iter16_*.png`, 2026-12-06).
 - [x] **3 vídeos de validação** (2026-12-06 ~05:35Z, enviados; `c3_iter15_*.mp4`). Estrada saiu ANTES das correções iter15; corredor e caverna já com elas. Avaliação do usuário em `ESCUTAS_SEGUNDA.md` § C1. Obs.: Mambo usa o T1 antigo (reações anteriores ao ANIM1).
 - [ ] **Esticão à esquerda na caverna mehmet / manchas nos troncos** (RECORRENTE).
 - [ ] **Placas soltas no neon de Tóquio** (foto pu).

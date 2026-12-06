@@ -97,3 +97,4 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 ## 2026-12-06 C3 iter15 (pendencias da iter14)
 - Rochas, faixa escura: (1) o "ponto mais fundo" era o ceu no canto (u 0,70 v 0,93) -> giro de 17 graus; agora busca so na zona central (20-75% da altura, 15-85% da largura) e giro <= 8 graus; (2) a sobra era calculada pela lente de REPOUSO, e no drop a lente abre (32 -> 23 mm) e a sobra zerava; agora camera da foto = lente MAIS ABERTA do clipe x 0,85.
 - Anel de energia no plano fechado final: escala dividida pelo aumento do tamanho aparente (lente/distancia ao nucleo) -> mantem o tamanho do plano geral.
+- iter16 (teste das correcoes iter15, c3_iter16_visao.png): rochas sem faixa escura (centro 8/8 graus, sobra pela lente mais aberta); estrada/Hey Ya com o anel do mesmo tamanho no plano fechado. OK.

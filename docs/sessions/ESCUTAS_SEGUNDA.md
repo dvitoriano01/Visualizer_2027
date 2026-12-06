@@ -24,6 +24,10 @@ Obs.: a estrada saiu ANTES das correções iter15 (borda/anel); corredor e caver
 Arquivos: `renders/iterations/c3_iter15_estrada_heyya.mp4` (anel de energia, Hey Ya), `c3_iter15_corredor_sweet.mp4` (anel de energia, Sweet), `c3_iter15_caverna_mambo.mp4` (anel de rochas, Mambo — usa o T1 ANTIGO, reações anteriores ao ANIM1).
 O que observar: (a) paredes/bordas distorcidas? (b) o elemento parece DENTRO da foto? (c) a reação à música convence? (d) algo "quebra" (faixa escura, esticão, buraco)?
 Resposta por vídeo: `a ok/ruim · b sim/não · c sim/não · d <onde>`.
+### C2 — iter17: câmera ENTRA na foto + anel ilumina (resposta ao feedback "parece tela de fundo")
+Arquivo: `renders/iterations/c3_iter17_corredor_sweet.mp4` (comparar com `c3_iter15_corredor_sweet.mp4`).
+O que observar: agora parece que a câmera anda DENTRO do corredor? Algo distorce ou "atravessa" a parede?
+Resposta: `melhor` / `igual` / `pior` + onde.
 
 ## A — ANIMAÇÃO (ANIM1)
 ### A1 — Clarão de troca de seção (`section_flash` 0,5 → 0,3?)

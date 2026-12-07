@@ -56,9 +56,9 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [U] **Capa no Ico** (`c4_iter09_capa_frente_x_dentro.png`): A = à frente (`capa_avanco=1.95 capa_raio=1.05`) ou B = dentro (`capa_avanco=0 capa_raio=1.55`).
 
 ## 8. Feedback do usuário sobre o C4 (2026-12-07) — PRIORIDADE
-- [~] Mapa de reuso (`docs/MAPA_DE_REUSO.md`) e entrada no onboarding.
-- [ ] Cubo aceso com a capa real nas faces (GPR001), com movimento e profundidade (reusar o existente).
-- [ ] Iluminação a partir do reconhecimento da foto do usuário.
+- [x] Mapa de reuso (`docs/MAPA_DE_REUSO.md`) e entrada no onboarding (2026-12-07).
+- [U] **Cubo com a capa (C5)** entregue (`c5_iter05_beco.png`; vídeo com a faixa Too Sweet `c5_iter06_video_beco_toosweet.mp4`): avaliar. Limites vistos: relevo da foto estica nas paredes próximas; lascas ainda parecem confete; sem sombra/reflexo do cubo no chão; fonte do texto padrão.
+- [ ] Too Sweet: 122 kicks em 36 s a 124 BPM (~74 tempos) — o detector padrão (tuned4) está somando baixo ao kick.
 - [x] PUSH de 2026-12-07 feito pelo usuário. (A escolha capa A/B no Ico foi substituída pelo cubo.)
 - [U] **Reconhecimento da foto** (2026-12-07, `c4_analise.py`; `c4_iter12_analise_5_fotos.png`): avaliar. Erros: palmeira vira parede/teto, mar vira piso, porta ensolarada vira lâmpada, letreiros fundidos, fuga baixa em interiores; tipo de cena sem teste independente (19/21 a olho). Reconhecer objetos exigiria modelo novo (licença + dupla autorização).
 - [ ] Levar o plano de luz para a cena do cubo (C5) e re-renderizar o vídeo.

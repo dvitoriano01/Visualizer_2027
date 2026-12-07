@@ -67,3 +67,9 @@ Folha final para avaliação; vídeo de 8 s (Sweet 40–48 s, drop em +5,23 s) a
 
 ## Próximos passos
 1. Avaliação do usuário (folha iter05 + vídeo). 2. Resolução cheia 1080×1920 só na versão aprovada. 3. Análise da foto -> luzes por grupo. 4. Fonte do texto e tema por parâmetro.
+
+### iter06 (`c5_iter06_beco.png`, `c5_iter06_video_beco_toosweet.mp4`) — faixa da própria capa
+O usuário indicou `reference/Audio Reference/TOO SWEET [SAMPLE].mp3` (substitui o limite "não localizada" acima). Análise
+em `lab/export/TOO_SWEET__SAMPLE.full.v02.json` (124 BPM, drop 13,13 s); `c5_params.AUDIO` passou a apontar para ela
+(trecho 7,9–15,9 s, drop em +5,23 s). 240 quadros em 836 s (3,48 s/quadro); áudio de 8 s dentro do mp4. Sincronia ainda
+não conferida de ouvido. O detector padrão marcou 122 kicks em ~74 tempos (baixo somado ao kick).

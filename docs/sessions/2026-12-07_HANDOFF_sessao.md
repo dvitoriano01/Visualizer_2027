@@ -25,4 +25,6 @@ Junto com `docs/MAPA_DE_REUSO.md` (o que já existe; LER ANTES DE CRIAR), `PENDE
 ## Agentes lançados ~20:50Z (não duplicar)
 - Opus: cubo com a capa + movimento/profundidade, `scripts/blender/lab_c5_cubo_capa/`, `2026-12-07_HANDOFF_frente_C5.md` (quadros e vídeo de 8 s).
 - Sonnet: reconhecimento da foto e plano de luz, `lab_c4_luz_zonas/c4_analise.py`, `2026-12-07_HANDOFF_frente_ANALISE_FOTO.md`.
-- Ao terminarem: olhar a folha de cada um, enviar ao usuário (SendUserFile), atualizar PENDENCIAS. Pergunta aberta: onde está o áudio da Too Sweet. MAPA_DE_REUSO pronto e no onboarding (CLAUDE.md 4b).
+- Os dois terminaram. MAPA_DE_REUSO pronto e no onboarding (CLAUDE.md 4b).
+- Áudio Too Sweet: `reference/Audio Reference/TOO SWEET [SAMPLE].mp3` (local). Análise em `lab/export/TOO_SWEET__SAMPLE.full.v02.json` (124 BPM; drop em 13,13 s). C5 passou a usá-la (trecho 7,9–15,9 s).
+- Próximo: levar o plano de luz (`c4_analise.py`) para a cena do cubo, depois da avaliação ou na próxima janela.

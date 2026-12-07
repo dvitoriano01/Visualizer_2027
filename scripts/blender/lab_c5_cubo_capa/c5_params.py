@@ -71,9 +71,9 @@ PART = dict(
 )
 
 AUDIO = dict(
-    slug='SWEET_DISPOSITION__AUDIO_TEST__EDIT',
-    wav='C:/Projetos/SpaceAndTime/reference/audio_stems/SWEET DISPOSITION EDIT/SWEET DISPOSITION [AUDIO TEST] EDIT.wav',
-    t0=40.0, seg=8.0, fps=30, preroll=3.0,
+    slug='TOO_SWEET__SAMPLE',      # a faixa da propria capa (analise: scripts/audio/run_export.py)
+    wav='F:/Projetos_2/Visualizer_2027/reference/Audio Reference/TOO SWEET [SAMPLE].mp3',
+    t0=7.9, seg=8.0, fps=30, preroll=3.0,   # drop em 13,13 s = +5,23 s (quadro ~158)
     drop_decai=0.7,               # clarao do impacto do drop (s)
 )
 

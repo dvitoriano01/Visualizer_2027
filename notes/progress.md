@@ -124,3 +124,7 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 - Causa vista nas variantes: bump + reflexo especular das nossas luzes sobre malha amassada (brilho de plástico) e relevo pela textura da foto; a profundidade da IA também não é plana.
 - Correção: bump 0, especular 0, relevo 0, suavizar 0, profundidade plana por partes (`c5_planos.planifica`; 87–95% da foto em planos); foto clara recebe menos luz (`c5_planos.exposicao`).
 - Medida de retas (13 segmentos, beco, drop): desvio mediano 0,27 -> 0,00 px. Ela subestimava o defeito, que era sobretudo de luz sobre o relevo.
+
+## 2026-12-07 C5 iter17 — usuário: cerca e barris continuam distorcidos (iter16)
+- A medida de 13 retas dizia 0,00 px e estava errada para este defeito: remendar a profundidade ponto a ponto deixa ondulação nos objetos.
+- Troca de método: `c5_planos.caixa` (chão, teto, paredes e fundo; superfície = plano mais próximo, contínua). Medida nova `estudo_ondula.py` na região circulada: p90 26,6 -> 5,5 px; janelas > 3 px 36% -> 14% (o resto são as quinas). Custo: objetos soltos ficam sem volume próprio.

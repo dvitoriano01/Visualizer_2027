@@ -20,6 +20,45 @@ def exposicao(P, ref=0.133, expoente=1.3):
     return f
 
 
+def caixa(d, fx, fy, fundo_larg=0.16, iteracoes=8):
+    """CAIXA de planos (tecnica 'entrar na foto' pelo ponto de fuga): chao, duas paredes, teto e fundo.
+    A superficie visivel e a mais proxima entre os planos: continua, sem rasgo nem ondulacao; so ha vinco nas quinas.
+    d = disparidade com LINHA 0 = BAIXO; (fx, fy) = fundo da cena em 0..1, fy medido de baixo. -> (disparidade, planos usados)."""
+    h, w = d.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    x = (xx / w - 0.5).astype(np.float32); y = (yy / h - 0.5).astype(np.float32)
+    cx, cy = fx - 0.5, fy - 0.5
+    dx, dy = x - cx, y - cy
+    # regioes pelas diagonais que saem do fundo ate os cantos do quadro
+    alcance_x = np.where(dx < 0, cx + 0.5, 0.5 - cx); alcance_y = np.where(dy < 0, cy + 0.5, 0.5 - cy)
+    nx, ny = np.abs(dx) / np.maximum(alcance_x, 0.05), np.abs(dy) / np.maximum(alcance_y, 0.05)
+    meio = np.maximum(nx, ny) < fundo_larg
+    regioes = dict(chao=(ny >= nx) & (dy < 0) & ~meio, teto=(ny >= nx) & (dy >= 0) & ~meio,
+                   esq=(nx > ny) & (dx < 0) & ~meio, dir=(nx > ny) & (dx >= 0) & ~meio)
+    d_fundo = float(np.percentile(d[meio], 35)) if meio.any() else float(np.percentile(d, 5))
+    out = np.full(d.shape, d_fundo, np.float32)
+    usados = []
+    # cada plano cresce do fundo para a borda: disparidade = d_fundo + inclinacao * afastamento (positiva por construcao)
+    eixo = dict(chao=-y + cy, teto=y - cy, esq=-x + cx, dir=x - cx)
+    for nome, m in regioes.items():
+        if m.sum() < 0.03 * h * w:
+            continue
+        a = np.stack([eixo[nome][m], (x if nome in ('chao', 'teto') else y)[m]], 1)[::7]
+        z = (d[m] - d_fundo)[::7]
+        peso = np.ones(len(z))
+        for _ in range(iteracoes):                                   # ajuste robusto (objetos soltos pesam pouco)
+            s = np.linalg.lstsq(a * peso[:, None], z * peso, rcond=None)[0]
+            peso = 1.0 / np.sqrt(np.maximum(np.abs(a @ s - z), 0.01))
+        k, t = float(max(s[0], 0.0)), float(s[1])
+        if k < 0.05:
+            continue
+        t = float(np.clip(t, -0.5 * k, 0.5 * k))
+        plano = d_fundo + k * eixo[nome] + t * (x - cx if nome in ('chao', 'teto') else y - cy)
+        out = np.maximum(out, plano.astype(np.float32))
+        usados.append(nome)
+    return np.clip(out, 0.0, 1.0), usados
+
+
 def planifica(d, max_planos=7, tol=0.010, tol_rel=0.05, min_frac=0.04, cola=2.2, tentativas=300, semente=3):
     """d = disparidade 0..1 (qualquer orientacao). -> (disparidade com os planos ajustados, fracao da imagem em planos)."""
     from scipy import ndimage as ndi

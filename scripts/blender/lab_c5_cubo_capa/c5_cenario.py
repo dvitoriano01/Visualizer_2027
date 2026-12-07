@@ -34,6 +34,14 @@ def foto3d(sc, P, C0, cam, alvo_pt, tag):
         u, v = (xs.mean() + 0.5) / wd, (ys.mean() + 0.5) / hh; lim = math.radians(X['centro_max']); sw = cam.data.sensor_width
         th = max(-lim, min(lim, math.atan((u - 0.5) * sw / lens_src))); al = max(-lim, min(lim, X['centro_v'] * math.atan((v - 0.5) * sw * asp_f / lens_src)))
         M = M @ Matrix.Rotation(-al, 4, 'X') @ Matrix.Rotation(th, 4, 'Y'); giro = (math.degrees(th), math.degrees(al))
+    if X.get('caixa'):
+        from scipy import ndimage as ndi
+        import c5_planos
+        ds = ndi.gaussian_filter(d, 6.0).copy(); z0, z1, x0, x1 = X['centro_zona']; zona = np.zeros_like(ds, bool)
+        zona[int(hh * (1 - z1)):int(hh * (1 - z0)), int(wd * x0):int(wd * x1)] = True; ds[~zona] = np.inf
+        ys, xs = np.nonzero(ds <= np.percentile(ds[zona], 100 * X['fundo_frac']))
+        d, usados = c5_planos.caixa(d, (xs.mean() + 0.5) / wd, (ys.mean() + 0.5) / hh)
+        rel = np.full_like(rel, 0.5); print('C5 caixa:', usados, flush=True)
     near = F09.calibra_perto(d, dn * X['alvo'], dn * X['perto_min_rel'], far)
     os.makedirs(P.LAB, exist_ok=True); pre = P.LAB + '/c5_%s' % tag
     F01.save_gray(d, pre + '_prof.exr', True); F01.save_gray(rel, pre + '_relevo.exr', True)

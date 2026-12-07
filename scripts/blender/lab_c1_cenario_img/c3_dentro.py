@@ -73,7 +73,11 @@ src.data.animation_data_clear(); src.data.lens = lmin * D['over']; src.data.sens
 # profundidade por IA (09) + estruturas finas suaves; escala: a mediana do centro da foto fica a alvo x distancia ao nucleo
 rgb = F08.F05.load_small(foto, F08.X['work_w']).astype(np.float32); d = F09.ia_disparity(rgb); d, _ = F09.afina(d)
 sys.path.insert(0, os.path.join(HERE, '..', 'lab_c5_cubo_capa')); import c5_planos   # retas retas (12-07)
-d, frac = c5_planos.planifica(d); print('C3D planos %.0f%%' % (100 * frac), flush=True)
+from scipy import ndimage as _nd
+_ds = _nd.gaussian_filter(d, 6.0).copy(); _h, _w = d.shape; _z0, _z1, _x0, _x1 = D['centro_zona']; _zn = np.zeros_like(_ds, bool)
+_zn[int(_h * (1 - _z1)):int(_h * (1 - _z0)), int(_w * _x0):int(_w * _x1)] = True; _ds[~_zn] = np.inf
+_ys, _xs = np.nonzero(_ds <= np.percentile(_ds[_zn], 100 * D['fundo_frac']))
+d, _usados = c5_planos.caixa(d, (_xs.mean() + 0.5) / _w, (_ys.mean() + 0.5) / _h); print('C3D caixa', _usados, flush=True)
 _, rel, _ = F08.depth_cues(foto); far = dn * D['alvo'] * D['longe_rel']
 if D['centro']:   # gira a camera da foto para o ponto mais FUNDO da foto (fim do corredor/estrada) cair no eixo do nucleo
     import math

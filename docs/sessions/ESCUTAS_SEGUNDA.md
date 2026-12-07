@@ -51,3 +51,19 @@ Resposta: `baixar` / `manter`.
 - D3 Qualidade cinemática do ANIM1: conversar antes de mexer (marcar um momento).
 
 Lista completa de pendências (não só escutas): `docs/sessions/PENDENCIAS.md`.
+
+## RESPOSTAS DO USUÁRIO (2026-12-07; segunda-feira é 07/12, não 08/12 como no título)
+Chave do teste cego E2b: `lab/gt2/escuta/info.json`.
+| Item | Resposta | Leitura |
+|---|---|---|
+| E1 | "Referências ruins para hats. Talvez sweet_hat2.wav esteja correto" | Hat2 NÃO validado; refazer a escuta com trechos de chimbal em destaque. |
+| E2a | 3/3 OK | Verdade de kick do GT2 validada. |
+| E2b VDX1 | A (= snare2) acompanhou mais o piano que a caixa; B (= MIDI) OK | Usuário preferiu a verdade nos 3 kits (teste cego). |
+| E2b Palma | A (= MIDI) OK; B (= snare2) muitos cliques além da caixa | snare2 com falsos positivos. |
+| E2b 03 | A (= snare2) faltaram poucos; B (= MIDI) OK, bem preciso | snare2 com poucas perdas. |
+| E2c | VDX1 OK; Palma OK; 03 "OK"; 03 "No contratempo" (linha repetida) | A CONFIRMAR: medida do GT2 = VDX1 −219 ms, Palma 0 ms, 03 +235 ms (VDX1 e 03 meia batida fora). |
+| V1 | Acompanha | Curva de atividade aprovada (CANON, GENERAL_GUIDE §6). |
+| C2 | iter15 e iter17 bem iguais | iter17 não resolveu o "parece tela de fundo". |
+| C1 | Não dá para perceber distorções: as fotos não têm bons parâmetros | Trocar as fotos de teste. |
+| A1 | Está bom, só entra num momento errado | Manter `section_flash` 0,5; corrigir o INSTANTE (Hey Ya, ~7 s / quadro 210). |
+| D1, D3 | sem resposta | abertas. |

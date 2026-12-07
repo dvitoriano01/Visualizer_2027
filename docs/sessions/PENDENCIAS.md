@@ -11,11 +11,14 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [ ] **Voz**: a curva dispara sem voz (média 0,49 em kits sem voz) — corrigir piso/gate.
 - [ ] **Tom em Vandalism** (só a tônica 11/22) e **kick dos kits Vandalism** (só 6/16 com verdade confiável).
 - [ ] **GT1 v2** com timbres VEH (nomes não batem com `gt1_kits`; caminho no handoff GT2 §7.8).
-- [U] **Escuta E2** (9 arquivos em `lab/gt2/escuta/`) → decide se o kick2 entra na exportação.
+- [x] **Escuta E2** (2026-12-07, `ESCUTAS_SEGUNDA.md` § RESPOSTAS): verdade de kick validada 3/3; verdade MIDI dos rufos preferida 3/3 sobre o snare2.
+- [U] **Integrar o kick2 na exportação?** (verdade validada; 0,93/0,91 em EDM 4x4; no GT1 geral só 0,603).
+- [U] **E2c a confirmar**: VDX1 so1 ouvido como OK mas medido −219 ms; 03 com duas respostas (OK / contratempo; medido +235 ms).
+- [ ] **Rufos snare2** (escuta 2026-12-07): segue o piano (You & Me), muitos falsos (Palma), perde poucos (03).
 - [ ] **Kick (kick2)**: refazer/medir sobre o GT2 (GT1: 0,603; P 0,92 / R 0,45; falsos 3,7/min). Pulsos graves fracos de Mambo 8–23 s e 808. Congelado até GT2/escuta (ISSUE-2026-12-05-02).
 - [ ] **Caixa (snare2)**: camada 1 backbeat (GT1 0,738) + camada 2 fills/ghosts/rolls (0,670); build-up negativo; não generaliza em Sweet/Mambo reais. Regra do usuário 4x4 (memória `snare-regra-4x4`). Depois do GT2.
-- [U] **Hat2**: 0,888 no GT1 (meta atingida). Falta a **escuta10** do usuário (ok / sobra / falta) para integrar.
-- [U] **Baixo/voz/leads — validade**: curva de atividade candidata a CANON; aguardam a resposta do usuário aos vídeos `val_*.mp4` (`2026-12-05_VALIDADE_MEDICOES.md`).
+- [ ] **Hat2**: 0,888 no GT1. Escuta10 inconclusiva (2026-12-07: referências ruins; talvez Sweet correta). Gerar nova escuta com chimbal em destaque (kits do GT2, junto do GT2 v1.1).
+- [x] **Baixo/voz/leads — validade**: curva de atividade APROVADA = CANON (2026-12-07, V1; `GENERAL_GUIDE.md` §6).
 - [ ] **Oitava do BPM** (×2/÷2: Hey Ya, B-52's, dnb, trap): saída com alternativas. RECORRENTE alta (frente C).
 - [ ] **Seções em faixas longas**: poucas fronteiras; limiar adaptativo por janela; validar NOV_K=2 numa faixa nova anotada por escuta.
 - [ ] **Frente A restos**: A4 validar `TIMBRE_W` em faixa longa nova anotada; A5 modos por perfil de acordes (baixa). Não refinar baixo (0,844) nem oitava (21/24).
@@ -32,6 +35,8 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [x] **Faixa escura (rochas)** e **anel grande no plano final**: corrigidos (iter15) e testados (iter16, `c3_iter16_*.png`, 2026-12-06).
 - [x] **3 vídeos de validação** (2026-12-06 ~05:35Z, enviados; `c3_iter15_*.mp4`). Estrada saiu ANTES das correções iter15; corredor e caverna já com elas. Avaliação do usuário em `ESCUTAS_SEGUNDA.md` § C1. Obs.: Mambo usa o T1 antigo (reações anteriores ao ANIM1).
 - [~] **"Parece tela de fundo"** (feedback 2026-12-06 sobre os vídeos iter15; só a Mambo convenceu): iter17 testa avanço da câmera DENTRO da foto (segue 30% do dolly) + luz do anel pulsando. Próximo: quadros → vídeo se evoluir.
+- [ ] **iter17 ≈ iter15 para o usuário** (2026-12-07, C2): o avanço de 30% não é perceptível; o "parece tela de fundo" continua.
+- [ ] **Fotos de teste sem bons parâmetros** (2026-12-07, C1): escolher fotos com linhas de perspectiva, objetos próximos nas laterais e ponto de fuga claro, para que profundidade e distorção apareçam.
 - [ ] **Esticão à esquerda na caverna mehmet / manchas nos troncos** (RECORRENTE).
 - [ ] **Placas soltas no neon de Tóquio** (foto pu).
 - [x] ANIM1 gerado para Mambo e Candy (2026-12-06: `blender/lab_t1_anim1_mambo.blend`, `lab_t1_anim1_candy.blend`, locais; build_t1.py <m> auto). Teste: `c3_iter16_dentro_mambo_caverna_rochas.png`. Candy acende só 3 colcheias nas runas (gate high 0,30) — conferir na escuta do hat.
@@ -39,16 +44,17 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [ ] CUDA para o PyTorch (hoje CPU, ~5 s/foto): bloqueado por disco (F: ~19 GB livres); só com autorização.
 
 ## 3. Animação (T1 / ANIM1)
-- [U] `section_flash` 0,5 → 0,3 (Hey Ya, quadro 210) — pergunta aberta ao usuário.
+- [x] `section_flash`: manter 0,5 (2026-12-07, A1).
+- [ ] **Clarão de seção no momento errado** (Hey Ya, ~7 s / quadro 210): revisar fronteira de seção e tempo 1; pedir ao usuário o segundo certo.
 - [U] Qualidade cinemática do ANIM1 — conversar antes de mudar.
 - [ ] Templates seguintes da fila (T2 monólitos já iniciado; T3 cristais/túnel de luz) depois da validação da cena com foto.
 
 ## 4. Gestão e repositório
-- [U] **Push**: muitos commits locais desde bfcd96a (C3 iter05–15, CANON DA-V2, heartbeats). Pedir "PUSH" no fim do bloco; medir arquivos grandes antes.
+- [x] **Push**: conferido em 2026-12-07, nenhum commit anterior à sessão por enviar. Pedir "PUSH" no fim do próximo bloco.
 - [x] Heartbeat 1×/hora no Normal, a cada 30 min no Acelerado (2026-12-06; memória `economizar-contexto`).
 - [ ] Handoff do dia 2026-12-06 ao encerrar a sessão (estado, decisões, pendências → apontar para este arquivo).
 - [ ] Atualizar `FILA_DE_AGENTES.md` quando o GT2 entregar (próximos briefs: KICK/SNARE sobre GT2, oitava do BPM, seções).
 
 ## 5. Decisões em aberto (do usuário) — roteiro de escuta para segunda-feira: `ESCUTAS_SEGUNDA.md`
-- [U] Escuta10 (hat), vídeos VAL, section_flash, formato das curvas, push.
+- [U] Formato das curvas (D1), qualidade cinemática (D3). (Escutas respondidas em 2026-12-07.)
 - [U] Após os vídeos C3: aprovar a cena com foto para seguir (mais fotos/músicas, qualidade final de render).

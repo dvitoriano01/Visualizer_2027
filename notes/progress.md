@@ -103,3 +103,11 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 ## 2026-12-06 C3 iter17: feedback dos videos iter15 — "so a Mambo mostrou interacao ambiente + elementos + musica + camera; o resto parece tela de fundo"
 - Medido: Mambo (T1 antigo) = dolly reto 10 m, giro 1,4 graus; ANIM1 (Sweet/Hey Ya) = 9 m com 2 m lateral, 2,4 m vertical e giro 8 graus. A foto seguia 90% de TUDO -> no ANIM1 ela "gruda" na camera.
 - Muda: (1) o AVANCO da camera (eixo de visao inicial) segue so 30% -> a camera entra na foto; lateral/vertical/giro seguem 90% (sem distorcer). (2) anel de energia ganha luz pontual que pulsa com o sinal (ilumina chao/paredes).
+
+## 2026-12-07 — C4 luz por zonas, iter01 (diferenças e correções)
+- Névoa lava o preto (kick, caixa, drop) e o céu vira cinza chapado → névoa ~4x menor e limitada na distância.
+- Luzes no ar aparecem como bolas → ancorar luzes e filetes na superfície real (profundidade no pixel).
+- Albedo de-iluminado e detalhe forte dão cara de desenho → desfoque de iluminação maior, menos ganho, detalhe mais fraco.
+- Reflexo do símbolo vira um arco laranja solto → reduzir.
+- iter02: preto e zonas OK. Falta: filetes em fileira reta → distribuir em perspectiva rumo ao ponto de fuga; kick fraco e com manchas → mais força, menos névoa; linhas do drop → convergir no ponto de fuga; símbolo maior; reflexo dele mais fraco.
+- iter05: generaliza para beco, neon e caverna sem ajuste por foto (ponto de fuga pelo fim do piso). Limites: na caverna o reflexo molhado num piso de degraus e os filetes soltos no ar não convencem → molhado e filetes por foto/tema.

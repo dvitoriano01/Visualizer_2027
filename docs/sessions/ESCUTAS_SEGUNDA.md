@@ -75,3 +75,10 @@ Chave do teste cego E2b: `lab/gt2/escuta/info.json`.
 
 ## E3 — chimbal novo (2026-12-07, frente FINAL DO ESTUDO) — AGUARDA o usuário
 Arquivos `lab/gt2v11/escuta/*_hat_A.wav` / `*_hat_B.wav` (3 kits, teste cego; chave em `info.json`). Qual acompanha melhor o chimbal? `A` / `B` / `C`. No kit Awake um dos arquivos não tem bip (o detector não achou nenhum).
+
+### E3 — RESPOSTAS (2026-12-07; chave em `lab/gt2v11/escuta/info.json`)
+| Kit | A | B | Leitura |
+|---|---|---|---|
+| Frontline | verdade: OK | hat2: ERRADO | hat2 falha neste kit (22 contra 32 chimbais). |
+| You & Me | hat2: OK | verdade: OK | hat2 aprovado (38 contra 32; sobras não percebidas). |
+| Awake | verdade: "não dá pra ouvir os hihats" | hat2: sem click (0) | Gabarito inaudível: não é prova de erro do detector. Tirar/neutralizar chimbal inaudível da régua e remedir. |

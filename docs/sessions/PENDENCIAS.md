@@ -3,12 +3,10 @@ Regra: todo item novo entra aqui no mesmo turno em que aparece; ao concluir, mov
 Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 
 ## 0. Aguardando o usuário (resumo)
-- [U] **E3 chimbal** (`ESCUTAS_SEGUNDA.md` § E3; teste cego A/B/C).
 - [U] **C4**: avaliar quadros (`c4_iter07_ico_beco_e_capa.png`) e o vídeo `c4_iter08_video_sweet_drop.mp4`.
 - [U] **T3 galeria 3D** (`t3_iter04_folha.png`): avaliar; pôr o nosso Ico no centro dela?
 - [U] **Integrar na exportação**: kick2 (0,93/0,91 em EDM 4x4; GT1 geral 0,603); fase ancorada no kick; fronteira no impacto do drop.
 - [U] Formato compacto das curvas (D1: npz / decimadas / binário); qualidade cinemática do ANIM1 (D3).
-- [U] **PUSH** dos commits locais de 2026-12-07.
 - [U] Audio Trigger: a Lite não analisa áudio; e-mail não chegou (instalar exige dupla confirmação).
 
 ## 1. Audio Analyser (meta: CLAUDE.md § META E LIMITE; F1 ≥ 0,85)
@@ -50,3 +48,5 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [x] A1: intensidade do `section_flash` fica em 0,5.
 - [x] C3 iter10–17: lente, anel de energia, rochas, 3 vídeos de validação, ANIM1 de Mambo e Candy.
 - [x] Teste de luz por zonas sem o anel, com símbolo central e depois o nosso Ico (2026-12-07).
+- [x] E3 chimbal respondida (2026-12-07): You & Me OK; Frontline errado; Awake com chimbal inaudível.
+- [ ] **Régua de hat**: neutralizar chimbais inaudíveis na mix (Awake) e remedir hat2 (0,68/0,78 pode estar subestimado); investigar a falha no Frontline.

@@ -59,5 +59,5 @@ Usuário avaliar a folha; animar 10 s com um JSON de áudio real; instanciar bar
 `t3_audio_video.py` (novo): canais de `c5_audio` -> `AUDIO_BANDS` por quadro + câmera que avança (empurra no drop).
 Build: `build_t3.py -- --capa reference/capas/GPR001_too_sweet.png --blend lab/c5/t3_toosweet.blend`; depois
 `blender -b lab/c5/t3_toosweet.blend --python t3_audio_video.py -- <mp4|folha.png>`. Folha `t3_iter06_toosweet_quadros.png`,
-vídeo `t3_iter07_video_toosweet.mp4`. EEVEE 540×960, 24 amostras: 1,8–3,0 s/quadro (3 min ≈ 3–4,5 h; antes estimado 16 h em 1080×1920).
+vídeo `t3_iter07_video_toosweet.mp4`. EEVEE 540×960, 24 amostras: 0,83 s/quadro no vídeo (199 s para 240 quadros; 3 min ≈ 75 min; antes estimado 16 h em 1080×1920, 64 amostras).
 Falta: 16:9, tema `cobalto_acido`, instanciar barras, 1080×1920 na versão aprovada.

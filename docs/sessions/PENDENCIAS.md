@@ -63,3 +63,5 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 
 ## 6. Adicionadas em 2026-12-07
 - [ ] **Kicks trap/808 locais nunca usados** (`reference/Audio Reference/Samples/808` e `Trap and 808 Kicks`, 74 wav): incluir na régua. Brief pronto em `FILA_DE_AGENTES.md` § FINAL DO ESTUDO.
+- [U] **Reação por grupos de luz** (referência 2026-12-07; `TECNICAS_PROCEDURAIS.md`): testar primeiro sobre uma foto (zonas por profundidade + fontes de luz) ou modelar ambiente 3D próprio? Definir se o anel/elemento central continua nesse modo.
+- [U] **Opus "final do estudo"**: perguntado em 2026-12-07, sem resposta; brief na fila.

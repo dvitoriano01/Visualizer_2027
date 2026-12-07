@@ -59,3 +59,6 @@ assets/audio/**/*.mp3
 
 # imagens de teste de terceiros (Pexels), so locais (CLAUDE.md: fontes de terceiros fora do Git)
 assets/images/
+
+# Referencias de terceiros: so locais
+reference/luz_por_elemento_2026-12-07/

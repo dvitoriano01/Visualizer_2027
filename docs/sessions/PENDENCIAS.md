@@ -50,3 +50,4 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [x] Teste de luz por zonas sem o anel, com símbolo central e depois o nosso Ico (2026-12-07).
 - [x] E3 chimbal respondida (2026-12-07): You & Me OK; Frontline errado; Awake com chimbal inaudível.
 - [ ] **Régua de hat**: neutralizar chimbais inaudíveis na mix (Awake) e remedir hat2 (0,68/0,78 pode estar subestimado); investigar a falha no Frontline.
+- [U] **PUSH** de 2026-12-07: autorizado pelo usuário, mas bloqueado pelo classificador de permissões ("Sensitive Information Leakage"); o usuário roda `git push origin main` ou ajusta a permissão.

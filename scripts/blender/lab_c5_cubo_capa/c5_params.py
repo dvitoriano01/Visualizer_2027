@@ -22,7 +22,7 @@ TEMA = dict(
     capa_teto=0.82,               # teto da arte antes da emissao (branco da capa nao passa disto)
     particula=(0.72, 0.72, 0.75), particula_rough=0.18, particula_emit_cor=None,   # None = luz_cor
     texto=(0.78, 0.78, 0.80), texto_emit=0.9,
-    foto=dict(emit=0.32, diffuse=0.85, bump=0.7),  # material da foto (07.photo_material): emissao baixa -> a luz do cubo aparece
+    foto=dict(emit=0.34, diffuse=1.5, bump=0.0),  # material da foto (07.photo_material); bump 0: com bump a luz mostrava a malha amassada (12-07)
 )
 
 # ------------------------------------------------------------------ CENA (metros; camera olha +Y; Z para cima)
@@ -32,7 +32,7 @@ CENA = dict(
     over=0.85,                    # lente da camera da foto = sobra sobre a lente do render (ajustada ao aspecto da foto)
     fol=0.9, fol_frente=0.3,      # seguidor da foto (c3_dentro iter17): segue 90% lateral/giro, 30% do avanco
     centro=True, fundo_frac=0.03, centro_v=0.5, centro_max=8.0, centro_zona=(0.25, 0.80, 0.15, 0.85),
-    grade=480, suavizar=2, relevo=0.02, suave=(1.06, 1.2), fundo_rec=0.97,
+    grade=480, suavizar=0, relevo=0.0, planos=1, spec=0.0, suave=(1.06, 1.2), fundo_rec=0.97,   # retas retas (12-07): profundidade plana por partes, sem relevo pela textura
     cubo_z=0.35,                  # cubo um pouco acima do eixo (espaco para o texto embaixo)
 )
 

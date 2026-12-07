@@ -15,6 +15,11 @@ if 'foto' in a: P.FOTO = a['foto']
 if 'capa' in a: P.CAPA = a['capa']
 if 'texto1' in a or 'texto2' in a: P.TEXTOS = (a.get('texto1', P.TEXTOS[0]), a.get('texto2', P.TEXTOS[1]))
 if 't0' in a: P.AUDIO['t0'] = float(a['t0'])
+for k, v in a.items():   # cena_x=, cam_x=, foto_x= sobrepoem parametros (testes)
+    pre, _, nome = k.partition('_')
+    alvo = dict(cena=P.CENA, cam=P.CAM, foto=P.TEMA['foto']).get(pre)
+    if alvo is not None and nome: alvo[nome] = int(float(v)) if isinstance(alvo.get(nome), int) else float(v)
+import c5_planos; c5_planos.exposicao(P)
 R = dict(P.RENDER); R['pct'] = int(a.get('pct', R['pct'])); R['spp'] = int(a.get('spp', R['spp']))
 if 'quadros' in a: R['quadros'] = tuple(int(q) for q in a['quadros'].split(','))
 t_ini = time.time()

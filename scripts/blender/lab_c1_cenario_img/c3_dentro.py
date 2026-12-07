@@ -23,7 +23,7 @@ D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=floa
          alvo=float(E('C3_ALVO', 1.8)), over=0.85, perto_min_rel=0.25, longe_rel=4.0, pct=50, spp=24,   # over sobre a lente MAIS ABERTA do clipe (iter15; antes 0,82 e 0,72 sobre a de repouso, sem sobra no drop)
          rochas_esc=float(E('C3_ROCHAS', 0.7)),   # portal de rochas reduzido para nao extrapolar a cena
          clarao={'T1_Nucleo_Luz': ('energy', 2.0, 0.25), 'T1_Nucleo_Coracao': ('["heat"]', 3.0, 0.25)},   # joelho: acima de k x repouso so 25% passa (drop lavava a foto)
-         mat=dict(emit=0.55, diffuse=0.8, bump=0.6), suave=(1.06, 1.2), suav=2, relevo=0.02, fundo_rec=0.97)
+         mat=dict(emit=0.55, diffuse=0.8, bump=0.0), suave=(1.06, 1.2), suav=0, relevo=0.0, fundo_rec=0.97)
 a = sys.argv[sys.argv.index('--') + 1:]; it, tag, foto, qs = int(a[0]), a[1], a[2], [int(q) for q in a[3].split(',')]
 sc = bpy.context.scene; cam = sc.camera
 if E('C3_PORTAL', 'anel') == 'anel':   # iter12: o portal octogonal pesava a cena -> anel de energia fino (10), mesmo sinal
@@ -72,6 +72,8 @@ lmin = min([cam.data.lens] + [fc.evaluate(f) for fc in _fcurves(cam.data) if fc.
 src.data.animation_data_clear(); src.data.lens = lmin * D['over']; src.data.sensor_fit = 'HORIZONTAL'
 # profundidade por IA (09) + estruturas finas suaves; escala: a mediana do centro da foto fica a alvo x distancia ao nucleo
 rgb = F08.F05.load_small(foto, F08.X['work_w']).astype(np.float32); d = F09.ia_disparity(rgb); d, _ = F09.afina(d)
+sys.path.insert(0, os.path.join(HERE, '..', 'lab_c5_cubo_capa')); import c5_planos   # retas retas (12-07)
+d, frac = c5_planos.planifica(d); print('C3D planos %.0f%%' % (100 * frac), flush=True)
 _, rel, _ = F08.depth_cues(foto); far = dn * D['alvo'] * D['longe_rel']
 if D['centro']:   # gira a camera da foto para o ponto mais FUNDO da foto (fim do corredor/estrada) cair no eixo do nucleo
     import math

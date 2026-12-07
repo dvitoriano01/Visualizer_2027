@@ -119,3 +119,8 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 
 ## 2026-12-07 T3 iter05–06 — galeria animada com a Too Sweet
 - iter05: grupos reagem por instrumento e a câmera avança (3,0 s/quadro, 540×960, EEVEE 24 amostras). Diferença: no breakdown (5 primeiros segundos) o quadro fica quase preto e a capa some -> `base_calma` 0,6→2,2 (sobe só ambiente e capa fora do drop).
+
+## 2026-12-07 C5 iter11–15 — retas tortas e "derretido" no drop (feedback do usuário)
+- Causa vista nas variantes: bump + reflexo especular das nossas luzes sobre malha amassada (brilho de plástico) e relevo pela textura da foto; a profundidade da IA também não é plana.
+- Correção: bump 0, especular 0, relevo 0, suavizar 0, profundidade plana por partes (`c5_planos.planifica`; 87–95% da foto em planos); foto clara recebe menos luz (`c5_planos.exposicao`).
+- Medida de retas (13 segmentos, beco, drop): desvio mediano 0,27 -> 0,00 px. Ela subestimava o defeito, que era sobretudo de luz sobre o relevo.

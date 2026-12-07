@@ -22,6 +22,9 @@ def foto3d(sc, P, C0, cam, alvo_pt, tag):
     th_v = s2 / L if rh >= rw else s2 * rh / rw / L; th_h = th_v * rw / rh
     lens_src = X['over'] * min(s2 / th_h, s2 * asp_f / th_v)
     d = F09.ia_disparity(rgb); d, _ = F09.afina(d); _, rel, _ = F08.depth_cues(foto)
+    if X.get('planos'):
+        import c5_planos
+        d, frac = c5_planos.planifica(d); print('C5 planos: %.0f%% da foto em planos' % (100 * frac), flush=True)
     far = dn * X['alvo'] * X['longe_rel']; M = C0.copy(); giro = (0.0, 0.0)
     if X['centro']:   # o ponto mais FUNDO da foto (fim do beco/estrada) cai no eixo do cubo (c3_dentro iter11/15)
         from scipy import ndimage as ndi
@@ -42,6 +45,11 @@ def foto3d(sc, P, C0, cam, alvo_pt, tag):
                       name='C5_Foto_fundo', detail_path=pre + '_relevo.exr', mat=mat, **{'Suavizar': X['suavizar']})
     ff = G.add_foto3d(sc, M.copy(), foto, pre + '_prof.exr', near, far, lens_src, sensor, res=X['grade'],
                       name='C5_Foto_frente', detail_path=pre + '_relevo.exr', mat=dict(mat, suave=X['suave']), **{'Suavizar': X['suavizar'], 'Relevo': X['relevo']})
+    for o in (fb, ff):   # 'spec' = reflexo especular da foto sob as nossas luzes (0 = sem brilho de plastico)
+        for nt in [m.default_value.node_tree for m in o.modifiers[0].node_group.interface.items_tree if m.name == 'Material']:
+            for n in nt.nodes:
+                if n.type == 'BSDF_PRINCIPLED' and 'spec' in X:
+                    n.inputs['Specular IOR Level'].default_value = X['spec']; n.inputs['Roughness'].default_value = 1.0
     return [fb, ff], dict(dist=round(dn, 2), perto=round(near, 2), longe=round(far, 1), lente_foto=round(lens_src, 1), giro_centro=tuple(round(g, 1) for g in giro))
 
 

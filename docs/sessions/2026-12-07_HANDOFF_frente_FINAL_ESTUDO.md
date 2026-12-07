@@ -73,5 +73,36 @@ masterizadas acha parte). Junto com o item 1, **o kick2 é frágil fora do timbr
 regra de subdivisão no `tempo.est_bpm` (a batida certa tem autocorrelação forte em T/2 e T/4; a 4/3 não), sem depender do kick.
 Arquivo: `assets/audio/fase/bpm_kick_produtor.json`.
 
-## 4. Build-up por densidade + crescendo e instante do drop
-(pendente)
+## 4. Build-up por densidade + crescendo e instante do drop (`scripts/audio/buildup_drop.py`) — FEITO (EXPERIMENT)
+**Regras gerais (nenhum valor por faixa):**
+1. **Impacto** = batida em que o grave (30–150 Hz) volta de forma SUSTENTADA: média de 2 batidas depois / 2 antes ≥ 6 dB (máximo local).
+2. **Build-up** antes do impacto (molde dos rolls MIDI): eventos de caixa do snare2 por bloco de 4 batidas (2–8 blocos) crescem — último
+   ≥ 1,6× o primeiro e ≥ 4, correlação com o tempo ≥ 0,6 — e a energia 1–5 kHz sobe ≥ 2 dB. Impacto com build-up = `drop`; sem = `entrada`.
+3. **Instante (`snap`)**: cada fronteira de seção da análise de estrutura vai para a batida de maior salto grave a ±8 batidas (≥ 2 dB e
+   ≥ 1,5 dB acima do salto na fronteira original), refinada no pico de fluxo grave a ±60 ms. **Só fronteiras de ENTRADA** (grave das 8
+   batidas seguintes > das 8 anteriores) se movem — a 1ª versão, sem essa trava, tirou do lugar 13 fronteiras certas de breakdown no dev.
+Batidas = exportação com a fase do item 3 (`fase_kick.local_shift`).
+
+| GT2 (verdade exata) | dev 36 | teste 14 (lido 1 vez) |
+|---|---|---|
+| drop achado (±½ batida) / falsos `drop` | **12** / 11 (snare2 antigo: 13 / 62) | **9** / 11 (antigo 5 / 38) |
+| início do build-up nos acertos | mediana 0 compasso, 12/12 a ±1 | 0, 8/8 a ±1 |
+| erro do instante do drop (acertos) | mediana 13 ms, máx 41 ms | 13 ms, máx 31 ms |
+| fronteira da exportação mais próxima do drop ≤ 33 ms: antes → snap | 19 → **22** /36 | 10 → **13** /14 |
+| fronteiras movidas pelo snap / certas antes → depois | 19 / 7 → 7 | 12 / 3 → 4 |
+Recall do `drop` ainda baixo (o build-up do GT2 nem sempre tem crescendo de caixa detectável); o `snap` é a parte pronta para escuta.
+Placar: `assets/audio/fase/buildup_drop_gt2.json` e `_teste.json`.
+
+**Hey Ya (clarão do A1):** a fronteira usada pelo ANIM1 (overlay `lab/anim1/...tempo_overlay.json`) está em **41,52 s**; o `snap` a move para
+**43,78 s** (salto grave +3,9 dB, o maior da janela; o usuário marcou 43,7 s = quadro 270 do vídeo; diferença +83 ms ≈ 2,5 quadros, dentro
+da precisão de marcar à mão). As outras 3 fronteiras do trecho (65,7 / 73,2 / 83,8 s) ficaram onde estavam. Comando:
+`blender -b --factory-startup --python scripts/audio/buildup_drop.py -- faixa "<mp3>" "<overlay.json>"`.
+**Não integrado:** levar o `snap` para o `structure`/exportação (e o clarão do T1) depende da escuta/vídeo do usuário (A1 de novo).
+
+## 5. Pendências desta frente (para PENDENCIAS/ESCUTAS — não editei esses arquivos)
+1. **Escuta E3** (hat em destaque, §2) e **A1 de novo** com o clarão em 43,78 s (Hey Ya) — antes de integrar `snap`.
+2. **KICK9** (kick2 preso ao timbre: trap/808 0,28–0,49; FULL MIX Vandalism vazio) — prioridade alta: a fase/BPM pelo kick dependem dele.
+3. **BPM x4/3** sem solução: testar regra de subdivisão no `tempo.est_bpm` (T/2, T/4) nas 24 mixes do produtor + GT2 (sem regressão).
+4. Caixa backbeat em EDM real 0,30–0,36 mesmo com régua corrigida → frente CAIXA com a régua v1.1.
+5. Tempo 1 (downbeat) ainda 0,55–0,60 com a batida em fase → escolha do "UM" no `structure`.
+6. Integrar `local_shift` (fase) na exportação: só após escuta (ex.: refazer E2c `_so1` com a grade nova).

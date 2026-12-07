@@ -1,0 +1,1314 @@
+{
+ "regra": {
+  "J_MIN": 6.0,
+  "D_RATIO": 1.6,
+  "D_MIN": 4,
+  "C_MIN": 0.6,
+  "E_MIN": 2.0
+ },
+ "placar": {
+  "dev": {
+   "n": 36,
+   "drop_ok": 12,
+   "drop_falsos": 11,
+   "entradas": 75,
+   "antigo_snare2_ok": 13,
+   "snap_movidas": 19,
+   "snap_ok_antes": 7,
+   "snap_ok_depois": 7,
+   "erro_drop_ms_mediana": 13.0,
+   "erro_drop_ms_max": 40.8,
+   "buildup_ini_erro_compassos": {
+    "mediana": 0.0,
+    "dentro_1": 12
+   },
+   "drop_fronteira_erro_ms_antes": {
+    "n": 36,
+    "mediana_abs": 7.0,
+    "ate_33ms": 19,
+    "ate_100ms": 20
+   },
+   "drop_fronteira_erro_ms_depois": {
+    "n": 36,
+    "mediana_abs": 3.0,
+    "ate_33ms": 22,
+    "ate_100ms": 24
+   }
+  }
+ },
+ "arquivos": [
+  {
+   "id": "VDX1_128BPM_Frontline_Kit_D_minor_A",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 37.023,
+     "t_batida": 37.03,
+     "salto_grave_db": 14.4,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 44.523,
+     "t_batida": 44.53,
+     "salto_grave_db": 17.7,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 59.993,
+     "t_batida": 60.0,
+     "salto_grave_db": 31.9,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.0,
+      "blocos": 8,
+      "densidade": [
+       0.0,
+       1.0,
+       1.0,
+       4.0,
+       6.0,
+       15.0,
+       17.0,
+       24.0
+      ],
+      "corr": 0.95,
+      "crescendo_db": 10.1
+     }
+    }
+   ]
+  },
+  {
+   "id": "VDX1_128BPM_Frontline_Kit_D_minor_B",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 60.013,
+     "t_batida": 60.0,
+     "salto_grave_db": 10.3,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "VDX1_134BPM_Discotheque_Kit_Aminor_A",
+   "conj": "dev",
+   "drop_verdade": 57.3134,
+   "achados": [
+    {
+     "t": 36.043,
+     "t_batida": 36.04,
+     "salto_grave_db": 7.7,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 42.763,
+     "t_batida": 42.76,
+     "salto_grave_db": 25.4,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 57.323,
+     "t_batida": 57.28,
+     "salto_grave_db": 11.1,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 42.76,
+      "blocos": 8,
+      "densidade": [
+       5.0,
+       7.0,
+       6.0,
+       10.0,
+       8.0,
+       11.0,
+       17.0,
+       20.0
+      ],
+      "corr": 0.91,
+      "crescendo_db": 4.9
+     }
+    }
+   ]
+  },
+  {
+   "id": "VDX1_134BPM_Discotheque_Kit_Aminor_B",
+   "conj": "dev",
+   "drop_verdade": 57.3134,
+   "achados": [
+    {
+     "t": 50.163,
+     "t_batida": 50.16,
+     "salto_grave_db": 7.7,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 53.673,
+     "t_batida": 53.74,
+     "salto_grave_db": 8.1,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 56.923,
+     "t_batida": 56.888,
+     "salto_grave_db": 8.2,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 42.76,
+      "blocos": 8,
+      "densidade": [
+       4.0,
+       4.0,
+       3.0,
+       5.0,
+       1.0,
+       11.0,
+       11.0,
+       11.0
+      ],
+      "corr": 0.74,
+      "crescendo_db": 2.9
+     }
+    }
+   ]
+  },
+  {
+   "id": "VDX1_134BPM_You_Me_Kit_Dminor_A",
+   "conj": "dev",
+   "drop_verdade": 57.3134,
+   "achados": [
+    {
+     "t": 31.093,
+     "t_batida": 31.12,
+     "salto_grave_db": 10.4,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 34.653,
+     "t_batida": 34.7,
+     "salto_grave_db": 11.7,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 37.393,
+     "t_batida": 37.39,
+     "salto_grave_db": 11.6,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 23.28,
+      "blocos": 8,
+      "densidade": [
+       1.0,
+       1.0,
+       1.0,
+       2.0,
+       4.0,
+       3.0,
+       4.0,
+       5.0
+      ],
+      "corr": 0.93,
+      "crescendo_db": 5.9
+     }
+    },
+    {
+     "t": 42.763,
+     "t_batida": 42.76,
+     "salto_grave_db": 36.7,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 56.923,
+     "t_batida": 56.87,
+     "salto_grave_db": 15.8,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.9,
+      "blocos": 6,
+      "densidade": [
+       2.0,
+       2.0,
+       2.0,
+       2.0,
+       2.0,
+       6.0
+      ],
+      "corr": 0.65,
+      "crescendo_db": 3.1
+     }
+    }
+   ]
+  },
+  {
+   "id": "VDX1_134BPM_You_Me_Kit_Dminor_B",
+   "conj": "dev",
+   "drop_verdade": 57.3134,
+   "achados": [
+    {
+     "t": 42.763,
+     "t_batida": 42.76,
+     "salto_grave_db": 22.8,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 45.923,
+     "t_batida": 45.9,
+     "salto_grave_db": 8.2,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 49.073,
+     "t_batida": 49.04,
+     "salto_grave_db": 8.4,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 57.313,
+     "t_batida": 57.32,
+     "salto_grave_db": 21.4,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "VDX1_138BPM_Awake_Kit_Fminor_A",
+   "conj": "dev",
+   "drop_verdade": 55.6522,
+   "achados": [
+    {
+     "t": 31.773,
+     "t_batida": 31.73,
+     "salto_grave_db": 19.5,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 38.743,
+     "t_batida": 38.7,
+     "salto_grave_db": 16.6,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 41.293,
+     "t_batida": 41.3,
+     "salto_grave_db": 40.1,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 55.693,
+     "t_batida": 55.65,
+     "salto_grave_db": 9.8,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 41.74,
+      "blocos": 8,
+      "densidade": [
+       5.0,
+       5.0,
+       11.0,
+       15.0,
+       16.0,
+       15.0,
+       17.0,
+       30.0
+      ],
+      "corr": 0.91,
+      "crescendo_db": 7.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "VDX1_138BPM_Awake_Kit_Fminor_B",
+   "conj": "dev",
+   "drop_verdade": 55.6522,
+   "achados": [
+    {
+     "t": 55.683,
+     "t_batida": 55.651,
+     "salto_grave_db": 15.3,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "VDX1_140BPM_Babe_Kit_Eminor_A",
+   "conj": "dev",
+   "drop_verdade": 54.8571,
+   "achados": [
+    {
+     "t": 34.713,
+     "t_batida": 34.72,
+     "salto_grave_db": 6.7,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 41.143,
+     "t_batida": 41.15,
+     "salto_grave_db": 21.1,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 54.853,
+     "t_batida": 54.86,
+     "salto_grave_db": 26.6,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "VDX1_140BPM_Babe_Kit_Eminor_B",
+   "conj": "dev",
+   "drop_verdade": 54.8571,
+   "achados": [
+    {
+     "t": 54.893,
+     "t_batida": 54.86,
+     "salto_grave_db": 23.9,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "VDX1_140BPM_Dominator_Kit_G_minor_A",
+   "conj": "dev",
+   "drop_verdade": 54.8571,
+   "achados": [
+    {
+     "t": 30.853,
+     "t_batida": 30.86,
+     "salto_grave_db": 6.2,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 33.853,
+     "t_batida": 33.86,
+     "salto_grave_db": 8.0,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 35.993,
+     "t_batida": 36.0,
+     "salto_grave_db": 6.7,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 41.133,
+     "t_batida": 41.15,
+     "salto_grave_db": 9.9,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 54.893,
+     "t_batida": 54.86,
+     "salto_grave_db": 24.7,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "VDX1_140BPM_Dominator_Kit_G_minor_B",
+   "conj": "dev",
+   "drop_verdade": 54.8571,
+   "achados": [
+    {
+     "t": 54.893,
+     "t_batida": 54.86,
+     "salto_grave_db": 27.6,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "VDX1_140BPM_Dr_Rude_Kit_Cminor_A",
+   "conj": "dev",
+   "drop_verdade": 54.8571,
+   "achados": [
+    {
+     "t": 40.623,
+     "t_batida": 40.68,
+     "salto_grave_db": 77.6,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 44.573,
+     "t_batida": 44.57,
+     "salto_grave_db": 7.4,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 30.43619693573329,
+      "blocos": 8,
+      "densidade": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       9.0,
+       7.0
+      ],
+      "corr": 0.73,
+      "crescendo_db": 21.7
+     }
+    },
+    {
+     "t": 47.073,
+     "t_batida": 47.14,
+     "salto_grave_db": 7.0,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 33.00619693573329,
+      "blocos": 8,
+      "densidade": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       4.0,
+       8.0,
+       7.0,
+       9.0
+      ],
+      "corr": 0.92,
+      "crescendo_db": 22.7
+     }
+    },
+    {
+     "t": 54.843,
+     "t_batida": 54.86,
+     "salto_grave_db": 26.5,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "VDX1_140BPM_Dr_Rude_Kit_Cminor_B",
+   "conj": "dev",
+   "drop_verdade": 54.8571,
+   "achados": [
+    {
+     "t": 54.493,
+     "t_batida": 54.442,
+     "salto_grave_db": 14.9,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "126_D_Ibiza_A",
+   "conj": "dev",
+   "drop_verdade": 60.9524,
+   "achados": [
+    {
+     "t": 44.783,
+     "t_batida": 44.764,
+     "salto_grave_db": 6.0,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 60.323,
+     "t_batida": 60.37,
+     "salto_grave_db": 14.5,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "126_D_Ibiza_B",
+   "conj": "dev",
+   "drop_verdade": 60.9524,
+   "achados": [
+    {
+     "t": 51.003,
+     "t_batida": 50.95,
+     "salto_grave_db": 8.5,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 60.953,
+     "t_batida": 60.95,
+     "salto_grave_db": 41.1,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "128_A_Crazy_Girls_A",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 35.613,
+     "t_batida": 35.62,
+     "salto_grave_db": 22.0,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 43.113,
+     "t_batida": 43.12,
+     "salto_grave_db": 22.0,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 50.633,
+     "t_batida": 50.63,
+     "salto_grave_db": 7.5,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 35.62,
+      "blocos": 8,
+      "densidade": [
+       0.0,
+       2.0,
+       0.0,
+       2.0,
+       1.0,
+       6.0,
+       12.0,
+       10.0
+      ],
+      "corr": 0.85,
+      "crescendo_db": 14.7
+     }
+    },
+    {
+     "t": 59.993,
+     "t_batida": 60.0,
+     "salto_grave_db": 38.6,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "128_A_Crazy_Girls_B",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 60.023,
+     "t_batida": 60.0,
+     "salto_grave_db": 13.7,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "128_B_Sun_Love_A",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 60.013,
+     "t_batida": 60.0,
+     "salto_grave_db": 18.0,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.0,
+      "blocos": 8,
+      "densidade": [
+       0.0,
+       0.0,
+       1.0,
+       6.0,
+       13.0,
+       12.0,
+       15.0,
+       7.0
+      ],
+      "corr": 0.79,
+      "crescendo_db": 15.1
+     }
+    }
+   ]
+  },
+  {
+   "id": "128_B_Sun_Love_B",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 60.023,
+     "t_batida": 60.0,
+     "salto_grave_db": 11.9,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "128_C_Beautiful_Life_A",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 14.763,
+     "t_batida": 14.77,
+     "salto_grave_db": 10.2,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 32.403,
+     "t_batida": 32.347,
+     "salto_grave_db": 7.2,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 36.153,
+     "t_batida": 36.097,
+     "salto_grave_db": 8.4,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 40.093,
+     "t_batida": 40.08,
+     "salto_grave_db": 7.0,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 43.833,
+     "t_batida": 43.83,
+     "salto_grave_db": 7.8,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 60.003,
+     "t_batida": 60.02,
+     "salto_grave_db": 11.4,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.2395,
+      "blocos": 8,
+      "densidade": [
+       7.0,
+       15.0,
+       11.0,
+       16.0,
+       17.0,
+       18.0,
+       17.0,
+       16.0
+      ],
+      "corr": 0.74,
+      "crescendo_db": 3.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "128_C_Beautiful_Life_B",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 50.863,
+     "t_batida": 50.86,
+     "salto_grave_db": 6.9,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 60.013,
+     "t_batida": 60.0,
+     "salto_grave_db": 13.9,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 44.77,
+      "blocos": 8,
+      "densidade": [
+       3.0,
+       1.0,
+       2.0,
+       1.0,
+       3.0,
+       7.0,
+       8.0,
+       12.0
+      ],
+      "corr": 0.85,
+      "crescendo_db": 9.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "128_C_Palma_De_Malllorca_A",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 33.753,
+     "t_batida": 33.75,
+     "salto_grave_db": 21.1,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 37.533,
+     "t_batida": 37.51,
+     "salto_grave_db": 9.5,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 41.253,
+     "t_batida": 41.25,
+     "salto_grave_db": 20.0,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 45.023,
+     "t_batida": 45.0,
+     "salto_grave_db": 20.1,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 60.013,
+     "t_batida": 60.0,
+     "salto_grave_db": 12.5,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "128_C_Palma_De_Malllorca_B",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 51.083,
+     "t_batida": 51.1,
+     "salto_grave_db": 7.0,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 36.1,
+      "blocos": 8,
+      "densidade": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       3.0,
+       9.0,
+       19.0,
+       17.0
+      ],
+      "corr": 0.89,
+      "crescendo_db": 7.5
+     }
+    },
+    {
+     "t": 60.013,
+     "t_batida": 60.0,
+     "salto_grave_db": 24.5,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "128_D_Inception_A",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 32.913,
+     "t_batida": 32.93,
+     "salto_grave_db": 14.2,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 37.143,
+     "t_batida": 37.15,
+     "salto_grave_db": 15.7,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 40.413,
+     "t_batida": 40.43,
+     "salto_grave_db": 14.2,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 44.643,
+     "t_batida": 44.65,
+     "salto_grave_db": 15.9,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 47.923,
+     "t_batida": 47.93,
+     "salto_grave_db": 6.9,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 51.673,
+     "t_batida": 51.68,
+     "salto_grave_db": 6.8,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 59.593,
+     "t_batida": 59.651,
+     "salto_grave_db": 16.5,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "128_D_Inception_B",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 47.793,
+     "t_batida": 47.82,
+     "salto_grave_db": 10.1,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 51.543,
+     "t_batida": 51.57,
+     "salto_grave_db": 9.1,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 59.643,
+     "t_batida": 59.66,
+     "salto_grave_db": 19.3,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "128_D_Drive_Me_Mad_A",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 44.753,
+     "t_batida": 44.77,
+     "salto_grave_db": 17.4,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 52.513,
+     "t_batida": 52.521,
+     "salto_grave_db": 9.5,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.24,
+      "blocos": 4,
+      "densidade": [
+       3.0,
+       5.0,
+       2.0,
+       10.0
+      ],
+      "corr": 0.65,
+      "crescendo_db": 4.5
+     }
+    },
+    {
+     "t": 59.513,
+     "t_batida": 59.566,
+     "salto_grave_db": 16.4,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 44.77,
+      "blocos": 8,
+      "densidade": [
+       3.0,
+       5.0,
+       2.0,
+       9.0,
+       9.0,
+       11.0,
+       22.0,
+       22.0
+      ],
+      "corr": 0.91,
+      "crescendo_db": 6.1
+     }
+    }
+   ]
+  },
+  {
+   "id": "128_D_Drive_Me_Mad_B",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 52.513,
+     "t_batida": 52.517,
+     "salto_grave_db": 6.6,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 37.73,
+      "blocos": 8,
+      "densidade": [
+       4.0,
+       3.0,
+       5.0,
+       4.0,
+       4.0,
+       7.0,
+       13.0,
+       16.0
+      ],
+      "corr": 0.84,
+      "crescendo_db": 7.1
+     }
+    },
+    {
+     "t": 60.003,
+     "t_batida": 60.017,
+     "salto_grave_db": 19.9,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.24,
+      "blocos": 8,
+      "densidade": [
+       4.0,
+       7.0,
+       13.0,
+       16.0,
+       15.0,
+       18.0,
+       21.0,
+       14.0
+      ],
+      "corr": 0.8,
+      "crescendo_db": 8.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "01_A",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 35.853,
+     "t_batida": 35.87,
+     "salto_grave_db": 10.9,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 41.433,
+     "t_batida": 41.48,
+     "salto_grave_db": 6.8,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 60.003,
+     "t_batida": 60.0,
+     "salto_grave_db": 10.2,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.0,
+      "blocos": 8,
+      "densidade": [
+       6.0,
+       5.0,
+       9.0,
+       6.0,
+       9.0,
+       7.0,
+       17.0,
+       14.0
+      ],
+      "corr": 0.77,
+      "crescendo_db": 3.9
+     }
+    }
+   ]
+  },
+  {
+   "id": "01_B",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 45.243,
+     "t_batida": 45.242,
+     "salto_grave_db": 6.5,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 60.003,
+     "t_batida": 60.018,
+     "salto_grave_db": 10.7,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "02_A",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 33.283,
+     "t_batida": 33.295,
+     "salto_grave_db": 6.2,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 59.533,
+     "t_batida": 59.543,
+     "salto_grave_db": 31.7,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "02_B",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 60.013,
+     "t_batida": 60.021,
+     "salto_grave_db": 18.0,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.24,
+      "blocos": 8,
+      "densidade": [
+       4.0,
+       4.0,
+       3.0,
+       5.0,
+       4.0,
+       3.0,
+       12.0,
+       19.0
+      ],
+      "corr": 0.73,
+      "crescendo_db": 5.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "03_A",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 37.683,
+     "t_batida": 37.74,
+     "salto_grave_db": 8.4,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 44.753,
+     "t_batida": 44.77,
+     "salto_grave_db": 8.4,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 60.013,
+     "t_batida": 60.021,
+     "salto_grave_db": 10.5,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.24,
+      "blocos": 8,
+      "densidade": [
+       5.0,
+       5.0,
+       5.0,
+       6.0,
+       6.0,
+       7.0,
+       16.0,
+       13.0
+      ],
+      "corr": 0.81,
+      "crescendo_db": 4.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "03_B",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 60.013,
+     "t_batida": 60.03,
+     "salto_grave_db": 19.6,
+     "tipo": "entrada",
+     "buildup": null
+    }
+   ]
+  },
+  {
+   "id": "04_A",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 35.633,
+     "t_batida": 35.62,
+     "salto_grave_db": 11.7,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 43.133,
+     "t_batida": 43.12,
+     "salto_grave_db": 11.7,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 52.513,
+     "t_batida": 52.5,
+     "salto_grave_db": 11.8,
+     "tipo": "entrada",
+     "buildup": null
+    },
+    {
+     "t": 60.013,
+     "t_batida": 60.0,
+     "salto_grave_db": 16.3,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.0,
+      "blocos": 8,
+      "densidade": [
+       7.0,
+       6.0,
+       5.0,
+       6.0,
+       12.0,
+       15.0,
+       24.0,
+       22.0
+      ],
+      "corr": 0.89,
+      "crescendo_db": 6.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "04_B",
+   "conj": "dev",
+   "drop_verdade": 60.0,
+   "achados": [
+    {
+     "t": 52.513,
+     "t_batida": 52.51,
+     "salto_grave_db": 6.8,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.0,
+      "blocos": 4,
+      "densidade": [
+       4.0,
+       6.0,
+       5.0,
+       20.0
+      ],
+      "corr": 0.8,
+      "crescendo_db": 3.8
+     }
+    },
+    {
+     "t": 60.013,
+     "t_batida": 60.0,
+     "salto_grave_db": 17.9,
+     "tipo": "drop",
+     "buildup": {
+      "ini": 45.0,
+      "blocos": 8,
+      "densidade": [
+       4.0,
+       6.0,
+       5.0,
+       20.0,
+       17.0,
+       15.0,
+       21.0,
+       13.0
+      ],
+      "corr": 0.71,
+      "crescendo_db": 6.9
+     }
+    }
+   ]
+  }
+ ]
+}

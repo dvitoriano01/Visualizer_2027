@@ -28,3 +28,4 @@ Junto com `docs/MAPA_DE_REUSO.md` (o que já existe; LER ANTES DE CRIAR), `PENDE
 - Os dois terminaram. MAPA_DE_REUSO pronto e no onboarding (CLAUDE.md 4b).
 - Áudio Too Sweet: `reference/Audio Reference/TOO SWEET [SAMPLE].mp3` (local). Análise em `lab/export/TOO_SWEET__SAMPLE.full.v02.json` (124 BPM; drop em 13,13 s). C5 passou a usá-la (trecho 7,9–15,9 s).
 - Plano de luz já levado à cena do cubo (`c5_fontes.py`); vídeo `c5_iter09_video_luz_da_foto.mp4`. Próximo: avaliação do usuário; testar outras fotos.
+- PRIORIDADE (usuário): 3D procedural; foto é parte pequena. 9 imagens novas em `assets/images` testadas (`c4_iter14`, 7/9 no tipo de cena). Em seguida: animar a T3 com a Too Sweet.

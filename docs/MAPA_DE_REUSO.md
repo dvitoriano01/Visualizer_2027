@@ -31,6 +31,7 @@ Rodar: é módulo, carregado por `importlib` (ver `c3_dentro.py` ou `c4_luz.prof
 | `.../06_camadas.py`, `c2_dentro.py`, `c2_bg_template.py` | camadas do extrusor / foto como fundo | ver cabeçalho | E (pausado) | superado pelo C3 |
 | `VB/lab_c4_luz_zonas/c4_luz.py` (`Cena`) | 2.5D em numpy: normais, **máscara de piso**, sombra e reflexo em tela, névoa | `BL c4_luz.py -- <pasta> ico=<pasta> [foto=img]` | E | 12-07: **estática, perdeu movimento e profundidade** |
 | `VB/lab_c5_cubo_capa/build_c5.py` (C5) | Foto3D (07+09) sem T1 + dolly/órbita + seguidor; **cubo aceso com a capa real** (moldura fora da arte), lascas GN, texto 9:16, canais kick/caixa/hat/baixo/drop; vídeo `render_c5_video.py`; **luzes da própria foto reagindo** (`c5_fontes.py`, plano de `c4_analise.py`) | `BL build_c5.py -- iter=N tag=beco [foto= capa= texto1= texto2=]` | E | aguardando (folhas `c5_iter05_beco` e `c5_iter08_fontes_da_foto`, vídeo `c5_iter09_video_luz_da_foto.mp4`; ver `2026-12-07_HANDOFF_frente_C5.md`) |
+| `VB/lab_t3_galeria/t3_audio_video.py` (T3) | galeria 3D procedural animada pela análise (grupos por instrumento) + câmera que avança | `BL <t3.blend> t3_audio_video.py -- <mp4|png>` | E | aguardando (folha `t3_iter06`, vídeo `t3_iter07`) |
 
 Histórico e medições: `docs/sessions/2026-12-05_C1_CENARIO_IMAGEM.md` (cobre C1, C2 e C3).
 

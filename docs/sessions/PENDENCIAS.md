@@ -27,6 +27,9 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [ ] **Teto de medição**: Demucs só em P&D, com autorização de pesos. Produto = DSP próprio.
 
 ## 2. Cenários e templates
+> PRIORIDADE (usuário, 2026-12-07): 3D procedural primeiro; foto como cenário é parte pequena (testes curtos).
+- [U] Análise nas 9 imagens novas (teste independente, `c4_iter14_analise_9_novas.png`): tipo de cena 7/9 a olho (erra o horizonte noturno e o close de carro). Sem refinamento por ora.
+- [U] **T3 animada com áudio** (`t3_iter06_toosweet_quadros.png`, vídeo `t3_iter07_video_toosweet.mp4`): avaliar reação, o breakdown e a câmera.
 - [~] **C4 luz por zonas sobre foto + Ico** (EXPERIMENT; handoff 2026-12-07): vídeo em render.
 - [ ] **Capa legível dentro do Ico** (hoje pequena e cortada pelas arestas) — mostrar opções em quadros.
 - [ ] C4: molhado e filetes automáticos por tipo de foto (na caverna não convencem); saída 16:9; temas de cor; segundo vídeo (Hey Ya).

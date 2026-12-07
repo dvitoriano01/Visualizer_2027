@@ -116,3 +116,6 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 - iter07: fontes do plano achadas na malha da foto por raio (11 de 11); reação fraca demais para ler -> pico 90→420 W, afastamento 0,35→0,9 m, raio 0,12→0,25.
 - iter08: kick, caixa e chimbal acendem pontos diferentes do beco (folha nenhum | kick | caixa | hat). Diferença: lascas lêem como confete rosa na Too Sweet (chimbal denso) -> hat_emit 2,5→0,6.
 - Limite: parte das fontes da caixa fica atrás do cubo no meio do quadro.
+
+## 2026-12-07 T3 iter05–06 — galeria animada com a Too Sweet
+- iter05: grupos reagem por instrumento e a câmera avança (3,0 s/quadro, 540×960, EEVEE 24 amostras). Diferença: no breakdown (5 primeiros segundos) o quadro fica quase preto e a capa some -> `base_calma` 0,6→2,2 (sobe só ambiente e capa fora do drop).

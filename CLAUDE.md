@@ -66,6 +66,7 @@ Regra: **referências antigas NÃO se duplicam.** O que já existe no Space & Ti
 2. `docs/SECURITY.md`.
 3. `docs/MASTER_BRIEF.md` (estável: protocolo R1–R10, visão, CANON, arquitetura, mapa de documentação, ambiente).
 4. **Handoff mais recente por data:** `docs/sessions/*_HANDOFF_*.md` (estado, pendências, decisões abertas). É a única fonte de estado temporário.
+4b. **`docs/MAPA_DE_REUSO.md` antes de criar qualquer cena, template ou efeito** (o que já existe, como rodar e a avaliação do usuário); dizer o que reaproveita e atualizar o mapa ao entregar (usuário, 2026-12-07: parar de recomeçar do zero).
 5. Só o que a tarefa pedir: `docs/PROJETOS_IRMAOS.md`, `docs/TEMPLATES_CATALOGO.md`, `docs/TECNICAS_PROCEDURAIS.md`, `docs/ISSUES_AND_SOLUTIONS.md`, scripts existentes (`grep`/`ls` antes de criar).
 6. Primeira mensagem do usuário na sessão: dizer "o que já existe / o que reaproveito / o que é novo" e listar as decisões abertas do handoff.
 

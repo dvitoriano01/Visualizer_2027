@@ -60,3 +60,5 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [ ] Cubo aceso com a capa real nas faces (GPR001), com movimento e profundidade (reusar o existente).
 - [ ] Iluminação a partir do reconhecimento da foto do usuário.
 - [x] PUSH de 2026-12-07 feito pelo usuário. (A escolha capa A/B no Ico foi substituída pelo cubo.)
+- [U] **Reconhecimento da foto** (2026-12-07, `c4_analise.py`; `c4_iter12_analise_5_fotos.png`): avaliar. Erros: palmeira vira parede/teto, mar vira piso, porta ensolarada vira lâmpada, letreiros fundidos, fuga baixa em interiores; tipo de cena sem teste independente (19/21 a olho). Reconhecer objetos exigiria modelo novo (licença + dupla autorização).
+- [ ] Levar o plano de luz para a cena do cubo (C5) e re-renderizar o vídeo.

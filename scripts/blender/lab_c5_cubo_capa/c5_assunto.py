@@ -62,6 +62,12 @@ def aplica(P):
     img = _foto(P)
     mx, mn = img.max(-1), img.min(-1)
     P.CENA['foto_sat'] = float(((mx - mn) / np.maximum(mx, 1e-3) * mx).sum() / max(mx.sum(), 1e-6))
+    # fundo claro atras das particulas: peca escura vira sujeira -> menor e mais acesa (fagulha)
+    claro = float((img[:int(img.shape[0] * 0.6)] @ np.array([0.2126, 0.7152, 0.0722])).mean())
+    k = float(np.clip((claro - A['claro'][0]) / (A['claro'][1] - A['claro'][0]), 0, 1))
+    P.PART['emit'] += A['fagulha_emit'] * k
+    P.PART['tam'] = tuple(t * (1 - A['fagulha_encolhe'] * k) for t in P.PART['tam'])
+    print('C5 particulas: fundo %.2f -> fagulha %.2f' % (claro, k), flush=True)
     nota, y, esc, cob = lugar_do_cubo(saliencia(img), P.CENA['over'], A)
     P.CAM['mira_z'] += (y - A['padrao']) * A['altura_visivel']
     P.CUBO['aresta'] *= esc
@@ -80,3 +86,25 @@ def cor_da_luz(P, capa):
     cor = tuple(float(c) for c in np.array(capa) * (1 - k) + alvo * k)
     print('C5 luz do cubo', tuple(round(c, 2) for c in cor), flush=True)
     return cor
+
+
+def cabe(P, sc, cam, raiz, quadros):
+    """Mede a projecao REAL do cubo ao longo do clipe (zoom, kick e drop inclusos) e encolhe se sair da area util."""
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+    A, h = P.ASSUNTO, P.CUBO['aresta'] / 2
+    cantos = [Vector((x, y, z)) for x in (-h, h) for y in (-h, h) for z in (-h, h)]
+    f, caixa = 1.0, [1.0, 0.0, 1.0, 0.0]
+    for q in quadros:
+        sc.frame_set(q)
+        pts = [world_to_camera_view(sc, cam, raiz.matrix_world @ c) for c in cantos]
+        c = world_to_camera_view(sc, cam, raiz.matrix_world.translation)
+        xs = [p.x for p in pts]; ys = [1 - p.y for p in pts]; cx, cy = c.x, 1 - c.y
+        caixa = [min(caixa[0], min(xs)), max(caixa[1], max(xs)), min(caixa[2], min(ys)), max(caixa[3], max(ys))]
+        for centro, ponta, lim in ((cx, min(xs), A['lado']), (cx, max(xs), 1 - A['lado']), (cy, min(ys), A['topo']), (cy, max(ys), A['base'])):
+            if abs(ponta - centro) > 1e-4:
+                f = min(f, max((lim - centro) / (ponta - centro), 0.0))
+    f = float(np.clip(f, A['encolhe_min'], 1.0))
+    raiz.delta_scale = (f, f, f)
+    print('C5 cabe: cubo ocupou x %.2f-%.2f, y %.2f-%.2f -> escala x%.2f' % (*caixa, f), flush=True)
+    return f

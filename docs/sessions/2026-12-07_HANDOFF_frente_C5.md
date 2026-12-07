@@ -104,3 +104,9 @@ Preço: sem paralaxe dentro da foto; volume vem do cubo, partículas e luz. Recu
 - Limites: o tamanho máximo do cubo caiu de 1,0 para 0,90 em todas as fotos, inclusive o beco; a pegada do cubo é uma
   estimativa fixa (não mede a projeção real); partículas escuras parecem sujeira em céu claro; a face lateral repete a capa.
   Só quadros do drop conferidos; sem vídeo com o refino.
+
+### iter25–26 — fagulhas e área útil medida
+- Fundo claro (luminância do alto da foto): partículas menores e acesas (`ASSUNTO claro/fagulha_*`). Antes/depois em
+  `c5_iter25_particulas_antes_depois.png` (3 fotos).
+- `c5_assunto.cabe`: projeta os 8 cantos do cubo ao longo do clipe (zoom, kick, drop) e encolhe se sair da área útil.
+  Em 2 fotos testadas o cubo já cabia (x 0,16–0,84; y 0,07–0,44), perto da estimativa (0,66 x 0,36).

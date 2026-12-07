@@ -85,6 +85,8 @@ for i in range(nf):
     part['em'].default_value = X['emit'] + X['hat_emit'] * h; part['em'].keyframe_insert('default_value', frame=f)
     part['sinais'].location = (b, h, d + 0.4 * apos[i] * (1 - d)); part['sinais'].keyframe_insert('location', frame=f)
 
+c5_assunto.cabe(P, sc, cam, raiz, range(1, nf + 1, 5))   # projecao medida: o cubo nunca sai da area util
+
 # ---- brilho em volta do que e aceso (glare no compositor; iter03: o cubo parecia "colado" sem halo)
 def bloom(sc, G):
     try:

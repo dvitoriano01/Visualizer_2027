@@ -40,6 +40,8 @@ CENA = dict(
 ASSUNTO = dict(
     padrao=0.42, alturas=(0.42, 0.32, 0.27, 0.60), escalas=(0.9, 0.78, 0.66), pegada=(0.66, 0.36), topo=0.06, base=0.80,
     altura_visivel=8.1, custo_encolher=0.45, custo_mover=0.35,
+    claro=(0.14, 0.42), fagulha_emit=0.9, fagulha_encolhe=0.45,   # luminancia do alto da foto -> particulas viram fagulhas
+    lado=0.02, encolhe_min=0.7,   # margens da area util (topo/base acima) medidas na projecao
     sat_neutra=0.22, branco=(1.0, 0.94, 0.9), k_neutra=0.7, k_cor=0.35,
 )
 

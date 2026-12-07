@@ -54,3 +54,9 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [U] **Vídeo C4 pronto** (`c4_iter08_video_sweet_drop.mp4`, 12 s): avaliar reação, apagão antes do drop e o Ico.
 - [ ] C4: reflexo do Ico no piso parece rabisco; faixa preta fina na base do quadro.
 - [U] **Capa no Ico** (`c4_iter09_capa_frente_x_dentro.png`): A = à frente (`capa_avanco=1.95 capa_raio=1.05`) ou B = dentro (`capa_avanco=0 capa_raio=1.55`).
+
+## 8. Feedback do usuário sobre o C4 (2026-12-07) — PRIORIDADE
+- [~] Mapa de reuso (`docs/MAPA_DE_REUSO.md`) e entrada no onboarding.
+- [ ] Cubo aceso com a capa real nas faces (GPR001), com movimento e profundidade (reusar o existente).
+- [ ] Iluminação a partir do reconhecimento da foto do usuário.
+- [x] PUSH de 2026-12-07 feito pelo usuário. (A escolha capa A/B no Ico foi substituída pelo cubo.)

@@ -29,8 +29,29 @@ teste uma vez; ou combinar a revocação do tuned4 com a precisão do kick2 (vet
 ## 2. GT2 v1.1 — caixa/hat com nível casado ao Drum Mix do kit (`scripts/audio/gt2v11.py`)
 (em andamento)
 
-## 3. Fase da batida ancorada no kick + BPM x4/3 (`scripts/audio/fase_kick.py`)
-(pendente)
+## 3. Fase da batida ancorada no kick + BPM x4/3 (`scripts/audio/fase_kick.py`) — FASE FEITA; x4/3 NÃO resolvido
+**Fase (regra geral, `local_shift`):** posição fracionária de cada kick do kick2 dentro da batida da exportação → média circular LOCAL
+(±8 batidas). Se a concentração R ≥ 0,6, há ≥ 0,5 kick/batida e o desvio é ≥ 0,25 batida, a batida é deslocada; batida sem kick herda o
+deslocamento mais próximo (≤ 16 batidas); depois funde/preenche a grade. O tempo 1 é recalculado com `analyser.structure.analyse_structure`
+(só importado) sobre a grade nova. A versão GLOBAL (um deslocamento para a música toda) falhou em 5/8 casos: a grade da exportação
+**salta meia batida no meio da música** (R global ~0,33 = metade em fase, metade fora); por isso a regra é local.
+Trap/breakbeat (kick sincopado) → R baixo → nada muda.
+
+| GT2 (verdade exata) | dev 36 antes → depois | teste 14 antes → depois (lido 1 vez) |
+|---|---|---|
+| batida em fase / contratempo / outra | 25 / 8 / 3 → **34 / 0 / 2** | 12 / 1 / 1 → **14 / 0 / 0** |
+| tempo 1 (F ±50 ms) | 0,473 → **0,599** | 0,479 → **0,549** |
+Arquivos: `assets/audio/fase/fase_gt2.json` e `_teste.json` (por mix: desvio, R, nº de batidas deslocadas). O tempo 1 ainda erra ~40%
+mesmo com a batida em fase (a escolha do "UM" no `structure` é o próximo gargalo; não mexido).
+
+**BPM x4/3 (regra (b), `kick_bpm_comb`):** concentração dos kicks na grade de cada razão {1, 3/4, 4/3, 2/3, 3/2} (±1% fino); troca se a
+melhor razão ≠ 1 supera R(1) em 0,2 e R ≥ 0,5. Nas 8 Complete Mix Vengeance: R(1) 0,84–1,0 contra < 0,11 nas outras → nada muda (certo).
+**Os 3 erros x4/3 (Ibiza, Revolution, 03) NÃO foram corrigidos:** são FULL MIX Vandalism em que o **kick2 acha 0–6 kicks** (deveria achar
+~90). A reserva com os kicks do tuned4 foi testada e DESLIGADA (R 0,06–0,4, ruidoso; trocou Drive Me Mad 128 → 96, erro).
+Achado novo: o kick2 também falha nas FULL MIX não masterizadas dos Vandalism (nível não importa: −6 dB dá o mesmo; nas versões "demo"
+masterizadas acha parte). Junto com o item 1, **o kick2 é frágil fora do timbre/mixagem em que foi treinado**. Proposta (não testada):
+regra de subdivisão no `tempo.est_bpm` (a batida certa tem autocorrelação forte em T/2 e T/4; a 4/3 não), sem depender do kick.
+Arquivo: `assets/audio/fase/bpm_kick_produtor.json`.
 
 ## 4. Build-up por densidade + crescendo e instante do drop
 (pendente)

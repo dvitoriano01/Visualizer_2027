@@ -1,0 +1,350 @@
+{
+ "regra": {
+  "SHARE_MIN": 0.5,
+  "IOI_TOL": 0.03
+ },
+ "arquivos": [
+  {
+   "kit": "VDX1 128BPM - Frontline Kit - D#minor",
+   "bpm": 128.0,
+   "antes": 128.01,
+   "depois": 128.01,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {
+    "1.0": 0.999,
+    "0.75": 0.022,
+    "1.333": 0.017,
+    "0.667": 0.019,
+    "1.5": 0.034
+   },
+   "fonte_kick": "kick2",
+   "n_kick2": 172,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "VDX1 134BPM - Discotheque Kit - Aminor",
+   "bpm": 134.0,
+   "antes": 134.53,
+   "depois": 134.53,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {
+    "1.0": 0.876,
+    "0.75": 0.05,
+    "1.333": 0.021,
+    "0.667": 0.021,
+    "1.5": 0.038
+   },
+   "fonte_kick": "kick2",
+   "n_kick2": 129,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "VDX1 134BPM - You & Me Kit - Dminor",
+   "bpm": 134.0,
+   "antes": 133.58,
+   "depois": 133.58,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {
+    "1.0": 0.998,
+    "0.75": 0.016,
+    "1.333": 0.015,
+    "0.667": 0.015,
+    "1.5": 0.048
+   },
+   "fonte_kick": "kick2",
+   "n_kick2": 124,
+   "conjunto": "validacao"
+  },
+  {
+   "kit": "VDX1 138BPM - Awake Kit - Fminor",
+   "bpm": 138.0,
+   "antes": 137.42,
+   "depois": 137.42,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {
+    "1.0": 0.999,
+    "0.75": 0.026,
+    "1.333": 0.016,
+    "0.667": 0.013,
+    "1.5": 0.026
+   },
+   "fonte_kick": "kick2",
+   "n_kick2": 89,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "VDX1 138BPM - Forever Kit - Dmajor",
+   "bpm": 138.0,
+   "antes": 138.01,
+   "depois": 138.01,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {
+    "1.0": 0.837,
+    "0.75": 0.039,
+    "1.333": 0.025,
+    "0.667": 0.025,
+    "1.5": 0.033
+   },
+   "fonte_kick": "kick2",
+   "n_kick2": 137,
+   "conjunto": "teste"
+  },
+  {
+   "kit": "VDX1 139BPM - Hold Me Kit - G#major",
+   "bpm": 139.0,
+   "antes": 138.12,
+   "depois": 138.12,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {
+    "1.0": 1.0,
+    "0.75": 0.103,
+    "1.333": 0.077,
+    "0.667": 0.036,
+    "1.5": 0.105
+   },
+   "fonte_kick": "kick2",
+   "n_kick2": 67,
+   "conjunto": "teste"
+  },
+  {
+   "kit": "VDX1 140BPM - Babe Kit - Eminor",
+   "bpm": 140.0,
+   "antes": 139.99,
+   "depois": 139.99,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {
+    "1.0": 1.0,
+    "0.75": 0.017,
+    "1.333": 0.038,
+    "0.667": 0.012,
+    "1.5": 0.013
+   },
+   "fonte_kick": "kick2",
+   "n_kick2": 135,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "VDX1 140BPM - Dominator Kit - G#minor",
+   "bpm": 140.0,
+   "antes": 139.99,
+   "depois": 139.99,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {
+    "1.0": 0.909,
+    "0.75": 0.053,
+    "1.333": 0.033,
+    "0.667": 0.033,
+    "1.5": 0.07
+   },
+   "fonte_kick": "kick2",
+   "n_kick2": 126,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "126_D#_Ibiza",
+   "bpm": 126.0,
+   "antes": 165.74,
+   "depois": 165.74,
+   "classe_antes": "x4/3",
+   "classe_depois": "x4/3",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 0,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "128_A#_Crazy Girls",
+   "bpm": 128.0,
+   "antes": 128.01,
+   "depois": 128.01,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 2,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "128_B_Sun&Love",
+   "bpm": 128.0,
+   "antes": 128.26,
+   "depois": 128.26,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 1,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "128_C#_Beautiful Life",
+   "bpm": 128.0,
+   "antes": 128.0,
+   "depois": 128.0,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 0,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "128_C_Palma De Malllorca",
+   "bpm": 128.0,
+   "antes": 127.07,
+   "depois": 127.07,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 1,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "128_D#_Inception",
+   "bpm": 128.0,
+   "antes": 127.55,
+   "depois": 127.55,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 0,
+   "conjunto": "validacao"
+  },
+  {
+   "kit": "128_D_Drive Me Mad",
+   "bpm": 128.0,
+   "antes": 127.97,
+   "depois": 127.97,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 6,
+   "conjunto": "validacao"
+  },
+  {
+   "kit": "128_D_Feelings",
+   "bpm": 128.0,
+   "antes": 127.14,
+   "depois": 127.14,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 0,
+   "conjunto": "teste"
+  },
+  {
+   "kit": "128_E_Revolution",
+   "bpm": 128.0,
+   "antes": 171.32,
+   "depois": 171.32,
+   "classe_antes": "x4/3",
+   "classe_depois": "x4/3",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 0,
+   "conjunto": "teste"
+  },
+  {
+   "kit": "134_A#_District",
+   "bpm": 134.0,
+   "antes": 133.9,
+   "depois": 133.9,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 3,
+   "conjunto": "teste"
+  },
+  {
+   "kit": "01",
+   "bpm": 128.0,
+   "antes": 127.95,
+   "depois": 127.95,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 0,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "02",
+   "bpm": 128.0,
+   "antes": 127.62,
+   "depois": 127.62,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 2,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "03",
+   "bpm": 128.0,
+   "antes": 168.22,
+   "depois": 168.22,
+   "classe_antes": "x4/3",
+   "classe_depois": "x4/3",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 0,
+   "conjunto": "treino"
+  },
+  {
+   "kit": "04",
+   "bpm": 128.0,
+   "antes": 128.15,
+   "depois": 128.15,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {
+    "1.0": 0.995,
+    "0.75": 0.064,
+    "1.333": 0.041,
+    "0.667": 0.024,
+    "1.5": 0.071
+   },
+   "fonte_kick": "kick2",
+   "n_kick2": 57,
+   "conjunto": "validacao"
+  },
+  {
+   "kit": "05",
+   "bpm": 128.0,
+   "antes": 127.36,
+   "depois": 127.36,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 0,
+   "conjunto": "teste"
+  },
+  {
+   "kit": "06",
+   "bpm": 128.0,
+   "antes": 128.85,
+   "depois": 128.85,
+   "classe_antes": "ok",
+   "classe_depois": "ok",
+   "R_por_razao": {},
+   "fonte_kick": "kick2",
+   "n_kick2": 0,
+   "conjunto": "teste"
+  }
+ ]
+}

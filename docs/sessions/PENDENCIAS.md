@@ -51,3 +51,5 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [x] E3 chimbal respondida (2026-12-07): You & Me OK; Frontline errado; Awake com chimbal inaudível.
 - [ ] **Régua de hat**: neutralizar chimbais inaudíveis na mix (Awake) e remedir hat2 (0,68/0,78 pode estar subestimado); investigar a falha no Frontline.
 - [U] **PUSH** de 2026-12-07: autorizado pelo usuário, mas bloqueado pelo classificador de permissões ("Sensitive Information Leakage"); o usuário roda `git push origin main` ou ajusta a permissão.
+- [U] **Vídeo C4 pronto** (`c4_iter08_video_sweet_drop.mp4`, 12 s): avaliar reação, apagão antes do drop e o Ico.
+- [ ] C4: reflexo do Ico no piso parece rabisco; faixa preta fina na base do quadro.

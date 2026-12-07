@@ -45,3 +45,8 @@ Sozinho, sem música, acerta 0% em boa parte dos samples TR-808 curtos e "Simple
 ## ISSUE-2026-12-07-03 — parar tarefa em segundo plano não encerra o lote .sh
 `TaskStop` de um laço bash com Blender deixou o laço vivo, que seguiu para o próximo render. Solução: depois de parar, matar o
 shell (`ps -ef | grep estudo_lot[e]`) e só os Blender sem janela e recentes; nunca o Blender com janela aberto pelo usuário.
+
+## ISSUE-2026-12-07-04 — foto como cenário entorta no movimento (retas, postes, grades)
+Paralaxe por malha de profundidade deforma a foto, mesmo com caixa de planos. Solução em uso: porta medida
+(`c5_receita.porta`, ondulação local) e modo fiel (zoom + panorâmica) quando reprova. Não medir só em poucas retas longas:
+comparar a região apontada com a foto original. Pendente: o nível túnel (`c3_dentro.py`) ainda não usa a porta.

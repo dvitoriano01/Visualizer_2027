@@ -35,6 +35,9 @@ Rodar: é módulo, carregado por `importlib` (ver `c3_dentro.py` ou `c4_luz.prof
 
 Histórico e medições: `docs/sessions/2026-12-05_C1_CENARIO_IMAGEM.md` (cobre C1, C2 e C3).
 
+
+**C5, módulos por foto (12-07, E, aguardando):** `c5_receita.py` (tipo de cena -> nível de movimento + porta contra deformação), `c5_planos.py` (exposição pela claridade; caixa de planos), `c5_assunto.py` (cubo fora do assunto; cor da luz pela paleta). Lote em várias fotos: `VB/lab_estudo_foto/estudo_receitas.sh`; medida de deformação: `estudo_ondula.py`. Ver ISSUE-2026-12-07-04.
+
 ### 2.3 Movimentos de câmera
 | Onde | Movimento | Observação |
 |---|---|---|

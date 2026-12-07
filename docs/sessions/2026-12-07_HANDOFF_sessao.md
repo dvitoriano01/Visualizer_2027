@@ -43,3 +43,5 @@ classificador de permissões bloquear: não contornar, avisar o usuário. Entreg
 - Próximo: nível por foto com porta de medição (paralaxe só onde a ondulação medida é ~0; senão fiel); testar em várias imagens.
 - Estudo de níveis N0–N4 (`estudo_lote.sh` + `estudo_medir.py`) está PARADO, esperando o usuário aprovar o movimento.
 - iter21: porta medida (paralaxe x fiel) em 14 fotos. Fila de refinamento em `2026-12-07_ESTUDO_FOTO_NIVEIS.md` § Refinamentos (começar pelo 1 e 2).
+- iter23: cubo desvia do assunto e luz segue a paleta (`c5_assunto.py`); mosaico enviado ao celular. Detalhe no handoff C5.
+  Próximo: porta contra deformação no túnel (`c3_dentro.py`); partículas em céu claro; vídeo do refino quando o usuário pedir.

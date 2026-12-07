@@ -80,3 +80,27 @@ câmera da foto e cria uma luz que segue a foto; canal do plano -> sinal (kick, 
 Prova: `c5_fontes_folha.py -- <png>` -> `c5_iter08_fontes_da_foto.png` (nenhum | kick | caixa | hat), beco, 11 luzes.
 Vídeo: `c5_iter09_video_luz_da_foto.mp4` (Too Sweet; lascas com menos brilho). Limites: erros da análise passam para a cena;
 fontes atrás do cubo ficam escondidas; testado só no beco (a segunda foto não foi refeita com as fontes).
+
+### iter10–18 — distorção da foto (reclamação principal do usuário)
+Causas achadas: bump + especular das nossas luzes sobre malha irregular ("plástico derretido"); relevo tirado da textura;
+profundidade da IA não plana (cerca e barris ondulando no drop). Medidas: `estudo_retas.py` (13 retas) enganou (0,00 px com
+imagem torta); `estudo_ondula.py` (resíduo de homografia local, px em 1080x1920) é a que acompanha o olho.
+Tentativas: sem bump/brilho (`TEMA foto bump=0`, `CENA spec=0`) -> planos por partes (`c5_planos.planifica`, abandonado) ->
+caixa de planos (`c5_planos.caixa`; região circulada 26,6 -> 5,5 px, ainda inclinava postes). Todas reprovadas.
+
+### iter19–21 — modo FIEL e porta medida
+A foto acompanha a translação da câmera (fol=1) e o movimento vem de zoom de lente + panorâmica parcial (homografias):
+0,00 px. `c5_receita.py` classifica a cena (pleno/médio/contido) e `porta()` só mantém paralaxe se p90 <= 1 px e <= 1% das
+janelas > 3 px. Em 14 fotos: 1 paralaxe (praia), 13 fiel. Vídeo `c5_iter20_video_fiel.mp4` (aguarda avaliação).
+Preço: sem paralaxe dentro da foto; volume vem do cubo, partículas e luz. Recuperar volume = recorte de objetos em camadas
+(modelo de segmentação: licença + dupla autorização do usuário).
+
+### iter22–23 — refino por foto (`c5_assunto.py`, parâmetros em `c5_params.ASSUNTO`)
+- Assunto: saliência sem modelo (cor que destoa + detalhe, peso no meio). O cubo escolhe altura (0,27 a 0,60 da tela) e
+  escala (0,90 / 0,78 / 0,66) cobrindo menos o assunto, com custo por encolher e por sair do padrão.
+- Luz: só a luz que tinge a foto se adapta (cena neutra -> quase branca; colorida -> 35% do matiz da foto); moldura e
+  partículas seguem a cor da capa.
+- Cena de teste: `estudo_receitas.sh` (`ITER=NN bash ...`), mosaico `c5_iter23_mosaico_14fotos.png`.
+- Limites: o tamanho máximo do cubo caiu de 1,0 para 0,90 em todas as fotos, inclusive o beco; a pegada do cubo é uma
+  estimativa fixa (não mede a projeção real); partículas escuras parecem sujeira em céu claro; a face lateral repete a capa.
+  Só quadros do drop conferidos; sem vídeo com o refino.

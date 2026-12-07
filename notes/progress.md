@@ -133,3 +133,7 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 - Receita automática (`c5_receita.py`): tipo de cena do reconhecimento escolhe planos e nível de movimento; testada em 5 fotos.
 - A caixa ainda inclinava os postes da cerca (na original são verticais). Regra nova e geral: a foto NUNCA se desloca em relação à câmera (modo `fiel`): movimento = zoom de lente + panorâmica; profundidade vem do cubo, partículas e luz. Ondulação medida 0,00 px (quadros 60, 180, 240).
 - Perda: sem paralaxe dentro da própria foto. Recuperar exige recortar objetos em camadas (modelo de segmentação: precisa de autorização).
+
+## C5 iter22–23 (12-07)
+Diferença: cubo cobria o assunto em várias das 14 fotos e a luz rosa tingia cena neutra. Mudança: `c5_assunto.py`
+(posição/escala pela saliência; luz pela paleta). Mosaico `c5_iter23_mosaico_14fotos.png`: assunto visível nas 14.

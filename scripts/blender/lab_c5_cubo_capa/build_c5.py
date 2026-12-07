@@ -21,6 +21,7 @@ for k, v in a.items():   # cena_x=, cam_x=, foto_x= sobrepoem parametros (testes
     if alvo is not None and nome: alvo[nome] = int(float(v)) if isinstance(alvo.get(nome), int) else float(v)
 import c5_planos; c5_planos.exposicao(P)
 import c5_receita; c5_receita.aplica(P, c5_fontes.plano_de(P))
+import c5_assunto; c5_assunto.aplica(P)   # cubo fora do assunto da foto
 R = dict(P.RENDER); R['pct'] = int(a.get('pct', R['pct'])); R['spp'] = int(a.get('spp', R['spp']))
 if 'quadros' in a: R['quadros'] = tuple(int(q) for q in a['quadros'].split(','))
 t_ini = time.time()
@@ -42,6 +43,7 @@ luz_cor = tuple(P.TEMA['luz_cor'] or c5_cubo.cor_viva(P.CAPA)); print('C5 cor da
 cubo = c5_cubo.constroi(sc, P, luz_cor); raiz = cubo['raiz']; raiz.location = centro
 cubo['contorno'].location = centro + Vector((0.0, 3.2, 3.0)); cubo['contorno'].rotation_euler = (Vector((0, -3.2, -3.0))).to_track_quat('-Z', 'Y').to_euler()
 part = c5_particulas.constroi(sc, P, centro, luz_cor)
+cubo['luz'].data.color = c5_assunto.cor_da_luz(P, luz_cor)   # so a luz sobre a foto se adapta; moldura e particulas seguem a capa
 sc.frame_set(1); fotos, info = c5_cenario.foto3d(sc, P, cam.matrix_world.copy(), cam, centro, tag); print('C5 foto', info, flush=True)
 c5_texto.constroi(sc, P, cam)
 sc.camera = cam; fontes = c5_fontes.constroi(sc, P, fotos, info); c5_fontes.anima(P, fontes, ch, nf)

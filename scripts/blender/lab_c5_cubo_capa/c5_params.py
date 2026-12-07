@@ -36,6 +36,13 @@ CENA = dict(
     cubo_z=0.35,                  # cubo um pouco acima do eixo (espaco para o texto embaixo)
 )
 
+# cubo x assunto da foto (c5_assunto): alturas e pegada em fracao da tela; altura_visivel = metros na distancia do cubo
+ASSUNTO = dict(
+    padrao=0.42, alturas=(0.42, 0.32, 0.27, 0.60), escalas=(0.9, 0.78, 0.66), pegada=(0.66, 0.36), topo=0.06, base=0.80,
+    altura_visivel=8.1, custo_encolher=0.45, custo_mover=0.35,
+    sat_neutra=0.22, branco=(1.0, 0.94, 0.9), k_neutra=0.7, k_cor=0.35,
+)
+
 CAM = dict(
     lens=32.0, sensor=36.0,       # x0,8 do T1 (lente aberta distorce: rejeitado 12-06)
     dolly=2.6,                    # recuo no quadro 1 (m): a camera ENTRA ate dist_cubo (referencia Mambo: dolly reto)

@@ -68,3 +68,4 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [~] **C4 luz por zonas + Ico central** (2026-12-07; `2026-12-07_HANDOFF_sessao.md`): quadros entregues; vídeo em render; aguarda avaliação.
 - [ ] **Capa legível dentro do Ico** (hoje pequena e cortada pelas arestas).
 - [x] **Opus "final do estudo"** lançado em 2026-12-07 (mandato das 12 h).
+- [U] **T3 galeria 3D** (`t3_iter04_folha.png`): avaliar. Depois: nosso Ico no centro, animar com áudio, reduzir os 11 s por quadro (3 min de música ≈ 16 h), 16:9 com laterais vazias.

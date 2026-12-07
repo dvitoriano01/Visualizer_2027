@@ -23,3 +23,6 @@ Modo: Normal ampliado (1 Opus + 1 Sonnet + coordenador). Fechar docs + commit an
 3. Saída 16:9 e 2–3 temas de cor; molhado/filetes automáticos por tipo de foto.
 4. Segundo vídeo (Hey Ya) para provar que a reação segue qualquer música.
 5. Consolidar entregas dos agentes em `PENDENCIAS.md`; handoff final; pedir PUSH.
+
+## Entregas
+- T3 galeria 3D (Sonnet) concluída: `renders/iterations/t3_iter04_folha.png`; detalhes em `2026-12-07_HANDOFF_frente_T3.md`. Fila: pôr o nosso Ico no suporte central (pedido do usuário para o C4; confirmar se vale para o T3); render mais rápido (11 s/quadro); animar com áudio.

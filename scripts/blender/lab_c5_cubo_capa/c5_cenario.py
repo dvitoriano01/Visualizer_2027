@@ -40,7 +40,9 @@ def foto3d(sc, P, C0, cam, alvo_pt, tag):
         ds = ndi.gaussian_filter(d, 6.0).copy(); z0, z1, x0, x1 = X['centro_zona']; zona = np.zeros_like(ds, bool)
         zona[int(hh * (1 - z1)):int(hh * (1 - z0)), int(wd * x0):int(wd * x1)] = True; ds[~zona] = np.inf
         ys, xs = np.nonzero(ds <= np.percentile(ds[zona], 100 * X['fundo_frac']))
-        d, usados = c5_planos.caixa(d, (xs.mean() + 0.5) / wd, (ys.mean() + 0.5) / hh)
+        ia = d
+        d, usados = c5_planos.caixa(d, (xs.mean() + 0.5) / wd, (ys.mean() + 0.5) / hh, planos=X.get('planos_caixa'))
+        import c5_receita; c5_receita.freia(P, ia, d)
         rel = np.full_like(rel, 0.5); print('C5 caixa:', usados, flush=True)
     near = F09.calibra_perto(d, dn * X['alvo'], dn * X['perto_min_rel'], far)
     os.makedirs(P.LAB, exist_ok=True); pre = P.LAB + '/c5_%s' % tag
@@ -69,6 +71,6 @@ def seguidor(sc, P, cam, fotos, nf):
     fw = (q0 @ Vector((0, 0, -1))).normalized()
     for f in range(1, nf + 1):
         sc.frame_set(f); lf, qf, _ = cam.matrix_world.decompose(); dl = lf - l0; ax = fw * dl.dot(fw)
-        emp.matrix_world = Matrix.LocRotScale(l0 + ax * X['fol_frente'] + (dl - ax) * X['fol'], q0.slerp(qf, X['fol']), None) @ C0i
+        emp.matrix_world = Matrix.LocRotScale(l0 + ax * X['fol_frente'] + (dl - ax) * X['fol'], q0.slerp(qf, X.get('fol_giro', X['fol'])), None) @ C0i
         emp.keyframe_insert('location', frame=f); emp.keyframe_insert('rotation_quaternion', frame=f)
     return emp

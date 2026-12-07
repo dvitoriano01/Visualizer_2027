@@ -20,6 +20,7 @@ for k, v in a.items():   # cena_x=, cam_x=, foto_x= sobrepoem parametros (testes
     alvo = dict(cena=P.CENA, cam=P.CAM, foto=P.TEMA['foto']).get(pre)
     if alvo is not None and nome: alvo[nome] = int(float(v)) if isinstance(alvo.get(nome), int) else float(v)
 import c5_planos; c5_planos.exposicao(P)
+import c5_receita; c5_receita.aplica(P, c5_fontes.plano_de(P))
 R = dict(P.RENDER); R['pct'] = int(a.get('pct', R['pct'])); R['spp'] = int(a.get('spp', R['spp']))
 if 'quadros' in a: R['quadros'] = tuple(int(q) for q in a['quadros'].split(','))
 t_ini = time.time()
@@ -45,6 +46,17 @@ sc.frame_set(1); fotos, info = c5_cenario.foto3d(sc, P, cam.matrix_world.copy(),
 c5_texto.constroi(sc, P, cam)
 sc.camera = cam; fontes = c5_fontes.constroi(sc, P, fotos, info); c5_fontes.anima(P, fontes, ch, nf)
 c5_cenario.seguidor(sc, P, cam, fotos + [f['obj'] for f in fontes], nf)
+
+if P.CENA.get('zoom'):   # zoom de lente: avanca na imagem sem deformar nada; soco no drop
+    L0 = cam.data.lens
+    presos = [(o, o.location.copy(), o.scale.copy()) for o in cam.children]
+    for i in range(nf):
+        u = i / max(nf - 1, 1); u = u * u * (3 - 2 * u)
+        cam.data.lens = L0 * (1 + P.CENA['zoom'] * u + 0.05 * float(ch['drop'][i])); cam.data.keyframe_insert('lens', frame=i + 1)
+        k = L0 / cam.data.lens                      # texto preso a tela: compensa o zoom
+        for o, p0, s0 in presos:
+            o.location = (p0.x * k, p0.y * k, p0.z); o.scale = (s0.x * k, s0.y * k, s0.z)
+            o.keyframe_insert('location', frame=i + 1); o.keyframe_insert('scale', frame=i + 1)
 
 # ---- chaves de audio (kick, caixa, hat, baixo, drop) -> verbos
 C, Lz, X = P.CUBO, P.LUZ, P.PART

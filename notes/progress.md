@@ -128,3 +128,8 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 ## 2026-12-07 C5 iter17 — usuário: cerca e barris continuam distorcidos (iter16)
 - A medida de 13 retas dizia 0,00 px e estava errada para este defeito: remendar a profundidade ponto a ponto deixa ondulação nos objetos.
 - Troca de método: `c5_planos.caixa` (chão, teto, paredes e fundo; superfície = plano mais próximo, contínua). Medida nova `estudo_ondula.py` na região circulada: p90 26,6 -> 5,5 px; janelas > 3 px 36% -> 14% (o resto são as quinas). Custo: objetos soltos ficam sem volume próprio.
+
+## 2026-12-07 C5 iter18–20 — "a solução tem que reconhecer o tipo de imagem" e "ainda há distorção"
+- Receita automática (`c5_receita.py`): tipo de cena do reconhecimento escolhe planos e nível de movimento; testada em 5 fotos.
+- A caixa ainda inclinava os postes da cerca (na original são verticais). Regra nova e geral: a foto NUNCA se desloca em relação à câmera (modo `fiel`): movimento = zoom de lente + panorâmica; profundidade vem do cubo, partículas e luz. Ondulação medida 0,00 px (quadros 60, 180, 240).
+- Perda: sem paralaxe dentro da própria foto. Recuperar exige recortar objetos em camadas (modelo de segmentação: precisa de autorização).

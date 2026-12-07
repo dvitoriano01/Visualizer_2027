@@ -20,7 +20,7 @@ def exposicao(P, ref=0.133, expoente=1.3):
     return f
 
 
-def caixa(d, fx, fy, fundo_larg=0.16, iteracoes=8):
+def caixa(d, fx, fy, planos=None, fundo_larg=0.16, iteracoes=8):
     """CAIXA de planos (tecnica 'entrar na foto' pelo ponto de fuga): chao, duas paredes, teto e fundo.
     A superficie visivel e a mais proxima entre os planos: continua, sem rasgo nem ondulacao; so ha vinco nas quinas.
     d = disparidade com LINHA 0 = BAIXO; (fx, fy) = fundo da cena em 0..1, fy medido de baixo. -> (disparidade, planos usados)."""
@@ -41,7 +41,7 @@ def caixa(d, fx, fy, fundo_larg=0.16, iteracoes=8):
     # cada plano cresce do fundo para a borda: disparidade = d_fundo + inclinacao * afastamento (positiva por construcao)
     eixo = dict(chao=-y + cy, teto=y - cy, esq=-x + cx, dir=x - cx)
     for nome, m in regioes.items():
-        if m.sum() < 0.03 * h * w:
+        if m.sum() < 0.03 * h * w or (planos is not None and nome not in planos):
             continue
         a = np.stack([eixo[nome][m], (x if nome in ('chao', 'teto') else y)[m]], 1)[::7]
         z = (d[m] - d_fundo)[::7]

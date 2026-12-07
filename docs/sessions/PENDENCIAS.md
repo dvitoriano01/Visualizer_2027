@@ -33,7 +33,7 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [~] **C4 luz por zonas sobre foto + Ico** (EXPERIMENT; handoff 2026-12-07): vídeo em render.
 - [ ] **Capa legível dentro do Ico** (hoje pequena e cortada pelas arestas) — mostrar opções em quadros.
 - [ ] C4: molhado e filetes automáticos por tipo de foto (na caverna não convencem); saída 16:9; temas de cor; segundo vídeo (Hey Ya).
-- [ ] **T3**: animar com áudio; reduzir 11 s por quadro (3 min ≈ 16 h); 16:9 com laterais vazias; piso próximo preto no apagão; tema `cobalto_acido` não renderizado; instanciar barras.
+- [ ] **T3** (animada e a 0,83 s por quadro desde 12-07): 16:9 com laterais vazias; piso próximo preto no apagão; tema `cobalto_acido` não renderizado; instanciar barras.
 - [ ] **Muitos templates de estilos diferentes** (direção do usuário, 2026-12-07).
 - [ ] **Clarão de seção no Hey Ya** (A1): renderizar de novo com a fronteira nova (43,78 s; certo ≈ 43,7 s).
 - [ ] **Camada de mapeamento** (ideias): attack/release, probabilidade + semente, banda e limiar por mapeamento, ouvir o que o detector ouve, deslocamento escalonado, bake esparso.
@@ -61,7 +61,7 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 ## 8. Feedback do usuário sobre o C4 (2026-12-07) — PRIORIDADE
 - [x] Mapa de reuso (`docs/MAPA_DE_REUSO.md`) e entrada no onboarding (2026-12-07).
 - [U] **Cubo com a capa (C5)** entregue (`c5_iter05_beco.png`; vídeo com a faixa Too Sweet `c5_iter06_video_beco_toosweet.mp4`): avaliar. Limites vistos: relevo da foto estica nas paredes próximas; lascas ainda parecem confete; sem sombra/reflexo do cubo no chão; fonte do texto padrão.
-- [ ] Too Sweet: 122 kicks em 36 s a 124 BPM (~74 tempos) — o detector padrão (tuned4) está somando baixo ao kick.
+- [~] Too Sweet: 122 kicks em 36 s a 124 BPM (~74 tempos), detector padrão somando baixo. Na animação o kick fora do tempo já reage 35% (`c5_audio.hierarquia`, 12-07); o detector segue igual.
 - [x] PUSH de 2026-12-07 feito pelo usuário. (A escolha capa A/B no Ico foi substituída pelo cubo.)
 - [U] **Reconhecimento da foto** (2026-12-07, `c4_analise.py`; `c4_iter12_analise_5_fotos.png`): avaliar. Erros: palmeira vira parede/teto, mar vira piso, porta ensolarada vira lâmpada, letreiros fundidos, fuga baixa em interiores; tipo de cena sem teste independente (19/21 a olho). Reconhecer objetos exigiria modelo novo (licença + dupla autorização).
 - [U] **Luz da foto na cena do cubo** feita (2026-12-07, `c5_fontes.py`; `c5_iter08_fontes_da_foto.png`, vídeo `c5_iter09_video_luz_da_foto.mp4`): avaliar intensidade e escolha das fontes; testar em outras fotos.

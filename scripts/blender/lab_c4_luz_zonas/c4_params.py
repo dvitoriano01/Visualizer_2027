@@ -39,3 +39,7 @@ ESTADOS = [
 # Ico central (c4_ico.py). Origem: Space & Time, artifact/02_artifact.py, sem o anel.
 ICO = dict(distancia=6.0, inclinacao=14.0, fase=9.0, capa_raio=1.12, luz_lateral=120.0, luz_nucleo=22.0,
            amostras=48, fio_esp=0.032, fio_escala=1.04, fios=3.2, nucleo=2.6)
+
+# Como os sinais de audio viram canais no video (segundos).
+REACAO = dict(fps=30, tau_kick=0.13, tau_snare=0.16, tau_hat=0.08, tau_drop=1.6, drop_chao=0.35,
+              apagao_batidas=1.0, apagao_nivel=0.15, giro_min=14.0, giro_musica=40.0)

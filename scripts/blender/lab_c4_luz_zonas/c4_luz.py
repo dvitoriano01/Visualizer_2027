@@ -64,6 +64,7 @@ class Cena:
     def __init__(self, rgb):
         self.H, self.W = P['altura'] // 2, P['largura'] // 2
         H, W = self.H, self.W
+        self.memo = {}
         d = profundidade(rgb)
         d = ajusta(d, H, W)
         perto, longe = P['perto'], P['longe']
@@ -121,11 +122,20 @@ class Cena:
         return ndi.gaussian_filter(vis, 2.5)
 
     def luz(self, p, cor, forca, raio, sombrear=False, nevoa=1.0):
+        """luz linear na forca: calcula uma vez por posicao (a cena nao se mexe) e depois so escala."""
+        k = (tuple(np.round(p, 3)), raio, sombrear, nevoa)
+        if k not in self.memo:
+            self.memo[k] = self._luz_unit(p, raio, sombrear, nevoa)
+        dif, esp = self.memo[k]
+        cor = np.asarray(cor, np.float32) * forca
+        return dif[..., None] * cor, esp[..., None] * cor
+
+    def _luz_unit(self, p, raio, sombrear, nevoa):
         """-> (luz difusa na superficie, espalhamento na nevoa até a superficie)."""
         L = p - self.pos
         dist = np.linalg.norm(L, axis=-1)
         ndl = np.clip((self.n * L).sum(-1) / (dist + 1e-6) * 0.8 + 0.2, 0, 1)
-        dif = ndl * forca / (1.0 + (dist / raio) ** 2)
+        dif = ndl / (1.0 + (dist / raio) ** 2)
         if sombrear:
             dif = dif * self.sombra(p)
         # integral analitica de 1/r^2 ao longo do raio da camera (nevoa iluminada, cortada pela superficie)
@@ -134,12 +144,14 @@ class Cena:
         t0 = dr @ p
         h = np.sqrt(np.maximum(p @ p - t0 * t0, 0.04))
         ts = np.minimum(self.z, P["nevoa_alcance"]) * comp
-        esp = (np.arctan((ts - t0) / h) + np.arctan(t0 / h)) / h * forca * nevoa
-        cor = np.asarray(cor, np.float32)
-        return dif[..., None] * cor, esp[..., None] * cor
+        esp = (np.arctan((ts - t0) / h) + np.arctan(t0 / h)) / h * nevoa
+        return dif.astype(np.float32), esp.astype(np.float32)
 
     def barra(self, a, b, largura_m):
         """segmento luminoso 3D com oclusao pela cena."""
+        k = ('barra', tuple(np.round(a, 3)), tuple(np.round(b, 3)), largura_m)
+        if k in self.memo:
+            return self.memo[k]
         out = np.zeros(self.z.shape, np.float32)
         t = np.linspace(0, 1, 500)[:, None]
         pts = a + (b - a) * t
@@ -149,7 +161,8 @@ class Cena:
             r = max(1, int(round(largura_m * self.f / z / 2)))
             y0, y1, x0, x1 = max(0, yi - r), min(self.H, yi + r), max(0, xi - r), min(self.W, xi + r)
             out[y0:y1, x0:x1] = np.maximum(out[y0:y1, x0:x1], (self.z[y0:y1, x0:x1] > z - 0.25).astype(np.float32))
-        return ndi.gaussian_filter(out, 0.6)
+        self.memo[k] = ndi.gaussian_filter(out, 0.6)
+        return self.memo[k]
 
 
 def vivida(pix):
@@ -214,23 +227,30 @@ def simbolo(cena):
 
 
 def reflexo(cena, emissivo, passos=36):
-    """reflexo em espaco de tela do piso molhado (normal para cima)."""
-    out = np.zeros_like(emissivo)
-    achou = cena.piso < 0.05
-    d = cena.ray.copy()
-    d[..., 1] *= -1
-    t = np.zeros(cena.z.shape, np.float32) + 0.15
-    for i in range(passos):
-        t = t * 1.12 + 0.05
-        q = cena.pos + d * t[..., None]
-        x, y = cena.projeta(q)
-        dentro = (x >= 0) & (x < cena.W) & (y >= 0) & (y < cena.H)
-        xi = np.clip(x.astype(np.int32), 0, cena.W - 1)
-        yi = np.clip(y.astype(np.int32), 0, cena.H - 1)
-        dz = q[..., 2] - cena.z[yi, xi]
-        bate = ~achou & dentro & (dz > 0) & (dz < 0.6 + 0.12 * t)
-        out[bate] = emissivo[yi[bate], xi[bate]]
-        achou |= bate
+    """reflexo em espaco de tela do piso molhado (normal para cima). O mapa de onde cada ponto busca e fixo."""
+    if "reflexo" not in cena.memo:
+        oy = np.zeros(cena.z.shape, np.int32)
+        ox = np.zeros(cena.z.shape, np.int32)
+        valido = np.zeros(cena.z.shape, bool)
+        achou = cena.piso < 0.05
+        d = cena.ray.copy()
+        d[..., 1] *= -1
+        t = np.zeros(cena.z.shape, np.float32) + 0.15
+        for i in range(passos):
+            t = t * 1.12 + 0.05
+            q = cena.pos + d * t[..., None]
+            x, y = cena.projeta(q)
+            dentro = (x >= 0) & (x < cena.W) & (y >= 0) & (y < cena.H)
+            xi = np.clip(x.astype(np.int32), 0, cena.W - 1)
+            yi = np.clip(y.astype(np.int32), 0, cena.H - 1)
+            dz = q[..., 2] - cena.z[yi, xi]
+            bate = ~achou & dentro & (dz > 0) & (dz < 0.6 + 0.12 * t)
+            oy[bate], ox[bate] = yi[bate], xi[bate]
+            valido |= bate
+            achou |= bate
+        cena.memo["reflexo"] = (oy, ox, valido)
+    oy, ox, valido = cena.memo["reflexo"]
+    out = emissivo[oy, ox] * valido[..., None]
     out = ndi.gaussian_filter(out, (3.5, 0.7, 0))
     return out * (cena.piso * cena.poca)[..., None]
 
@@ -253,7 +273,7 @@ class Ico:
     """passes do c4_ico.py (EXR linear, alfa pre-multiplicado), recortados na regiao do simbolo."""
 
     def __init__(self, pasta, cena, sim):
-        self.pasta, self.cache = pasta, {}
+        self.pasta, self.cache, self.corte = pasta, {}, None
         self.poses = len([f for f in os.listdir(pasta) if f.endswith("_fios.exr")])
         vis = np.clip((cena.z - sim["z"]) / 0.4 + 1.0, 0, 1)
         self.vis = np.clip(ajusta(vis, P["altura"], P["largura"]), 0, 1)[..., None]
@@ -270,18 +290,28 @@ class Ico:
                     a = np.empty(w * h * 4, np.float32)
                     im.pixels.foreach_get(a)
                     bpy.data.images.remove(im)
-                    d[nome] = a.reshape(h, w, 4)[::-1].copy()
+                    a = a.reshape(h, w, 4)[::-1]
+                    if self.corte is None:
+                        m = int(P['simbolo']['meia_largura'] * w * 1.45)
+                        cx, cy = int(P['simbolo']['centro'][0] * w), int(P['simbolo']['centro'][1] * h)
+                        self.corte = (slice(max(0, cy - m), min(h, cy + m)), slice(max(0, cx - m), min(w, cx + m)))
+                    d[nome] = a[self.corte].astype(np.float16)
             self.cache[i] = d
         return self.cache[i]
 
     def compoe(self, i, cor_esq, cor_dir, cor_fios, cor_nucleo, f_capa):
-        d = self.pose(i)
-        rgb = (d["esq"][..., :3] * cor_esq + d["dir"][..., :3] * cor_dir
-               + d["fios"][..., :3] * cor_fios + d["nucleo"][..., :3] * cor_nucleo)
+        d = {k: v.astype(np.float32) for k, v in self.pose(i).items()}
         emis = d["fios"][..., :3] * cor_fios + d["nucleo"][..., :3] * cor_nucleo
+        rgb = d["esq"][..., :3] * cor_esq + d["dir"][..., :3] * cor_dir + emis
         if "capa" in d:
             rgb = rgb + d["capa"][..., :3] * f_capa
-        return rgb * self.vis, d["fios"][..., 3:] * self.vis, emis * self.vis
+        vis = self.vis[self.corte]
+        saida = []
+        for parte in (rgb * vis, d["fios"][..., 3:] * vis, emis * vis):
+            cheio = np.zeros((P["altura"], P["largura"], parte.shape[-1]), np.float32)
+            cheio[self.corte] = parte
+            saida.append(cheio)
+        return tuple(saida)
 
 
 def renderiza(cena, sim, foto_lin, e, ico=None, pose=0):
@@ -362,8 +392,10 @@ def renderiza(cena, sim, foto_lin, e, ico=None, pose=0):
 
     # sobe para a resolucao final e devolve o detalhe da foto
     alta = np.clip(ajusta(cor, P['altura'], P['largura']), 0, None)
-    cin = foto_lin @ np.array([0.2126, 0.7152, 0.0722], np.float32)
-    det = np.clip((cin + 0.06) / (ndi.gaussian_filter(cin, 2.0) + 0.06), 0.8, 1.25)
+    if 'det' not in cena.memo:
+        cin = foto_lin @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+        cena.memo['det'] = np.clip((cin + 0.06) / (ndi.gaussian_filter(cin, 2.0) + 0.06), 0.8, 1.25).astype(np.float32)
+    det = cena.memo['det']
     if ico:
         alta = alta * det[..., None]
         rgb_i, a_i, _ = camada
@@ -406,4 +438,5 @@ def main():
     print('C4 pronto', saida)
 
 
-main()
+if __name__ == '__main__':
+    main()

@@ -65,3 +65,6 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [ ] **Kicks trap/808 locais nunca usados** (`reference/Audio Reference/Samples/808` e `Trap and 808 Kicks`, 74 wav): incluir na régua. Brief pronto em `FILA_DE_AGENTES.md` § FINAL DO ESTUDO.
 - [U] **Reação por grupos de luz** (referência 2026-12-07; `TECNICAS_PROCEDURAIS.md`): testar primeiro sobre uma foto (zonas por profundidade + fontes de luz) ou modelar ambiente 3D próprio? Definir se o anel/elemento central continua nesse modo.
 - [U] **Opus "final do estudo"**: perguntado em 2026-12-07, sem resposta; brief na fila.
+- [~] **C4 luz por zonas + Ico central** (2026-12-07; `2026-12-07_HANDOFF_sessao.md`): quadros entregues; vídeo em render; aguarda avaliação.
+- [ ] **Capa legível dentro do Ico** (hoje pequena e cortada pelas arestas).
+- [x] **Opus "final do estudo"** lançado em 2026-12-07 (mandato das 12 h).

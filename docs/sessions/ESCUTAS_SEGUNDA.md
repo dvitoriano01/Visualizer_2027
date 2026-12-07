@@ -67,3 +67,8 @@ Chave do teste cego E2b: `lab/gt2/escuta/info.json`.
 | C1 | Não dá para perceber distorções: as fotos não têm bons parâmetros | Trocar as fotos de teste. |
 | A1 | Está bom, só entra num momento errado | Manter `section_flash` 0,5; corrigir o INSTANTE (Hey Ya, ~7 s / quadro 210). |
 | D1, D3 | sem resposta | abertas. |
+
+### Complemento (2026-12-07)
+- **E2c corrigido pelo usuário:** Palma OK; 03 no contratempo.
+- **VDX1 medido no próprio arquivo** (bips de 2,5 kHz contra a grade da construção): bip em 0,49 da batida = CONTRATEMPO, como o 03 (Palma 0,98 = na batida). O usuário tinha marcado OK; para a frente FASE vale a verdade por construção.
+- **A1:** o clarão deveria entrar no impacto do DROP, aos **9 s** do vídeo (43,7 s da música, quadro 270), e não aos 7 s.

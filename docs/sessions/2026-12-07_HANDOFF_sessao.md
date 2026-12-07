@@ -21,3 +21,8 @@ Junto com `docs/MAPA_DE_REUSO.md` (o que já existe; LER ANTES DE CRIAR), `PENDE
 - PUSH feito pelo usuário (~20:30Z; 0 commits pendentes naquele momento).
 - C4 (`scripts/blender/lab_c4_luz_zonas/`), T3 (`lab_t3_galeria/`) e final do estudo de áudio: EXPERIMENT; detalhes nos handoffs das frentes. Vídeo C4 `renders/iterations/c4_iter08_video_sweet_drop.mp4`.
 - C4 rodar: `c4_ico.py -- <pasta> <poses> 0.50 0.40 0.23 [capa=img]`; `c4_luz.py -- <saida> ico=<pasta> [foto=img]`; `c4_video.py -- <mp4> <full.v02.json> <wav> <t0> <seg> ico=<pasta>`.
+
+## Agentes lançados ~20:50Z (não duplicar)
+- Opus: cubo com a capa + movimento/profundidade, `scripts/blender/lab_c5_cubo_capa/`, `2026-12-07_HANDOFF_frente_C5.md` (quadros e vídeo de 8 s).
+- Sonnet: reconhecimento da foto e plano de luz, `lab_c4_luz_zonas/c4_analise.py`, `2026-12-07_HANDOFF_frente_ANALISE_FOTO.md`.
+- Ao terminarem: olhar a folha de cada um, enviar ao usuário (SendUserFile), atualizar PENDENCIAS. Pergunta aberta: onde está o áudio da Too Sweet. MAPA_DE_REUSO pronto e no onboarding (CLAUDE.md 4b).

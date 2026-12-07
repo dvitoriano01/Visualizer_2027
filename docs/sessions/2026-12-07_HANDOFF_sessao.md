@@ -48,3 +48,12 @@ classificador de permissões bloquear: não contornar, avisar o usuário. Entreg
 - Túnel (`c3_dentro.py`) com a porta: `c3_iter24_dentro_porta_beco.png` (retas retas; enviado ao celular). Estudo N0–N4
   rodando em segundo plano (`estudo_lote.sh`, log `lab/estudo/lote.log`; retomável). Ao terminar: `estudo_medir.py`,
   preencher resultados em `2026-12-07_ESTUDO_FOTO_NIVEIS.md`. Para parar o lote: ver ISSUE-2026-12-07-03.
+
+### Fechamento da janela (~23:05 UTC)
+- Usuário: "Continue até 100% desta janela e depois retorne na próxima seguindo a lista e refinando os algoritmos do nosso
+  visualizer". "95%" = janela de 5 h (convenção da memória `fechar-antes-de-95`): fechamento + push agora, depois seguir.
+- Fila para a próxima janela, nesta ordem: (1) medir o estudo N0–N4 (`estudo_medir.py`) e preencher o documento do estudo;
+  (2) partículas escuras em céu claro; (3) pegada real do cubo medida pela projeção em vez de estimada; (4) vídeo do
+  refino na foto aprovada; (5) itens de `PENDENCIAS.md` que não dependem do usuário (áudio: kick 808, detector sobra).
+- Depende do usuário: avaliar `c5_iter20_video_fiel.mp4`, mosaico iter23, túnel iter24, vídeo T3; recorte de objetos
+  (modelo de segmentação) só com licença verificada e dupla autorização.

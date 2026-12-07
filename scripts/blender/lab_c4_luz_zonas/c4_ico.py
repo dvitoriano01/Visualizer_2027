@@ -12,6 +12,10 @@ from c4_params import P, ICO
 a = sys.argv[sys.argv.index('--') + 1:]
 saida, poses, cx, cy, meia = a[0], int(a[1]), float(a[2]), float(a[3]), float(a[4])
 capa = next((v.split('=', 1)[1] for v in a[5:] if v.startswith('capa=')), None)
+for v in a[5:]:                                           # sobrepoe parametros do ICO: chave=valor
+    k, _, x = v.partition('=')
+    if k in ICO:
+        ICO[k] = float(x)
 W, H = P['largura'], P['altura']
 os.makedirs(saida, exist_ok=True)
 
@@ -123,6 +127,7 @@ if capa:
         uv.data[i].uv = (0.5 + x / (2 * r) * su, 0.5 + y / (2 * r) * sv)
     me.materials.append(m_capa)
     nucleo = obj('Capa', me, raiz)
+    nucleo.location = (0, 0, ICO['capa_avanco'])          # 0 = dentro; ~1.9 = a frente da gaiola
 else:
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=0.62)

@@ -53,3 +53,4 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [U] **PUSH** de 2026-12-07: autorizado pelo usuário, mas bloqueado pelo classificador de permissões ("Sensitive Information Leakage"); o usuário roda `git push origin main` ou ajusta a permissão.
 - [U] **Vídeo C4 pronto** (`c4_iter08_video_sweet_drop.mp4`, 12 s): avaliar reação, apagão antes do drop e o Ico.
 - [ ] C4: reflexo do Ico no piso parece rabisco; faixa preta fina na base do quadro.
+- [U] **Capa no Ico** (`c4_iter09_capa_frente_x_dentro.png`): A = à frente (`capa_avanco=1.95 capa_raio=1.05`) ou B = dentro (`capa_avanco=0 capa_raio=1.55`).

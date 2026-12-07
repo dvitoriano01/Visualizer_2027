@@ -47,3 +47,23 @@ Capa nítida e de pé nas duas faces visíveis (créditos e "TOO SWEET" legívei
 branco sem estourar; drop (160) com clarão rosa e partículas abrindo. Diferenças -> correção (iter04):
 1. As lascas parecem confete de papel rosa (emissão alta e chapada), não metal: brigam com a capa. -> emissão 0,4 -> 0,06, hat 6 -> 2,5, metal mais claro e polido (rough 0,3 -> 0,18): passam a refletir a luz do cubo.
 2. Conferir com uma segunda foto (pedido): `pexels-lukas-rodriguez-1845331-17848588.jpg`.
+
+### iter04 (`c5_iter04_beco.png`, `c5_iter04_foto2.png`) — 3,3–4,9 s/quadro
+Lascas passaram a ler como metal escuro (refletem a luz rosa do cubo). Segunda foto (rua com faixa "STOP") funcionou sem
+ajuste (lente da foto recalculada 40,8 mm, centro girado 3,1/6,0 graus). Diferença -> correção (iter05):
+1. Texto sobre chão claro/faixas da rua perde leitura. -> faixa escura em degradê atrás do texto (`C5_Texto_Base`, opacidade 0,55, presa à câmera).
+
+### iter05 (`c5_iter05_beco.png`, `c5_iter05_foto2.png`) + vídeo `c5_iter05_video_beco_sweet.mp4`
+Folha final para avaliação; vídeo de 8 s (Sweet 40–48 s, drop em +5,23 s) a 540×960, 24 spp, com áudio.
+
+## Limites honestos
+- A foto continua sendo um relevo 2.5D (IA Small): objetos muito perto esticam quando a câmera entra; contido com `perto_min_rel` 0,35 e seguidor 30% no avanço.
+- A luz do cubo ilumina paredes e chão pelo material da foto (difuso + bump), mas não há reconhecimento de fontes de luz da foto (fila: análise da foto).
+- O chão "com relevo" é o da própria foto (sem chão 3D nosso); sem sombra/reflexo do cubo no chão perceptível.
+- Áudio de teste = Sweet; a faixa da capa (Too Sweet) não foi localizada nas pastas autorizadas.
+- kick/caixa individuais usados com ganho moderado (o detector ainda não passou a meta; a grade não foi usada aqui).
+- Texto em fonte padrão do Blender (Bfont); fonte da marca é parâmetro a definir. Layout do texto em `c5_texto.LAYOUT/BASE` (mover para params na próxima).
+- Tempo: build ~11 s (IA de profundidade incluída); 3,3–5,3 s/quadro a 540×960/24 spp na GPU (OptiX).
+
+## Próximos passos
+1. Avaliação do usuário (folha iter05 + vídeo). 2. Resolução cheia 1080×1920 só na versão aprovada. 3. Análise da foto -> luzes por grupo. 4. Fonte do texto e tema por parâmetro.

@@ -30,6 +30,7 @@ Rodar: é módulo, carregado por `importlib` (ver `c3_dentro.py` ou `c4_luz.prof
 | `.../02_cenario.py`, `build_c1.py` | C1: malha des-projetada | `BL build_c1.py -- imagem <foto> tunel <iter> [vpx vpy]` | E | substituído pelo 07 |
 | `.../06_camadas.py`, `c2_dentro.py`, `c2_bg_template.py` | camadas do extrusor / foto como fundo | ver cabeçalho | E (pausado) | superado pelo C3 |
 | `VB/lab_c4_luz_zonas/c4_luz.py` (`Cena`) | 2.5D em numpy: normais, **máscara de piso**, sombra e reflexo em tela, névoa | `BL c4_luz.py -- <pasta> ico=<pasta> [foto=img]` | E | 12-07: **estática, perdeu movimento e profundidade** |
+| `VB/lab_c5_cubo_capa/build_c5.py` (C5) | Foto3D (07+09) sem T1 + dolly/órbita + seguidor; **cubo aceso com a capa real** (moldura fora da arte), lascas GN, texto 9:16, canais kick/caixa/hat/baixo/drop; vídeo `render_c5_video.py` | `BL build_c5.py -- iter=N tag=beco [foto= capa= texto1= texto2=]` | E | aguardando (folha `c5_iter05_*`, vídeo `c5_iter05_video_beco_sweet.mp4`; ver `2026-12-07_HANDOFF_frente_C5.md`) |
 
 Histórico e medições: `docs/sessions/2026-12-05_C1_CENARIO_IMAGEM.md` (cobre C1, C2 e C3).
 

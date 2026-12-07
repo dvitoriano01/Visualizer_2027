@@ -68,5 +68,5 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [~] **Estudo foto x níveis** (2026-12-07, `2026-12-07_ESTUDO_FOTO_NIVEIS.md`): lote renderizando; depois medir, comparar e propor o caminho ao máximo de cinemática.
 - Acompanhamento pelo celular pedido em 12-07: enviar entregas com SendUserFile.
 - [U] **Vídeo sem distorção** `c5_iter20_video_fiel.mp4` e mosaico de 14 fotos `c5_iter21_mosaico_14fotos.png`: avaliar.
-- [x] Cubo desvia do assunto e luz segue a paleta (iter23). Próximo: porta no túnel; partículas em céu claro; fila no documento do estudo.
-- [ ] Estudo de níveis N0–N4 parado até o usuário aprovar o movimento.
+- [x] Cubo desvia do assunto e luz segue a paleta (iter23). Porta no túnel feita (c3 iter24). Próximo: partículas em céu claro; fila no documento do estudo.
+- [~] Estudo de níveis N0–N4 refeito com o modo sem distorção (render em segundo plano; falta medir e documentar).

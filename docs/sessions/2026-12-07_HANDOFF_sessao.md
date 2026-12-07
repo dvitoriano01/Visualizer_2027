@@ -45,3 +45,6 @@ classificador de permissões bloquear: não contornar, avisar o usuário. Entreg
 - iter21: porta medida (paralaxe x fiel) em 14 fotos. Fila de refinamento em `2026-12-07_ESTUDO_FOTO_NIVEIS.md` § Refinamentos (começar pelo 1 e 2).
 - iter23: cubo desvia do assunto e luz segue a paleta (`c5_assunto.py`); mosaico enviado ao celular. Detalhe no handoff C5.
   Próximo: porta contra deformação no túnel (`c3_dentro.py`); partículas em céu claro; vídeo do refino quando o usuário pedir.
+- Túnel (`c3_dentro.py`) com a porta: `c3_iter24_dentro_porta_beco.png` (retas retas; enviado ao celular). Estudo N0–N4
+  rodando em segundo plano (`estudo_lote.sh`, log `lab/estudo/lote.log`; retomável). Ao terminar: `estudo_medir.py`,
+  preencher resultados em `2026-12-07_ESTUDO_FOTO_NIVEIS.md`. Para parar o lote: ver ISSUE-2026-12-07-03.

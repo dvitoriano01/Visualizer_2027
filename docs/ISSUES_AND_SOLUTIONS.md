@@ -49,4 +49,4 @@ shell (`ps -ef | grep estudo_lot[e]`) e só os Blender sem janela e recentes; nu
 ## ISSUE-2026-12-07-04 — foto como cenário entorta no movimento (retas, postes, grades)
 Paralaxe por malha de profundidade deforma a foto, mesmo com caixa de planos. Solução em uso: porta medida
 (`c5_receita.porta`, ondulação local) e modo fiel (zoom + panorâmica) quando reprova. Não medir só em poucas retas longas:
-comparar a região apontada com a foto original. Pendente: o nível túnel (`c3_dentro.py`) ainda não usa a porta.
+comparar a região apontada com a foto original. O nível túnel (`c3_dentro.py`) usa a mesma porta desde o iter24 (beco: p90 5,8 px -> fiel).

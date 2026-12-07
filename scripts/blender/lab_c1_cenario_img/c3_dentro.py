@@ -23,7 +23,7 @@ D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=floa
          alvo=float(E('C3_ALVO', 1.8)), over=0.85, perto_min_rel=0.25, longe_rel=4.0, pct=50, spp=24,   # over sobre a lente MAIS ABERTA do clipe (iter15; antes 0,82 e 0,72 sobre a de repouso, sem sobra no drop)
          rochas_esc=float(E('C3_ROCHAS', 0.7)),   # portal de rochas reduzido para nao extrapolar a cena
          clarao={'T1_Nucleo_Luz': ('energy', 2.0, 0.25), 'T1_Nucleo_Coracao': ('["heat"]', 3.0, 0.25)},   # joelho: acima de k x repouso so 25% passa (drop lavava a foto)
-         mat=dict(emit=0.55, diffuse=0.8, bump=0.0), suave=(1.06, 1.2), suav=0, relevo=0.0, fundo_rec=0.97)
+         mat=dict(emit=0.55, diffuse=0.8, bump=0.0), suave=(1.06, 1.2), suav=0, relevo=0.0, fundo_rec=0.97, zoom_fiel=0.14)
 a = sys.argv[sys.argv.index('--') + 1:]; it, tag, foto, qs = int(a[0]), a[1], a[2], [int(q) for q in a[3].split(',')]
 sc = bpy.context.scene; cam = sc.camera
 if E('C3_PORTAL', 'anel') == 'anel':   # iter12: o portal octogonal pesava a cena -> anel de energia fino (10), mesmo sinal
@@ -106,15 +106,30 @@ fotos = [fb, ff]
 if sc.world and sc.world.node_tree:
     try: sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.0   # a luz ambiente vem da foto (emissao)
     except Exception: pass
-if D['fol'] > 0:   # a foto acompanha fol do movimento da camera (paralaxe real porem contida)
-    emp = bpy.data.objects.new('C3_FOTO_seguidor', None); sc.collection.objects.link(emp)
-    for o in fotos: o.parent = emp
-    C0 = cam.matrix_world.copy(); l0, q0, _ = C0.decompose(); C0i = C0.inverted(); emp.rotation_mode = 'QUATERNION'
-    fw = (q0 @ Vector((0, 0, -1))).normalized()   # iter17: o avanco (dolly) da camera ENTRA na foto (segue pouco); lateral/vertical/giro seguem fol
+emp = bpy.data.objects.new('C3_FOTO_seguidor', None); sc.collection.objects.link(emp)
+for o in fotos: o.parent = emp
+sc.frame_set(sc.frame_start); C0 = cam.matrix_world.copy(); l0, q0, _ = C0.decompose(); C0i = C0.inverted(); emp.rotation_mode = 'QUATERNION'
+fw = (q0 @ Vector((0, 0, -1))).normalized()   # iter17: o avanco (dolly) da camera ENTRA na foto (segue pouco); lateral/vertical/giro seguem fol
+
+
+def _segue(fol, frente, giro):
     for f in range(sc.frame_start, sc.frame_end + 1):
         sc.frame_set(f); lf, qf, _ = cam.matrix_world.decompose(); dl = lf - l0; ax = fw * dl.dot(fw)
-        emp.matrix_world = Matrix.LocRotScale(l0 + ax * D['fol_frente'] + (dl - ax) * D['fol'], q0.slerp(qf, D['fol']), None) @ C0i
+        emp.matrix_world = Matrix.LocRotScale(l0 + ax * frente + (dl - ax) * fol, q0.slerp(qf, giro), None) @ C0i
         emp.keyframe_insert('location', frame=f); emp.keyframe_insert('rotation_quaternion', frame=f)
+
+
+if D['fol'] > 0:   # a foto acompanha fol do movimento da camera (paralaxe real porem contida)
+    _segue(D['fol'], D['fol_frente'], D['fol'])
+    import types, c5_receita   # porta (12-07): a foto nunca deforma; a mesma do C5
+    _nf = sc.frame_end - sc.frame_start
+    if not c5_receita.porta(types.SimpleNamespace(CENA={}), sc, ff, (sc.frame_start + int(_nf * 0.66), sc.frame_end)):
+        _segue(1.0, 1.0, 0.85)
+        _lc = [fc for fc in _fcurves(cam.data) if fc.data_path == 'lens']
+        _base = [_lc[0].evaluate(f) if _lc else cam.data.lens for f in range(sc.frame_start, sc.frame_end + 1)]
+        for i, l in enumerate(_base):   # zoom lento: o avanco volta sem deformar
+            u = i / max(_nf, 1); u = u * u * (3 - 2 * u)
+            cam.data.lens = l * (1 + D['zoom_fiel'] * u); cam.data.keyframe_insert('lens', frame=sc.frame_start + i)
 for ln in [s for s in E('C3_EXCL', 'T1_Contraluz').split(',') if s]:   # so o nucleo ilumina o relevo da foto
     lo = bpy.data.objects.get(ln)
     if not lo: continue

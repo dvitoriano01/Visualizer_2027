@@ -60,3 +60,6 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 ## 5. Decisões em aberto (do usuário) — roteiro de escuta para segunda-feira: `ESCUTAS_SEGUNDA.md`
 - [U] Formato das curvas (D1), qualidade cinemática (D3). (Escutas respondidas em 2026-12-07.)
 - [U] Após os vídeos C3: aprovar a cena com foto para seguir (mais fotos/músicas, qualidade final de render).
+
+## 6. Adicionadas em 2026-12-07
+- [ ] **Kicks trap/808 locais nunca usados** (`reference/Audio Reference/Samples/808` e `Trap and 808 Kicks`, 74 wav): incluir na régua. Brief pronto em `FILA_DE_AGENTES.md` § FINAL DO ESTUDO.

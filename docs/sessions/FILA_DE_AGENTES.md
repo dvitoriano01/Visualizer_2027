@@ -71,3 +71,11 @@ Semanal em 76% com 2,5 dias até o reset: preferir Sonnet; Opus só com OK do us
 3. **BUILDUP (Sonnet/Opus):** detector de build-up por densidade/crescendo a partir do molde dos rufos MIDI (`assets/audio/gt2/estudo_rolls.json`).
 4. **VOZ-GATE (Sonnet):** curva de voz dispara sem voz (média 0,49 em kits sem voz).
 5. Depois da escuta E2: decidir a integração do kick2 na exportação.
+
+## BRIEF PRONTO 2026-12-07 — FINAL DO ESTUDO (Opus alto; AGUARDA OK do usuário)
+Ler: CLAUDE.md, SECURITY, `2026-12-06_HANDOFF_frente_GT2.md`, `2026-12-05_PACKS_SELECAO.md`, `ESCUTAS_SEGUNDA.md` § RESPOSTAS, ISSUE-2026-12-05-02. Em ordem, commit + documento a cada marco:
+1. Kicks trap/808 na régua: `reference/Audio Reference/Samples/808` (32 wav) e `Trap and 808 Kicks` (42 wav), nunca usados; verdade por construção, divisão fixa por arquivo; medir kick2 e tuned4. Samples nunca no Git.
+2. GT2 v1.1: nível do clap/hat programado casado com o Drum Mix do kit; medir caixa/hat; gerar escuta de hat com chimbal em destaque.
+3. Fase da batida ancorada no kick (8/36 no contratempo; VDX1 e 03 confirmados) e BPM x4/3.
+4. Build-up por densidade + crescendo e instante do drop (Hey Ya: certo aos 43,7 s da música).
+Nada integrado ao padrão sem escuta do usuário. Teto ~50% da janela de 5 h (duro 60%); não instalar nada; E: somente leitura nas pastas da lista.

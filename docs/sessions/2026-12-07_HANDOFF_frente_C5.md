@@ -54,7 +54,7 @@ ajuste (lente da foto recalculada 40,8 mm, centro girado 3,1/6,0 graus). Diferen
 1. Texto sobre chão claro/faixas da rua perde leitura. -> faixa escura em degradê atrás do texto (`C5_Texto_Base`, opacidade 0,55, presa à câmera).
 
 ### iter05 (`c5_iter05_beco.png`, `c5_iter05_foto2.png`) + vídeo `c5_iter05_video_beco_sweet.mp4`
-Folha final para avaliação; vídeo de 8 s (Sweet 40–48 s, drop em +5,23 s) a 540×960, 24 spp, com áudio.
+Folha final para avaliação; vídeo de 8 s (Sweet 40–48 s, drop em +5,23 s) a 540×960, 24 spp: 240 quadros em 844 s (3,52 s/quadro), 3,2 MB. Áudio conferido com `aud.Sound`: 384000 amostras a 48 kHz = 8,0 s (o campo `length` devolve amostras, não segundos).
 
 ## Limites honestos
 - A foto continua sendo um relevo 2.5D (IA Small): objetos muito perto esticam quando a câmera entra; contido com `perto_min_rel` 0,35 e seguidor 30% no avanço.

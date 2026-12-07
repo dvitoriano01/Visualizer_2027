@@ -3,6 +3,7 @@ ROOT = 'F:/Projetos_2/Visualizer_2027'
 
 P = dict(
     foto=ROOT + '/assets/images/pexels-alexwfeeney-30731388.jpg',
+    ico=None,                       # pasta com os passes do c4_ico.py; None = placa hexagonal
     capa=None,                      # imagem do usuario (capa, logo ou foto); None = marca provisoria nossa
     largura=1080, altura=1920,      # 9:16
     perto=2.0, longe=45.0,          # metros do ponto mais proximo / mais distante
@@ -18,6 +19,7 @@ P = dict(
 )
 
 TEMA = dict(
+    ico=(0.10, 0.95, 0.80),         # cor do nosso Ico (turquesa do Space & Time)
     branco=(1.00, 0.95, 0.88),
     destaque=(1.00, 0.30, 0.05),    # cor do evento (caixa, drop)
     frio=(0.35, 0.60, 1.00),        # nevoa do fundo (baixo)
@@ -33,3 +35,7 @@ ESTADOS = [
     ('5_baixo',     dict(kick=0.05, caixa=0.00, hat=0.10, baixo=1.00, drop=0.0, base=1.0)),
     ('6_drop',      dict(kick=1.00, caixa=0.80, hat=1.00, baixo=0.80, drop=1.0, base=1.0)),
 ]
+
+# Ico central (c4_ico.py). Origem: Space & Time, artifact/02_artifact.py, sem o anel.
+ICO = dict(distancia=6.0, inclinacao=14.0, fase=9.0, capa_raio=1.12, luz_lateral=120.0, luz_nucleo=22.0,
+           amostras=48, fio_esp=0.032, fio_escala=1.04, fios=3.2, nucleo=2.6)

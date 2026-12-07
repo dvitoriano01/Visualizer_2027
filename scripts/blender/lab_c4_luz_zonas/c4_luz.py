@@ -5,7 +5,7 @@ import os, sys, importlib.util, numpy as np, bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from c4_params import P, TEMA, ESTADOS, ROOT
+from c4_params import P, TEMA, ESTADOS, ICO, ROOT
 sys.path.append(ROOT + '/lab/site')
 from scipy import ndimage as ndi
 
@@ -249,7 +249,42 @@ def neutro(c):
     return np.where(pico < inicio, c, cc * (1 - g) + novo * g)
 
 
-def renderiza(cena, sim, foto_lin, e):
+class Ico:
+    """passes do c4_ico.py (EXR linear, alfa pre-multiplicado), recortados na regiao do simbolo."""
+
+    def __init__(self, pasta, cena, sim):
+        self.pasta, self.cache = pasta, {}
+        self.poses = len([f for f in os.listdir(pasta) if f.endswith("_fios.exr")])
+        vis = np.clip((cena.z - sim["z"]) / 0.4 + 1.0, 0, 1)
+        self.vis = np.clip(ajusta(vis, P["altura"], P["largura"]), 0, 1)[..., None]
+
+    def pose(self, i):
+        i %= self.poses
+        if i not in self.cache:
+            d = {}
+            for nome in ("esq", "dir", "fios", "nucleo", "capa"):
+                arq = os.path.join(self.pasta, "pose%03d_%s.exr" % (i, nome))
+                if os.path.exists(arq):
+                    im = bpy.data.images.load(arq)
+                    w, h = im.size
+                    a = np.empty(w * h * 4, np.float32)
+                    im.pixels.foreach_get(a)
+                    bpy.data.images.remove(im)
+                    d[nome] = a.reshape(h, w, 4)[::-1].copy()
+            self.cache[i] = d
+        return self.cache[i]
+
+    def compoe(self, i, cor_esq, cor_dir, cor_fios, cor_nucleo, f_capa):
+        d = self.pose(i)
+        rgb = (d["esq"][..., :3] * cor_esq + d["dir"][..., :3] * cor_dir
+               + d["fios"][..., :3] * cor_fios + d["nucleo"][..., :3] * cor_nucleo)
+        emis = d["fios"][..., :3] * cor_fios + d["nucleo"][..., :3] * cor_nucleo
+        if "capa" in d:
+            rgb = rgb + d["capa"][..., :3] * f_capa
+        return rgb * self.vis, d["fios"][..., 3:] * self.vis, emis * self.vis
+
+
+def renderiza(cena, sim, foto_lin, e, ico=None, pose=0):
     H, W = cena.H, cena.W
     br, dz, fr = (np.array(TEMA[k], np.float32) for k in ('branco', 'destaque', 'frio'))
     luz = np.zeros((H, W, 3), np.float32)
@@ -297,15 +332,29 @@ def renderiza(cena, sim, foto_lin, e):
     # SIMBOLO: pulsa com o kick e ilumina o cenario
     forca = e['base'] * (0.35 + 0.65 * max(e['kick'], 0.8 * e['drop']))
     tinta = np.clip(sim['tinta'] * (1 - e['caixa']) + dz * e['caixa'], 0, 1)
-    soma(cena.luz(sim['pos'] + np.array([0, 0, -0.35], np.float32), tinta, 3.2 * forca, 1.3, sombrear=True, nevoa=0.9))
+    luz_simbolo = tinta if not ico else np.array(TEMA['ico'], np.float32) * (1 - e['caixa']) + dz * e['caixa']
+    soma(cena.luz(sim['pos'] + np.array([0, 0, -0.35], np.float32), luz_simbolo, 3.2 * forca, 1.3, sombrear=True, nevoa=0.9))
 
     base = cena.cinza[..., None] * np.array([0.92, 0.95, 1.0], np.float32) * P['base'] * e['base']
     cor = base + cena.albedo * luz + nev * P['nevoa'] + nev_fundo * P['nevoa'] * 6 + emi
-    a = sim['alfa'][..., None]
+    a = sim['alfa'][..., None] * (0.0 if ico else 1.0)
+    camada = None
+    if ico:
+        base_ico = np.array(TEMA['ico'], np.float32) * (1 - e['caixa']) + dz * e['caixa']
+        fios = base_ico * (0.5 + ICO['fios'] * max(e['kick'], 0.7 * e['drop'])) * e['base']
+        nuc = base_ico * (0.35 + ICO['nucleo'] * max(e['baixo'], 0.8 * e['drop'])) * e['base']
+        amb = 0.10 + 0.9 * e['kick']
+        c_esq = br * amb + dz * 1.4 * e['caixa']
+        c_dir = br * amb * 0.7 + fr * 1.2 * e['baixo'] + dz * 0.8 * e['caixa']
+        camada = ico.compoe(pose, c_esq, c_dir, fios, nuc, 0.45 + 0.75 * forca)
+        meia = lambda x: np.clip(ajusta(x, H, W), 0, None)
     placa = sim['cor'] * forca * 1.1 + cena.albedo.mean() * 0.04 * luz
     placa = placa + sim['aro'][..., None] * tinta * 2.4 * forca + sim['filete'][..., None] * br * 1.2 * forca
     cor = cor * (1 - a) + placa * a
-    brilho = emi + (sim['aro'][..., None] * tinta * 1.3 * forca)
+    if ico:
+        brilho = emi + meia(camada[2]) * 0.8
+    else:
+        brilho = emi + (sim['aro'][..., None] * tinta * 1.3 * forca)
     ref = reflexo(cena, np.clip(brilho + cor * a * 0.25 + cena.albedo * luz * 0.7, 0, 6))
     cor = cor * (1 - 0.35 * P['molhado'] * (cena.piso * cena.poca)[..., None]) + ref * P['molhado']
     halo = ndi.gaussian_filter(np.maximum(cor - 0.7, 0), (6, 6, 0)) * 0.7 + ndi.gaussian_filter(brilho, (10, 10, 0)) * 0.22
@@ -315,8 +364,13 @@ def renderiza(cena, sim, foto_lin, e):
     alta = np.clip(ajusta(cor, P['altura'], P['largura']), 0, None)
     cin = foto_lin @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     det = np.clip((cin + 0.06) / (ndi.gaussian_filter(cin, 2.0) + 0.06), 0.8, 1.25)
-    am = np.clip(1.0 - ajusta(sim['alfa'], P['altura'], P['largura']), 0, 1)
-    alta = alta * (1 + (det - 1) * am)[..., None]
+    if ico:
+        alta = alta * det[..., None]
+        rgb_i, a_i, _ = camada
+        alta = alta * (1 - a_i) + rgb_i
+    else:
+        am = np.clip(1.0 - ajusta(sim['alfa'], P['altura'], P['largura']), 0, 1)
+        alta = alta * (1 + (det - 1) * am)[..., None]
     return np.clip(neutro(alta * P['exposicao']), 0, 1) ** (1 / 2.2)
 
 
@@ -334,9 +388,12 @@ def main():
     print('C4 fuga %.2f %.2f' % tuple(P['fuga']))
     sim = simbolo(cena)
     foto_lin = rgb ** 2.2
+    ico = None
+    if P['ico']:
+        ico = Ico(P['ico'], cena, sim)
     minis = []
     for nome, e in ESTADOS:
-        im = renderiza(cena, sim, foto_lin, e)
+        im = renderiza(cena, sim, foto_lin, e, ico)
         salva(os.path.join(saida, nome + '.png'), im)
         minis.append(ajusta(im, 640, 360))
         print('C4', nome, 'media %.3f' % im.mean(), flush=True)

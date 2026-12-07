@@ -65,3 +65,5 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [x] PUSH de 2026-12-07 feito pelo usuário. (A escolha capa A/B no Ico foi substituída pelo cubo.)
 - [U] **Reconhecimento da foto** (2026-12-07, `c4_analise.py`; `c4_iter12_analise_5_fotos.png`): avaliar. Erros: palmeira vira parede/teto, mar vira piso, porta ensolarada vira lâmpada, letreiros fundidos, fuga baixa em interiores; tipo de cena sem teste independente (19/21 a olho). Reconhecer objetos exigiria modelo novo (licença + dupla autorização).
 - [U] **Luz da foto na cena do cubo** feita (2026-12-07, `c5_fontes.py`; `c5_iter08_fontes_da_foto.png`, vídeo `c5_iter09_video_luz_da_foto.mp4`): avaliar intensidade e escolha das fontes; testar em outras fotos.
+- [~] **Estudo foto x níveis** (2026-12-07, `2026-12-07_ESTUDO_FOTO_NIVEIS.md`): lote renderizando; depois medir, comparar e propor o caminho ao máximo de cinemática.
+- Acompanhamento pelo celular pedido em 12-07: enviar entregas com SendUserFile.

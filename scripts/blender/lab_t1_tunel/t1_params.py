@@ -133,6 +133,7 @@ PARAMS = dict(
 SONGS = dict(
     sweet=dict(json='SWEET_DISPOSITION__AUDIO_TEST__EDIT',
                audio='C:/Projetos/SpaceAndTime/reference/audio_stems/SWEET DISPOSITION EDIT/SWEET DISPOSITION [AUDIO TEST] EDIT.wav'),
+    toosweet=dict(json='TOO_SWEET__SAMPLE', audio=ROOT + '/reference/Audio Reference/TOO SWEET [SAMPLE].mp3'),
     candy=dict(json='Candy_Shop__Sample', audio=ROOT + '/reference/Audio Reference/Candy Shop [Sample].mp3'),
     mambo=dict(json='Mambo__Sample', audio=ROOT + '/reference/Audio Reference/Mambo [Sample].mp3'),
     bluemonday=dict(json='New_Order___Blue_Monday', audio=ROOT + '/reference/Audio Reference/Musicas/New Order - Blue Monday.mp3'),

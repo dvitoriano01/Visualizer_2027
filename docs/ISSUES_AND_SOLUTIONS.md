@@ -41,3 +41,7 @@ Sozinho, sem música, acerta 0% em boa parte dos samples TR-808 curtos e "Simple
 
 ## ISSUE-2026-12-07-02 — ponto de fuga automático escolhia o céu (resolvido no C4)
 "Região mais distante" da profundidade cai no céu. Solução: ponto onde o PISO (normal para cima) termina; reserva pela distância só na faixa central (`c4_luz.py` `fuga_auto`).
+
+## ISSUE-2026-12-07-03 — parar tarefa em segundo plano não encerra o lote .sh
+`TaskStop` de um laço bash com Blender deixou o laço vivo, que seguiu para o próximo render. Solução: depois de parar, matar o
+shell (`ps -ef | grep estudo_lot[e]`) e só os Blender sem janela e recentes; nunca o Blender com janela aberto pelo usuário.

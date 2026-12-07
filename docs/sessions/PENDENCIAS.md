@@ -69,3 +69,12 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [ ] **Capa legível dentro do Ico** (hoje pequena e cortada pelas arestas).
 - [x] **Opus "final do estudo"** lançado em 2026-12-07 (mandato das 12 h).
 - [U] **T3 galeria 3D** (`t3_iter04_folha.png`): avaliar. Depois: nosso Ico no centro, animar com áudio, reduzir os 11 s por quadro (3 min de música ≈ 16 h), 16:9 com laterais vazias.
+
+## 7. Final do estudo (Opus, 2026-12-07; `2026-12-07_HANDOFF_frente_FINAL_ESTUDO.md`; tudo EXPERIMENT, nada integrado)
+- [ ] **Kick em 808/trap**: kick2 0,28/0,49 e tuned4 0,45/0,54; kick2 não ouve vários 808 curtos nem sozinhos (timbre). Frente KICK9.
+- [ ] **Caixa em EDM real** continua ruim (snare2 0,36/0,30): o nível da régua não era a causa.
+- [ ] **BPM x4/3** não resolvido (proposta: regra de subdivisão em `tempo.est_bpm`).
+- [U] **Integrar fase ancorada no kick** (contratempo 8→0 dev, 1→0 teste) **e fronteira no impacto do drop** (Hey Ya 43,78 s) na exportação — após escuta/vídeo.
+- [U] **E3 hat** (`ESCUTAS_SEGUNDA.md`). hat2 0,68/0,78 (meta 0,85).
+- [ ] **A1 de novo**: renderizar o clarão do Hey Ya com a fronteira nova.
+- [x] Kicks trap/808 na régua e GT2 v1.1 (2026-12-07).

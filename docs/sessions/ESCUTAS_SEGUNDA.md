@@ -72,3 +72,6 @@ Chave do teste cego E2b: `lab/gt2/escuta/info.json`.
 - **E2c corrigido pelo usuário:** Palma OK; 03 no contratempo.
 - **VDX1 medido no próprio arquivo** (bips de 2,5 kHz contra a grade da construção): bip em 0,49 da batida = CONTRATEMPO, como o 03 (Palma 0,98 = na batida). O usuário tinha marcado OK; para a frente FASE vale a verdade por construção.
 - **A1:** o clarão deveria entrar no impacto do DROP, aos **9 s** do vídeo (43,7 s da música, quadro 270), e não aos 7 s.
+
+## E3 — chimbal novo (2026-12-07, frente FINAL DO ESTUDO) — AGUARDA o usuário
+Arquivos `lab/gt2v11/escuta/*_hat_A.wav` / `*_hat_B.wav` (3 kits, teste cego; chave em `info.json`). Qual acompanha melhor o chimbal? `A` / `B` / `C`. No kit Awake um dos arquivos não tem bip (o detector não achou nenhum).

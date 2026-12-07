@@ -35,3 +35,9 @@ Sintoma: detector de mix aparentava "+30 ms de atraso". Causa: `stem_analyzer.py
 **Escuta do usuário (05/12 ~16:20):** kick v2 sobra em Sweet/Love Missile; caixa v1 e v2 ruins nas 3 faixas; Mambo 8–23 s: gabarito certo, detector perde.
 **Regra (CANON a partir de agora):** (1) gabarito de bateria só de: bench sintético exato, misturas controladas E-GMD, ou escuta/anotação do usuário; gabarito heurístico (NMF, Otsu, limiares) serve só para DIAGNÓSTICO, nunca para treinar/ajustar/escolher parâmetro. (2) Caixa em 4x4 = frequência + lógica de barra (memória `snare-regra-4x4`). (3) Antes de lançar frente de bateria, o brief cita este ISSUE e o ISSUE-2026-12-04-02.
 **Estado do código:** tuned9 (KICK3/4) está na exportação; seus ganhos medidos contra o v2 NÃO valem como prova; no bench sintético (verdade exata) o kick subiu 0,886 → 0,969/0,919 (esse número vale). Decisão de manter/reverter: com o usuário. KICK6 parcial guardado em `git stash` ("KICK6 parcial").
+
+## ISSUE-2026-12-07-01 — kick2 não ouve vários 808 curtos (timbre, não mixagem)
+Sozinho, sem música, acerta 0% em boa parte dos samples TR-808 curtos e "Simple 808" (régua em `2026-12-07_HANDOFF_frente_FINAL_ESTUDO.md`). Não ajustar limiar de mixagem para isso: o detector precisa cobrir o timbre. Status: aberto.
+
+## ISSUE-2026-12-07-02 — ponto de fuga automático escolhia o céu (resolvido no C4)
+"Região mais distante" da profundidade cai no céu. Solução: ponto onde o PISO (normal para cima) termina; reserva pela distância só na faixa central (`c4_luz.py` `fuga_auto`).

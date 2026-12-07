@@ -79,3 +79,7 @@ Ler: CLAUDE.md, SECURITY, `2026-12-06_HANDOFF_frente_GT2.md`, `2026-12-05_PACKS_
 3. Fase da batida ancorada no kick (8/36 no contratempo; VDX1 e 03 confirmados) e BPM x4/3.
 4. Build-up por densidade + crescendo e instante do drop (Hey Ya: certo aos 43,7 s da música).
 Nada integrado ao padrão sem escuta do usuário. Teto ~50% da janela de 5 h (duro 60%); não instalar nada; E: somente leitura nas pastas da lista.
+
+## ATUALIZADO 2026-12-07 (~20:15Z)
+- CONCLUÍDOS: FINAL DO ESTUDO (Opus) e T3 galeria (Sonnet). Sem agentes agora (semanal 81%).
+- Briefs prontos para a próxima folga: (1) **KICK9** (Sonnet/Opus): kick que ouça 808 curtos; régua 808/trap + GT2; divisão fixa. (2) **T3-ÁUDIO** (Sonnet): Ico no centro (se aprovado), animar com a análise v0.2, vídeo de 10 s, baixar o tempo por quadro. (3) **BPM 4/3** (Sonnet): regra de subdivisão em `tempo.est_bpm`.

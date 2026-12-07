@@ -35,5 +35,12 @@ Um template por seção: cena, parâmetros, status (CANON/PRODUCTION/EXPERIMENT)
 - Canais → verbos: kick = núcleo scale_punch + onda nos anéis + tremor; snare = portal disperse/reassemble; hat = runas em sequência; baixo = terreno ondula + luz grave + nota move/colore o núcleo; leads = halo por classe de altura; estrutura = empurrão no tempo 1, cortes (phrase_4 e a cada 2 compassos no drop), drop = explosão do portal + abertura dos anéis + clarão.
 - Estado: quadros iter01–03 validados por render; vídeos com áudio ainda não renderizados (pausado por prioridade do usuário). Ver `docs/sessions/2026-12-05_HANDOFF_frente_S_T1.md`.
 
+## C4 — Luz por zonas sobre foto + Ico central (2026-12-07) — EXPERIMENT
+- Onde: `scripts/blender/lab_c4_luz_zonas/`. Entrada: qualquer foto (profundidade DA-V2) + análise de áudio v0.2; capa/logo/foto do usuário opcional.
+- A cena não se mexe; reagem: laterais (kick), cor no meio (caixa), filetes (chimbal), névoa do fundo (baixo), linhas (drop), apagão antes do drop. Ico (Space & Time, sem anel) gira com os médios. Saída 9:16.
+
+## T3 — Galeria 3D de luz por zonas (2026-12-07) — EXPERIMENT
+- Onde: `scripts/blender/lab_t3_galeria/`. Nave de pórticos chanfrados, piso molhado, suporte central sem anel, grupos de luz ligados ao `AUDIO_BANDS`. 9:16 (16:9 por parâmetro). ~11 s por quadro (EEVEE). Falta animar com áudio.
+
 ## Backlog de templates/variantes
 Simbiose (grade/moldura reagindo ao elemento central), variantes smiley/ícones no padrão Ico, saída 9:16 (mesma câmera, lente grande-angular/fisheye), novos templates a partir da Missão 01.

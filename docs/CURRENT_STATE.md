@@ -1,20 +1,17 @@
-# CURRENT STATE — Visualizer_2027 (atualizado 2026-12-03)
-**Retomar pelo handoff:** `docs/sessions/2026-12-03_HANDOFF_e6_proxima_sessao.md`.
+# CURRENT STATE — Visualizer_2027 (atualizado 2026-12-07)
+**Retomar pelo handoff mais recente:** `docs/sessions/2026-12-07_HANDOFF_sessao.md`; pendências em `docs/sessions/PENDENCIAS.md`.
 
-Estado temporário detalhado fica no handoff mais recente; aqui só o resumo para retomar.
+Aqui só o resumo; o estado temporário detalhado fica no handoff.
 
 ## Situação
-- Projeto criado em 2026-12-02: documentação raiz, `.mcp.json`, `.gitattributes` (LFS), `.gitignore`, estrutura de pastas.
-- Repositório remoto `dvitoriano01/Visualizer_2027` existe (privado, vazio). Sem push realizado.
-- Código: nenhum ainda. Templates iniciais (Holograma, Cubo, Lattice) estão em `C:\Projetos\SpaceAndTime` (ver `TEMPLATES_CATALOGO.md`).
+- **Audio Analyser:** régua independente pronta (GT1, GT2, 808/trap). Kick novo atinge a meta em EDM 4x4, mas falha em 808; caixa e chimbal abaixo da meta; nada novo integrado à exportação.
+- **Cenário a partir de foto:** profundidade por Depth Anything V2 Small (CANON no produto). C3 (foto + T1) e C4 (luz por zonas + Ico), ambos EXPERIMENT.
+- **Templates:** E6, T1, T2, T3 (EXPERIMENT); ver `TEMPLATES_CATALOGO.md`.
+- **Repositório:** `dvitoriano01/Visualizer_2027` (privado); push só com o "sim" do usuário.
+
+## Em aberto de longo prazo
+- **Unreal próprio** do laboratório: local e versão a definir. **ZENTRAW**: paralisado, aguardando a documentação do usuário.
+- Herdado dos templates do Space & Time: validar movimento, saída 9:16, legendas HUD reais, simbiose e variantes, PBR procedural do túnel Ico.
 
 ## Escopo autorizado
-`F:\Projetos_2\Visualizer_2027` (leitura/escrita); `C:\Projetos\SpaceAndTime` (leitura; escrita só na documentação de ligação); pastas de materiais externas do Space & Time (só busca/leitura). Ver `CLAUDE.md`.
-
-## Próximos passos
-1. **Missão 01 (análise feita em 2026-12-02):** T-01..T-08 registradas em `TECNICAS_PROCEDURAIS.md` a partir de `reference/Videos Tutoriais/` (Vizibeat 001 e 002). Próximo: experimentos E1–E5 (ver handoff) após autorizações pedidas ao usuário (verificar recursos da Unreal 5.8.4, conectar Blender, habilitar addons).
-1b. **Vídeo 003 (2026-12-03):** estudo T-09..T-13 registrado (esfera + anel segmentado, verbos de reação). Experimento E6 proposto.
-1c. **E6 (2026-12-03):** mecânica validada em 4 iterações (`renders/iterations/E6_iter01..04`, MP4 de 3 s sem áudio). Próximo: sincronia ouvida (áudio/trilha de clique), separar kick/snare de música real (stems ou detector), variantes de elemento e tema, depois Unreal próprio.
-2. Definir com o usuário: local e versão do **projeto Unreal próprio** do laboratório (decidido: próprio), autorização para ferramentas de vídeo/áudio. ZENTRAW: paralisado, aguardando a documentação do usuário.
-2b. Push do commit `e363e11` ainda pendente (bloqueado pelo classificador de permissões em 2026-12-02).
-3. Pendências herdadas dos templates (handoff de 02/12 do Space & Time): validar movimento, saída 9:16, legendas HUD reais, simbiose e variantes, texturização PBR procedural do túnel Ico.
+Ver `CLAUDE.md` (pastas autorizadas).

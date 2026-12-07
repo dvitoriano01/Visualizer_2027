@@ -110,3 +110,8 @@ Preço: sem paralaxe dentro da foto; volume vem do cubo, partículas e luz. Recu
   `c5_iter25_particulas_antes_depois.png` (3 fotos).
 - `c5_assunto.cabe`: projeta os 8 cantos do cubo ao longo do clipe (zoom, kick, drop) e encolhe se sair da área útil.
   Em 2 fotos testadas o cubo já cabia (x 0,16–0,84; y 0,07–0,44), perto da estimativa (0,66 x 0,36).
+
+### Hierarquia do kick na animação (`c5_audio.hierarquia`, `AUDIO['kick_grade']`)
+Em trecho 4x4 (kick em ≥ 60% dos tempos do drop), ataque a mais de 2 quadros do tempo reage com 35% da força; em batida
+quebrada nada muda. É escolha de ANIMAÇÃO: o detector não foi ajustado e não há medida de acerto (ISSUE-2026-12-05-02).
+Too Sweet 7,9–15,9 s: 10 ataques, 3 fora da grade, todos antes do drop. Falta ver e ouvir em vídeo.

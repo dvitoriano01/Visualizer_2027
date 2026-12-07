@@ -83,6 +83,7 @@ PART = dict(
 FONTES = dict(base=6.0, pico=420.0, afasta=0.9, raio=0.25, max_por_canal=4, dist_ref=10.0, dist_max=3.0)
 
 AUDIO = dict(
+    kick_grade=dict(tol=2, fora=0.35, tempos_min=0.6),   # quadros de folga; peso do kick fora do tempo; so em 4x4
     slug='TOO_SWEET__SAMPLE',      # a faixa da propria capa (analise: scripts/audio/run_export.py)
     wav='F:/Projetos_2/Visualizer_2027/reference/Audio Reference/TOO SWEET [SAMPLE].mp3',
     t0=7.9, seg=8.0, fps=30, preroll=3.0,   # drop em 13,13 s = +5,23 s (quadro ~158)

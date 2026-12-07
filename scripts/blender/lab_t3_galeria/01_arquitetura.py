@@ -1,5 +1,5 @@
 # 01 - Arquitetura fixa: piso molhado, porticos chanfrados, paredes, teto, abside. Nada aqui se move.
-import random
+import math, random
 import t3_params as C
 from t3_lib import *
 
@@ -89,6 +89,45 @@ def build():
         y += 2.75
     for s in (-1, 1):
         obj('canaleta', caixa('canaleta', (0.16, FY - 2, 0.03), metal), 'arquitetura', (s * 1.95, FY / 2, 0.012), bevel=0.008)
+
+    # detalhe: placas e parafusos nas faces dos porticos (instancias)
+    placa = prisma('placa_face', [(-0.36, -0.42), (0.26, -0.42), (0.36, -0.30), (0.36, 0.42), (-0.26, 0.42), (-0.36, 0.30)], 0.07, estr)
+    friso = caixa('friso_face', (0.6, 0.05, 0.05), metal)
+    paraf = prisma('parafuso', [(0.045 * math.cos(k * math.pi / 3), 0.045 * math.sin(k * math.pi / 3)) for k in range(6)], 0.05, metal)
+    junt = prisma('esquadro', [(0, 0), (0, -0.75), (0.12, -0.75), (0.55, -0.12), (0.55, 0)], 0.14, metal)
+    for i, y in enumerate(G['porticos']):
+        yf = y - G['portico_prof'] / 2 - 0.035
+        for s in (-1, 1):
+            for k in range(7):
+                z = 0.95 + k * 0.98
+                obj('placa_face', placa, 'detalhe', (s * (W + 0.62), yf, z), bevel=0.012)
+                obj('friso_face', friso, 'detalhe', (s * (W + 0.62), yf - 0.04, z - 0.22 + 0.44 * (k % 2)))
+                for dx, dz in ((-0.26, 0.31), (0.26, -0.31)):
+                    obj('parafuso', paraf, 'detalhe', (s * (W + 0.62 + dx), yf - 0.05, z + dz))
+            o = obj('esquadro', junt, 'detalhe', (-s * 0 + s * (W - 0.0), y - G['portico_prof'] / 2 + 0.1, H1 - 0.14), bevel=0.012)
+            o.scale.x = -s
+
+    # meios-fios segmentados e grelhas laterais do piso; trelicas no chanfro do teto
+    fio = prisma('meio_fio', [(-0.22, 0), (0.22, 0), (0.22, 0.26), (0.08, 0.36), (-0.22, 0.36)], 1.55, estr)
+    ripa = caixa('grelha', (0.75, 0.07, 0.035), metal)
+    y = 4.2
+    while y < FY - 5:
+        for s in (-1, 1):
+            if min(abs(y - p) for p in G['porticos']) > 1.4:
+                o = obj('meio_fio', fio, 'detalhe', (s * (W - 0.22), y, 0), bevel=0.02)
+                o.scale.x = s
+        y += 1.8
+    y = 3.0
+    while y < FY - 5:
+        for s in (-1, 1):
+            obj('grelha', ripa, 'detalhe', (s * 2.38, y, 0.018), bevel=0.006)
+        y += 0.22
+    ys = [G['porticos'][0] - 5.5] + list(G['porticos'])
+    for a, b in zip(ys[:-1], ys[1:]):
+        for s in (-1, 1):
+            p0, p1 = (s * (W + 0.05), H1 + 0.5), (s * (T + 0.25), H2 + 0.28)
+            barra('trelica', (p0[0], a + 0.7, p0[1]), (p1[0], b - 0.7, p1[1]), 0.07, 'detalhe', metal)
+            barra('trelica', (p1[0], a + 0.7, p1[1]), (p0[0], b - 0.7, p0[1]), 0.07, 'detalhe', metal)
 
     # abside: tres molduras escalonadas fechando o fundo
     for k in range(3):

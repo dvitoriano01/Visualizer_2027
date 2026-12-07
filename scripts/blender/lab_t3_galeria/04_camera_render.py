@@ -53,6 +53,21 @@ def build():
         sc.collection.objects.link(po)
         po.location, po.scale = (0, 24, 0.006), (6, 30, 1)
 
+    B = C.P.get('bloom')
+    if B:
+        nt = bpy.data.node_groups.new('composicao', 'CompositorNodeTree')
+        sc.compositing_node_group = nt
+        nt.interface.new_socket(name='Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+        rl = nt.nodes.new('CompositorNodeRLayers')
+        gl = nt.nodes.new('CompositorNodeGlare')
+        out = nt.nodes.new('NodeGroupOutput')
+        gl.inputs['Type'].default_value = 'Bloom'
+        gl.inputs['Threshold'].default_value = B['limiar']
+        gl.inputs['Strength'].default_value = B['forca']
+        gl.inputs['Size'].default_value = B['tamanho']
+        nt.links.new(rl.outputs['Image'], gl.inputs['Image'])
+        nt.links.new(gl.outputs['Image'], out.inputs['Image'])
+
     e = bands()
     for i, (_, v) in enumerate(C.ESTADOS, 1):
         for c in C.CANAIS:

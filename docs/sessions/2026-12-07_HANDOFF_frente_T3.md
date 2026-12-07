@@ -14,3 +14,13 @@ Cena salva em `blender/lab_t3_galeria.blend` (local, fora do Git). Parâmetros: 
 2. Breakdown quase preto: a arquitetura precisa continuar legível. Subir o ambiente.
 3. Baixo quase invisível: a placa e a coluna central tampam o fundo. Subir a placa (centro da tela), trocar a coluna por dois montantes laterais e reforçar a abside/névoa.
 4. Caixa: só os contornos; faltam névoa e banho colorido no meio.
+
+### iter02 — grupos já independentes; o que falta (passo de detalhe)
+1. Arquitetura lisa: faces dos pórticos, bordas do piso e teto sem escala. Adicionar placas com parafusos, grelhas laterais, meios-fios e treliças.
+2. Abside é um plano chapado: trocar por barras horizontais escalonadas.
+3. Sem halo nas luzes: adicionar bloom no compositor (parâmetro).
+4. Lamelas todas iguais: variar o comprimento para dar silhueta facetada. Breakdown: piso próximo sumido, subir um pouco o ambiente.
+
+### iter03 — detalhe e bloom ok; ajuste final
+1. Breakdown: metade de baixo preta. Dar mais luz ao piso a partir do próprio elemento central (`simbolo_w`).
+2. Validar `--capa` com uma foto e o formato 16:9 (um quadro só), depois os 6 quadros em 1080x1920.

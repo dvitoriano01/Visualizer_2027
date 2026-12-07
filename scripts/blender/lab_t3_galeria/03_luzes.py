@@ -52,7 +52,9 @@ def build():
             x = s * (W - 0.55)
             for k in range(14):
                 z = 0.65 + k * 0.40
-                obj('lam_l_%d_%d_%d' % (i, s, k), luz, 'g_laterais', (x, y, z), (0, 0, -ang))
+                fx = 0.45 + 0.55 * abs(k - 6.5) / 6.5           # curtas no meio, longas nas pontas
+                ol = obj('lam_l_%d_%d_%d' % (i, s, k), luz, 'g_laterais', (x + s * (1 - fx) * 0.52 * math.cos(ang), y - (1 - fx) * 0.52 * math.sin(abs(ang)), z), (0, 0, -ang))
+                ol.scale.x = fx
                 o = obj('lam_a_%d_%d_%d' % (i, s, k), aba, 'g_laterais', (x, y - 0.13, z + 0.17), (0, 0, -ang), bevel=0.008)
                 o.scale.x = -s
             for dx in (-0.66, 0.66):
@@ -86,7 +88,9 @@ def build():
 
     # FUNDO (baixo): fio de luz entre as molduras da abside + plano ao fundo
     mat = emissor('fundo_luz', T['fundo'], 'fundo', K['fundo_em'])
-    obj('fundo_plano', caixa('fundo_plano', (3.0, 0.05, 6.4), mat), 'g_fundo', (0, FY + 1.8, 3.2))
+    for k in range(11):                           # pilha de barras horizontais que se estreita (nao e um plano chapado)
+        larg = 3.0 - 0.17 * k
+        obj('fundo_barra_%d' % k, caixa('fundo_barra', (larg, 0.05, 0.34), mat), 'g_fundo', (0, FY + 1.8, 0.35 + k * 0.56))
     for k in range(3):
         f = 1.0 - 0.22 * k
         pts = contorno(W * f * 0.82 + 0.02, H1 * f * 0.92 - 0.02, H2 * f * 0.88 - 0.03, TM * f)

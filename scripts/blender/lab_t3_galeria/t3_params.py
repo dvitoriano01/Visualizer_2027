@@ -9,6 +9,7 @@ P = dict(
     amostras=48,
     exposicao=0.0,
     semente=7,
+    bloom=dict(limiar=1.2, forca=0.45, tamanho=0.55),   # halo no compositor; None desliga
 )
 
 FORMATOS = {
@@ -60,10 +61,10 @@ GANHO = dict(
     lamela_em=6.0, lamela_w=120.0,
     meio_em=7.0, meio_w=420.0, meio_nevoa=0.032,
     filete_em=9.0, filete_w=30.0,
-    fundo_em=8.0, fundo_w=2600.0, fundo_nevoa=0.060,
+    fundo_em=6.0, fundo_w=2600.0, fundo_nevoa=0.060,
     linha_em=6.0,
-    simbolo_em=1.15, simbolo_w=110.0,
-    ambiente_w=260.0,
+    simbolo_em=1.15, simbolo_w=240.0,
+    ambiente_w=340.0,
     nevoa_base=0.004,
 )
 

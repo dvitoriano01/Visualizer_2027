@@ -26,8 +26,28 @@ de timbre. O tuned4 acha (R 0,88) mas confunde o baixo (P 0,3–0,4), como no GT
 (subida de energia < 150 Hz normalizada pela própria cauda, sem exigir clique) treinados no fe808 **treino**, escolhidos na validação,
 teste uma vez; ou combinar a revocação do tuned4 com a precisão do kick2 (veto por "nota de baixo contínua"). Nada foi ajustado aqui.
 
-## 2. GT2 v1.1 — caixa/hat com nível casado ao Drum Mix do kit (`scripts/audio/gt2v11.py`)
-(em andamento)
+## 2. GT2 v1.1 — caixa/hat com nível casado ao Drum Mix do kit (`scripts/audio/gt2v11.py`) — FEITO
+**Correção da régua:** para os 9 kits Vengeance (18 mixes A/B), o nível dos one-shots VEH programados (clap/caixa no 2/4 e hats) é casado
+com o `Drum Mix 16Bars` do PRÓPRIO kit: alvo = pico 1–5 kHz no 2/4 (clap) e pico 6–16 kHz no contratempo (hat), ambos relativos ao pico
+< 150 Hz no tempo (kick); mesma medida na nossa bateria (compassos 8–16), 2 passadas. Partes reais (Clap Loop, Snare, tops) intocadas.
+Reusa `gt2_build.build_kit` (mesmos sorteios e divisão por kit). Ajuste aplicado: clap −3…+4 dB, hat −17…+15 dB (`manifest_v11.json`).
+Mixes em `lab/gt2v11/` (local). Teste = 2ª leitura do teste do GT2, declarada, só para estas linhas.
+
+| F1 ±50 ms | v1 dev / teste | **v1.1 dev / teste** |
+|---|---|---|
+| caixa backbeat snare2 c1 | 0,374 / 0,239 | **0,361 / 0,304** (P 0,29 / R 0,47 no dev) |
+| caixa backbeat tuned4 | 0,344 / 0,278 | 0,306 / 0,238 |
+| hat hat2 | 0,598 / 0,750 | **0,679 / 0,782** |
+| hat tuned4 | 0,455 / 0,632 | 0,583 / 0,735 |
+**Leitura:** com o nível casado ao produtor, o hat2 sobe e fica acima do tuned4 (meta 0,85 ainda não). A **caixa continua ruim
+(0,30–0,36) nos dois detectores**: o problema não era (só) o nível da régua; é o detector em mix real de EDM (falsos positivos, P 0,29).
+Nada ajustado. Placar: `assets/audio/gt2v11/placar_v11.json` (dev) e `placar_v11_teste.json`.
+
+**Escuta E3 (nova, hat em destaque)** — `lab/gt2v11/escuta/`, compassos 4–12 (intro só kick + hats → entrada do groove com tops),
+música −12 dB + bip 2,5 kHz em cada hat; teste cego A/B por kit (chave em `info.json`; só kits de dev):
+`VDX1_134BPM_You_Me_Kit_D_hat_A/B.wav`, `VDX1_128BPM_Frontline_Ki_hat_A/B.wav`, `VDX1_138BPM_Awake_Kit_Fm_hat_A/B.wav`.
+Pergunta: qual acompanha o chimbal? `A` / `B` / `C` (iguais). Obs.: no Awake B o hat2 não deu NENHUM bip (127 hats na verdade) — um dos
+arquivos sai sem bip; isso já é a resposta "falta" para o hat2 em hats de semicolcheia a −6 dB.
 
 ## 3. Fase da batida ancorada no kick + BPM x4/3 (`scripts/audio/fase_kick.py`) — FASE FEITA; x4/3 NÃO resolvido
 **Fase (regra geral, `local_shift`):** posição fracionária de cada kick do kick2 dentro da batida da exportação → média circular LOCAL

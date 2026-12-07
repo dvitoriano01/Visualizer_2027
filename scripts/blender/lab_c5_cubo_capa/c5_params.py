@@ -67,8 +67,11 @@ LUZ = dict(
 PART = dict(
     n=1600, seed=7, raio=(1.6, 7.5), altura=(-3.2, 4.5), prof=(-5.2, 9.0),   # nuvem em varios planos (y relativo ao cubo)
     tam=(0.05, 0.13), esp=0.012, giro_hz=0.015, sobe=0.10, gira_peca=1.2,
-    baixo_empurra=0.10, drop_empurra=0.45, hat_emit=2.5, emit=0.06,
+    baixo_empurra=0.10, drop_empurra=0.45, hat_emit=0.6, emit=0.04,
 )
+
+# luzes que existem na foto (plano de c4_analise): potencia em W; dist_ref = distancia (m) em que vale o pico cheio
+FONTES = dict(base=6.0, pico=420.0, afasta=0.9, raio=0.25, max_por_canal=4, dist_ref=10.0, dist_max=3.0)
 
 AUDIO = dict(
     slug='TOO_SWEET__SAMPLE',      # a faixa da propria capa (analise: scripts/audio/run_export.py)

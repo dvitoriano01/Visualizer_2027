@@ -61,4 +61,4 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [ ] Too Sweet: 122 kicks em 36 s a 124 BPM (~74 tempos) — o detector padrão (tuned4) está somando baixo ao kick.
 - [x] PUSH de 2026-12-07 feito pelo usuário. (A escolha capa A/B no Ico foi substituída pelo cubo.)
 - [U] **Reconhecimento da foto** (2026-12-07, `c4_analise.py`; `c4_iter12_analise_5_fotos.png`): avaliar. Erros: palmeira vira parede/teto, mar vira piso, porta ensolarada vira lâmpada, letreiros fundidos, fuga baixa em interiores; tipo de cena sem teste independente (19/21 a olho). Reconhecer objetos exigiria modelo novo (licença + dupla autorização).
-- [ ] Levar o plano de luz para a cena do cubo (C5) e re-renderizar o vídeo.
+- [U] **Luz da foto na cena do cubo** feita (2026-12-07, `c5_fontes.py`; `c5_iter08_fontes_da_foto.png`, vídeo `c5_iter09_video_luz_da_foto.mp4`): avaliar intensidade e escolha das fontes; testar em outras fotos.

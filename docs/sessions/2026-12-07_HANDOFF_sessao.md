@@ -27,4 +27,4 @@ Junto com `docs/MAPA_DE_REUSO.md` (o que já existe; LER ANTES DE CRIAR), `PENDE
 - Sonnet: reconhecimento da foto e plano de luz, `lab_c4_luz_zonas/c4_analise.py`, `2026-12-07_HANDOFF_frente_ANALISE_FOTO.md`.
 - Os dois terminaram. MAPA_DE_REUSO pronto e no onboarding (CLAUDE.md 4b).
 - Áudio Too Sweet: `reference/Audio Reference/TOO SWEET [SAMPLE].mp3` (local). Análise em `lab/export/TOO_SWEET__SAMPLE.full.v02.json` (124 BPM; drop em 13,13 s). C5 passou a usá-la (trecho 7,9–15,9 s).
-- Próximo: levar o plano de luz (`c4_analise.py`) para a cena do cubo, depois da avaliação ou na próxima janela.
+- Plano de luz já levado à cena do cubo (`c5_fontes.py`); vídeo `c5_iter09_video_luz_da_foto.mp4`. Próximo: avaliação do usuário; testar outras fotos.

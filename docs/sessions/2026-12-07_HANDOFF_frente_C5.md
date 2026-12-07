@@ -73,3 +73,10 @@ O usuário indicou `reference/Audio Reference/TOO SWEET [SAMPLE].mp3` (substitui
 em `lab/export/TOO_SWEET__SAMPLE.full.v02.json` (124 BPM, drop 13,13 s); `c5_params.AUDIO` passou a apontar para ela
 (trecho 7,9–15,9 s, drop em +5,23 s). 240 quadros em 836 s (3,48 s/quadro); áudio de 8 s dentro do mp4. Sincronia ainda
 não conferida de ouvido. O detector padrão marcou 122 kicks em ~74 tempos (baixo somado ao kick).
+
+### iter07–09 — luz a partir do reconhecimento da foto (pedido 1 do usuário)
+`c5_fontes.py`: lê `lab/c5/<foto>_plano.json` (roda `c4_analise.py` se faltar), acha cada fonte na malha da Foto3D por raio da
+câmera da foto e cria uma luz que segue a foto; canal do plano -> sinal (kick, caixa, hat). Parâmetros em `c5_params.FONTES`.
+Prova: `c5_fontes_folha.py -- <png>` -> `c5_iter08_fontes_da_foto.png` (nenhum | kick | caixa | hat), beco, 11 luzes.
+Vídeo: `c5_iter09_video_luz_da_foto.mp4` (Too Sweet; lascas com menos brilho). Limites: erros da análise passam para a cena;
+fontes atrás do cubo ficam escondidas; testado só no beco (a segunda foto não foi refeita com as fontes).

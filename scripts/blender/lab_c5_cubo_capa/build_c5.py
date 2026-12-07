@@ -7,7 +7,7 @@ import bpy, sys, os, time, numpy as np
 from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path: sys.path.insert(0, HERE)
-import c5_params as P, c5_audio, c5_camera, c5_cubo, c5_particulas, c5_cenario, c5_texto
+import c5_params as P, c5_audio, c5_camera, c5_cubo, c5_particulas, c5_cenario, c5_texto, c5_fontes
 
 a = dict(x.split('=', 1) for x in sys.argv[sys.argv.index('--') + 1:] if '=' in x) if '--' in sys.argv else {}
 it = int(a.get('iter', 1)); tag = a.get('tag', 'beco'); modo = a.get('modo', 'ambos')
@@ -38,7 +38,8 @@ cubo['contorno'].location = centro + Vector((0.0, 3.2, 3.0)); cubo['contorno'].r
 part = c5_particulas.constroi(sc, P, centro, luz_cor)
 sc.frame_set(1); fotos, info = c5_cenario.foto3d(sc, P, cam.matrix_world.copy(), cam, centro, tag); print('C5 foto', info, flush=True)
 c5_texto.constroi(sc, P, cam)
-c5_cenario.seguidor(sc, P, cam, fotos, nf)
+sc.camera = cam; fontes = c5_fontes.constroi(sc, P, fotos, info); c5_fontes.anima(P, fontes, ch, nf)
+c5_cenario.seguidor(sc, P, cam, fotos + [f['obj'] for f in fontes], nf)
 
 # ---- chaves de audio (kick, caixa, hat, baixo, drop) -> verbos
 C, Lz, X = P.CUBO, P.LUZ, P.PART

@@ -111,3 +111,8 @@ Regra: antes de cada correção, registrar aqui as diferenças encontradas (prop
 - Reflexo do símbolo vira um arco laranja solto → reduzir.
 - iter02: preto e zonas OK. Falta: filetes em fileira reta → distribuir em perspectiva rumo ao ponto de fuga; kick fraco e com manchas → mais força, menos névoa; linhas do drop → convergir no ponto de fuga; símbolo maior; reflexo dele mais fraco.
 - iter05: generaliza para beco, neon e caverna sem ajuste por foto (ponto de fuga pelo fim do piso). Limites: na caverna o reflexo molhado num piso de degraus e os filetes soltos no ar não convencem → molhado e filetes por foto/tema.
+
+## 2026-12-07 C5 iter07–09 — luz a partir do reconhecimento da foto, na cena do cubo
+- iter07: fontes do plano achadas na malha da foto por raio (11 de 11); reação fraca demais para ler -> pico 90→420 W, afastamento 0,35→0,9 m, raio 0,12→0,25.
+- iter08: kick, caixa e chimbal acendem pontos diferentes do beco (folha nenhum | kick | caixa | hat). Diferença: lascas lêem como confete rosa na Too Sweet (chimbal denso) -> hat_emit 2,5→0,6.
+- Limite: parte das fontes da caixa fica atrás do cubo no meio do quadro.

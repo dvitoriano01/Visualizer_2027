@@ -13,7 +13,7 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [ ] **GT1 v2** com timbres VEH (nomes não batem com `gt1_kits`; caminho no handoff GT2 §7.8).
 - [x] **Escuta E2** (2026-12-07, `ESCUTAS_SEGUNDA.md` § RESPOSTAS): verdade de kick validada 3/3; verdade MIDI dos rufos preferida 3/3 sobre o snare2.
 - [U] **Integrar o kick2 na exportação?** (verdade validada; 0,93/0,91 em EDM 4x4; no GT1 geral só 0,603).
-- [U] **E2c a confirmar**: VDX1 so1 ouvido como OK mas medido −219 ms; 03 com duas respostas (OK / contratempo; medido +235 ms).
+- [x] **E2c confirmado** (2026-12-07): Palma na batida; 03 e VDX1 no contratempo (VDX1 medido no arquivo; o usuário o ouvira como OK). Entra na frente FASE.
 - [ ] **Rufos snare2** (escuta 2026-12-07): segue o piano (You & Me), muitos falsos (Palma), perde poucos (03).
 - [ ] **Kick (kick2)**: refazer/medir sobre o GT2 (GT1: 0,603; P 0,92 / R 0,45; falsos 3,7/min). Pulsos graves fracos de Mambo 8–23 s e 808. Congelado até GT2/escuta (ISSUE-2026-12-05-02).
 - [ ] **Caixa (snare2)**: camada 1 backbeat (GT1 0,738) + camada 2 fills/ghosts/rolls (0,670); build-up negativo; não generaliza em Sweet/Mambo reais. Regra do usuário 4x4 (memória `snare-regra-4x4`). Depois do GT2.
@@ -45,7 +45,9 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 
 ## 3. Animação (T1 / ANIM1)
 - [x] `section_flash`: manter 0,5 (2026-12-07, A1).
-- [ ] **Clarão de seção no momento errado** (Hey Ya, ~7 s / quadro 210): revisar fronteira de seção e tempo 1; pedir ao usuário o segundo certo.
+- [ ] **Clarão de seção no momento errado** (Hey Ya): entra aos 7 s do vídeo; o certo é o impacto do DROP aos 9 s (43,7 s da música, quadro 270). Corrigir no detector de drop/seção, sem valor fixo na cena.
+- [ ] **Ideias para a nossa camada de mapeamento** (painel Audio Trigger, referência de técnica): attack/release, probabilidade + semente, banda e limiar por mapeamento, ouvir o que o detector ouve, deslocamento escalonado entre objetos, bake esparso.
+- [U] **Audio Trigger**: a versão Lite não analisa áudio (só grade de BPM); o e-mail não chegou. Instalar qualquer versão exige autorização e dupla confirmação.
 - [U] Qualidade cinemática do ANIM1 — conversar antes de mudar.
 - [ ] Templates seguintes da fila (T2 monólitos já iniciado; T3 cristais/túnel de luz) depois da validação da cena com foto.
 

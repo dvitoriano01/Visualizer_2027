@@ -1,0 +1,81 @@
+# C5 "Cubo aceso com a capa dentro da foto 3D" — PARAMETROS e TEMA (EXPERIMENT, 2026-12-07).
+# Nenhum valor solto nos scripts: tudo que muda o visual, a reacao ou a saida vem daqui.
+# Trocaveis pelo produto: FOTO, CAPA, TEXTOS, TEMA, MUSICA (analise v0.2 + WAV). Linha de comando: chave=valor (ver build_c5.py).
+ROOT = 'F:/Projetos_2/Visualizer_2027'
+C1 = ROOT + '/scripts/blender/lab_c1_cenario_img'   # Foto3D (07) + profundidade IA (09) + pistas (08): REUSO, sem copia
+T1 = ROOT + '/scripts/blender/lab_t1_tunel'         # Signals (t1_signals) + PARAMS de envelopes (t1_params): REUSO
+LAB = ROOT + '/lab/c5'                              # intermediarios (EXR, PNG, .blend) — local, fora do Git
+ITER = ROOT + '/renders/iterations'
+
+FOTO = ROOT + '/assets/images/pexels-alexwfeeney-30731388.jpg'   # beco (visto pelo usuario em 12-07)
+CAPA = ROOT + '/reference/capas/GPR001_too_sweet.png'             # capa REAL do single (local, fora do Git)
+TEXTOS = ('AVAILABLE ON ALL PLATFORMS', 'GROOVE PARADISE RECORDS')
+
+# ------------------------------------------------------------------ TEMA (Khronos PBR Neutral; hard-surface; luz vem do cubo)
+TEMA = dict(
+    view='Khronos PBR Neutral', look='None', exposicao=0.0,
+    luz_cor=None,                 # None = cor viva dominante da CAPA (calculada); ou (r, g, b)
+    metal=(0.16, 0.16, 0.17), metal_rough=0.26,    # moldura (arestas)
+    borda_cor=(1.0, 0.93, 0.86),  # filete aceso em volta de cada capa (branco quente; mistura com luz_cor)
+    borda_mistura=0.25,           # 0 = borda_cor pura, 1 = luz_cor
+    capa_emit=0.55, capa_rough=0.38,   # capa: Principled com a arte + emissao baixa (legivel, sem estourar o branco)
+    capa_teto=0.82,               # teto da arte antes da emissao (branco da capa nao passa disto)
+    particula=(0.72, 0.72, 0.75), particula_rough=0.18, particula_emit_cor=None,   # None = luz_cor
+    texto=(0.78, 0.78, 0.80), texto_emit=0.9,
+    foto=dict(emit=0.32, diffuse=0.85, bump=0.7),  # material da foto (07.photo_material): emissao baixa -> a luz do cubo aparece
+)
+
+# ------------------------------------------------------------------ CENA (metros; camera olha +Y; Z para cima)
+CENA = dict(
+    dist_cubo=7.2,                # camera (fim do dolly) -> centro do cubo
+    alvo=1.8, perto_min_rel=0.35, longe_rel=4.0,   # foto: mediana do centro a alvo x dist (mesma conta do c3_dentro)
+    over=0.85,                    # lente da camera da foto = sobra sobre a lente do render (ajustada ao aspecto da foto)
+    fol=0.9, fol_frente=0.3,      # seguidor da foto (c3_dentro iter17): segue 90% lateral/giro, 30% do avanco
+    centro=True, fundo_frac=0.03, centro_v=0.5, centro_max=8.0, centro_zona=(0.25, 0.80, 0.15, 0.85),
+    grade=480, suavizar=2, relevo=0.02, suave=(1.06, 1.2), fundo_rec=0.97,
+    cubo_z=0.35,                  # cubo um pouco acima do eixo (espaco para o texto embaixo)
+)
+
+CAM = dict(
+    lens=32.0, sensor=36.0,       # x0,8 do T1 (lente aberta distorce: rejeitado 12-06)
+    dolly=2.6,                    # recuo no quadro 1 (m): a camera ENTRA ate dist_cubo (referencia Mambo: dolly reto)
+    orbita=(-9.0, 7.0),           # graus em volta do cubo (inicio, fim)
+    pedestal=(0.45, -0.10),       # altura relativa (m)
+    drop_push=0.55, drop_hz=1.6,  # empurrao no drop (m) e mola
+    kick_shake=0.006,             # tremor minimo no kick (m)
+    mira_z=-0.62,                 # a camera mira abaixo do cubo: o cubo fica no terco de cima, o texto livre embaixo (iter02)
+)
+
+CUBO = dict(
+    aresta=1.9,                   # aresta da capa (m)
+    moldura=0.075,                # espessura dos tubos da moldura (fracao da aresta)
+    recuo=0.018,                  # capa recuada da face (fracao da aresta)
+    borda=0.012,                  # filete aceso em volta da capa (fracao da aresta)
+    giro=(-38.0, 22.0),           # guinada no clipe (graus): uma face passa quase de frente (capa legivel)
+    incl=(10.0, 4.0),             # inclinacao em X (graus)
+    flutua=(0.08, 0.35),          # amplitude (m) e frequencia (Hz) da flutuacao
+    kick_punch=0.035, snare_borda=9.0, drop_giro=40.0,
+)
+
+LUZ = dict(
+    cubo=900.0, cubo_raio=0.5,    # luz pontual no centro do cubo (as capas nao fazem sombra: a luz sai pelas faces)
+    baixo=1300.0, kick=800.0, drop=2600.0, drop_joelho=0.6,
+    contorno=140.0,               # area de contorno, so no cubo (separa a silhueta; nao toca a foto)
+    borda=4.0,                    # emissao do filete em repouso
+)
+
+PART = dict(
+    n=1600, seed=7, raio=(1.6, 7.5), altura=(-3.2, 4.5), prof=(-5.2, 9.0),   # nuvem em varios planos (y relativo ao cubo)
+    tam=(0.05, 0.13), esp=0.012, giro_hz=0.015, sobe=0.10, gira_peca=1.2,
+    baixo_empurra=0.10, drop_empurra=0.45, hat_emit=2.5, emit=0.06,
+)
+
+AUDIO = dict(
+    slug='SWEET_DISPOSITION__AUDIO_TEST__EDIT',
+    wav='C:/Projetos/SpaceAndTime/reference/audio_stems/SWEET DISPOSITION EDIT/SWEET DISPOSITION [AUDIO TEST] EDIT.wav',
+    t0=40.0, seg=8.0, fps=30, preroll=3.0,
+    drop_decai=0.7,               # clarao do impacto do drop (s)
+)
+
+RENDER = dict(res=(1080, 1920), pct=50, spp=24, quadros=(12, 70, 130, 160, 196, 236), denoise=True,   # 160 = impacto do drop (Sweet)
+              glare=dict(tipo='BLOOM', limiar=1.0, forca=0.35, tamanho=0.6))

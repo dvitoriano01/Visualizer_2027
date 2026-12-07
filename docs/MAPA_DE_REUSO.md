@@ -1,0 +1,138 @@
+# MAPA DE REUSO — ler ANTES de criar qualquer coisa (criado 2026-12-07)
+Conferido por leitura de código e docs; nada foi executado para escrever este mapa. "Não verificado" está marcado.
+Raízes: `VB/` = `F:\Projetos_2\Visualizer_2027\scripts\blender\` · `ST/` = `C:\Projetos\SpaceAndTime\scripts\blender\` (SOMENTE LEITURA).
+`BL` = `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup --python` (caminhos sempre absolutos).
+
+## 1. Antes de criar qualquer coisa
+1. Ache a capacidade na seção 2. Se existe, **importe ou copie** o código e diga no início: "o que reaproveito / o que é novo".
+2. Peça nova **não pode perder** o que a anterior já tinha: profundidade, movimento de câmera, reação pela grade, áudio no MP4.
+3. Leia a seção 3: não repita o que o usuário já rejeitou.
+4. Do Space & Time, **copie o trecho** para cá e registre a origem. Não execute os `build_*.py` dele sem passar saída local (o padrão grava lá dentro). Foram feitos para Blender 4.5; **no 5.2 não verificado**.
+5. Para decidir: 4–6 quadros em estados diferentes, antes de vídeo. Ao receber avaliação, atualizar as seções 2 e 3 no mesmo turno.
+
+## 2. Inventário por capacidade
+Status: C = CANON, P = PRODUCTION, E = EXPERIMENT.
+
+### 2.1 Profundidade de foto
+| Arquivo | O que faz | Status | Avaliação do usuário |
+|---|---|---|---|
+| `VB/lab_c1_cenario_img/09_profundidade_ia.py` | Depth Anything V2 Small local (`ia_disparity`, `afina`, `calibra_perto`, `fundo`, `fundo_cor`) | C (a fonte) | "Aprovo a IA" (12-06) |
+| `.../08_profundidade_pistas.py` | `depth_cues`: sem IA; também gera o relevo fino | reserva (C) | boa só em túnel/corredor (medição nossa) |
+| `.../05_extrusor.py` | sem IA: `vanishing_point`, `sky_mask`, `superpixels`, `inpaint` | E | sem registro |
+
+Rodar: é módulo, carregado por `importlib` (ver `c3_dentro.py` ou `c4_luz.profundidade`). Pesos e libs em `lab/models` e `lab/site` (locais, fora do Git); ~5 s por foto na CPU. Nunca Base/Large (não comercial).
+
+### 2.2 Foto como cenário 3D
+| Arquivo | O que faz | Rodar | Status | Avaliação |
+|---|---|---|---|---|
+| `VB/lab_c1_cenario_img/07_foto3d_gn.py` (`add_foto3d`) | **A peça principal.** Geometry Nodes: cada ponto vai pelo raio da câmera; Sobra com espelho; Suavizar; Recorte (portal); material emissão + difuso + bump | módulo; teste: `BL build_c3_gn.py -- <iter> <foto> <vpx> <vpy> - <saida.blend>` | E | sem nota própria |
+| `.../c3_dentro.py` | Frente + fundo preenchido, foto dentro do T1, luz do núcleo na foto, câmera entra | `blender -b <lab_t1_anim1_*.blend> --python c3_dentro.py -- <iter> <tag> <foto> <q1,q2,q3>` | E | 12-06: só Mambo teve interação, "o resto parece tela de fundo" |
+| `.../02_cenario.py`, `build_c1.py` | C1: malha des-projetada | `BL build_c1.py -- imagem <foto> tunel <iter> [vpx vpy]` | E | substituído pelo 07 |
+| `.../06_camadas.py`, `c2_dentro.py`, `c2_bg_template.py` | camadas do extrusor / foto como fundo | ver cabeçalho | E (pausado) | superado pelo C3 |
+| `VB/lab_c4_luz_zonas/c4_luz.py` (`Cena`) | 2.5D em numpy: normais, **máscara de piso**, sombra e reflexo em tela, névoa | `BL c4_luz.py -- <pasta> ico=<pasta> [foto=img]` | E | 12-07: **estática, perdeu movimento e profundidade** |
+
+Histórico e medições: `docs/sessions/2026-12-05_C1_CENARIO_IMAGEM.md` (cobre C1, C2 e C3).
+
+### 2.3 Movimentos de câmera
+| Onde | Movimento | Observação |
+|---|---|---|
+| `c3_dentro.py` (bloco `C3_FOTO_seguidor`) | foto segue 90% lateral/giro e 30% do avanço: a câmera **entra** na foto | iter17 ≈ iter15 para o usuário (12-07) |
+| T1 `VB/lab_t1_tunel/07_reacoes.py` + `t1_params.py` | planos, cortes na frase, empurrão e roll no tempo 1, tremor, plano de drop | vem com o ANIM1 |
+| `VB/lab_c1_cenario_img/03_camera.py`, `render_c1_video.py` | `pose_matrix` (dolly, truck, pedestal, órbita); vídeo de aproximação | limites: truck ≤ 0,5 m, órbita ≤ 3–4° (escala do C1) |
+| T1 antigo na caverna (`c3_iter15_caverna_mambo.mp4`) | **dolly reto** ~10 m, giro 1,4° | **referência de qualidade** do usuário (12-06) |
+| `ST/artifact/03_camera.py`, `ST/template_cube/04_cams_cube.py` | túnel periódico (zoom infinito), DOF, cortes nas batidas | sem avaliação registrada |
+
+Lente: ×0,55 distorceu (rejeitado); usar ×0,8 (≈32 mm repouso). C4, E6 e T3 têm câmera parada.
+
+### 2.4 Reações audio-reativas (verbos)
+| Verbos prontos | Onde | Status | Avaliação |
+|---|---|---|---|
+| scale_punch, onda nos anéis, empurrão/tremor, disperse/reassemble, runas em sequência, terreno ondula, halo por nota, explosão no drop | T1: `build_t1.py`, `t1_signals.py` (`Signals`), ganhos em `t1_params.PARAMS['react']` | E | grade (batida + tempo 1) validada por escuta; clarão certo é no impacto do drop (12-07) |
+| open/close, onda por atraso, pedras soltas com volta suave, riffs por classe de altura | `VB/e6_sphere_ring/build_e6.py` | E | ver seção 3 (12-03) |
+| luz por zona: kick laterais, caixa meio, hat filetes, baixo fundo, drop linhas, apagão antes do drop | `c4_video.canais`, `c4_luz.renderiza`, `lab_t3_galeria/03_luzes.py` | E | C4 criticado (12-07); T3 não avaliado |
+| faíscas/partículas, estilhaços, giro por integral, limiar por fragmento | `ST/bust/04_audio_fx.py`, `ST/artifact/02_artifact.py`, `ST/shatter/` (não lido) | E | direção 11-30: nem tudo reage igual |
+
+Regra de mapeamento: verbo principal na **grade**; kick/caixa individuais com ganho 0 até o detector passar (ANIM1). O `c4_video.py` ainda usa os eventos fracos (tuned4).
+
+### 2.5 Luz por zonas
+| Arquivo | O que faz | Limite |
+|---|---|---|
+| `c4_luz.py` | luzes ancoradas na superfície (`na_parede`), `fuga_auto`, `vivida` (cor dominante da capa), `lampadas` (pixels claros) | **posições fixas na tela**; não reconhece a foto |
+| `VB/lab_t3_galeria/` (`t3_lib.driver/emissor/area`) | grupos ligados por driver ao `AUDIO_BANDS`; `BL build_t3.py -- --iter N [--capa img] [--formato 16x9]` | cena 3D nossa; sem áudio real; ~11 s/quadro |
+| `c3_dentro.py` | luz do elemento sobre o relevo; light linking tira o contraluz da foto | a parte que o relevo + bump fez funcionar (iter05) |
+
+### 2.6 Elemento central e suporte da capa
+| Elemento | Arquivo | Status | Avaliação |
+|---|---|---|---|
+| **Cubo aceso** (Rubik 3×3×3, aresta metálica + fio emissivo + núcleo + gaiola + anel; camadas giram nas batidas) | `ST/template_cube/02_cube_hero.py` (`Cube_Ring_01.blend`) | E | 12-07: **é o suporte pedido para a capa** (ainda sem capa) |
+| Ico sem anel, com capa em placa | `VB/lab_c4_luz_zonas/c4_ico.py`; origem `ST/artifact/02_artifact.py` | E | 12-07: **não sustenta a capa** |
+| Placa com garras + capa (recorte quadrado) | `VB/lab_t3_galeria/02_simbolo.py` | E | não avaliado |
+| Núcleo esférico + anel de segmentos/rochas | `build_e6.py` | E | seção 3 |
+| Anel de energia com luz | `VB/lab_c1_cenario_img/10_anel_energia.py` | E | pedido no lugar do portal pesado (12-06) |
+| Capa em holograma de pontos | `ST/template_face/02_holo_hero.py` (`prep_tex` ajusta contraste) | E | estacionado (12-02) |
+
+**Capa real do single:** `reference/capas/GPR001_too_sweet.png` (local, fora do Git).
+
+### 2.7 Partículas
+| Arquivo | O que faz |
+|---|---|
+| `ST/bust/04_audio_fx.py` (`build_particles`, `build_shards`) | GN com entradas Bass/Mid/High/Beat/Radius: nuvem espiral, aros pontilhados, estilhaços |
+| `VB/lab_t1_tunel/06_luzes_camera.py` (`T1_Poeira`) | poeira GN com deriva; lava a foto se densa (C2 iter02) |
+| `ST/template_cube/01_tunnel_ring.py` (`Ring_Dust`) | poeira emissiva nos agudos |
+
+### 2.8 Texto, legendas e HUD
+`ST/tpl_common/hud.py` (P): título, legendas trocando nas batidas, eco magenta, medidores, cantoneiras, preso à câmera; textos em `HUD` / `HUD_OVERRIDE`. Precisa de `HUD_CAMS`, `HUD_CYCLE`, `env['beats']` e dos helpers de `ST/bust/_common.py`. **Coordenadas 16:9** (adaptar a 9:16). Textos padrão são do Space & Time: trocar. Não há texto/HUD em nenhum script do Visualizer.
+
+### 2.9 Exportação de áudio e canais
+- `scripts/audio/run_export.py` (E): `blender -b --factory-startup --python run_export.py -- - <audio>` gera `lab/export/<slug>.full.v02.json` (eventos, curvas, `tempo`, `music.sections`). Já há vários prontos, inclusive Sweet e Hey Ya.
+- Curva de atividade voz/leads/baixo = **C** (12-07). Kick2 não está integrado. Estéreo: `analyser/stereo.py`.
+- Contrato antigo dos templates ST: `audio_env.json` (`ST/bust/01_audio_analysis.py`), **diferente** do v0.2. Ao copiar, ligar os drivers ao `AUDIO_BANDS` preenchido por `t1_signals.Signals`.
+
+### 2.10 Vídeo com áudio
+| Script | Uso |
+|---|---|
+| `VB/e6_sphere_ring/render_video_audio.py` | **genérico**: `blender -b <cena.blend> --python ... -- <saida.mp4> <pct> <wav> <t0>` |
+| `VB/lab_t1_tunel/render_t1_video.py`, `VB/lab_c1_cenario_img/render_c3_video.py` | .blend que já tem a tira de som |
+| `c4_video.junta` | sequência PNG + WAV via VSE |
+
+Verificar o áudio com `aud.Sound(mp4)` (ISSUE-2026-12-03-05). Não há ffmpeg.
+
+## 3. Feedback visual do usuário, em ordem
+| Data | Gostou / pediu | Rejeitou |
+|---|---|---|
+| 11-30 (ST) | zoom infinito, DOF, ref do Ico em túnel; cada banda move uma coisa | busto da foto ("horrível"); monólito "muito regular" |
+| 12-02 | padrão Ico, HUD em todos, 16:9 e 9:16; grade ciano só em holograma | busto projetado (abandonado) |
+| 12-03 | empurrão do centro para fora; pedras soltas e independentes; riffs sincronizam bem | segmentos lisos; vir de fora para o centro; mola em grupo ("cordão/colar") |
+| 12-05 | animação **dentro** da imagem (a foto não é papel de parede) | foto como fundo; elemento ocupando 1/3 do quadro |
+| 12-06 | profundidade por IA; elemento mais delicado, alternando anel e rochas; caverna/Mambo (dolly reto, paredes perto, sombra) | lente muito aberta; portal "pesando"; "parece tela de fundo" |
+| 12-07 | curvas de atividade; luz por grupos como técnica; muitos templates; **cubo aceso com a capa nas faces, flutuando, partículas, chão, "Available on all platforms"** | C4: luz sem reconhecer a foto, imagem estática, Ico com capa; recomeçar do zero |
+
+Sem avaliação registrada: T3, E6 iter10, templates Cubo/Lattice do ST, qualidade cinemática do ANIM1.
+
+## 4. Receita para o objetivo atual (foto + cubo com capa, 9:16)
+**Base:** cena 3D do Blender com a Foto3D (não o compositor 2.5D do C4). Nova pasta sugerida: `VB/lab_c5_cubo_foto/`.
+
+| Passo | Reusar | Falta escrever |
+|---|---|---|
+| 1 Cenário | `09` (`ia_disparity`, `afina`, `fundo`, `fundo_cor`) + `07.add_foto3d` frente e fundo; `F01.save_gray` para os EXR (tudo já encadeado em `c3_dentro.py`) | versão **sem depender do .blend do T1** |
+| 2 Câmera | dolly reto entrando (referência Mambo) + seguidor 30%/90% do `c3_dentro`; `pose_matrix` e limites do C1; lente ≈ 32 mm | keyframes dos planos em 9:16 |
+| 3 Cubo | receita de `02_cube_hero.py`: aresta metálica (WIREFRAME), fio emissivo, luz pontual, giro | **cubo único** com UV da capa por face (recorte quadrado de `02_simbolo.py`); capa legível e grande; arestas sem cortar a arte; flutuação |
+| 4 Luz do cubo | `c4_luz.vivida` (cor da capa); material da foto do 07 (emissão + difuso + bump); light linking | luz por face; sombra/reflexo no chão |
+| 5 Reconhecimento da foto | `Cena` do C4 (normais, `piso`, `lampadas`), `fuga_auto`, `05.sky_mask`/`vanishing_point` | **o principal que não existe:** fontes de luz reais (componentes claros -> posição 3D e cor), paredes/teto por normal, paleta, tipo de cena (túnel/interior/aberto) -> plano JSON -> luzes Blender por grupo; imagem de depuração do que foi identificado |
+| 6 Partículas | `build_particles` (ST) em órbita do cubo; poeira rala | portar para 5.2 e ligar aos canais |
+| 7 Texto | `text`/`with_ghost` de `hud.py` | layout 9:16; "AVAILABLE ON ALL PLATFORMS" como parâmetro |
+| 8 Áudio | `run_export.py` + `t1_signals.Signals` (grade no cubo; curvas nas zonas; apagão/drop de `c4_video.canais`) | mapa canal -> grupo de luz do plano |
+| 9 Saída | `render_video_audio.py` em 1080×1920 | quadros primeiro; medir tempo por quadro |
+
+Em aberto (perguntar, não inventar): as imagens de exemplo do cubo enviadas pelo usuário **não foram localizadas** no projeto (salvar em `reference/`); o áudio do single "Too Sweet" não apareceu em `reference/Audio Reference` (raiz e `Musicas`); testar com Sweet não é o mesmo que a faixa dele. Modelos novos de reconhecimento só com autorização e dupla confirmação.
+
+## 5. Lacunas da documentação e o que mudar
+| Lacuna (conferida) | Efeito | Recomendação |
+|---|---|---|
+| `TEMPLATES_CATALOGO.md` não tem C1/C2/C3 (foto 3D), T2, nem Artifact/Busto/Shatter do ST | agente conclui que não há cenário 3D com movimento e faz outro | adicionar as linhas, com "avaliação do usuário" |
+| Doc "C1" guarda também C2 e C3 | nome esconde o conteúdo | citar pelo mapa (seção 2.2) |
+| Feedback visual espalhado em progress, escutas, handoffs e docs do ST | repete o que foi rejeitado | manter a seção 3 deste arquivo como fonte única |
+| Onboarding lê só o último handoff, que é reescrito | o que já existia some | incluir `MAPA_DE_REUSO.md` no onboarding do `CLAUDE.md` e no `MASTER_BRIEF §5` (o usuário decide a mudança) |
+| MASTER_BRIEF §3: Ico "com anel" é o padrão | contradiz 12-07 (sem anel; capa vai no cubo) | registrar a exceção |
+| Contratos de áudio (`audio_env.json` x v0.2) não ligados em `PARAMETROS_ANIMACAO.md` | templates do ST "não reagem" | documentar a ponte via `AUDIO_BANDS` |
+| Briefs de agente não citam o que reaproveitar | cada frente começa do zero | todo brief lista as linhas deste mapa e o que **não pode regredir** |

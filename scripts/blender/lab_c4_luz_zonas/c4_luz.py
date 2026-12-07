@@ -1,6 +1,7 @@
 # C4 — LUZ POR ZONAS: a foto vira um cenario 3D (profundidade do 09) e cada grupo de luz reage a um canal de audio.
 # A cena nao se mexe: so a luz. Simbolo central (capa/logo/foto do usuario) DENTRO da imagem, iluminando em volta.
-# Uso: blender -b --factory-startup --python c4_luz.py -- <pasta_saida> [chave=valor ...]
+# As luzes vem do PLANO do c4_analise.py (fontes reais e superficies detectadas na foto); nada fixo na tela.
+# Uso: blender -b --factory-startup --python c4_luz.py -- <pasta_saida> [foto=img] [plano=<json>] [mostra_simbolo=0] [chave=valor ...]
 import os, sys, importlib.util, numpy as np, bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,6 +66,7 @@ class Cena:
         self.H, self.W = P['altura'] // 2, P['largura'] // 2
         H, W = self.H, self.W
         self.memo = {}
+        self.rgb, self.plano = rgb, None
         d = profundidade(rgb)
         d = ajusta(d, H, W)
         perto, longe = P['perto'], P['longe']
@@ -314,9 +316,39 @@ class Ico:
         return tuple(saida)
 
 
+def prepara(cena, plano=None):
+    """aplica o plano de luz (do arquivo P['plano'] ou calculado na hora) a cena: mascaras, piso e cores."""
+    import c4_analise as A
+    if plano is None and P['plano']:
+        plano, masc = A.le(P['plano'])
+        if plano['foto'] != os.path.basename(P['foto']) or plano['tamanho'] != [cena.W, cena.H]:
+            raise SystemExit('C4: o plano e de outra foto ou tamanho: %s' % plano['foto'])
+    else:
+        fuga = P['fuga'].split(',') if isinstance(P['fuga'], str) else P['fuga']     # fuga=0.5,0.6 = manual
+        plano, masc = A.analisa(cena, cena.rgb, fuga)
+    mapa, ids = masc['superficies'], masc['fontes']
+    suave = lambda m: ndi.gaussian_filter(m.astype(np.float32), 1.5)
+    cena.ceu = suave(mapa == plano['legenda_mascara']['ceu'])
+    cena.piso = cena.piso * suave(ndi.binary_dilation(mapa == plano['legenda_mascara']['piso'], iterations=3))
+    cena.fontes = {f['id']: suave(ids == f['id'] + 1) for f in plano['fontes'] if f['usar']}
+    yy, xx = np.mgrid[0:cena.H, 0:cena.W]
+    for f in plano['fontes']:
+        if f['usar'] and f['tipo'] == 'sol':             # sol = halo redondo e macio (o recorte da nuvem fica duro)
+            r = max(14.0, float(np.sqrt(f['area'] * cena.W * cena.H / np.pi)))
+            d2 = (xx - f['fx'] * cena.W) ** 2 + (yy - f['fy'] * cena.H) ** 2
+            cena.fontes[f['id']] = (0.75 * np.exp(-d2 / (r * 0.6) ** 2) + 0.25 * np.exp(-d2 / (r * 2.2) ** 2)).astype(np.float32)
+    cena.memo.pop('reflexo', None)
+    cena.plano = plano
+    return plano
+
+
 def renderiza(cena, sim, foto_lin, e, ico=None, pose=0):
     H, W = cena.H, cena.W
-    br, dz, fr = (np.array(TEMA[k], np.float32) for k in ('branco', 'destaque', 'frio'))
+    if cena.plano is None:
+        prepara(cena)
+    pl = cena.plano
+    cn = pl['canais']
+    br, dz, fr = (np.array(pl['paleta'][k], np.float32) for k in ('branco', 'destaque', 'frio'))
     luz = np.zeros((H, W, 3), np.float32)
     nev = np.zeros((H, W, 3), np.float32)
     emi = np.zeros((H, W, 3), np.float32)
@@ -326,49 +358,67 @@ def renderiza(cena, sim, foto_lin, e, ico=None, pose=0):
         luz += res[0]
         nev += res[1]
 
+    def acende(itens, cor_canal, v, forca_total, raio, mistura, brilho_fonte, nevoa):
+        """cada item e uma fonte real (a propria mancha da foto brilha) ou um ponto numa superficie detectada."""
+        nonlocal emi
+        if v <= 0.01 or not itens:
+            return
+        forca = min(6.5, forca_total / len(itens))
+        for i, it in enumerate(itens):
+            cor = cor_canal
+            if it['origem'] == 'fonte':
+                propria = np.array(it['cor'], np.float32)
+                cor = propria * (1 - mistura) + cor_canal * mistura
+                m = cena.fontes[it['id']]
+                grande = 1.0 / (1.0 + 12.0 * float(m.mean()) / 0.1)      # janela grande nao pode estourar a tela
+                emi += (m * (0.35 + cena.cinza) * v * brilho_fonte * grande)[..., None] * cor
+            soma(cena.luz(cena.ponto(it['fx'], it['fy'], it['z']), cor, forca * v, raio, sombrear=i < 3, nevoa=nevoa))
+
     zc = float(np.percentile(cena.z, 50))
-    # KICK: laterais, branco, perto
-    if e['kick'] > 0.01:
-        for fx in (0.10, 0.90):
-            soma(cena.luz(cena.na_parede(fx, 0.55, 0.6), br, 6.0 * e['kick'], 1.7, sombrear=True, nevoa=0.08))
-            soma(cena.luz(cena.na_parede(fx * 0.5 + 0.25, 0.55, 0.9), br, 3.5 * e['kick'], 1.6, nevoa=0.08))
-        emi += (cena.lampadas * e['kick'] * 1.6)[..., None] * br
-    # CAIXA: cor do evento invade o meio
-    if e['caixa'] > 0.01:
-        for fx in (0.28, 0.72):
-            soma(cena.luz(cena.na_parede(fx, 0.50, 1.2), dz, 7.0 * e['caixa'], 2.2, sombrear=True, nevoa=0.8))
-        emi += (cena.lampadas * e['caixa'] * 1.2)[..., None] * dz
-    # HAT: filetes nas duas paredes, repetidos em profundidade
+    # as fontes reais ficam acesas de leve fora dos golpes (a foto continua reconhecivel)
+    for f in pl['fontes']:
+        if f['usar']:
+            emi += (cena.fontes[f['id']] * cena.cinza * 0.22 * e['base'])[..., None] * np.array(f['cor'], np.float32)
+    # KICK: fontes principais (ou paredes/piso detectados)
+    acende(cn['kick'], br, e['kick'], 19.0, 1.7, 0.35, 2.2, 0.10)
+    # CAIXA: cor de destaque nas outras fontes
+    acende(cn['caixa'], dz, e['caixa'], 18.0, 2.2, 0.75, 1.8, 0.8)
+    # HAT: fontes pequenas piscam; sem elas, filetes nas paredes detectadas
+    acende(cn['hat']['fontes'], br, e['hat'], 3.0, 0.7, 0.25, 3.0, 0.2)
     if e['hat'] > 0.01:
-        vx, vy = P['fuga']
-        for lado in (0.03, 0.97):
-            for i, s in enumerate((0.04, 0.34, 0.54, 0.68, 0.78)):
-                a = cena.na_parede(lado + (vx - lado) * s, 0.36 + (vy - 0.36) * s, 0.12)
-                b = a + np.array([0, -0.75, 0], np.float32)
-                emi += (cena.barra(a, b, 0.040) * e['hat'] * 2.6)[..., None] * br
-                if i < 3:
-                    soma(cena.luz((a + b) / 2, br, 0.35 * e['hat'], 0.6, nevoa=0.25))
-    # BAIXO: nevoa respirando no fundo
-    longe = np.clip((cena.z - zc) / (zc * 1.5), 0, 1)
-    nev_fundo = ndi.gaussian_filter(longe, 14)[..., None] * fr * (0.55 * e['baixo'])
-    soma(cena.luz(cena.ponto(0.5, 0.52, float(np.percentile(cena.z, 88))), fr, 8.0 * e['baixo'], 3.5, nevoa=2.0))
-    # DROP: linhas finas cruzando a frente
+        for i, it in enumerate(cn['hat']['filetes']):
+            a = cena.ponto(it['fx'], it['fy'], it['z'])
+            meia = np.array([0, 0.04 * it['z'], 0], np.float32)
+            emi += (cena.barra(a + meia, a - meia, 0.040) * e['hat'] * 2.6)[..., None] * br
+            if i % 4 < 2:
+                soma(cena.luz(a, br, 0.4 * e['hat'], 0.6, nevoa=0.25))
+    # BAIXO: nevoa respirando no ponto mais distante que nao e ceu
+    nb = cn['baixo']
+    longe = np.clip((cena.z - zc) / (zc * 1.5), 0, 1) * (1 - cena.ceu)
+    nev_fundo = ndi.gaussian_filter(longe, 14)[..., None] * fr * (0.55 * e['baixo'] * nb['forca'])
+    soma(cena.luz(cena.ponto(nb['fx'], nb['fy'], nb['z']), fr, 8.0 * e['baixo'] * nb['forca'], 3.5, nevoa=2.0 * nb['forca']))
+    # DROP: linhas so onde o plano achou paredes
     if e['drop'] > 0.01:
         z0 = P['perto'] * 1.7
-        vx, vy = P['fuga']
-        for ax, ay in ((0.0, 0.84), (1.0, 0.84), (0.0, 0.14), (1.0, 0.14)):
-            bx, by = ax + (vx - ax) * 0.82, ay + (vy - ay) * 0.82
-            emi += (cena.barra(cena.ponto(ax, ay, z0), cena.ponto(bx, by, zc), 0.012) * e['drop'] * 2.2)[..., None] * dz
+        for sg in cn['drop']['segmentos']:
+            a, b = cena.ponto(*sg['a'], z0), cena.ponto(*sg['b'], zc)
+            emi += (cena.barra(a, b, 0.012) * e['drop'] * 2.2)[..., None] * dz
     # SIMBOLO: pulsa com o kick e ilumina o cenario
     forca = e['base'] * (0.35 + 0.65 * max(e['kick'], 0.8 * e['drop']))
     tinta = np.clip(sim['tinta'] * (1 - e['caixa']) + dz * e['caixa'], 0, 1)
     luz_simbolo = tinta if not ico else np.array(TEMA['ico'], np.float32) * (1 - e['caixa']) + dz * e['caixa']
-    soma(cena.luz(sim['pos'] + np.array([0, 0, -0.35], np.float32), luz_simbolo, 3.2 * forca, 1.3, sombrear=True, nevoa=0.9))
+    mostra = bool(int(P['mostra_simbolo']))
+    if mostra:
+        soma(cena.luz(sim['pos'] + np.array([0, 0, -0.35], np.float32), luz_simbolo, 3.2 * forca, 1.3, sombrear=True, nevoa=0.9))
+    aberto = (1 - cena.ceu)[..., None]                    # nao se inventa luz no ceu
+    luz, nev = luz * aberto, nev * (0.1 + 0.9 * aberto)
 
     base = cena.cinza[..., None] * np.array([0.92, 0.95, 1.0], np.float32) * P['base'] * e['base']
     cor = base + cena.albedo * luz + nev * P['nevoa'] + nev_fundo * P['nevoa'] * 6 + emi
-    a = sim['alfa'][..., None] * (0.0 if ico else 1.0)
+    a = sim['alfa'][..., None] * (0.0 if (ico or not mostra) else 1.0)
     camada = None
+    if not mostra:
+        ico = None
     if ico:
         base_ico = np.array(TEMA['ico'], np.float32) * (1 - e['caixa']) + dz * e['caixa']
         fios = base_ico * (0.5 + ICO['fios'] * max(e['kick'], 0.7 * e['drop'])) * e['base']
@@ -384,9 +434,11 @@ def renderiza(cena, sim, foto_lin, e, ico=None, pose=0):
     if ico:
         brilho = emi + meia(camada[2]) * 0.8
     else:
-        brilho = emi + (sim['aro'][..., None] * tinta * 1.3 * forca)
-    ref = reflexo(cena, np.clip(brilho + cor * a * 0.25 + cena.albedo * luz * 0.7, 0, 6))
-    cor = cor * (1 - 0.35 * P['molhado'] * (cena.piso * cena.poca)[..., None]) + ref * P['molhado']
+        brilho = emi + (sim['aro'][..., None] * tinta * 1.3 * forca * mostra)
+    molhado = P['molhado'] * cn['molhado']['forca'] / 0.85
+    if molhado > 0.01:
+        ref = reflexo(cena, np.clip(brilho + cor * a * 0.25 + cena.albedo * luz * 0.7, 0, 6))
+        cor = cor * (1 - 0.35 * molhado * (cena.piso * cena.poca)[..., None]) + ref * molhado
     halo = ndi.gaussian_filter(np.maximum(cor - 0.7, 0), (6, 6, 0)) * 0.7 + ndi.gaussian_filter(brilho, (10, 10, 0)) * 0.22
     cor = cor + halo
 
@@ -401,7 +453,7 @@ def renderiza(cena, sim, foto_lin, e, ico=None, pose=0):
         rgb_i, a_i, _ = camada
         alta = alta * (1 - a_i) + rgb_i
     else:
-        am = np.clip(1.0 - ajusta(sim['alfa'], P['altura'], P['largura']), 0, 1)
+        am = np.clip(1.0 - ajusta(sim['alfa'], P['altura'], P['largura']) * mostra, 0, 1)
         alta = alta * (1 + (det - 1) * am)[..., None]
     return np.clip(neutro(alta * P['exposicao']), 0, 1) ** (1 / 2.2)
 
@@ -415,9 +467,9 @@ def main():
     os.makedirs(saida, exist_ok=True)
     rgb = recorta(carrega(P['foto']), P['largura'], P['altura'])
     cena = Cena(rgb)
-    if not P['fuga']:
-        P['fuga'] = fuga_auto(cena)
-    print('C4 fuga %.2f %.2f' % tuple(P['fuga']))
+    pl = prepara(cena)
+    print('C4 plano: %s %.2f | fontes %d | linhas %s | molhado %.2f' % (pl['tipo_cena']['tipo'], pl['tipo_cena']['confianca'],
+          len(cena.fontes), pl['canais']['drop']['linhas'], pl['canais']['molhado']['forca']))
     sim = simbolo(cena)
     foto_lin = rgb ** 2.2
     ico = None

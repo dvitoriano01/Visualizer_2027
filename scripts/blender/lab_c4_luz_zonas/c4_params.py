@@ -11,7 +11,9 @@ P = dict(
     base=0.055,                     # quanto da foto aparece no apagao (preto e branco)
     nevoa=0.0055,                   # densidade da nevoa iluminada
     nevoa_alcance=14.0,             # a nevoa nao acumula alem desta distancia (ceu nao vira cinza)
-    fuga=None,                      # ponto de fuga (fracao da tela); None = estimado pela profundidade
+    fuga=None,                      # ponto de fuga (fracao da tela); None = estimado pelo c4_analise
+    plano=None,                     # plano de luz (<foto>_plano.json do c4_analise); None = calculado na hora
+    mostra_simbolo=1,               # 0 = sem a peca central (so a foto e as luzes)
     sombra_passos=14,
     molhado=0.85,                   # forca do reflexo no piso
     exposicao=1.0,

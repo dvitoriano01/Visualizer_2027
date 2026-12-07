@@ -59,6 +59,7 @@ Regra de mapeamento: verbo principal na **grade**; kick/caixa individuais com ga
 | Arquivo | O que faz | Limite |
 |---|---|---|
 | `c4_luz.py` | luzes ancoradas na superfície (`na_parede`), `fuga_auto`, `vivida` (cor dominante da capa), `lampadas` (pixels claros) | **posições fixas na tela**; não reconhece a foto |
+| `VB/lab_c4_luz_zonas/c4_analise.py` (`analisa`, `le`) (12-07, supera o limite da linha acima) | qualquer foto -> plano JSON + máscaras: superfícies, fontes reais, ponto de fuga, paleta, tipo de cena, canais; o `c4_luz.py` já usa (`plano=<json>`). `BL c4_analise.py -- <foto> [folha=<png>]` | E, não avaliado; não sabe o que é cada objeto (ver `docs/sessions/2026-12-07_HANDOFF_frente_ANALISE_FOTO.md`) |
 | `VB/lab_t3_galeria/` (`t3_lib.driver/emissor/area`) | grupos ligados por driver ao `AUDIO_BANDS`; `BL build_t3.py -- --iter N [--capa img] [--formato 16x9]` | cena 3D nossa; sem áudio real; ~11 s/quadro |
 | `c3_dentro.py` | luz do elemento sobre o relevo; light linking tira o contraluz da foto | a parte que o relevo + bump fez funcionar (iter05) |
 

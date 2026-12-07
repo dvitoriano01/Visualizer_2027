@@ -87,8 +87,6 @@ def main():
     os.makedirs(pasta, exist_ok=True)
     rgb = C.recorta(C.carrega(P['foto']), P['largura'], P['altura'])
     cena = C.Cena(rgb)
-    if not P['fuga']:
-        P['fuga'] = C.fuga_auto(cena)
     sim = C.simbolo(cena)
     foto_lin = rgb ** 2.2
     ico = C.Ico(P['ico'], cena, sim) if P['ico'] else None

@@ -45,7 +45,12 @@ part = c5_particulas.constroi(sc, P, centro, luz_cor)
 sc.frame_set(1); fotos, info = c5_cenario.foto3d(sc, P, cam.matrix_world.copy(), cam, centro, tag); print('C5 foto', info, flush=True)
 c5_texto.constroi(sc, P, cam)
 sc.camera = cam; fontes = c5_fontes.constroi(sc, P, fotos, info); c5_fontes.anima(P, fontes, ch, nf)
-c5_cenario.seguidor(sc, P, cam, fotos + [f['obj'] for f in fontes], nf)
+alvos = fotos + [f['obj'] for f in fontes]
+c5_cenario.seguidor(sc, P, cam, alvos, nf)
+if not c5_receita.porta(P, sc, fotos[1], (int(nf * 0.66), nf)):   # regra: a foto nunca deforma
+    P.CENA['fol'], P.CENA['fol_frente'], P.CENA['fol_giro'] = 1.0, 1.0, 0.85
+    P.CENA['zoom'] = dict(pleno=0.16, medio=0.13, contido=0.10)[P.CENA['nivel']]
+    c5_cenario.seguidor(sc, P, cam, alvos, nf)
 
 if P.CENA.get('zoom'):   # zoom de lente: avanca na imagem sem deformar nada; soco no drop
     L0 = cam.data.lens

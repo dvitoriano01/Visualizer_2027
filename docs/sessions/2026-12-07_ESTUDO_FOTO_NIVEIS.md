@@ -19,3 +19,23 @@ Quadros em `lab/estudo/` (local). Atenção: parar a tarefa em segundo plano NÃ
 
 ## Resultados
 (preencher ao fim do lote)
+
+## Distorção: o que foi tentado (iter09–20, beco)
+| Versão | Método | Resultado |
+|---|---|---|
+| iter09 | relevo da IA + relevo pela textura + bump + especular | "derretido"; rejeitado |
+| iter16 | profundidade plana por partes, sem bump/brilho | cerca e barris ondulando; rejeitado |
+| iter17 | caixa de planos | ondulação p90 26,6 -> 5,5 px; postes ainda inclinados; rejeitado |
+| iter20 | FIEL: a foto não se desloca; zoom + panorâmica | ondulação 0,00 px; aguarda avaliação |
+Lição: medir na região que o olho aponta; a medida de 13 retas dava 0,00 px com a imagem visivelmente torta.
+
+## Receita automática (iter21, 14 fotos, `estudo_receitas.sh`)
+Reconhecimento -> planos e nível -> PORTA medida (paralaxe só se p90 ≤ 1 px e ≤ 1% das janelas > 3 px) -> senão fiel.
+Resultado: 1 paralaxe (praia, p90 0,36), 13 fiel (p90 0,5 a 9,2). Mosaico `c5_iter21_mosaico_14fotos.png`.
+
+## Refinamentos por tipo de imagem (fila)
+1. Cubo cobre o assunto (escultura, vitrine): detectar o assunto e mover/encolher o cubo por foto; cubo grande demais no drop (~70% da largura).
+2. A luz rosa da capa tinge cenas claras/neutras (estúdio branco): misturar com a paleta da foto.
+3. Paisagem aberta: testar paralaxe só do chão com céu travado; água e nuvens com movimento 2D leve.
+4. Cavernas/folhagem (muito volume fino): modo fiel + névoa em camadas pela profundidade, sem mexer pixels.
+5. Volume sem deformar = recortar objetos em camadas (modelo de segmentação: licença + dupla autorização).

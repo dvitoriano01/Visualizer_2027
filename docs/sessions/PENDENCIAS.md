@@ -67,3 +67,6 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [U] **Luz da foto na cena do cubo** feita (2026-12-07, `c5_fontes.py`; `c5_iter08_fontes_da_foto.png`, vídeo `c5_iter09_video_luz_da_foto.mp4`): avaliar intensidade e escolha das fontes; testar em outras fotos.
 - [~] **Estudo foto x níveis** (2026-12-07, `2026-12-07_ESTUDO_FOTO_NIVEIS.md`): lote renderizando; depois medir, comparar e propor o caminho ao máximo de cinemática.
 - Acompanhamento pelo celular pedido em 12-07: enviar entregas com SendUserFile.
+- [U] **Vídeo sem distorção** `c5_iter20_video_fiel.mp4` e mosaico de 14 fotos `c5_iter21_mosaico_14fotos.png`: avaliar.
+- [ ] Refinamentos por tipo de imagem (fila no documento do estudo): posição/tamanho do cubo pelo assunto; cor da luz pela paleta da foto.
+- [ ] Estudo de níveis N0–N4 parado até o usuário aprovar o movimento.

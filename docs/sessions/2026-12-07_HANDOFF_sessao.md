@@ -29,3 +29,17 @@ Junto com `docs/MAPA_DE_REUSO.md` (o que já existe; LER ANTES DE CRIAR), `PENDE
 - Áudio Too Sweet: `reference/Audio Reference/TOO SWEET [SAMPLE].mp3` (local). Análise em `lab/export/TOO_SWEET__SAMPLE.full.v02.json` (124 BPM; drop em 13,13 s). C5 passou a usá-la (trecho 7,9–15,9 s).
 - Plano de luz já levado à cena do cubo (`c5_fontes.py`); vídeo `c5_iter09_video_luz_da_foto.mp4`. Próximo: avaliação do usuário; testar outras fotos.
 - PRIORIDADE (usuário): 3D procedural; foto é parte pequena. 9 imagens novas em `assets/images` testadas (`c4_iter14`, 7/9 no tipo de cena). Em seguida: animar a T3 com a Too Sweet.
+
+## ORDEM DO USUÁRIO (2026-12-07 ~22:40Z) — VALE ATÉ CUMPRIDA
+"Continue administrando o tempo e os estudos. Vá refinando com base em diferentes imagens, pois cada uma precisará de um
+algoritmo e um nível diferente de complexidade. Salve tudo e atualize a documentação com detalhes ao chegar em 95%, commite e push."
+-> Ao chegar em 95% do SEMANAL: documentar em detalhe, commitar e `git push origin main` (autorizado, uma vez). Se o
+classificador de permissões bloquear: não contornar, avisar o usuário. Entregas vão para o celular (SendUserFile).
+
+## Estado C5 (cubo na foto) para retomar
+- Feedback do usuário: a foto distorcia (iter09, 16, 17). Causas e soluções em `notes/progress.md` (iter11–20).
+- Atual: `c5_receita.py` (tipo de cena -> planos e movimento) + modo FIEL (foto nunca se desloca; zoom + panorâmica), `c5_planos.py`
+  (caixa, exposição), medida `lab_estudo_foto/estudo_ondula.py`. Vídeo `c5_iter20_video_fiel.mp4`; folha `c5_iter20_fiel.png`.
+- Próximo: nível por foto com porta de medição (paralaxe só onde a ondulação medida é ~0; senão fiel); testar em várias imagens.
+- Estudo de níveis N0–N4 (`estudo_lote.sh` + `estudo_medir.py`) está PARADO, esperando o usuário aprovar o movimento.
+- iter21: porta medida (paralaxe x fiel) em 14 fotos. Fila de refinamento em `2026-12-07_ESTUDO_FOTO_NIVEIS.md` § Refinamentos (começar pelo 1 e 2).

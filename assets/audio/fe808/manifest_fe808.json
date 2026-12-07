@@ -1,0 +1,420 @@
+{
+"versao": "fe808-v1",
+"divisao": {
+"bd1.wav": "treino",
+"bd10.wav": "validacao",
+"bd11.wav": "teste",
+"bd2.wav": "teste",
+"bd3.wav": "validacao",
+"bd4.wav": "treino",
+"bd5.wav": "treino",
+"bd6.wav": "treino",
+"bd7.wav": "treino",
+"bd8.wav": "treino",
+"bd9.wav": "treino",
+"KSHMR Simple 808 - A Hi.wav": "validacao",
+"KSHMR Simple 808 - A Lo.wav": "validacao",
+"KSHMR Simple 808 - A# Hi.wav": "treino",
+"KSHMR Simple 808 - A# Lo.wav": "treino",
+"KSHMR Simple 808 - B Hi.wav": "treino",
+"KSHMR Simple 808 - B Lo.wav": "treino",
+"KSHMR Simple 808 - C Hi.wav": "validacao",
+"KSHMR Simple 808 - C Lo.wav": "validacao",
+"KSHMR Simple 808 - C# Hi.wav": "treino",
+"KSHMR Simple 808 - C# Lo.wav": "treino",
+"KSHMR Simple 808 - D Hi.wav": "teste",
+"KSHMR Simple 808 - D Lo.wav": "teste",
+"KSHMR Simple 808 - D# Hi.wav": "treino",
+"KSHMR Simple 808 - D# Lo.wav": "treino",
+"KSHMR Simple 808 - E Hi.wav": "teste",
+"KSHMR Simple 808 - E Lo.wav": "teste",
+"KSHMR Simple 808 - E.wav": "teste",
+"KSHMR Simple 808 - F Hi.wav": "treino",
+"KSHMR Simple 808 - F Lo.wav": "treino",
+"KSHMR Simple 808 - F# Hi.wav": "treino",
+"KSHMR Simple 808 - F# Lo.wav": "treino",
+"KSHMR Simple 808 - G Hi.wav": "treino",
+"KSHMR Simple 808 - G Lo.wav": "treino",
+"KSHMR Simple 808 - G# Hi.wav": "treino",
+"KSHMR Simple 808 - G# Lo.wav": "treino",
+"KSHMR Simple 808 - G# LoLo.wav": "treino",
+"KSHMR Trap 808 01 C#.wav": "treino",
+"KSHMR Trap 808 02 D.wav": "treino",
+"KSHMR Trap 808 03 D.wav": "teste",
+"KSHMR Trap 808 04 D#.wav": "treino",
+"KSHMR Trap 808 05 D#.wav": "validacao",
+"KSHMR Trap 808 06 E.wav": "validacao",
+"KSHMR Trap 808 07 F.wav": "treino",
+"KSHMR Trap 808 08 F.wav": "teste",
+"KSHMR Trap 808 09 E.wav": "treino",
+"KSHMR Trap Top Kick 01.wav": "treino",
+"KSHMR Trap Top Kick 02.wav": "treino",
+"KSHMR Trap Top Kick 03.wav": "treino",
+"KSHMR Trap Top Kick 04.wav": "treino",
+"KSHMR Trap Top Kick 05.wav": "treino",
+"KSHMR Trap Top Kick 06.wav": "validacao",
+"KSHMR Trap Top Kick 07.wav": "teste"
+},
+"arquivos": [
+{
+"id": "fe808_treino_Sweet_00",
+"conjunto": "treino",
+"genero": "trap",
+"acompanhamento": "Sweet",
+"kit": "syn0+bd5.wav+KSHMR Trap 808 04 D#.wav",
+"lvl": -12,
+"n_kick": 69
+},
+{
+"id": "fe808_treino_Sweet_03",
+"conjunto": "treino",
+"genero": "house",
+"acompanhamento": "Sweet",
+"kit": "syn3+bd1.wav+-",
+"lvl": -3,
+"n_kick": 100
+},
+{
+"id": "fe808_treino_Sweet_06",
+"conjunto": "treino",
+"genero": "trap",
+"acompanhamento": "Sweet",
+"kit": "syn0+bd4.wav+KSHMR Simple 808 - A# Lo.wav",
+"lvl": -9,
+"n_kick": 69
+},
+{
+"id": "fe808_treino_Sweet_09",
+"conjunto": "treino",
+"genero": "house",
+"acompanhamento": "Sweet",
+"kit": "syn3+bd1.wav+-",
+"lvl": 0,
+"n_kick": 100
+},
+{
+"id": "fe808_treino_Sweet_12",
+"conjunto": "treino",
+"genero": "trap",
+"acompanhamento": "Sweet",
+"kit": "syn0+bd9.wav+KSHMR Simple 808 - G Hi.wav",
+"lvl": -6,
+"n_kick": 69
+},
+{
+"id": "fe808_treino_Sweet_15",
+"conjunto": "treino",
+"genero": "house",
+"acompanhamento": "Sweet",
+"kit": "syn3+KSHMR Trap Top Kick 05.wav+-",
+"lvl": 3,
+"n_kick": 100
+},
+{
+"id": "fe808_validacao_Sweet_00",
+"conjunto": "validacao",
+"genero": "trap",
+"acompanhamento": "Sweet",
+"kit": "syn6+bd3.wav+KSHMR Simple 808 - C Hi.wav",
+"lvl": -12,
+"n_kick": 69
+},
+{
+"id": "fe808_validacao_Sweet_03",
+"conjunto": "validacao",
+"genero": "house",
+"acompanhamento": "Sweet",
+"kit": "syn7+bd10.wav+-",
+"lvl": -3,
+"n_kick": 100
+},
+{
+"id": "fe808_validacao_Sweet_06",
+"conjunto": "validacao",
+"genero": "trap",
+"acompanhamento": "Sweet",
+"kit": "syn6+bd3.wav+KSHMR Simple 808 - C Hi.wav",
+"lvl": -9,
+"n_kick": 69
+},
+{
+"id": "fe808_teste_Sweet_00",
+"conjunto": "teste",
+"genero": "trap",
+"acompanhamento": "Sweet",
+"kit": "syn8+bd2.wav+KSHMR Simple 808 - D Lo.wav",
+"lvl": -12,
+"n_kick": 92
+},
+{
+"id": "fe808_teste_Sweet_03",
+"conjunto": "teste",
+"genero": "house",
+"acompanhamento": "Sweet",
+"kit": "syn8+KSHMR Trap Top Kick 07.wav+-",
+"lvl": -3,
+"n_kick": 100
+},
+{
+"id": "fe808_teste_Sweet_06",
+"conjunto": "teste",
+"genero": "trap",
+"acompanhamento": "Sweet",
+"kit": "syn8+KSHMR Trap Top Kick 07.wav+KSHMR Simple 808 - D Lo.wav",
+"lvl": -9,
+"n_kick": 92
+},
+{
+"id": "fe808_teste_Sweet_09",
+"conjunto": "teste",
+"genero": "house",
+"acompanhamento": "Sweet",
+"kit": "syn8+KSHMR Trap Top Kick 07.wav+-",
+"lvl": 0,
+"n_kick": 100
+},
+{
+"id": "fe808_teste_Sweet_12",
+"conjunto": "teste",
+"genero": "trap",
+"acompanhamento": "Sweet",
+"kit": "syn8+bd11.wav+KSHMR Trap 808 03 D.wav",
+"lvl": -6,
+"n_kick": 92
+},
+{
+"id": "fe808_teste_Sweet_15",
+"conjunto": "teste",
+"genero": "house",
+"acompanhamento": "Sweet",
+"kit": "syn8+KSHMR Trap Top Kick 07.wav+-",
+"lvl": 3,
+"n_kick": 100
+},
+{
+"id": "fe808_treino_Freaky_01",
+"conjunto": "treino",
+"genero": "house",
+"acompanhamento": "Freaky",
+"kit": "syn1+bd6.wav+-",
+"lvl": 3,
+"n_kick": 100
+},
+{
+"id": "fe808_treino_Freaky_04",
+"conjunto": "treino",
+"genero": "trap",
+"acompanhamento": "Freaky",
+"kit": "syn4+bd5.wav+KSHMR Trap 808 01 C#.wav",
+"lvl": -6,
+"n_kick": 69
+},
+{
+"id": "fe808_treino_Freaky_07",
+"conjunto": "treino",
+"genero": "house",
+"acompanhamento": "Freaky",
+"kit": "syn1+KSHMR Trap Top Kick 05.wav+-",
+"lvl": -12,
+"n_kick": 100
+},
+{
+"id": "fe808_treino_Freaky_10",
+"conjunto": "treino",
+"genero": "trap",
+"acompanhamento": "Freaky",
+"kit": "syn4+bd1.wav+KSHMR Trap 808 02 D.wav",
+"lvl": -3,
+"n_kick": 69
+},
+{
+"id": "fe808_treino_Freaky_13",
+"conjunto": "treino",
+"genero": "house",
+"acompanhamento": "Freaky",
+"kit": "syn1+bd1.wav+-",
+"lvl": -9,
+"n_kick": 100
+},
+{
+"id": "fe808_validacao_Freaky_01",
+"conjunto": "validacao",
+"genero": "house",
+"acompanhamento": "Freaky",
+"kit": "syn7+bd10.wav+-",
+"lvl": 3,
+"n_kick": 100
+},
+{
+"id": "fe808_validacao_Freaky_04",
+"conjunto": "validacao",
+"genero": "trap",
+"acompanhamento": "Freaky",
+"kit": "syn6+bd3.wav+KSHMR Trap 808 06 E.wav",
+"lvl": -6,
+"n_kick": 69
+},
+{
+"id": "fe808_validacao_Freaky_07",
+"conjunto": "validacao",
+"genero": "house",
+"acompanhamento": "Freaky",
+"kit": "syn7+bd3.wav+-",
+"lvl": -12,
+"n_kick": 100
+},
+{
+"id": "fe808_teste_Freaky_01",
+"conjunto": "teste",
+"genero": "house",
+"acompanhamento": "Freaky",
+"kit": "syn9+bd2.wav+-",
+"lvl": 3,
+"n_kick": 100
+},
+{
+"id": "fe808_teste_Freaky_04",
+"conjunto": "teste",
+"genero": "trap",
+"acompanhamento": "Freaky",
+"kit": "syn9+bd11.wav+KSHMR Simple 808 - D Lo.wav",
+"lvl": -6,
+"n_kick": 92
+},
+{
+"id": "fe808_teste_Freaky_07",
+"conjunto": "teste",
+"genero": "house",
+"acompanhamento": "Freaky",
+"kit": "syn9+KSHMR Trap Top Kick 07.wav+-",
+"lvl": -12,
+"n_kick": 100
+},
+{
+"id": "fe808_teste_Freaky_10",
+"conjunto": "teste",
+"genero": "trap",
+"acompanhamento": "Freaky",
+"kit": "syn9+bd11.wav+KSHMR Simple 808 - E Hi.wav",
+"lvl": -3,
+"n_kick": 92
+},
+{
+"id": "fe808_teste_Freaky_13",
+"conjunto": "teste",
+"genero": "house",
+"acompanhamento": "Freaky",
+"kit": "syn9+bd2.wav+-",
+"lvl": -9,
+"n_kick": 100
+},
+{
+"id": "fe808_treino_Mambo_02",
+"conjunto": "treino",
+"genero": "trap",
+"acompanhamento": "Mambo",
+"kit": "syn2+bd9.wav+KSHMR Simple 808 - C# Hi.wav",
+"lvl": 0,
+"n_kick": 120
+},
+{
+"id": "fe808_treino_Mambo_05",
+"conjunto": "treino",
+"genero": "house",
+"acompanhamento": "Mambo",
+"kit": "syn5+bd6.wav+-",
+"lvl": -9,
+"n_kick": 120
+},
+{
+"id": "fe808_treino_Mambo_08",
+"conjunto": "treino",
+"genero": "trap",
+"acompanhamento": "Mambo",
+"kit": "syn2+bd4.wav+KSHMR Simple 808 - A# Hi.wav",
+"lvl": 3,
+"n_kick": 120
+},
+{
+"id": "fe808_treino_Mambo_11",
+"conjunto": "treino",
+"genero": "house",
+"acompanhamento": "Mambo",
+"kit": "syn5+bd6.wav+-",
+"lvl": -6,
+"n_kick": 120
+},
+{
+"id": "fe808_treino_Mambo_14",
+"conjunto": "treino",
+"genero": "trap",
+"acompanhamento": "Mambo",
+"kit": "syn2+KSHMR Trap Top Kick 04.wav+KSHMR Simple 808 - G# LoLo.wav",
+"lvl": -12,
+"n_kick": 120
+},
+{
+"id": "fe808_validacao_Mambo_02",
+"conjunto": "validacao",
+"genero": "trap",
+"acompanhamento": "Mambo",
+"kit": "syn6+KSHMR Trap Top Kick 06.wav+KSHMR Trap 808 06 E.wav",
+"lvl": 0,
+"n_kick": 84
+},
+{
+"id": "fe808_validacao_Mambo_05",
+"conjunto": "validacao",
+"genero": "house",
+"acompanhamento": "Mambo",
+"kit": "syn7+bd3.wav+-",
+"lvl": -9,
+"n_kick": 120
+},
+{
+"id": "fe808_teste_Mambo_02",
+"conjunto": "teste",
+"genero": "trap",
+"acompanhamento": "Mambo",
+"kit": "syn10+KSHMR Trap Top Kick 07.wav+KSHMR Simple 808 - E.wav",
+"lvl": 0,
+"n_kick": 112
+},
+{
+"id": "fe808_teste_Mambo_05",
+"conjunto": "teste",
+"genero": "house",
+"acompanhamento": "Mambo",
+"kit": "syn10+KSHMR Trap Top Kick 07.wav+-",
+"lvl": -9,
+"n_kick": 120
+},
+{
+"id": "fe808_teste_Mambo_08",
+"conjunto": "teste",
+"genero": "trap",
+"acompanhamento": "Mambo",
+"kit": "syn10+KSHMR Trap Top Kick 07.wav+KSHMR Simple 808 - D Lo.wav",
+"lvl": 3,
+"n_kick": 112
+},
+{
+"id": "fe808_teste_Mambo_11",
+"conjunto": "teste",
+"genero": "house",
+"acompanhamento": "Mambo",
+"kit": "syn10+bd2.wav+-",
+"lvl": -6,
+"n_kick": 120
+},
+{
+"id": "fe808_teste_Mambo_14",
+"conjunto": "teste",
+"genero": "trap",
+"acompanhamento": "Mambo",
+"kit": "syn10+bd11.wav+KSHMR Simple 808 - D Lo.wav",
+"lvl": -12,
+"n_kick": 112
+}
+]
+}

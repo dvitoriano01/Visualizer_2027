@@ -1,0 +1,373 @@
+{
+"808\\bd1.wav": {
+"cls": "bd808",
+"split": "treino",
+"solo_recall": 0.95,
+"t90_s": 0.779,
+"frac_grave": 0.99
+},
+"808\\bd10.wav": {
+"cls": "bd808",
+"split": "validacao",
+"solo_recall": 0.85,
+"t90_s": 1.313,
+"frac_grave": 0.99
+},
+"808\\bd11.wav": {
+"cls": "bd808",
+"split": "teste",
+"solo_recall": 0.67,
+"t90_s": 0.154,
+"frac_grave": 0.97
+},
+"808\\bd2.wav": {
+"cls": "bd808",
+"split": "teste",
+"solo_recall": 0.0,
+"t90_s": 0.016,
+"frac_grave": 0.99
+},
+"808\\bd3.wav": {
+"cls": "bd808",
+"split": "validacao",
+"solo_recall": 0.97,
+"t90_s": 1.303,
+"frac_grave": 0.98
+},
+"808\\bd4.wav": {
+"cls": "bd808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 0.023,
+"frac_grave": 0.84
+},
+"808\\bd5.wav": {
+"cls": "bd808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 0.066,
+"frac_grave": 0.96
+},
+"808\\bd6.wav": {
+"cls": "bd808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 0.024,
+"frac_grave": 0.88
+},
+"808\\bd7.wav": {
+"cls": "bd808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 0.065,
+"frac_grave": 0.95
+},
+"808\\bd8.wav": {
+"cls": "bd808",
+"split": "treino",
+"solo_recall": 0.97,
+"t90_s": 0.361,
+"frac_grave": 0.99
+},
+"808\\bd9.wav": {
+"cls": "bd808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 0.023,
+"frac_grave": 0.85
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - A Hi.wav": {
+"cls": "simple808",
+"split": "validacao",
+"solo_recall": 0.23,
+"t90_s": 1.594,
+"frac_grave": 0.95
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - A Lo.wav": {
+"cls": "simple808",
+"split": "validacao",
+"solo_recall": 0.0,
+"t90_s": 1.592,
+"frac_grave": 0.97
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - A# Hi.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.596,
+"frac_grave": 0.95
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - A# Lo.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.599,
+"frac_grave": 0.97
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - B Hi.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.596,
+"frac_grave": 0.95
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - B Lo.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.594,
+"frac_grave": 0.97
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - C Hi.wav": {
+"cls": "simple808",
+"split": "validacao",
+"solo_recall": 0.0,
+"t90_s": 1.594,
+"frac_grave": 0.95
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - C Lo.wav": {
+"cls": "simple808",
+"split": "validacao",
+"solo_recall": 0.44,
+"t90_s": 1.595,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - C# Hi.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.596,
+"frac_grave": 0.95
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - C# Lo.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.595,
+"frac_grave": 0.97
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - D Hi.wav": {
+"cls": "simple808",
+"split": "teste",
+"solo_recall": 0.0,
+"t90_s": 1.596,
+"frac_grave": 0.95
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - D Lo.wav": {
+"cls": "simple808",
+"split": "teste",
+"solo_recall": 0.0,
+"t90_s": 1.598,
+"frac_grave": 0.97
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - D# Hi.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.594,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - D# Lo.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.596,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - E Hi.wav": {
+"cls": "simple808",
+"split": "teste",
+"solo_recall": 0.0,
+"t90_s": 1.595,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - E Lo.wav": {
+"cls": "simple808",
+"split": "teste",
+"solo_recall": 0.0,
+"t90_s": 1.597,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - E.wav": {
+"cls": "simple808",
+"split": "teste",
+"solo_recall": 0.0,
+"t90_s": 1.597,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - F Hi.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.596,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - F Lo.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.598,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - F# Hi.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.595,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - F# Lo.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.597,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - G Hi.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.594,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - G Lo.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.49,
+"t90_s": 1.594,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - G# Hi.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 1.596,
+"frac_grave": 0.96
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - G# Lo.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.08,
+"t90_s": 1.591,
+"frac_grave": 0.95
+},
+"KSHMR Simple 808 Family\\KSHMR Simple 808 - G# LoLo.wav": {
+"cls": "simple808",
+"split": "treino",
+"solo_recall": 0.44,
+"t90_s": 1.599,
+"frac_grave": 0.96
+},
+"Trap and 808 Kicks\\KSHMR Trap 808 01 C#.wav": {
+"cls": "trap808",
+"split": "treino",
+"solo_recall": 1.0,
+"t90_s": 1.282,
+"frac_grave": 0.98
+},
+"Trap and 808 Kicks\\KSHMR Trap 808 02 D.wav": {
+"cls": "trap808",
+"split": "treino",
+"solo_recall": 1.0,
+"t90_s": 1.275,
+"frac_grave": 0.96
+},
+"Trap and 808 Kicks\\KSHMR Trap 808 03 D.wav": {
+"cls": "trap808",
+"split": "teste",
+"solo_recall": 1.0,
+"t90_s": 1.415,
+"frac_grave": 0.93
+},
+"Trap and 808 Kicks\\KSHMR Trap 808 04 D#.wav": {
+"cls": "trap808",
+"split": "treino",
+"solo_recall": 1.0,
+"t90_s": 1.344,
+"frac_grave": 0.95
+},
+"Trap and 808 Kicks\\KSHMR Trap 808 05 D#.wav": {
+"cls": "trap808",
+"split": "validacao",
+"solo_recall": 1.0,
+"t90_s": 1.505,
+"frac_grave": 0.95
+},
+"Trap and 808 Kicks\\KSHMR Trap 808 06 E.wav": {
+"cls": "trap808",
+"split": "validacao",
+"solo_recall": 0.0,
+"t90_s": 1.216,
+"frac_grave": 0.99
+},
+"Trap and 808 Kicks\\KSHMR Trap 808 07 F.wav": {
+"cls": "trap808",
+"split": "treino",
+"solo_recall": 1.0,
+"t90_s": 1.553,
+"frac_grave": 0.92
+},
+"Trap and 808 Kicks\\KSHMR Trap 808 08 F.wav": {
+"cls": "trap808",
+"split": "teste",
+"solo_recall": 0.0,
+"t90_s": 0.959,
+"frac_grave": 0.73
+},
+"Trap and 808 Kicks\\KSHMR Trap 808 09 E.wav": {
+"cls": "trap808",
+"split": "treino",
+"solo_recall": 1.0,
+"t90_s": 1.316,
+"frac_grave": 0.9
+},
+"Trap and 808 Kicks\\KSHMR Trap Top Kick 01.wav": {
+"cls": "topkick",
+"split": "treino",
+"solo_recall": 0.05,
+"t90_s": 0.098,
+"frac_grave": 0.95
+},
+"Trap and 808 Kicks\\KSHMR Trap Top Kick 02.wav": {
+"cls": "topkick",
+"split": "treino",
+"solo_recall": 1.0,
+"t90_s": 0.159,
+"frac_grave": 0.92
+},
+"Trap and 808 Kicks\\KSHMR Trap Top Kick 03.wav": {
+"cls": "topkick",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 0.043,
+"frac_grave": 0.95
+},
+"Trap and 808 Kicks\\KSHMR Trap Top Kick 04.wav": {
+"cls": "topkick",
+"split": "treino",
+"solo_recall": 1.0,
+"t90_s": 0.158,
+"frac_grave": 0.96
+},
+"Trap and 808 Kicks\\KSHMR Trap Top Kick 05.wav": {
+"cls": "topkick",
+"split": "treino",
+"solo_recall": 0.0,
+"t90_s": 0.043,
+"frac_grave": 0.81
+},
+"Trap and 808 Kicks\\KSHMR Trap Top Kick 06.wav": {
+"cls": "topkick",
+"split": "validacao",
+"solo_recall": 0.51,
+"t90_s": 0.077,
+"frac_grave": 0.96
+},
+"Trap and 808 Kicks\\KSHMR Trap Top Kick 07.wav": {
+"cls": "topkick",
+"split": "teste",
+"solo_recall": 1.0,
+"t90_s": 0.159,
+"frac_grave": 0.93
+}
+}

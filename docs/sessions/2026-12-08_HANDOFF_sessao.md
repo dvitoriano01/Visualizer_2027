@@ -1,0 +1,71 @@
+# HANDOFF 2026-12-08 — LER PRIMEIRO NA RETOMADA
+Junto com `docs/MAPA_DE_REUSO.md`, `PENDENCIAS.md` e `2026-12-07_HANDOFF_frente_C5.md` (histórico iter01–65).
+O handoff `2026-12-07_HANDOFF_sessao.md` fica como histórico.
+
+## 1. Pedido vigente (usuário, 12-08 ~01h35 local, pelo celular)
+- Depois de ajustar, **ver o MESMO template em outras cenas, com amostras de vídeo**, para saber se combina com qualquer
+  imagem e, principalmente, **como é a nossa transformação da foto do usuário em cenário pseudo-3D**.
+- **Refinar essa transformação com os nossos estudos, para que não pareça que só trocamos o fundo** ("isso qualquer site
+  faz"). Qualidade cinemática. "VAMOS EM BUSCA DA PERFEIÇÃO".
+- "Acc pelo celular": enviar amostras com SendUserFile.
+- Janela de 5 h renovada; **ir até 100% da janela semanal** (92% no início; renova 2026-12-08 18:00Z = 15h local).
+- Documentação obrigatória atualizada agora (este arquivo) e **de novo aos 98% semanais**. **PUSH autorizado agora**
+  (vale uma vez; o fechamento dos 98% faz commit local e pede o push).
+
+## 2. Regras vigentes do template (todas do usuário)
+| Tema | Regra |
+|---|---|
+| Cubo | centralizado por padrão; opções acima / centro / abaixo; capa real nas faces; ~10% menor; chega do fundo |
+| Foto | **nunca distorce** (retas continuam retas) |
+| Legendas | estáticas; 9:16 com faixa escura cobrindo todo o rodapé; 16:9 sem faixa, nas extremidades, fontes -20% |
+| Câmera | tremor / pitch / yaw de mão; cinema |
+| Luz | luz e sombra explícitas no chão e objetos; sombra centrada e proporcional ao cubo; a luz nasce da foto |
+| Desfoque | só Depth of Field da câmera; ciclo no kick 1: fundo, nítido, cubo+legendas, nítido; 1 s cada |
+| Saídas | 9:16 e 16:9 no MESMO projeto (também PNG) |
+| Vídeo | antes só após aprovar o .blend; **agora o usuário pediu amostras** em outras cenas |
+| Arquivos | nunca sobrescrever .blend que o usuário tenha aberto (`Get-Process blender`) |
+| Ajustes manuais | o usuário NÃO salvou os dele; vai refazer e pedir para incluir no script |
+
+## 3. Como rodar
+```
+BL="C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+blender -b --factory-startup --python scripts/blender/lab_c5_cubo_capa/build_c5.py -- iter=N tag=projeto roteiro=1
+  musica=REEL_GPR001 wav=F:/Projetos_2/Visualizer_2027/lab/ref/gpr001/audio.wav t0=0 seg=30.0 modo=ambos quadros=340
+  pct=40 spp=24 salvar=F:/Projetos_2/Visualizer_2027/blender/abrir/<N>_projeto_9x16_e_16x9.blend
+```
+Outros args: `foto= foto_h= capa= posicao= formatos=9x16,16x9 artista= titulo= texto1= texto2= desfoque=`.
+Vídeo: `blender -b <cena.blend> --python .../render_reel.py -- <saida.mp4> <pasta_quadros> [cena=9x16_Reels] [pct=] [spp=]
+[de=] [ate=] [wav=] [musica=] [t0=]`. Um render por comando (ISSUE-2026-12-07-06). Fotos de teste: `assets/images` (30).
+Projeto vigente: `blender/abrir/9_projeto_9x16_e_16x9.blend` (cenas `9x16_Reels`, `16x9_YouTube`; julgar em Rendered).
+
+## 4. Estado do template C5 (EXPERIMENT)
+Módulos em `scripts/blender/lab_c5_cubo_capa/`: `build_c5` (orquestra os dois formatos), `c5_params` (todos os valores),
+`c5_cenario` (foto 3D), `c5_receita` (tipo de cena + porta contra deformação), `c5_planos`, `c5_assunto`, `c5_fontes`
+(luzes da própria foto), `c5_cubo`, `c5_particulas`, `c5_texto`, `c5_roteiro` (atos), `c5_cinema` (entrada e câmera de
+mão), `c5_lente` (DOF; legendas no plano do cubo), `c5_sombra` (poça + sombra), `render_reel` (vídeo e transições).
+Medido (quadro 340): sombra 1,01 (16:9) e 0,87 (9:16) da largura do cubo, centrada, escurece ~59%.
+
+## 5. Diagnóstico honesto da transformação da foto (base do próximo trabalho)
+- **Hoje, em 13 de 14 fotos, o cenário está no modo FIEL: a foto não se desloca.** Só zoom e panorâmica. É, na prática,
+  um fundo; o volume vem do cubo, das partículas e da luz.
+- Medido no estudo (`2026-12-07_ESTUDO_FOTO_NIVEIS.md`): paralaxe N0 (plana) 0,15 x N1 (foto 3D) 0,13 x N3 (com cubo) 0,52.
+- Por que ficou assim: deslocar a malha contínua da profundidade entorta retas (postes, grades) e dá aspecto "derretido"
+  (iter09–20; caixa de planos ainda inclinava 5,5 px). O usuário reprovou todas.
+- **Caminho a testar (sem modelo novo):** multiplano a partir da profundidade que já temos (Depth Anything V2 Small):
+  cortar SÓ nas bordas de oclusão reais; cada camada é rígida (plana, não entorta); preencher o que fica atrás
+  (`09.fundo` / `05.inpaint`); chão como plano 3D de verdade; relevo de LUZ por normais sem mover vértice; névoa,
+  poeira e feixes ENTRE as camadas (oclusão = prova de profundidade); câmera com truck/dolly que revele a paralaxe.
+- Critério de pronto: paralaxe dentro da foto claramente acima da plana (alvo ≥ 0,35) com ondulação p90 ≤ 1 px.
+- Segmentação por modelo continua fora (licença + dupla autorização).
+
+## 6. Abertos
+- Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.
+- 16:9: brilho de poste cobre o fim do título; "Groove Paradise Records" quase some. Foto em retrato no 16:9 é recorte.
+- Galpão: poça de luz quase não aparece. Logo PNG da gravadora nunca foi enviado.
+- Áudio (parado nesta frente): kick 808, caixa/chimbal abaixo da meta, nada novo integrado à exportação.
+
+## 7. Git, locais e uso
+- Fora do Git (locais): `blender/abrir/`, `lab/`, capas e áudios em `reference/`, `Time IA/`, vários `.blend` e PNGs soltos
+  em `blender/` e `renders/iterations/` (decisão de limpeza é do usuário; não apagar).
+- `renders/iterations/est_medidas.json` aparece modificado (remedição do estudo).
+- Heartbeat horário na sessão (cron). Uso no início: semanal 92%, 5 h 5%.

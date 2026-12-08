@@ -2,6 +2,11 @@
 Regra: todo item novo entra aqui no mesmo turno em que aparece; ao concluir, mover para "Concluídas" com data e onde ficou registrado.
 Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 
+## PRIORIDADE ATUAL (usuário, 12-08) — handoff 2026-12-08
+- [~] Cenário pseudo-3D que não pareça troca de fundo (multiplano por oclusão; meta de paralaxe ≥ 0,35 com ondulação ≤ 1 px).
+- [ ] Amostras de vídeo do template C5 em várias cenas, enviadas ao celular.
+- [ ] Atualizar a documentação de novo aos 98% semanais (commit local; push só com autorização).
+
 ## 0. Aguardando o usuário (resumo)
 - C5 (2026-12-08): avaliar `blender/abrir/9_projeto_9x16_e_16x9.blend`; o usuário vai refazer os ajustes manuais dele (não salvos) e pedir para incluir no script. Abertos: sombra fraca no 9:16; título (poste) e rodapé pouco legíveis no 16:9.
 - [U] **C4**: avaliar quadros (`c4_iter07_ico_beco_e_capa.png`) e o vídeo `c4_iter08_video_sweet_drop.mp4`.

@@ -1,11 +1,12 @@
-# CURRENT STATE — Visualizer_2027 (atualizado 2026-12-07)
-**Retomar pelo handoff mais recente:** `docs/sessions/2026-12-07_HANDOFF_sessao.md`; pendências em `docs/sessions/PENDENCIAS.md`.
+# CURRENT STATE — Visualizer_2027 (atualizado 2026-12-08)
+**Retomar pelo handoff mais recente:** `docs/sessions/2026-12-08_HANDOFF_sessao.md`; pendências em `docs/sessions/PENDENCIAS.md`.
 
 Aqui só o resumo; o estado temporário detalhado fica no handoff.
 
 ## Situação
 - **Audio Analyser:** régua independente pronta (GT1, GT2, 808/trap). Kick novo atinge a meta em EDM 4x4, mas falha em 808; caixa e chimbal abaixo da meta; nada novo integrado à exportação.
 - **Cenário a partir de foto:** profundidade por Depth Anything V2 Small (CANON no produto). C3 (foto + T1) e C4 (luz por zonas + Ico), ambos EXPERIMENT.
+- **C5 (cubo com a capa na foto do usuário), EXPERIMENT:** um projeto com 9:16 e 16:9, luz/sombra, DOF no kick 1. **Fraqueza central:** em 13/14 fotos a foto não se desloca (parece fundo); frente atual = cenário pseudo-3D.
 - **Templates:** E6, T1, T2, T3 (EXPERIMENT); ver `TEMPLATES_CATALOGO.md`.
 - **Repositório:** `dvitoriano01/Visualizer_2027` (privado); push só com o "sim" do usuário.
 

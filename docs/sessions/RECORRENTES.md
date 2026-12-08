@@ -13,3 +13,4 @@
 | Gabaritos derivados de NMF/heurística inflados (kick v1, caixa v1 e v2, kick v2 em Sweet/Love) | 2026-12-05 | 4 escutas | ALTA — gabarito por escuta/anotação, não por heurística |
 | **Ajustar bateria contra gabarito não independente** (ISSUE-2026-12-04-02 → repetido em 05/12: D1, QUAL1a, KICK3–6, SNARE1) | 2026-12-04 | 2 dias, ~8 frentes | MÁXIMA — ver ISSUE-2026-12-05-02; bloquear frentes de bateria sem gabarito E-GMD/escuta |
 | Grade de batidas em Turn the Lights (deslize → deriva) | 2026-12-05 | 3 | RESOLVIDO 2026-12-05 (T1H, escuta do usuário OK) |
+| **Foto do usuário parece papel de parede / fundo trocado** (C2, C3, C4, C5) | 2026-12-05 | 4 (12-05, 12-06, 12-07, 12-08) | MÁXIMA — frente atual; medir paralaxe, não só olhar |

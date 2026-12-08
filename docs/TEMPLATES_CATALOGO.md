@@ -44,3 +44,10 @@ Um template por seção: cena, parâmetros, status (CANON/PRODUCTION/EXPERIMENT)
 
 ## Backlog de templates/variantes
 Simbiose (grade/moldura reagindo ao elemento central), variantes smiley/ícones no padrão Ico, saída 9:16 (mesma câmera, lente grande-angular/fisheye), novos templates a partir da Missão 01.
+
+## Foto do usuário como cenário (EXPERIMENT; detalhes em `MAPA_DE_REUSO.md` §2.2)
+| Sigla | O que é | Avaliação do usuário |
+|---|---|---|
+| C1/C2/C3 | foto em relevo 3D (profundidade IA), depois dentro do túnel T1 | "parece tela de fundo" (12-06) |
+| C4 | luz por zonas + Ico sobre a foto | estático, Ico não sustenta capa (12-07) |
+| C5 | cubo com a capa, luzes da foto, sombra, DOF, 9:16 + 16:9 | em refino; a foto ainda não pode parecer fundo (12-08) |

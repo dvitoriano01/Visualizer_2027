@@ -37,7 +37,8 @@ Histórico e medições: `docs/sessions/2026-12-05_C1_CENARIO_IMAGEM.md` (cobre 
 
 
 **C5, módulos por foto (12-07, E, aguardando):** `c5_receita.py` (tipo de cena -> nível de movimento + porta contra deformação), `c5_planos.py` (exposição pela claridade; caixa de planos), `c5_assunto.py` (cubo fora do assunto; cor da luz pela paleta). Lote em várias fotos: `VB/lab_estudo_foto/estudo_receitas.sh`; medida de deformação: `estudo_ondula.py`. Ver ISSUE-2026-12-07-04.
-**C5, cinema (12-07, E, aguardando):** `c5_cinema.py` (câmera de mão, objeto vindo do fundo), `c5_sombra.py` (poça de luz + sombra do objeto na foto, qualquer imagem), `c5_lente.py` (bokeh só no fundo, no kick 1).
+**C5, cinema (12-07, E, aguardando):** `c5_cinema.py` (câmera de mão, objeto vindo do fundo), `c5_sombra.py` (poça de luz + sombra do objeto na foto, qualquer imagem), `c5_lente.py` (Depth of Field da câmera, ciclo no kick 1: fundo, nítido, cubo+legendas, nítido; legendas no plano do cubo).
+**C5, um projeto e dois formatos (12-08, E):** cenas `9x16_Reels` e `16x9_YouTube` no mesmo .blend (`build_c5 formatos=`); sombra proporcional à profundidade do chão (`c5_sombra`). **Limite central:** modo fiel = foto parada (13/14); o cenário pseudo-3D de verdade ainda NÃO existe (ISSUE-2026-12-08-04).
 
 ### 2.3 Movimentos de câmera
 | Onde | Movimento | Observação |
@@ -113,6 +114,8 @@ Verificar o áudio com `aud.Sound(mp4)` (ISSUE-2026-12-03-05). Não há ffmpeg.
 | 12-05 | animação **dentro** da imagem (a foto não é papel de parede) | foto como fundo; elemento ocupando 1/3 do quadro |
 | 12-06 | profundidade por IA; elemento mais delicado, alternando anel e rochas; caverna/Mambo (dolly reto, paredes perto, sombra) | lente muito aberta; portal "pesando"; "parece tela de fundo" |
 | 12-07 | curvas de atividade; luz por grupos como técnica; muitos templates; **cubo aceso com a capa nas faces, flutuando, partículas, chão, "Available on all platforms"** | C4: luz sem reconhecer a foto, imagem estática, Ico com capa; recomeçar do zero |
+
+| 12-08 | um projeto com as saídas; DOF só da câmera; legendas por formato | desfoque por textura; sombra pequena; **foto que parece fundo trocado** |
 
 Sem avaliação registrada: T3, E6 iter10, templates Cubo/Lattice do ST, qualidade cinemática do ANIM1.
 

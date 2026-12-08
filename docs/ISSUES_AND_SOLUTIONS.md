@@ -67,3 +67,12 @@ posição x distância) e afastar a foto 3D em torno da câmera para ela não pa
 ## ISSUE-2026-12-08-02 — projeto salvo em 25% de resolução
 O `.blend` era gravado com o `pct=` das folhas de conferência. Agora o projeto sai sempre em 100% e 32 amostras;
 `render_reel.py` também passa a 100% por padrão (`pct=50` para rascunho).
+
+## ISSUE-2026-12-08-03 — sombra do cubo minúscula no 16:9 em tamanho cheio
+Causa: molde de sombra com tamanho fixo, ignorando que o chão fica 1,5–1,6x mais longe que o cubo. Solução: calcular o
+molde por formato pela razão de profundidades (`c5_sombra`, `SOMBRA['tamanho']`). Conferir sempre medindo (render com e
+sem o molde), em tamanho cheio e nos dois formatos.
+
+## ISSUE-2026-12-08-04 — "a foto parece só um fundo trocado" (recorrente)
+Causa atual: o modo FIEL (anti-distorção) não desloca a foto em 13/14 imagens; paralaxe medida igual à de imagem plana.
+Em aberto: multiplano por bordas de oclusão (ver `docs/sessions/2026-12-08_HANDOFF_sessao.md` §5).

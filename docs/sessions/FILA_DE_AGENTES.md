@@ -83,3 +83,7 @@ Nada integrado ao padrão sem escuta do usuário. Teto ~50% da janela de 5 h (du
 ## ATUALIZADO 2026-12-07 (~20:15Z)
 - CONCLUÍDOS: FINAL DO ESTUDO (Opus) e T3 galeria (Sonnet). Sem agentes agora (semanal 81%).
 - Briefs prontos para a próxima folga: (1) **KICK9** (Sonnet/Opus): kick que ouça 808 curtos; régua 808/trap + GT2; divisão fixa. (2) **T3-ÁUDIO** (Sonnet): Ico no centro (se aprovado), animar com a análise v0.2, vídeo de 10 s, baixar o tempo por quadro. (3) **BPM 4/3** (Sonnet): regra de subdivisão em `tempo.est_bpm`.
+
+## E — CENÁRIO PSEUDO-3D (prioridade máxima, 12-08) [arquivos: scripts/blender/lab_c6_multiplano/ (novo), lab_c5_cubo_capa/c5_cenario.py]
+Brief e critério de pronto: `2026-12-08_HANDOFF_sessao.md` §5. Reusar `09_profundidade_ia`, `05_extrusor.inpaint`,
+`lab_estudo_foto/estudo_ondula.py` e `estudo_medir.py`. Sem modelos novos. Amostras em várias fotos de `assets/images`.

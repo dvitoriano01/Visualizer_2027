@@ -72,6 +72,17 @@ Medido (quadro 340): sombra 1,01 (16:9) e 0,87 (9:16) da largura do cubo, centra
 - Limites: chão não detectado em caverna, praia e galpão; fundo refeito é textura espelhada (aparece se o movimento
   crescer); rua 16:9 quase sem paralaxe; faixa do rodapé 9:16 encobre parte da sombra; o `9_projeto` do usuário é anterior.
 
+## 5c. Entregas (12-08, até ~05h) e retomada
+- Enviadas ao celular: 9:16 de beco, praia, néon, carro e caverna; 16:9 de beco, praia e caverna (8 s, 540p).
+  Aguardando a avaliação do usuário.
+- Projeto para abrir: `blender/abrir/10_projeto_9x16_e_16x9.blend` (beco com o cenário C6; o 9 é o anterior).
+- Depois das amostras verticais: sombra com penumbra 0,24 e cartões menores que 1,2% descartados (vale para o 16:9).
+- Vistos nos vídeos e ainda abertos: sombra geométrica demais em piso claro (carro) ou discreta atrás do rodapé 9:16;
+  no 16:9, poste cobre o fim do título e o rodapé some em chão claro; partículas viram riscos nos impactos.
+- Render: `blender -b lab/c6/<tag>.blend --python .../render_reel.py -- <mp4> <pasta> cena=... pct=50 spp=24 de=170 ate=409`
+  (~13 min por vídeo de 8 s). Montagem de cena: `build_c5.py ... foto= tag= roteiro=1 seg=30.0 modo=blend salvar=`.
+- PUSH: bloqueado pelo classificador em 12-08 01h35; o usuário pode rodar `git push origin main`.
+
 ## 6. Abertos
 - Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.
 - 16:9: brilho de poste cobre o fim do título; "Groove Paradise Records" quase some. Foto em retrato no 16:9 é recorte.

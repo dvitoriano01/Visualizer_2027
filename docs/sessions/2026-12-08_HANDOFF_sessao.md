@@ -119,6 +119,14 @@ no objeto, girando em sentidos opostos, fundo levemente desfocado; 3 câmeras in
 - Vídeos: `renders/iterations/c6_close_v3_<modelo>_<formato>.mp4` (quadros 250–529).
 - Próximo (usuário): havendo janela semanal, trabalhar nos **modelos 3D reais** (`MAPA_DE_REUSO`).
 
+## 5h. 3D REAL: câmeras em close na galeria T3 (12-08, ~06h20) — EXPERIMENT, aguardando
+- `scripts/blender/lab_t3_galeria/t3_cameras.py`; ligar com `t3_audio_video.py ... cameras=1` (cortes no tempo 1). Placa
+  com a capa real; close alto e baixo girando 44° (acima disso a coluna do 1º pórtico encobre a capa).
+- Projeto: `blender/abrir/19_galeria3d_close.blend` (só 9:16, 8 s; sem legendas/HUD). Folha: `t3_iter09_cameras_close.png`.
+- Montar: `build_t3.py -- --capa <capa> --blend lab/c5/t3_capa_real.blend` e depois `t3_audio_video.py -- <png|mp4>
+  cameras=1 blend=<saida.blend>`.
+- Falta no T3: legendas do C5, formato 16:9, trecho de 30 s e o cubo no lugar da placa (se o usuário quiser).
+
 ## 6. Abertos
 - Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.
 - 16:9: brilho de poste cobre o fim do título; "Groove Paradise Records" quase some. Foto em retrato no 16:9 é recorte.

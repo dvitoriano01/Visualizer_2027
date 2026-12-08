@@ -148,3 +148,6 @@ Em aberto (perguntar, não inventar): as imagens de exemplo do cubo enviadas pel
 | MASTER_BRIEF §3: Ico "com anel" é o padrão | contradiz 12-07 (sem anel; capa vai no cubo) | registrar a exceção |
 | Contratos de áudio (`audio_env.json` x v0.2) não ligados em `PARAMETROS_ANIMACAO.md` | templates do ST "não reagem" | documentar a ponte via `AUDIO_BANDS` |
 | Briefs de agente não citam o que reaproveitar | cada frente começa do zero | todo brief lista as linhas deste mapa e o que **não pode regredir** |
+
+**T3 com 3 câmeras (12-08, E):** `VB/lab_t3_galeria/t3_cameras.py` + `t3_audio_video.py cameras=1`: closes alto/baixo
+girando em volta da peça numa cena 3D real (sem limite de foto); reusa os cortes de `c5_cameras.plano_de_cortes`.

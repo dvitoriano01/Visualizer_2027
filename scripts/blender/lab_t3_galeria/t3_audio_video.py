@@ -46,6 +46,13 @@ for i in range(nf):
                     z0 + CAMERA['sobe'] * u + CAMERA['kick_tremor'] * k)
     cam.keyframe_insert('location', frame=f)
 
+if kv.get('cameras'):          # cameras=1: duas cameras em close girando na galeria, cortes no tempo 1
+    sys.path.insert(0, C5); import c5_cameras, t3_cameras
+    from mathutils import Vector
+    if nf / sc.render.fps < 12: P5.PLANOS['compassos'] = 1
+    S = C.G['simbolo']
+    t3_cameras.constroi(sc, Vector((0, S['y'], S['z'])), S['lado'], c5_cameras.plano_de_cortes(P5, ch, nf, 0.0, nf / sc.render.fps))
+
 if kv.get('blend'):
     sys.path.insert(0, C5); import c5_texto
     c5_texto.para_abrir(sc, P5); sc.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=kv['blend'], copy=True); print('T3A SALVO', kv['blend'], flush=True)

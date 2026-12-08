@@ -16,3 +16,9 @@ Aqui só o resumo; o estado temporário detalhado fica no handoff.
 
 ## Escopo autorizado
 Ver `CLAUDE.md` (pastas autorizadas).
+
+## 2026-12-08 ~06h20 (estado)
+C5/C6 com 3 câmeras (principal + closes alto e baixo), 6 modelos prontos; 16:9 sem globo, textos nas bordas com sombra
+suave (aprovada); 16:9 sem animação corrigido (ISSUE-2026-12-08-05). T3 3D recebeu as 3 câmeras. Detalhe:
+`sessions/2026-12-08_HANDOFF_sessao.md` §5e–5h. Push pendente (o classificador bloqueou; o usuário pode rodar
+`git push origin main`).

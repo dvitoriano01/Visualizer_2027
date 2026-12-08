@@ -51,3 +51,7 @@ Simbiose (grade/moldura reagindo ao elemento central), variantes smiley/ícones 
 | C1/C2/C3 | foto em relevo 3D (profundidade IA), depois dentro do túnel T1 | "parece tela de fundo" (12-06) |
 | C4 | luz por zonas + Ico sobre a foto | estático, Ico não sustenta capa (12-07) |
 | C5 | cubo com a capa, luzes da foto, sombra, DOF, 9:16 + 16:9 | em refino; a foto ainda não pode parecer fundo (12-08) |
+
+## 2026-12-08 (EXPERIMENT, aguardando avaliação)
+- **C5/C6 em close:** 6 cenas de foto com 3 câmeras (`blender/abrir/13_` a `18_*_close.blend`), 9:16 e 16:9.
+- **T3 galeria 3D** com a capa real e 3 câmeras (`19_galeria3d_close.blend`).

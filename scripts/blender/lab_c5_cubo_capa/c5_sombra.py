@@ -1,6 +1,7 @@
 # LUZ E SOMBRA EXPLICITAS: um refletor acompanha o cubo e joga uma poca de luz com a SOMBRA dele no chao (ou no que
 # estiver logo abaixo dele na tela). O ponto e achado por raio da camera na foto 3D, entao vale para qualquer foto.
 # So o refletor enxerga o "molde" que faz a sombra; as outras luzes passam por ele.
+import numpy as np
 import bpy, math
 from mathutils import Vector
 
@@ -45,6 +46,14 @@ def constroi(sc, P, cam, raiz, fotos, luz_cubo, ch, nf, quadro, ativo):
     M = raiz.matrix_world.copy(); C = M.translation.copy()
     baixo = max(1 - world_to_camera_view(sc, cam, M @ Vector((x, y, z))).y for x in (-h, h) for y in (-h, h) for z in (-h, h))
     sy = min(baixo + S['abaixo'], S['y_max'])
+    y_max = S['y_max']
+    if P.CENA.get('multiplano'):   # chao em perspectiva de verdade: desce na tela ate o chao ficar a uma distancia parecida com a do cubo
+        y_max = S['y_max_multi'] if sc.render.resolution_y >= sc.render.resolution_x else 0.96; olho = cam.matrix_world.translation
+        for sy in np.linspace(min(sy, y_max), y_max, 10):
+            o, d = _raio_tela(sc, cam, S['x'], float(sy)); p = _bate(fotos[::-1], o, d)
+            if p is not None and (p - olho).length <= S['chao_rel'] * (C - olho).length:
+                break
+        sy = float(sy)
     o, d = _raio_tela(sc, cam, S['x'], sy)
     chao = _bate(fotos[::-1], o, d)
     if chao is None:
@@ -57,7 +66,7 @@ def constroi(sc, P, cam, raiz, fotos, luz_cubo, ch, nf, quadro, ativo):
         if p is None:
             continue
         v = world_to_camera_view(sc, cam, p)
-        if k == 0.0 or (0.12 < v.x < 0.88 and baixo + 0.03 < 1 - v.y < S['y_max']):
+        if k == 0.0 or (0.12 < v.x < 0.88 and baixo + 0.03 < 1 - v.y < y_max):
             chao = p
             break
     else:
@@ -74,7 +83,7 @@ def constroi(sc, P, cam, raiz, fotos, luz_cubo, ch, nf, quadro, ativo):
     # tamanho em PROPORCAO ao cubo na tela: o chao fica mais longe que o cubo, entao o molde cresce na mesma razao
     olho = cam.matrix_world.translation; eixo = -cam.matrix_world.col[2].xyz.normalized()
     longe_rel = (chao - olho).dot(eixo) / max((C - olho).dot(eixo), 0.1)
-    razao = min(max(S['tamanho'] * longe_rel / (1 + 1 / S['altura']), 0.4), 2.5)
+    razao = min(max(S['tamanho'] * longe_rel / (1 + 1 / S['altura']), 0.4), S['molde_max'])
     me = bpy.data.meshes.new('C5_Sombra_Molde')                # um molde por formato
     k = h * razao
     v_ = [(x, y, z) for x in (-k, k) for y in (-k, k) for z in (-k, k)]

@@ -47,8 +47,9 @@ def aplica(sc, P, x, raiz, luz_cubo, ch, nf, em_foco, quadro_principal):
 
     # afasta a foto para tras do plano das legendas
     sc.frame_set(quadro_principal)
-    perto = _mais_perto(sc, cam, x['fotos'][1])
+    perto = min(_mais_perto(sc, cam, f) for f in x['fotos'])
     esc = max(1.0, L['folga'] * float(D.max()) / max(perto, 0.1))
+    x['foto_esc'] = esc
     meio = bpy.data.objects.new('C5_Foto_escala', None); sc.collection.objects.link(meio); meio.parent = x['emp']
     meio.matrix_basis = x['C0'] @ Matrix.Scale(esc, 4) @ x['C0'].inverted()
     for o in x['alvos']:

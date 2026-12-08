@@ -29,6 +29,11 @@ TEMA = dict(
 
 # ------------------------------------------------------------------ CENA (metros; camera olha +Y; Z para cima)
 CENA = dict(
+    multiplano=1,                 # C6: chao plano + cartoes rigidos + fundo refeito (0 = relevo antigo)
+    perto_min_multi=0.55,         # o mais perto da foto (x dist do cubo) no multiplano
+    multi_fol=((0.82, 0.45), (0.88, 0.58), (0.93, 0.72), (0.95, 0.79), (0.97, 0.86)),   # (lateral, frente): do mais movel ao mais contido
+    multi_p90=2.0, multi_acima=4.0,   # porta do multiplano: ondulacao tolerada no fundo (px e % das janelas > 3 px)
+    multi_paralaxe_max=75.0,      # px (tela de 1080): acima disso o que e refeito atras do cartao aparece demais
     sobe_h=0.22,                  # 16:9: quanto a foto sobe no quadro (fracao da altura)
    
     dist_cubo=7.2,                # camera (fim do dolly) -> centro do cubo
@@ -55,6 +60,8 @@ ASSUNTO = dict(
 CAM = dict(
     lens=32.0, sensor=36.0,       # x0,8 do T1 (lente aberta distorce: rejeitado 12-06)
     dolly=2.6,                    # recuo no quadro 1 (m): a camera ENTRA ate dist_cubo (referencia Mambo: dolly reto)
+    perna_s=7.7,                  # duracao de cada movimento (4 compassos a 124 BPM): a profundidade precisa ser VISTA
+    poses=((-9.0, 1.0, 0.45), (7.0, 0.2, -0.10), (-7.0, 0.0, 0.10), (8.0, 0.7, -0.05), (-8.0, 0.35, 0.25)),   # (graus, recuo, altura)
     orbita=(-9.0, 7.0),           # graus em volta do cubo (inicio, fim)
     pedestal=(0.45, -0.10),       # altura relativa (m)
     drop_push=0.55, drop_hz=1.6,  # empurrao no drop (m) e mola
@@ -93,17 +100,17 @@ LUZ = dict(
 )
 
 # refletor que desenha a poca de luz e a sombra do cubo no chao / objeto logo abaixo (c5_sombra)
-SOMBRA = dict(x=0.5, abaixo=0.10, y_max=0.80,     # ponto na tela onde a sombra cai (centrada sob o cubo)
+SOMBRA = dict(x=0.5, abaixo=0.10, y_max=0.80, y_max_multi=0.87, chao_rel=1.8, molde_max=1.8,     # ponto na tela onde a sombra cai (centrada sob o cubo)
               altura=3.0,                          # distancia do refletor ao cubo, em multiplos de (cubo -> chao)
               de_cima=0.5,                         # inclina a luz para cima enquanto a sombra continuar visivel
-              poca=2.4, borda=1.0, raio=0.045,      # raio da poca (em arestas), suavidade da borda, dureza da sombra
+              poca=2.4, borda=1.0, raio=0.14,      # raio da poca (em arestas), suavidade da borda, dureza da sombra
               tamanho=1.45, forca=18.0,               # largura da sombra em relacao ao cubo na tela; W/m2 no chao
               piso=(0.35, 0.75), raio_parede=0.45, forca_parede=0.45,   # normal.z da superficie: parede -> chao
               base=0.85, kick=0.35, baixo=0.2, drop=0.8)
 
 PART = dict(
-    n=1100, seed=7, raio=(1.6, 7.5), altura=(-3.2, 4.5), prof=(-5.2, 9.0),   # nuvem em varios planos (y relativo ao cubo)
-    tam=(0.05, 0.13), esp=0.012, giro_hz=0.015, sobe=0.10, gira_peca=1.2,
+    n=1400, seed=7, raio=(1.6, 7.5), altura=(-3.2, 4.5), prof=(-5.2, 9.0),   # nuvem em varios planos (y relativo ao cubo)
+    tam=(0.03, 0.085), esp=0.012, giro_hz=0.015, sobe=0.10, gira_peca=1.2,
     baixo_empurra=0.10, drop_empurra=0.45, hat_emit=0.6, emit=0.04,
 )
 

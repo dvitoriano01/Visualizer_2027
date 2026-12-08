@@ -162,5 +162,5 @@ def para_abrir(sc, P):
 
 CAB = dict(linhas=((0.418, 0.0165, 0.0), (0.389, 0.024, 0.018)),   # (y a 1 m, tamanho, engrossar) artistas e titulo
            filete=(0.447, 0.19, 0.0007, 0.008))                    # y, meia largura, meia espessura, raio da estrela
-BASE = dict(larg=0.74, alt=0.25, y=-0.43, opac=0.88, topo_y=0.43, topo_opac=0.75, cheia=0.8)
+BASE = dict(larg=0.74, alt=0.25, y=-0.43, opac=0.88, topo_y=0.445, topo_opac=0.75, cheia=0.8)
 BASE_RETRATO = dict(larg=2.2, alt=0.22, y=-0.47, opac=0.82, cheia=0.78)   # 9:16: cobre todo o rodape, de lado a lado

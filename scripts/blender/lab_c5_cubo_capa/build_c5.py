@@ -96,7 +96,22 @@ for n, x in enumerate(F):
         s.camera = cam; fontes = c5_fontes.constroi(s, Q, fotos, info); c5_fontes.anima(Q, fontes, ch, nf)
         alvos = fotos + [f['obj'] for f in fontes]
         emp = c5_cenario.seguidor(s, Q, cam, alvos, nf)
-        if not c5_receita.porta(Q, s, fotos[1], (int(nf * 0.66), nf)):   # regra: a foto nunca deforma
+        passou = False
+        if Q.CENA.get('multiplano'):   # o maior movimento em que o fundo nao deforma e o refeito nao aparece demais
+            S = Q.CENA['_camadas']
+            nos, lado = Q.CENA['_nos'], Q.CENA['_nos_lado']
+            q0, q1 = nos[lado.index(min(lado))], nos[lado.index(max(lado))]      # os dois extremos do movimento
+            for Q.CENA['fol'], Q.CENA['fol_frente'] in Q.CENA['multi_fol']:
+                Q.CENA['fol_giro'] = 0.9
+                bpy.data.objects.remove(emp)
+                emp = c5_cenario.seguidor(s, Q, cam, alvos, nf)
+                par = S['mod'].paralaxe(s, cam, fotos[0], S, q0, q1)
+                passou = c5_receita.porta(Q, s, fotos[0], nos, Q.CENA['multi_p90'], Q.CENA['multi_acima']) and par[1] <= Q.CENA['multi_paralaxe_max']
+                print('C6 seguidor fol %.2f/%.2f: paralaxe %.0f px (cartoes %.0f px) -> %s' % (Q.CENA['fol'], Q.CENA['fol_frente'], par[0], par[1], 'ok' if passou else 'demais'), flush=True)
+                if passou: break
+        else:
+            passou = c5_receita.porta(Q, s, fotos[1], (int(nf * 0.66), nf))
+        if not passou:   # regra: a foto nunca deforma
             Q.CENA['fol'], Q.CENA['fol_frente'], Q.CENA['fol_giro'] = 1.0, 1.0, 0.85
             Q.CENA['zoom'] = Q.CENA['zoom_fiel'][Q.CENA['nivel']]; Q.CENA['zoom_ini'] = Q.CENA['zoom_fiel']['ini']
             bpy.data.objects.remove(emp)
@@ -138,7 +153,7 @@ for n, x in enumerate(F):
     if ROT:
         c5_roteiro.aplica(x['sc'], x['P'], x['cartoes'], raiz, cubo, luz_cor, ch, A_, so_cartoes=n > 0)
 with ativa(F[0]):
-    c5_cinema.entrada(F[0]['sc'], P0, F[0]['cam'], raiz, F[0]['fotos'][1], centro, nf, *((A_['nasce'], A_['cubo']) if ROT else (0.0, P0.CUBO['entrada_s'])))
+    c5_cinema.entrada(F[0]['sc'], P0, F[0]['cam'], raiz, F[0]['fotos'][0 if P0.CENA.get('multiplano') else 1], centro, nf, *((A_['nasce'], A_['cubo']) if ROT else (0.0, P0.CUBO['entrada_s'])))
 
 
 # ---- brilho em volta do que e aceso (glare no compositor; iter03: o cubo parecia "colado" sem halo)
@@ -169,6 +184,11 @@ for n, x in enumerate(F):
         if n == 0:
             c5_assunto.cabe(Q, s, x['cam'], raiz, range(int(A_['cubo'] * fps) + 1, int(A_['final'] * fps), 7) if ROT else range(int(chegada * fps), nf + 1, 5))
         c5_lente.aplica(s, Q, x, raiz, cubo['luz'], ch, nf, em_foco, principal)
+        if Q.CENA['modo'] == 'paralaxe':   # a lente afastou a foto: refaz o seguimento para a paralaxe nao encolher
+            c5_cenario.seguidor(s, Q, x['cam'], None, nf, emp=x['emp'], ganho=x['foto_esc'])
+        if Q.CENA.get('multiplano'):
+            par = Q.CENA['_camadas']['mod'].paralaxe(s, x['cam'], x['fotos'][0], Q.CENA['_camadas'], *(Q.CENA['_nos'][Q.CENA['_nos_lado'].index(f(Q.CENA['_nos_lado']))] for f in (min, max)))
+            print('C6 FINAL %s: paralaxe %.0f px, cartoes %.0f px (tela 1080), modo %s' % (x['nome'], par[0], par[1], Q.CENA['modo']), flush=True)
         c5_sombra.constroi(s, Q, x['cam'], raiz, x['fotos'], cubo['luz'].data, ch, nf, principal, visivel)
         if Q.RENDER.get('glare'): print('C5 glare', bloom(s, Q.RENDER['glare']), flush=True)
 

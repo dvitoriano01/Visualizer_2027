@@ -36,6 +36,8 @@ def foto3d(sc, P, C0, cam, alvo_pt, tag):
         M = M @ Matrix.Rotation(-al, 4, 'X') @ Matrix.Rotation(th, 4, 'Y'); giro = (math.degrees(th), math.degrees(al))
     if rw > rh:   # 16:9: a foto sobe no quadro para o chao aparecer sob o cubo
         M = M @ Matrix.Rotation(math.atan(X['sobe_h'] * 2 * th_v), 4, 'X')
+    if X.get('multiplano'):
+        return _multiplano(sc, P, C0, cam, M, F01, G, F05=F08.F05, F09=F09, d=d, dn=dn, far=far, lens_src=lens_src, tag=tag, giro=giro)
     if X.get('caixa'):
         from scipy import ndimage as ndi
         import c5_planos
@@ -66,14 +68,61 @@ def foto3d(sc, P, C0, cam, alvo_pt, tag):
     return [fb, ff], dict(dist=round(dn, 2), perto=round(near, 2), longe=round(far, 1), lente_foto=round(lens_src, 1), giro_centro=tuple(round(g, 1) for g in giro))
 
 
-def seguidor(sc, P, cam, fotos, nf):
+def _grava(arr, caminho):
+    alt, larg = arr.shape[:2]; im = bpy.data.images.new('c6tmp', larg, alt); px = np.ones((alt, larg, 4), np.float32)
+    px[..., :3] = arr if arr.ndim == 3 else arr[..., None]
+    im.pixels.foreach_set(px.ravel()); im.filepath_raw = caminho; im.file_format = 'PNG'; im.save(); bpy.data.images.remove(im)
+
+
+def _multiplano(sc, P, C0, cam, M, F01, G, F05, F09, d, dn, far, lens_src, tag, giro):
+    """C6: fundo (chao plano + resto suave, refeito atras dos objetos) e cartoes rigidos recortados."""
+    C6 = _mod(os.path.join(os.path.dirname(P.C1), 'lab_c6_multiplano'), 'c6_camadas.py')
+    X = P.CENA
+    img = bpy.data.images.load(P.FOTO, check_existing=False); largura = img.size[0]; bpy.data.images.remove(img)
+    hi = F05.load_small(P.FOTO, min(1800, largura)).astype(np.float32)
+    S = C6.monta(hi, d)
+    near = F09.calibra_perto(d, dn * X['alvo'], dn * X['perto_min_multi'], far)
+    os.makedirs(P.LAB, exist_ok=True); pre = P.LAB + '/c6_%s' % tag
+    F01.save_gray(S['fundo_d'] * X['fundo_rec'], pre + '_fundo.exr', True); F01.save_gray(S['cartao_d'], pre + '_cartao.exr', True)
+    _grava(S['fundo_cor'], pre + '_fundo_cor.png'); _grava(1.0 - S['cartao_alfa'], pre + '_mascara.png')
+    masc = bpy.data.images.load(pre + '_mascara.png', check_existing=False); masc.colorspace_settings.name = 'Non-Color'
+    mat = P.TEMA['foto']; sensor = cam.data.sensor_width
+    fb = G.add_foto3d(sc, M.copy(), pre + '_fundo_cor.png', pre + '_fundo.exr', near, far, lens_src, sensor, res=X['grade'],
+                      name='C5_Foto_fundo', mat=mat)
+    corta = 0.6 * min(c['d'] for c in S['cartoes']) if S['cartoes'] else -1.0
+    ff = G.add_foto3d(sc, M.copy(), P.FOTO, pre + '_cartao.exr', near, far, lens_src, sensor, res=X['grade'],
+                      name='C5_Foto_frente', mat=dict(mat, suave=masc), **{'Recorte do fundo': corta})
+    ff.visible_shadow = False           # cartao nao projeta silhueta no fundo (denunciaria o recorte)
+    for o in (fb, ff):
+        for it in o.modifiers[0].node_group.interface.items_tree:
+            if it.name == 'Material':
+                for n in it.default_value.node_tree.nodes:
+                    if n.type == 'BSDF_PRINCIPLED' and 'spec' in X:
+                        n.inputs['Specular IOR Level'].default_value = X['spec']; n.inputs['Roughness'].default_value = 1.0
+    S.update(perto=near, longe=far, sensor=sensor, lente=lens_src, aspecto=hi.shape[0] / hi.shape[1], mod=C6)
+    S['fundo_d'] = S['fundo_d'] * X['fundo_rec']
+    X['_camadas'] = S
+    print('C6 camadas: %d cartoes, chao %.0f%% %s' % (len(S['cartoes']), 100 * S['chao'].mean(), '(plano)' if S['coef'] is not None else '(sem plano)'), flush=True)
+    return [fb, ff], dict(dist=round(dn, 2), perto=round(near, 2), longe=round(far, 1), lente_foto=round(lens_src, 1), giro_centro=tuple(round(g, 1) for g in giro))
+
+
+def seguidor(sc, P, cam, fotos, nf, emp=None, ganho=1.0):
     """A foto acompanha fol do giro/lateral da camera e fol_frente do avanco: a camera ENTRA na foto (c3_dentro iter17)."""
-    X = P.CENA; emp = bpy.data.objects.new('C5_Foto_seguidor', None); sc.collection.objects.link(emp)
-    for o in fotos: o.parent = emp
-    sc.frame_set(1); C0 = cam.matrix_world.copy(); l0, q0, _ = C0.decompose(); C0i = C0.inverted(); emp.rotation_mode = 'QUATERNION'
+    """ganho = fator com que a foto foi afastada da camera (c5_lente): corrige o seguimento para a paralaxe nao encolher."""
+    X = P.CENA
+    if emp is None:
+        emp = bpy.data.objects.new('C5_Foto_seguidor', None); sc.collection.objects.link(emp)
+        for o in fotos: o.parent = emp
+        poses = []
+        for f in range(1, nf + 1):
+            sc.frame_set(f); poses.append(cam.matrix_world.copy())
+        X['_poses'] = poses
+    poses = X['_poses']
+    fol, frente = 1 - (1 - X['fol']) * ganho, 1 - (1 - X['fol_frente']) * ganho
+    C0 = poses[0]; l0, q0, _ = C0.decompose(); C0i = C0.inverted(); emp.rotation_mode = 'QUATERNION'
     fw = (q0 @ Vector((0, 0, -1))).normalized()
     for f in range(1, nf + 1):
-        sc.frame_set(f); lf, qf, _ = cam.matrix_world.decompose(); dl = lf - l0; ax = fw * dl.dot(fw)
-        emp.matrix_world = Matrix.LocRotScale(l0 + ax * X['fol_frente'] + (dl - ax) * X['fol'], q0.slerp(qf, X.get('fol_giro', X['fol'])), None) @ C0i
+        lf, qf, _ = poses[f - 1].decompose(); dl = lf - l0; ax = fw * dl.dot(fw)
+        emp.matrix_world = Matrix.LocRotScale(l0 + ax * frente + (dl - ax) * fol, q0.slerp(qf, X.get('fol_giro', X['fol'])), None) @ C0i
         emp.keyframe_insert('location', frame=f); emp.keyframe_insert('rotation_quaternion', frame=f)
     return emp

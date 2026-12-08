@@ -13,7 +13,7 @@ a = sys.argv[sys.argv.index('--') + 1:]; saida, pasta = a[0], a[1]; kv = dict(x.
 sc = bpy.data.scenes[kv['cena']] if 'cena' in kv else bpy.context.scene   # cena=9x16_Reels | 16x9_YouTube
 wav, fps = kv.get('wav', P.AUDIO['wav']), sc.render.fps
 P.AUDIO.update(slug=kv.get('musica', P.AUDIO['slug']), t0=float(kv.get('t0', 0.0)), seg=sc.frame_end / fps)
-A = c5_roteiro.plano(P)
+A = c5_roteiro.plano(P) if kv.get('cortes', '1') != '0' else None
 sc.cycles.samples = int(kv.get('spp', 16)); sc.render.resolution_percentage = int(kv.get('pct', 100))
 pr = bpy.context.preferences.addons['cycles'].preferences
 for tp in ('OPTIX', 'CUDA'):
@@ -33,7 +33,7 @@ for f in range(de, ate + 1):
         sc.frame_set(f); sc.render.filepath = p; bpy.ops.render.render(write_still=True, scene=sc.name)
 print('REEL quadros %d-%d em %.0f s' % (de, ate, time.time() - t0), flush=True)
 
-cortes = [(A['chamada'], 0.7), (A['gravadora'], 0.6), (A['nasce'], 0.5), (A['cubo'], 1.0), (A['final'], 1.0)] + [(t, 0.8) for t in A['trechos']]
+cortes = [] if A is None else [(A['chamada'], 0.7), (A['gravadora'], 0.6), (A['nasce'], 0.5), (A['cubo'], 1.0), (A['final'], 1.0)] + [(t, 0.8) for t in A['trechos']]
 
 
 def le(p):
@@ -82,7 +82,7 @@ larg, alt = x.shape[1], x.shape[0]
 print('REEL transicoes ok', flush=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-sc = bpy.data.scenes[kv['cena']] if 'cena' in kv else bpy.context.scene   # cena=9x16_Reels | 16x9_YouTube
+sc = bpy.context.scene                                # cena vazia so para juntar quadros e audio
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = larg, alt, 100
 sc.render.fps = fps; sc.frame_start, sc.frame_end = 1, len(quadros)
 sc.view_settings.view_transform = 'Standard'

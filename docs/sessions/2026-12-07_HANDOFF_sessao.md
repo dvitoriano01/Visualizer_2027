@@ -77,3 +77,4 @@ classificador de permissões bloquear: não contornar, avisar o usuário. Entreg
   Field, ciclo no kick 1 (fundo, nítido, cubo+legendas, nítido); 9:16 e 16:9 no mesmo projeto.
 - Semanal 92%: não abrir frente nova; só atender o retorno do usuário, de preferência em sessão nova (contexto 83%).
 - Projeto vigente agora: `blender/abrir/7_projeto_9x16_e_16x9.blend` (ajustes de layout, 12-08).
+- 12-08: usar `blender/abrir/8_projeto_9x16_e_16x9.blend` (100%; o 7 saiu em 25%). Pendente: legibilidade do rodapé no 16:9 sobre a poça de luz.

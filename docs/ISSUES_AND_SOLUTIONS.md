@@ -63,3 +63,7 @@ de encerrar (e olhar se ainda há quadros sendo gravados); evitar laços de rend
 ## ISSUE-2026-12-08-01 — legendas presas à câmera desfocam com Depth of Field
 Texto a 1 m da câmera sai borrado quando o foco está no cubo. Solução: levar as legendas ao plano do cubo (escala e
 posição x distância) e afastar a foto 3D em torno da câmera para ela não passar na frente (`c5_lente.py`).
+
+## ISSUE-2026-12-08-02 — projeto salvo em 25% de resolução
+O `.blend` era gravado com o `pct=` das folhas de conferência. Agora o projeto sai sempre em 100% e 32 amostras;
+`render_reel.py` também passa a 100% por padrão (`pct=50` para rascunho).

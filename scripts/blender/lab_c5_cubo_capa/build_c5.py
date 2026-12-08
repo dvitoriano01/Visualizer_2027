@@ -187,11 +187,14 @@ for x in F:
     c5_texto.para_abrir(x['sc'], x['P'])   # camera, previa e som prontos para quem abrir o .blend
     x['sc'].frame_set(principal)
 if modo in ('blend', 'ambos'):
+    for x in F:   # o projeto entregue sai SEMPRE em tamanho cheio; pct= e spp= valem so para as folhas de conferencia
+        x['sc'].render.resolution_percentage = 100; x['sc'].cycles.samples = 32
     bpy.ops.wm.save_as_mainfile(filepath=P.LAB + '/c5_%s.blend' % tag); print('C5 SALVO', P.LAB + '/c5_%s.blend' % tag, flush=True)
     if 'salvar' in a: bpy.ops.wm.save_as_mainfile(filepath=a['salvar'], copy=True); print('C5 COPIA', a['salvar'], flush=True)
 if modo in ('folha', 'ambos'):
     for x in F:
         s = x['sc']; tiles = []
+        s.render.resolution_percentage, s.cycles.samples = R['pct'], R['spp']
         for q in R['quadros']:
             fp = P.LAB + '/c5_%s_%s_q%04d.png' % (tag, x['chave'], q)
             with ativa(x):

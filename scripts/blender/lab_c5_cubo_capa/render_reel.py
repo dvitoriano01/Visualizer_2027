@@ -14,7 +14,7 @@ sc = bpy.data.scenes[kv['cena']] if 'cena' in kv else bpy.context.scene   # cena
 wav, fps = kv.get('wav', P.AUDIO['wav']), sc.render.fps
 P.AUDIO.update(slug=kv.get('musica', P.AUDIO['slug']), t0=float(kv.get('t0', 0.0)), seg=sc.frame_end / fps)
 A = c5_roteiro.plano(P)
-sc.cycles.samples = int(kv.get('spp', 16)); sc.render.resolution_percentage = int(kv.get('pct', 50))
+sc.cycles.samples = int(kv.get('spp', 16)); sc.render.resolution_percentage = int(kv.get('pct', 100))
 pr = bpy.context.preferences.addons['cycles'].preferences
 for tp in ('OPTIX', 'CUDA'):
     try:

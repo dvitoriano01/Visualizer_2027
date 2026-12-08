@@ -12,7 +12,8 @@ import t3_params as C3, t3_lib, c5_texto, c5_params as P5, c5_audio, c5_cameras
 
 T = dict(centro=(0.0, 12.0, 4.7), lado=2.2,
          grade=8, grandes=5, medios=0.42,            # celulas por aresta; cubos 3x3x3; fracao de tentativas 2x2x2
-         fresta=0.040, chanfro=0.030, saliencia=0.11, abre=0.46,
+         fresta=0.040, chanfro=0.030, saliencia=0.11, abre=0.22,           # abre = deslocamento de cada um dos 8 blocos (x lado)
+        
          pedra=((0.035, 0.07, 0.30), (0.14, 0.05, 0.34), (0.05, 0.16, 0.36), (0.22, 0.06, 0.26)),
          metal=0.55, rug=0.2, vidro=0.14,            # pedra vitrea: densa, quase opaca
          quente=(1.0, 0.40, 0.07), fria=(0.45, 0.18, 1.0),
@@ -86,12 +87,14 @@ M_pedra = [pedra('T4c_Pedra_%d' % i, c) for i, c in enumerate(T['pedra'])]
 M_nucleo = mat('T4c_Nucleo', T['quente'], emite=6.0)
 
 
-def divide(n, grandes):
-    """Enche um cubo n x n x n com cubos de 3, 2 e 1 celulas; devolve so os que aparecem por fora."""
+def divide(n, grandes, corte=0):
+    """Enche um cubo n x n x n com cubos de 3, 2 e 1 celulas; devolve os que aparecem por fora ou numa face de corte. Com corte, nenhum cubinho atravessa o plano."""
     livre = {(x, y, z) for x in range(n) for y in range(n) for z in range(n)}; saida = []
 
     def poe(c, s):
         cels = [(c[0] + i, c[1] + j, c[2] + k) for i in range(s) for j in range(s) for k in range(s)]
+        if corte and any(c[i] < corte < c[i] + s for i in range(3)):
+            return False
         if all(x in livre for x in cels):
             livre.difference_update(cels); saida.append((c, s))
             return True
@@ -105,33 +108,35 @@ def divide(n, grandes):
             poe(c, 2)
     for c in sorted(livre):
         poe(c, 1)
-    return [(c, s) for c, s in saida if any(v == 0 or v + s == n for v in c)]
+    faces = (0, n) + ((corte,) if corte else ())
+    return [(c, s) for c, s in saida if any(v in faces or v + s in faces for v in c)]
 
 
-def artefato(nome, lado, n, grandes, pai, placas=True):
+def artefato(nome, lado, n, grandes, pai, placas=True, corte=0):
     cel = lado / n; meshes = {}; pecas = []
-    for idx, (c, s) in enumerate(divide(n, grandes)):
+    for idx, (c, s) in enumerate(divide(n, grandes, corte)):
+        por_fora = any(v == 0 or v + s == n for v in c)
         p0 = Vector(tuple((c[i] + s / 2) * cel - lado / 2 for i in range(3)))
         d = max(range(3), key=lambda i: abs(p0[i]) + rnd.random() * 0.05)
         fora = Vector((0, 0, 0)); fora[d] = 1.0 if p0[d] >= 0 else -1.0          # direcao da face onde a peca esta
-        sal = rnd.uniform(-0.5, 1.0) * T['saliencia'] * lado / 2.4
+        sal = rnd.uniform(-0.5, 1.0) * T['saliencia'] * lado / 2.4 * por_fora
         m = rnd.randrange(len(M_pedra))
         if (s, m) not in meshes:
             meshes[(s, m)] = malha('%s_m%d_%d' % (nome, s, m), s * cel - T['fresta'] * lado / 2.4, M_pedra[m])
         o = novo('%s_%03d' % (nome, idx), meshes[(s, m)], pai, p0 + fora * sal)
         chanfra(o, T['chanfro'] * lado / 2.4)
-        if placas and rnd.random() < 0.35:                                       # placa menor sobre a face
+        if placas and por_fora and rnd.random() < 0.35:                                       # placa menor sobre a face
             lp = s * cel * rnd.uniform(0.36, 0.62); esp = cel * 0.14
             pl = novo(o.name + '_placa', malha(o.name + '_placa', lp, M_pedra[(m + 1) % len(M_pedra)], esp), o,
                       fora * (s * cel / 2 + esp * 0.3))
             pl.rotation_euler = fora.to_track_quat('Z', 'Y').to_euler(); chanfra(pl, esp * 0.25)
         pecas.append((o, p0.copy(), fora * sal, fora.copy(), rnd.uniform(0.6, 1.25),
-                      Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))), rnd.randrange(3)))
+                      Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))), rnd.randrange(3) if por_fora else -1))
     return pecas
 
 
 heroi = novo('T4c_Heroi', None, loc=CENTRO)
-pecas = artefato('T4c_P', L, T['grade'], T['grandes'], heroi)
+pecas = artefato('T4c_P', L, T['grade'], T['grandes'], heroi, corte=T['grade'] // 2)
 nucleo = novo('T4c_Nucleo', malha('T4c_Nucleo', L * 0.84, M_nucleo), heroi); chanfra(nucleo, L * 0.05)
 ld = bpy.data.lights.new('T4c_Luz', 'POINT'); ld.shadow_soft_size, ld.color = 0.5, T['quente']
 novo('T4c_Luz', ld, heroi)
@@ -187,10 +192,10 @@ for i in range(nf):
     heroi.rotation_euler = (math.radians(4), math.radians(-5), math.radians(28) + f / nf * math.radians(140))
     heroi.keyframe_insert('rotation_euler', frame=f)
     for o, p0, sal, fora, peso, eixo, banda in pecas:
-        bate = (k, c, h)[banda]                                          # cada grupo de pecas responde a uma banda
-        o.location = p0 * (1.0 + suave * T['abre'] * peso) + sal + fora * (bate * (0.045 + 0.06 * suave))
-        o.rotation_euler = eixo * (math.radians(7) * suave)
-        o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
+        bate = (k, c, h)[banda] if banda >= 0 else 0.0                  # cada grupo de pecas responde a uma banda
+        bloco = Vector(tuple(1.0 if x >= 0 else -1.0 for x in p0))       # fratura QUADRADA: 8 blocos, sem girar
+        o.location = p0 + sal + bloco * (suave * T['abre'] * L) + fora * (bate * 0.045)
+        o.keyframe_insert('location', frame=f)
     nucleo.scale = (1.0 - 0.46 * suave,) * 3; nucleo.keyframe_insert('scale', frame=f)   # fechado: logo atras das frestas
     pulso = 0.2 + 0.8 * k + 0.35 * b + 1.2 * imp
     ld.energy = 20 + 140 * pulso + 120 * suave; ld.keyframe_insert('energy', frame=f)

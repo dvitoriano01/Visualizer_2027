@@ -87,5 +87,5 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [U] Avaliar a galeria 3D com as 3 câmeras (`19_galeria3d_close`) e os vídeos dos seis modelos.
 - [U] Rodar `git push origin main` (muitos commits locais).
 - [U] Pôr o zip "Human Base Meshes" em `assets/third_party/human_base_meshes/` (cabeça).
-- [U] Avaliar os quadros do artefato (`t4c_iter03_artefato.png`, `23_artefato.blend`).
+- [U] Avaliar os quadros do artefato (`t4c_iter04_square.png`, `24_artefato_square.blend`).
 - [C] Cabeça quando o zip chegar. T4c: vídeo só com o ok; depois 16:9.

@@ -144,6 +144,8 @@ texto do 16:9 some sobre fundo muito claro (rocha iluminada), mesmo com a sombra
   núcleo quente logo atrás das frestas (encolhe quando abre), mini artefatos como satélites, drop abre sem explodir.
   Montar: `blender -b lab/c5/t3_capa_real.blend --python build_t4c.py -- salvar=<blend>`. Vídeo (só com o ok):
   `render_reel.py ... pct=50 spp=32 cortes=0 t0=5.0` com o TOO SWEET [SAMPLE]. Falta: vídeo e 16:9.
+- **Vale agora:** `blender/abrir/24_artefato_square.blend` (fratura em 8 blocos quadrados, 310 cubinhos;
+  `divide(..., corte)`); o 23 é a versão anterior, de fratura espalhada. Aguardando o ok dos quadros.
 - **CABEÇA: esperando o zip "Human Base Meshes"** que o usuário vai pôr em `assets/third_party/human_base_meshes/`
   (blender.org pede verificação humana; não contornar). Depois: abrir com --disable-autoexec, usar a cabeça feminina na
   galeria T3; boca/olhos fechados na calma, abrem no drop; mostrar quadros antes de empilhar efeitos.

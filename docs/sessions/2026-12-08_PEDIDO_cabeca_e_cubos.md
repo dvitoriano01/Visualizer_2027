@@ -35,3 +35,5 @@ São de terceiros: inspiração de TÉCNICA; a cabeça e os cubos são nossos.
   de tamanhos diferentes**, como um **artefato alien**. Mantém: satélites girando, luz interna reagindo, drop abre sem explodir.
 - Implementado em `lab_t4_cubos/build_t4c.py` -> `blender/abrir/23_artefato.blend` (quadros `t4c_iter03_artefato.png`).
 - **Vídeo só depois do ok do usuário nos quadros.**
+- 12-08 ~12h: "Mude a fratura do cubo para square" -> o drop abre em **8 blocos quadrados** (3 planos), sem girar nem
+  espalhar; nenhum cubinho atravessa o corte. `24_artefato_square.blend`, quadros `t4c_iter04_square.png`.

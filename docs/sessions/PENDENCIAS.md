@@ -86,3 +86,6 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [U] **Projeto `blender/abrir/7_projeto_9x16_e_16x9.blend`** (duas cenas): avaliar DOF intercalado no kick 1, sombra e o enquadramento 16:9. Sem render até o ok.
 - [U] Avaliar a galeria 3D com as 3 câmeras (`19_galeria3d_close`) e os vídeos dos seis modelos.
 - [U] Rodar `git push origin main` (muitos commits locais).
+- [U] Decidir a malha da cabeça (baixar base CC0 do Blender Studio ou esculpir por código).
+- [U] Avaliar os cubos (`21_cubos_galeria`, vídeo `t4_cubos_9x16`).
+- [C] Cabeça: depois da decisão. T4: versão 16:9.

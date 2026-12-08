@@ -1,7 +1,7 @@
 # Video do ROTEIRO: renderiza os quadros (retomavel), aplica as transicoes (zoom com desfoque, vazamento de luz, clarao)
 # nos cortes dos atos e junta com o audio.
 # blender -b lab/c5/c5_<tag>.blend --python render_reel.py -- <saida.mp4> <pasta_quadros> [pct=50] [spp=16] [de=1] [ate=n]
-import bpy, sys, os, time, numpy as np
+import bpy, sys, os, time, json, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path: sys.path.insert(0, HERE)
 import c5_params as P, c5_roteiro
@@ -60,6 +60,22 @@ def transicao(x, s, lado):
     return out
 
 
+
+def glitch(x, s, semente):
+    """Falha digital (forca 0..1): canais separados, faixas deslocadas, linhas de varredura e piscada."""
+    r = np.random.default_rng(semente); h, w = x.shape[:2]; y = x.copy()
+    d = int(w * 0.022 * s)
+    y[..., 0] = np.roll(x[..., 0], d, axis=1); y[..., 2] = np.roll(x[..., 2], -d, axis=1)
+    for _ in range(int(2 + 10 * s)):
+        a_ = int(r.integers(0, h - 2)); b_ = min(h, a_ + int(r.integers(2, int(h * 0.06 * s) + 4)))
+        y[a_:b_] = np.roll(y[a_:b_], int(r.uniform(-1, 1) * w * 0.14 * s), axis=1)
+    y[::3, :, :3] *= 1 - 0.28 * s
+    if s > 0.9 and semente % 3 == 0:
+        y[..., :3] = np.clip(y[..., :3] * 1.45 + 0.05, 0, 1)
+    return y
+
+
+forcas = json.load(open(kv['glitch'])) if 'glitch' in kv else None   # glitch=<json com a forca por quadro>
 quadros = []
 for f in range(de, ate + 1):
     t = (f - 1) / fps
@@ -72,6 +88,8 @@ for f in range(de, ate + 1):
     x = le('%s/q%04d.jpg' % (brutos, f))
     if s > 0.02:
         x = transicao(x, s, lado)
+    if forcas and f <= len(forcas) and forcas[f - 1] > 0.05:
+        x = glitch(x, forcas[f - 1], f // 2)
     h_, w_ = x.shape[:2]
     yy_, xx_ = np.mgrid[0:h_, 0:w_]
     r2 = ((xx_ / w_ - 0.5) ** 2 + (yy_ / h_ - 0.5) ** 2) * 2

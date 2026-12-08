@@ -136,6 +136,17 @@ no objeto, girando em sentidos opostos, fundo levemente desfocado; 3 câmeras in
 ## 5i. Quatro fotos novas (~09h): 4/4 montam sem borda aparecendo (`c6_close_iter04_fotos_novas_a/_b.png`). Falha vista:
 texto do 16:9 some sobre fundo muito claro (rocha iluminada), mesmo com a sombra; partícula passa na frente do rodapé.
 
+## 5j. CABEÇA + CUBOS (pedido ~10h30; ver `2026-12-08_PEDIDO_cabeca_e_cubos.md`)
+- **CUBOS feito (EXPERIMENT):** `scripts/blender/lab_t4_cubos/build_t4.py` na galeria T3; projeto
+  `blender/abrir/21_cubos_galeria.blend` (9:16, 14 s: 8 s de calmaria + drop); vídeo `renders/iterations/t4_cubos_9x16.mp4`.
+  Montar: `blender -b lab/c5/t3_capa_real.blend --python build_t4.py -- salvar=<blend> glitch=<json>`; vídeo:
+  `render_reel.py ... cortes=0 glitch=<json> wav=<TOO SWEET [SAMPLE].mp3> musica=TOO_SWEET__SAMPLE t0=5.0`.
+  Falta: 16:9; avaliação do usuário.
+- **CABEÇA: NÃO começada. DECISÃO DO USUÁRIO PENDENTE:** (a) baixar a base humana gratuita do Blender Studio (CC0, pelo
+  que sei; confirmar licença/tamanho antes; só com o sim) ou (b) esculpir por código (estilizada, abaixo da referência).
+  Não há malha de cabeça adequada local (o busto do Space & Time é esfera deformada). Reusar do T4: fragmentos,
+  turbilhão, cortes na batida, picotado e glitch.
+
 ## 6. Abertos
 - Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.
 - 16:9: brilho de poste cobre o fim do título; "Groove Paradise Records" quase some. Foto em retrato no 16:9 é recorte.

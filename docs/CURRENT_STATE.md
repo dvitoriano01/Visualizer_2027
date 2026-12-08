@@ -22,3 +22,5 @@ C5/C6 com 3 câmeras (principal + closes alto e baixo), 6 modelos prontos; 16:9 
 suave (aprovada); 16:9 sem animação corrigido (ISSUE-2026-12-08-05). T3 3D recebeu as 3 câmeras. Detalhe:
 `sessions/2026-12-08_HANDOFF_sessao.md` §5e–5h. Push pendente (o classificador bloqueou; o usuário pode rodar
 `git push origin main`).
+
+**12-08 ~10h50:** T4 cubos pronto para avaliar; cabeça aguardando a decisão da malha (handoff §5j).

@@ -65,8 +65,10 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [x] PUSH de 2026-12-07 feito pelo usuário. (A escolha capa A/B no Ico foi substituída pelo cubo.)
 - [U] **Reconhecimento da foto** (2026-12-07, `c4_analise.py`; `c4_iter12_analise_5_fotos.png`): avaliar. Erros: palmeira vira parede/teto, mar vira piso, porta ensolarada vira lâmpada, letreiros fundidos, fuga baixa em interiores; tipo de cena sem teste independente (19/21 a olho). Reconhecer objetos exigiria modelo novo (licença + dupla autorização).
 - [U] **Luz da foto na cena do cubo** feita (2026-12-07, `c5_fontes.py`; `c5_iter08_fontes_da_foto.png`, vídeo `c5_iter09_video_luz_da_foto.mp4`): avaliar intensidade e escolha das fontes; testar em outras fotos.
-- [~] **Estudo foto x níveis** (2026-12-07, `2026-12-07_ESTUDO_FOTO_NIVEIS.md`): lote renderizando; depois medir, comparar e propor o caminho ao máximo de cinemática.
+- [x] **Estudo foto x níveis** (2026-12-07): medido e documentado.
 - Acompanhamento pelo celular pedido em 12-07: enviar entregas com SendUserFile.
 - [U] **Vídeo sem distorção** `c5_iter20_video_fiel.mp4` e mosaico de 14 fotos `c5_iter21_mosaico_14fotos.png`: avaliar.
 - [x] Cubo desvia do assunto e luz segue a paleta (iter23). Porta no túnel feita (c3 iter24). Próximo: partículas em céu claro; fila no documento do estudo.
-- [~] Estudo de níveis N0–N4 refeito com o modo sem distorção (render em segundo plano; falta medir e documentar).
+- [x] Estudo de níveis N0–N4 medido (12-07): N3 recomendado; corte da foto e véu do túnel corrigidos.
+- [ ] Túnel: núcleo cobre o assunto da foto; remedir N3/N4 com as correções.
+- [U] Avaliar `est_folha_q160.png`, vídeo `c5_iter27_video_beco.mp4` e túnel `c3_iter30_dentro_nevoa_beco.png`.

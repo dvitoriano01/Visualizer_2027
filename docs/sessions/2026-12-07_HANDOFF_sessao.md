@@ -57,3 +57,10 @@ classificador de permissões bloquear: não contornar, avisar o usuário. Entreg
   refino na foto aprovada; (5) itens de `PENDENCIAS.md` que não dependem do usuário (áudio: kick 808, detector sobra).
 - Depende do usuário: avaliar `c5_iter20_video_fiel.mp4`, mosaico iter23, túnel iter24, vídeo T3; recorte de objetos
   (modelo de segmentação) só com licença verificada e dupla autorização.
+
+### Janela das 20h20 (local)
+- Feito: estudo N0–N4 medido (`2026-12-07_ESTUDO_FOTO_NIVEIS.md`), vídeo `c5_iter27_video_beco.mp4`, menos corte da foto
+  (iter28–29), túnel sem véu (c3 iter30). N3 é o nível recomendado.
+- Próximo: (1) subject-avoidance no núcleo do túnel; (2) remedir N3/N4; (3) vídeo do túnel sem véu; (4) áudio: voz em
+  material sem voz (VOZ-GATE; a curva é CANON, mudar só com medida), alternativas de BPM.
+- Commits locais sem push: pedir o OK do usuário (o push das 23h05 UTC usou a autorização anterior).

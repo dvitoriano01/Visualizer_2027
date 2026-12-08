@@ -23,7 +23,7 @@ D = dict(hide_col=('T1_Tunel', 'T1_Terreno'), hide_obj=('T1_Poeira',), lens=floa
          alvo=float(E('C3_ALVO', 1.8)), over=0.85, perto_min_rel=0.25, longe_rel=4.0, pct=50, spp=24,   # over sobre a lente MAIS ABERTA do clipe (iter15; antes 0,82 e 0,72 sobre a de repouso, sem sobra no drop)
          rochas_esc=float(E('C3_ROCHAS', 0.7)),   # portal de rochas reduzido para nao extrapolar a cena
          clarao={'T1_Nucleo_Luz': ('energy', 2.0, 0.25), 'T1_Nucleo_Coracao': ('["heat"]', 3.0, 0.25)},   # joelho: acima de k x repouso so 25% passa (drop lavava a foto)
-         mat=dict(emit=0.55, diffuse=0.8, bump=0.0), suave=(1.06, 1.2), suav=0, relevo=0.0, fundo_rec=0.97, zoom_fiel=0.14)
+         mat=dict(emit=0.55, diffuse=0.8, bump=0.0), suave=(1.06, 1.2), suav=0, relevo=0.0, fundo_rec=0.97, zoom_fiel=0.12, zoom_ini=0.92, nevoa=float(E('C3_NEVOA', 0.2)))
 a = sys.argv[sys.argv.index('--') + 1:]; it, tag, foto, qs = int(a[0]), a[1], a[2], [int(q) for q in a[3].split(',')]
 sc = bpy.context.scene; cam = sc.camera
 if E('C3_PORTAL', 'anel') == 'anel':   # iter12: o portal octogonal pesava a cena -> anel de energia fino (10), mesmo sinal
@@ -40,6 +40,11 @@ for n in D['hide_col']:
 for n in D['hide_obj']:
     o = bpy.data.objects.get(n)
     if o: o.hide_render = o.hide_viewport = True
+
+
+for _n in (sc.world.node_tree.nodes if sc.world and sc.world.node_tree else []):   # a nevoa do tunel virava veu leitoso sobre a foto (estudo 12-07)
+    if _n.type == 'PRINCIPLED_VOLUME':
+        _n.inputs['Density'].default_value *= D['nevoa']; print('C3D nevoa %.4f' % _n.inputs['Density'].default_value, flush=True)
 
 
 def _fcurves(idb):
@@ -129,7 +134,7 @@ if D['fol'] > 0:   # a foto acompanha fol do movimento da camera (paralaxe real 
         _base = [_lc[0].evaluate(f) if _lc else cam.data.lens for f in range(sc.frame_start, sc.frame_end + 1)]
         for i, l in enumerate(_base):   # zoom lento: o avanco volta sem deformar
             u = i / max(_nf, 1); u = u * u * (3 - 2 * u)
-            cam.data.lens = l * (1 + D['zoom_fiel'] * u); cam.data.keyframe_insert('lens', frame=sc.frame_start + i)
+            cam.data.lens = l * (D['zoom_ini'] + D['zoom_fiel'] * u); cam.data.keyframe_insert('lens', frame=sc.frame_start + i)
 for ln in [s for s in E('C3_EXCL', 'T1_Contraluz').split(',') if s]:   # so o nucleo ilumina o relevo da foto
     lo = bpy.data.objects.get(ln)
     if not lo: continue

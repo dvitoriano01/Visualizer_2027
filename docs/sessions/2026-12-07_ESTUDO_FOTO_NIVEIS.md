@@ -56,3 +56,9 @@ Resultado: 1 paralaxe (praia, p90 0,36), 13 fiel (p90 0,5 a 9,2). Mosaico `c5_it
 3. Paisagem aberta: testar paralaxe só do chão com céu travado; água e nuvens com movimento 2D leve.
 4. Cavernas/folhagem (muito volume fino): modo fiel + névoa em camadas pela profundidade, sem mexer pixels.
 5. Volume sem deformar = recortar objetos em camadas (modelo de segmentação: licença + dupla autorização).
+
+## Correções feitas a partir do estudo (12-07, noite)
+- Corte da foto no modo fiel: lente começa em 0,91x e zoom menor (`c5_iter28_z1`, `c5_iter29_z2`).
+- Véu do túnel: névoa volumétrica x0,2 sobre a foto (`C3_NEVOA`; `c3_iter30_dentro_nevoa_beco.png` contra `c3_iter24`).
+- Falta remedir N3/N4 com essas correções (`estudo_lote.sh` após apagar os blends do estudo, `estudo_medir.py`).
+- Aberto: no túnel o elemento central cobre o assunto (carro); aplicar `c5_assunto` ao núcleo.

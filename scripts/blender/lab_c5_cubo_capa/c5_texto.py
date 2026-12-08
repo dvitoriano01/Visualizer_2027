@@ -96,7 +96,7 @@ def globo(sc, P, cam, cor):
 def anima_hud(sc, P, cam, cor):
     """Estrela do cabecalho girando devagar (horario) e globo do rodape em 360 graus."""
     giro = globo(sc, P, cam, cor)
-    estrela = sc.objects.get('C5_Cabecalho_Estrela')
+    estrela = next((o for o in sc.collection.objects if o.name.startswith('C5_Cabecalho_Estrela')), None)
     for f in range(sc.frame_start, sc.frame_end + 1):
         t = (f - 1) / P.AUDIO['fps']
         giro.rotation_euler = (math.radians(GLOBO['inclina']), 0.0, 0.0)
@@ -122,12 +122,12 @@ def formato(sc, P, cam):
         g = bpy.data.objects.new('C5_HUD_%s' % ('topo' if lado > 0 else 'base'), None); sc.collection.objects.link(g)
         g.parent = cam; g.location = (0, lado * meia, -1.0); g.scale = (HUD_DEITADO,) * 3; grupos[lado] = g
     for o in list(cam.children):
-        if o in grupos.values() or o.name == 'C5_Cartoes':
+        if o in grupos.values() or o.name.startswith('C5_Cartoes'):
             continue
         y = o.location.y + (sum(v.co.y for v in o.data.vertices) / len(o.data.vertices) if o.type == 'MESH' else 0.0)
         lado = 1 if y > 0 else -1
         o.parent = grupos[lado]; o.location = (o.location.x, o.location.y - lado * meia0, o.location.z + 1.0)
-    cartoes = sc.objects.get('C5_Cartoes')
+    cartoes = next((o for o in cam.children if o.name.startswith('C5_Cartoes')), None)
     if cartoes:
         cartoes.scale = (0.6,) * 3   # a capa cabe entre o titulo e o rodape
 

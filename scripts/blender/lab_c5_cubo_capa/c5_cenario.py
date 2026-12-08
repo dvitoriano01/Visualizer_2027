@@ -34,6 +34,8 @@ def foto3d(sc, P, C0, cam, alvo_pt, tag):
         u, v = (xs.mean() + 0.5) / wd, (ys.mean() + 0.5) / hh; lim = math.radians(X['centro_max']); sw = cam.data.sensor_width
         th = max(-lim, min(lim, math.atan((u - 0.5) * sw / lens_src))); al = max(-lim, min(lim, X['centro_v'] * math.atan((v - 0.5) * sw * asp_f / lens_src)))
         M = M @ Matrix.Rotation(-al, 4, 'X') @ Matrix.Rotation(th, 4, 'Y'); giro = (math.degrees(th), math.degrees(al))
+    if rw > rh:   # 16:9: a foto sobe no quadro para o chao aparecer sob o cubo
+        M = M @ Matrix.Rotation(math.atan(X['sobe_h'] * 2 * th_v), 4, 'X')
     if X.get('caixa'):
         from scipy import ndimage as ndi
         import c5_planos

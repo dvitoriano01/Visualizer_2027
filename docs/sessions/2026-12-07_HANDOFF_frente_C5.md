@@ -162,3 +162,18 @@ desfoque bom, só no FUNDO, ligado ao kick 1 e durando 1 s; **nenhum render de v
 - Sombra/poça visível em beco, carro (`pexels-cicero...`) e lua (recortada, forte sobre a água). **Limite:** no galpão
   (`pexels-harsh...`), já cheio de feixes de luz, a poça quase não se destaca. Força por refletância do chão foi testada
   e descartada (o chão do galpão reflete mais que o do beco). Prova `c5_iter56_sombra_3fotos.png`.
+
+### iter58–60 — um projeto, dois formatos; profundidade de campo da câmera (usuário, 12-08 ~00h)
+Pedidos: sombra menor e centralizada; **usar só o Depth of Field**; 16:9 **no mesmo projeto** (o app entrega YouTube e
+Reels juntos, além de PNG); ciclo no kick 1: fundo desfocado -> nítido -> cubo+legendas desfocados -> nítido -> repete;
+**não enviar render, só o link do .blend**.
+- `blender/abrir/6_projeto_9x16_e_16x9.blend`: cenas `9x16_Reels` e `16x9_YouTube` (menu de cena no alto do Blender).
+  Compartilhados: cubo, partículas, luzes do cubo e animação. Por cena: câmera, foto 3D, legendas, sombra, brilho.
+  `formatos=9x16,16x9` (padrão os dois); `foto_h=` para usar outra foto no 16:9; `render_reel.py ... cena=<nome>`
+  (parâmetro novo, ainda não renderizado).
+- `c5_lente.py` reescrito: DOF da câmera; legendas no plano do cubo (por isso a foto 3D é afastada em torno da câmera,
+  sem mudar a imagem, com cópia da luz do cubo só para ela). O bokeh por textura foi removido. `LENTE ciclo=`.
+- 16:9: a câmera abre a lente (o cubo é o mesmo) e a foto sobe no quadro (`CENA sobe_h`) para o chão aparecer.
+  **Limite:** foto em retrato no 16:9 é um recorte; com foto horizontal (`foto_h=`) fica melhor.
+- Sombra: centrada (a luz gira com a câmera) e menor (`SOMBRA molde=0.72`).
+- A conferir pelo usuário no Blender, de preferência em *Rendered*; a prévia de material pode divergir.

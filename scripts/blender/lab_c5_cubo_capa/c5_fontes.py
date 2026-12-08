@@ -56,10 +56,10 @@ def constroi(sc, P, fotos, info):
     return luzes
 
 
-def anima(P, luzes, ch, nf):
+def anima(P, luzes, ch, nf, mult=1.0):
     F = P.FONTES
     for L in luzes:
         ld = L['obj'].data
         for i in range(nf):
-            ld.energy = F['base'] + F['pico'] * L['forca'] * float(ch[L['sinal']][i])
+            ld.energy = mult * (F['base'] + F['pico'] * L['forca'] * float(ch[L['sinal']][i]))
             ld.keyframe_insert('energy', frame=i + 1)

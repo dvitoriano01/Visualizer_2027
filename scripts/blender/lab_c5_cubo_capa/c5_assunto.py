@@ -62,8 +62,8 @@ def aplica(P):
     vis = P.RENDER['res'][1] / max(P.RENDER['res'])   # 1 em retrato, 0,5625 em 16:9
     deitado = vis < 1
     if deitado:
-        H = A['horizontal']; A.update(posicoes=H['posicoes'], topo=H['topo'], base=H['base'], escala_fixa=A['escala_fixa'] * H['escala'],
-                                      escalas=tuple(e * H['escala'] for e in A['escalas']))
+        H = A['horizontal']; A.update(posicoes=H['posicoes'], topo=H['topo'], base=H['base'])
+        P.CAM['lens'] *= H['escala']; A['altura_visivel'] /= H['escala']   # o cubo e o MESMO: a camera 16:9 abre a lente
     img = _foto(P)
     mx, mn = img.max(-1), img.min(-1)
     P.CENA['foto_sat'] = float(((mx - mn) / np.maximum(mx, 1e-3) * mx).sum() / max(mx.sum(), 1e-6))

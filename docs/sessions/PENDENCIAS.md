@@ -73,4 +73,4 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [ ] Túnel: núcleo cobre o assunto da foto; remedir N3/N4 com as correções.
 - [U] Avaliar `est_folha_q160.png`, vídeo `c5_iter27_video_beco.mp4` e túnel `c3_iter30_dentro_nevoa_beco.png`.
 - [U] **Reel completo** (`2026-12-07_REF_reel_GPR001.md`): montar roteiro de 30 s? Precisa do PNG do logo da gravadora.
-- [U] **Projetos `blender/abrir/5_cine_9x16.blend` e `5_cine_16x9.blend`**: avaliar tremor, sombra, tamanho do cubo e desfoque no kick 1. Vídeo só depois do ok.
+- [U] **Projeto `blender/abrir/6_projeto_9x16_e_16x9.blend`** (duas cenas): avaliar DOF intercalado no kick 1, sombra e o enquadramento 16:9. Sem render até o ok.

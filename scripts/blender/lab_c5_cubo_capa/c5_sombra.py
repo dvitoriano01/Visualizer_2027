@@ -52,7 +52,7 @@ def constroi(sc, P, cam, raiz, fotos, luz_cubo, ch, nf, quadro, ativo):
     # luz o mais de cima e de lado possivel, desde que a sombra continue visivel (de frente ela parece um 2o cubo)
     reto = (C - chao).normalized()
     for k in (1.0, 0.7, 0.45, 0.2, 0.0):
-        sobe = (reto + Vector((-S['de_lado'], 0.0, S['de_cima'])) * k).normalized()
+        sobe = (reto + Vector((0.0, 0.0, S['de_cima'])) * k).normalized()
         p = _bate(fotos[::-1], C, -sobe)
         if p is None:
             continue
@@ -71,20 +71,23 @@ def constroi(sc, P, cam, raiz, fotos, luz_cubo, ch, nf, quadro, ativo):
     alto = dist * S['altura']
     D = dist + alto
 
-    me = bpy.data.meshes.new('C5_Sombra_Molde')
-    k = h * S['molde']
-    v = [(x, y, z) for x in (-k, k) for y in (-k, k) for z in (-k, k)]
-    me.from_pydata(v, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
-    molde = bpy.data.objects.new('C5_Sombra_Molde', me); sc.collection.objects.link(molde); molde.parent = raiz
-    for a in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'):
-        setattr(molde, a, False)
-    molde.display_type = 'BOUNDS'
+    molde = bpy.data.objects.get('C5_Sombra_Molde')          # um so molde, usado pelos dois formatos
+    if molde is None:
+        me = bpy.data.meshes.new('C5_Sombra_Molde')
+        k = h * S['molde']
+        v_ = [(x, y, z) for x in (-k, k) for y in (-k, k) for z in (-k, k)]
+        me.from_pydata(v_, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+        molde = bpy.data.objects.new('C5_Sombra_Molde', me); molde.parent = raiz
+        for a in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'):
+            setattr(molde, a, False)
+        molde.display_type = 'BOUNDS'
+    if molde.name not in sc.collection.objects:
+        sc.collection.objects.link(molde)
 
     ld = bpy.data.lights.new('C5_Luz_Sombra', 'SPOT')
     ld.spot_size = min(2 * math.atan(S['poca'] * 2 * h / D), math.radians(120)); ld.spot_blend = mistura(1.0, S['borda'])
     ld.shadow_soft_size = mistura(S['raio_parede'], S['raio']) * 2 * h
     lo = bpy.data.objects.new('C5_Luz_Sombra', ld); sc.collection.objects.link(lo)
-    lo.rotation_euler = (-sobe).to_track_quat('-Z', 'Y').to_euler()
 
     def colecao(nome, objs):
         c = bpy.data.collections.new(nome)
@@ -94,17 +97,22 @@ def constroi(sc, P, cam, raiz, fotos, luz_cubo, ch, nf, quadro, ativo):
 
     lo.light_linking.receiver_collection = colecao('C5_recebe_sombra', fotos)
     lo.light_linking.blocker_collection = colecao('C5_faz_sombra', [molde])
-    sem = colecao('C5_ignora_molde', [molde])
-    sem.collection_objects[0].light_linking.link_state = 'EXCLUDE'
+    sem = bpy.data.collections.get('C5_ignora_molde')
+    if sem is None:
+        sem = colecao('C5_ignora_molde', [molde])
+        sem.collection_objects[0].light_linking.link_state = 'EXCLUDE'
     for x in sc.objects:                                   # as outras luzes atravessam o molde
-        if x.type == 'LIGHT' and x is not lo:
+        if x.type == 'LIGHT' and not x.name.startswith('C5_Luz_Sombra'):
             x.light_linking.blocker_collection = sem
 
+    sc.frame_set(quadro); na_camera = cam.matrix_world.to_quaternion().inverted() @ sobe
     base = S['forca'] * mistura(S['forca_parede'], 1.0) * 4 * math.pi * D * D
     for i in range(nf):
         f = i + 1
         sc.frame_set(f)
-        lo.location = raiz.matrix_world.translation + sobe * alto; lo.keyframe_insert('location', frame=f)
+        d_ = cam.matrix_world.to_quaternion() @ na_camera      # a luz gira com a camera: a sombra fica centrada sob o cubo
+        lo.location = raiz.matrix_world.translation + d_ * alto; lo.keyframe_insert('location', frame=f)
+        lo.rotation_euler = (-d_).to_track_quat('-Z', 'Y').to_euler(); lo.keyframe_insert('rotation_euler', frame=f)
         mult = S['base'] + S['kick'] * float(ch['kick'][i]) + S['baixo'] * float(ch['bass'][i]) + S['drop'] * float(ch['drop'][i])
         ld.energy = base * mult if ativo(f) else 0.0; ld.keyframe_insert('energy', frame=f)
         ld.color = luz_cubo.color; ld.keyframe_insert('color', frame=f)

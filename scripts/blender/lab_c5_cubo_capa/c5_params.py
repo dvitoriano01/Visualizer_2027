@@ -29,6 +29,8 @@ TEMA = dict(
 
 # ------------------------------------------------------------------ CENA (metros; camera olha +Y; Z para cima)
 CENA = dict(
+    sobe_h=0.22,                  # 16:9: quanto a foto sobe no quadro (fracao da altura)
+   
     dist_cubo=7.2,                # camera (fim do dolly) -> centro do cubo
     alvo=1.8, perto_min_rel=0.35, longe_rel=4.0,   # foto: mediana do centro a alvo x dist (mesma conta do c3_dentro)
     over=0.85,                    # lente da camera da foto = sobra sobre a lente do render (ajustada ao aspecto da foto)
@@ -61,10 +63,11 @@ CAM = dict(
 )
 
 # cenario desfocado (so a foto): base = quanto fica borrado; foco = quanto abre nos impactos
-# desfoque de lente SO NO FUNDO (c5_lente): padrao tudo nitido; liga no kick do tempo 1
-LENTE = dict(forca=1.0, borrao=0.016, anamorfico=1.5, realce=1.6,  # raio do disco (fracao do lado maior), oval, brilho das luzes
-             a_cada=4, dura_s=1.0, entra_s=0.07, sai_s=0.35,       # a cada N compassos; dura 1 s
-             fundo=(1.15, 0.35), max_fundo=0.45, largura=900)      # comeca em N x distancia do cubo, completa 35% depois; no maximo 45% da foto
+# PROFUNDIDADE DE CAMPO da camera (c5_lente): foco no cubo e nas legendas; troca de foco no kick 1 de cada compasso
+LENTE = dict(forca=1.0, borrao=0.012, base=0.0,                 # disco no fundo distante (fracao do lado maior); base = DOF fixo
+             ciclo=('fundo', '', 'frente', ''),                # um item por KICK 1: desfoca o fundo, nitido, desfoca cubo+legendas, nitido
+             dura_s=1.0, entra_s=0.2, sai_s=0.45,              # duracao e rampa de cada desfoque
+             laminas=7, folga=1.15)                             # folga: o ponto mais proximo da foto fica atras das legendas
 
 # camera de mao (graus): deriva lenta + tremor no impacto e no kick; desfoque de movimento (obturador)
 MAO = dict(yaw=1.2, pitch=0.8, roll=0.45, periodo_s=6.0, impacto=0.75, impacto_dura_s=0.35, kick=0.14, tremor_periodo_s=0.17, obturador=0.5)
@@ -90,12 +93,12 @@ LUZ = dict(
 )
 
 # refletor que desenha a poca de luz e a sombra do cubo no chao / objeto logo abaixo (c5_sombra)
-SOMBRA = dict(x=0.53, abaixo=0.11, y_max=0.80,   # ponto na tela onde a sombra cai
-              altura=1.25,                          # distancia do refletor ao cubo, em multiplos de (cubo -> chao)
-              de_cima=0.9, de_lado=0.55,           # quanto a luz foge da linha cubo->chao para cima e para a esquerda
-              poca=2.0, borda=0.5,  raio=0.045,         # raio da poca (em arestas), suavidade da borda, dureza da sombra
-              molde=1.12, forca=18.0,  
-              piso=(0.35, 0.75), raio_parede=0.45, forca_parede=0.45,   # normal.z da superficie: parede -> chao               # tamanho do molde (fracao do cubo); W/m2 no chao
+SOMBRA = dict(x=0.5, abaixo=0.10, y_max=0.80,     # ponto na tela onde a sombra cai (centrada sob o cubo)
+              altura=3.0,                          # distancia do refletor ao cubo, em multiplos de (cubo -> chao)
+              de_cima=0.5,                         # inclina a luz para cima enquanto a sombra continuar visivel
+              poca=1.6, borda=0.6, raio=0.05,      # raio da poca (em arestas), suavidade da borda, dureza da sombra
+              molde=0.72, forca=18.0,               # tamanho do molde (fracao do cubo); W/m2 no chao
+              piso=(0.35, 0.75), raio_parede=0.45, forca_parede=0.45,   # normal.z da superficie: parede -> chao
               base=0.75, kick=0.6, baixo=0.35, drop=1.6)
 
 PART = dict(

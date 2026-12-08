@@ -92,10 +92,10 @@ def cria(sc, P, cam):
     return grupos
 
 
-def aplica(sc, P, grupos, raiz, cubo, luz_cor, ch, A):
+def aplica(sc, P, grupos, raiz, cubo, luz_cor, ch, A, so_cartoes=False):
     """Visibilidade por ato, cubo nascendo e girando nos 3 eixos, tom por trecho. Chamar depois das chaves de audio."""
     fps, nf = P.AUDIO['fps'], ch['nf']
-    pecas = list(raiz.children_recursive)
+    pecas = [] if so_cartoes else list(raiz.children_recursive)
     luz = cubo['luz'].data
     cor0 = tuple(luz.color)
     tranco = 0.0
@@ -110,11 +110,11 @@ def aplica(sc, P, grupos, raiz, cubo, luz_cor, ch, A):
             o.keyframe_insert('hide_render', frame=f); o.keyframe_insert('hide_viewport', frame=f)
         u = float(np.clip((t - A['nasce']) / max(A['cubo'] - A['nasce'], 0.1), 0, 1)); u = u * u * (3 - 2 * u)
         esc = (R['cubo_pequeno'] + (1 - R['cubo_pequeno']) * u) * (1 + P.CUBO['kick_punch'] * float(ch['kick'][i]))
-        raiz.scale = (esc,) * 3; raiz.keyframe_insert('scale', frame=f)
+        if not so_cartoes: raiz.scale = (esc,) * 3; raiz.keyframe_insert('scale', frame=f)
         tranco += R['giro_kick'] * float(max(ch['kick'][i] - (ch['kick'][i - 1] if i else 0), 0))
         g = max(t - A['chamada'], 0.0)
-        raiz.rotation_euler = (math.radians(R['giro'][0] * g), math.radians(R['giro'][1] * g), math.radians(R['giro'][2] * g + tranco))
-        raiz.keyframe_insert('rotation_euler', frame=f)
+        if not so_cartoes: raiz.rotation_euler = (math.radians(R['giro'][0] * g), math.radians(R['giro'][1] * g), math.radians(R['giro'][2] * g + tranco))
+        if not so_cartoes: raiz.keyframe_insert('rotation_euler', frame=f)
         pop = 1 + R['cartao_pop'] * float(ch['kick'][i])
         for nome, obs in grupos.items():
             for o in obs:
@@ -123,4 +123,4 @@ def aplica(sc, P, grupos, raiz, cubo, luz_cor, ch, A):
                 if nome != 'veu': o.scale = (pop,) * 3; o.keyframe_insert('scale', frame=f)
         n = sum(t >= x for x in A['trechos']) if t < A['final'] else 0
         tom = R['tons'][n % len(R['tons'])]
-        luz.color = tom or cor0; luz.keyframe_insert('color', frame=f)
+        if not so_cartoes: luz.color = tom or cor0; luz.keyframe_insert('color', frame=f)

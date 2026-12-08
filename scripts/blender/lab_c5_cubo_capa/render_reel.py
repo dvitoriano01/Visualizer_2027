@@ -10,7 +10,7 @@ TR = dict(grao=0.018, vinheta=0.22,                                    # acabame
           meia=0.27, zoom=0.0, copias=18, luz=0.55, clarao=0.12, cor=(1.0, 0.72, 0.18))
 
 a = sys.argv[sys.argv.index('--') + 1:]; saida, pasta = a[0], a[1]; kv = dict(x.split('=', 1) for x in a[2:] if '=' in x)
-sc = bpy.context.scene
+sc = bpy.data.scenes[kv['cena']] if 'cena' in kv else bpy.context.scene   # cena=9x16_Reels | 16x9_YouTube
 wav, fps = kv.get('wav', P.AUDIO['wav']), sc.render.fps
 P.AUDIO.update(slug=kv.get('musica', P.AUDIO['slug']), t0=float(kv.get('t0', 0.0)), seg=sc.frame_end / fps)
 A = c5_roteiro.plano(P)
@@ -30,7 +30,7 @@ sc.render.use_sequencer = False
 for f in range(de, ate + 1):
     p = '%s/q%04d.jpg' % (brutos, f)
     if not os.path.exists(p):
-        sc.frame_set(f); sc.render.filepath = p; bpy.ops.render.render(write_still=True)
+        sc.frame_set(f); sc.render.filepath = p; bpy.ops.render.render(write_still=True, scene=sc.name)
 print('REEL quadros %d-%d em %.0f s' % (de, ate, time.time() - t0), flush=True)
 
 cortes = [(A['chamada'], 0.7), (A['gravadora'], 0.6), (A['nasce'], 0.5), (A['cubo'], 1.0), (A['final'], 1.0)] + [(t, 0.8) for t in A['trechos']]
@@ -82,7 +82,7 @@ larg, alt = x.shape[1], x.shape[0]
 print('REEL transicoes ok', flush=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-sc = bpy.context.scene
+sc = bpy.data.scenes[kv['cena']] if 'cena' in kv else bpy.context.scene   # cena=9x16_Reels | 16x9_YouTube
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = larg, alt, 100
 sc.render.fps = fps; sc.frame_start, sc.frame_end = 1, len(quadros)
 sc.view_settings.view_transform = 'Standard'

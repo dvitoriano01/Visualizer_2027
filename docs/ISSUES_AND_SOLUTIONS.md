@@ -59,3 +59,7 @@ disco de lente em luz linear só sobre os pixels distantes (convolução normali
 ## ISSUE-2026-12-07-06 — render em laço continuou depois de "parado"
 Parar a tarefa e matar o Blender fazia o laço do shell iniciar o render seguinte. Conferir os processos de novo depois
 de encerrar (e olhar se ainda há quadros sendo gravados); evitar laços de render em um único comando.
+
+## ISSUE-2026-12-08-01 — legendas presas à câmera desfocam com Depth of Field
+Texto a 1 m da câmera sai borrado quando o foco está no cubo. Solução: levar as legendas ao plano do cubo (escala e
+posição x distância) e afastar a foto 3D em torno da câmera para ela não passar na frente (`c5_lente.py`).

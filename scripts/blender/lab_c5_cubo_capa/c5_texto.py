@@ -19,7 +19,8 @@ def constroi(sc, P, cam):
         else: cu.materials.append(m)
         ob.visible_shadow = False; obs.append(ob)
     for nome, yc, opac, de_cima in (('C5_Texto_Base', BASE['y'], BASE['opac'], False), ('C5_Cabecalho_Base', BASE['topo_y'], BASE['topo_opac'], True)):
-        if opac <= 0: continue   # faixa escura em degrade atras dos textos (foto clara apagava as letras)
+        if opac <= 0 or P.RENDER['res'][0] > P.RENDER['res'][1]: continue   # 16:9 sem faixa (pedido do usuario)
+        #   # faixa escura em degrade atras dos textos (foto clara apagava as letras)
         import bmesh
         B_ = dict(BASE, **(BASE_RETRATO if P.RENDER['res'][1] >= P.RENDER['res'][0] else {}))
         if not de_cima: yc, opac = B_['y'], B_['opac']
@@ -108,31 +109,36 @@ def anima_hud(sc, P, cam, cor):
 
 
 ESTRELA_GRAUS_S = 30.0
-GLOBO = dict(y=-0.482, raio=0.028, subdiv=2, linha=0.00045, no=0.0017, volta_s=7.0, inclina=18.0, brilho=0.85)
+GLOBO = dict(y=-0.482, raio=0.0224, subdiv=2, linha=0.00036, no=0.00136, volta_s=7.0, inclina=18.0, brilho=0.85)
 
 
 def formato(sc, P, cam):
-    """16:9: o que foi desenhado para o retrato vira dois grupos presos as bordas de cima e de baixo, menores."""
+    """16:9: textos menores, presos as bordas de cima e de baixo dentro da area segura; capa menor."""
     w, h = P.RENDER['res']
     if h >= w:
         return
-    meia0, meia = 0.5625, 0.5625 * h / w
+    D = DEITADO
+    meia = 0.5625 * h / w
+    no_grupo = D['globo'] / D['hud']                       # o globo tem a sua propria escala
+    extremos = {1: CAB['filete'][0] + CAB['filete'][3], -1: GLOBO['y'] - GLOBO['raio'] * no_grupo}
     grupos = {}
     for lado in (1, -1):
         g = bpy.data.objects.new('C5_HUD_%s' % ('topo' if lado > 0 else 'base'), None); sc.collection.objects.link(g)
-        g.parent = cam; g.location = (0, lado * meia, -1.0); g.scale = (HUD_DEITADO,) * 3; grupos[lado] = g
+        g.parent = cam; g.location = (0, lado * (meia - D['margem']) - D['hud'] * extremos[lado], -1.0); g.scale = (D['hud'],) * 3; grupos[lado] = g
     for o in list(cam.children):
         if o in grupos.values() or o.name.startswith('C5_Cartoes'):
             continue
         y = o.location.y + (sum(v.co.y for v in o.data.vertices) / len(o.data.vertices) if o.type == 'MESH' else 0.0)
-        lado = 1 if y > 0 else -1
-        o.parent = grupos[lado]; o.location = (o.location.x, o.location.y - lado * meia0, o.location.z + 1.0)
+        o.parent = grupos[1 if y > 0 else -1]; o.location = (o.location.x, o.location.y, o.location.z + 1.0)
+        if o.name.startswith('C5_Globo'):
+            o.scale = (no_grupo,) * 3
     cartoes = next((o for o in cam.children if o.name.startswith('C5_Cartoes')), None)
     if cartoes:
-        cartoes.scale = (0.6,) * 3   # a capa cabe entre o titulo e o rodape
+        cartoes.scale = (D['cartoes'],) * 3
 
 
-HUD_DEITADO = 0.88
+# 16:9: escala dos textos e do globo, margem de area segura (a 1 m; 0,035 ~ 5,5% da altura) e escala da capa/cartoes
+DEITADO = dict(hud=0.704, globo=0.88, margem=0.035, cartoes=0.48)
 
 
 def som(sc, P):
@@ -157,4 +163,4 @@ def para_abrir(sc, P):
 CAB = dict(linhas=((0.418, 0.0165, 0.0), (0.389, 0.024, 0.018)),   # (y a 1 m, tamanho, engrossar) artistas e titulo
            filete=(0.447, 0.19, 0.0007, 0.008))                    # y, meia largura, meia espessura, raio da estrela
 BASE = dict(larg=0.74, alt=0.25, y=-0.43, opac=0.88, topo_y=0.43, topo_opac=0.75, cheia=0.8)
-BASE_RETRATO = dict(alt=0.17, y=-0.462, opac=0.88, cheia=0.6)   # 9:16: faixa baixa, para nao encobrir a sombra no chao   # faixa atras do texto (a 1 m da camera)
+BASE_RETRATO = dict(larg=2.2, alt=0.22, y=-0.47, opac=0.82, cheia=0.78)   # 9:16: cobre todo o rodape, de lado a lado

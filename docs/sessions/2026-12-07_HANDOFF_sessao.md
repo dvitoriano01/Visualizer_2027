@@ -76,3 +76,4 @@ classificador de permissões bloquear: não contornar, avisar o usuário. Entreg
 - Regras vigentes: sem render de vídeo e sem enviar imagens (só o link do .blend) até o ok; desfoque só por Depth of
   Field, ciclo no kick 1 (fundo, nítido, cubo+legendas, nítido); 9:16 e 16:9 no mesmo projeto.
 - Semanal 92%: não abrir frente nova; só atender o retorno do usuário, de preferência em sessão nova (contexto 83%).
+- Projeto vigente agora: `blender/abrir/7_projeto_9x16_e_16x9.blend` (ajustes de layout, 12-08).

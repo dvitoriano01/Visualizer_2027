@@ -177,3 +177,9 @@ Reels juntos, além de PNG); ciclo no kick 1: fundo desfocado -> nítido -> cubo
   **Limite:** foto em retrato no 16:9 é um recorte; com foto horizontal (`foto_h=`) fica melhor.
 - Sombra: centrada (a luz gira com a câmera) e menor (`SOMBRA molde=0.72`).
 - A conferir pelo usuário no Blender, de preferência em *Rendered*; a prévia de material pode divergir.
+
+### iter61–62 — layout por formato (usuário, 12-08)
+Globo 20% menor nos dois; 9:16: faixa do rodapé de lado a lado até a borda. 16:9: legendas nas extremidades (margem
+segura ~5,5%), fontes -20%, cubo -10% (lente), capa -20%, sem faixa (`c5_texto.DEITADO`, `ASSUNTO horizontal`).
+Projeto vigente: `blender/abrir/7_projeto_9x16_e_16x9.blend`. Visto nos quadros: sem a faixa, o rodapé do 16:9 perde
+leitura quando passa sobre a poça de luz.

@@ -73,7 +73,7 @@ CAM = dict(
 # PROFUNDIDADE DE CAMPO da camera (c5_lente): foco no cubo e nas legendas; troca de foco no kick 1 de cada compasso
 # 3 cameras intercaladas: alta e baixa girando em volta do cubo, em sentidos opostos; cortes no tempo 1
 PLANOS = dict(ligado=1, compassos=2, minimo_s=1.5, borrao=0.009,       # borrao = desfoque leve e constante do fundo nas novas
-              close=(1.00, 0.66), giro_cubo=0.3,   # CLOSE no objeto nas novas: parte da tela que o cubo ocupa (9:16 largura, 16:9 altura)
+              close=(1.00, 0.72), giro_cubo=0.3,   # CLOSE no objeto nas novas: parte da tela que o cubo ocupa (9:16 largura, 16:9 altura)
               nivel=2,                                                  # quanto gira (testar o limite aceitavel; nada de 180 graus)
               niveis={1: dict(varre=50.0, giro_fundo=8.0, desliza_m=0.30),     # varre = graus em volta do cubo;
                       2: dict(varre=90.0, giro_fundo=14.0, desliza_m=0.60),    # giro_fundo/desliza_m = quanto o cenario

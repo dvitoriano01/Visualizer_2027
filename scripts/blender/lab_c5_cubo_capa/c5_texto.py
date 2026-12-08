@@ -113,14 +113,22 @@ GLOBO = dict(y=-0.482, raio=0.0224, subdiv=2, linha=0.00036, no=0.00136, volta_s
 
 
 def formato(sc, P, cam):
-    """16:9: textos menores, presos as bordas de cima e de baixo dentro da area segura; capa menor."""
+    """16:9: textos menores, colados no alto e no pe do quadro (mais area livre); sem o globo; capa menor."""
     w, h = P.RENDER['res']
     if h >= w:
         return
     D = DEITADO
     meia = 0.5625 * h / w
-    no_grupo = D['globo'] / D['hud']                       # o globo tem a sua propria escala
-    extremos = {1: CAB['filete'][0] + CAB['filete'][3], -1: GLOBO['y'] - GLOBO['raio'] * no_grupo}
+    no_grupo = D['globo'] / D['hud']                       # o globo tem a sua propria escala (0 = sem globo)
+    if not D['globo']:
+        for g in [o for o in cam.children if o.name.startswith('C5_Globo')]:
+            for o in list(g.children_recursive) + [g]:
+                bpy.data.objects.remove(o, do_unlink=True)
+    bpy.context.view_layer.update()                        # para medir a altura real do texto do rodape
+    pe = [o.location.y + min(c[1] for c in o.bound_box) for o in cam.children if o.type == 'FONT' and o.location.y < 0]
+    if D['globo']:
+        pe.append(GLOBO['y'] - GLOBO['raio'] * no_grupo)
+    extremos = {1: CAB['filete'][0] + CAB['filete'][3], -1: min(pe, default=0.0)}
     grupos = {}
     for lado in (1, -1):
         g = bpy.data.objects.new('C5_HUD_%s' % ('topo' if lado > 0 else 'base'), None); sc.collection.objects.link(g)
@@ -137,8 +145,9 @@ def formato(sc, P, cam):
         cartoes.scale = (D['cartoes'],) * 3
 
 
-# 16:9: escala dos textos e do globo, margem de area segura (a 1 m; 0,035 ~ 5,5% da altura) e escala da capa/cartoes
-DEITADO = dict(hud=0.704, globo=0.88, margem=0.035, cartoes=0.48)
+# 16:9: escala dos textos e do globo (0 = sem globo; usuario 12-08), margem ate a borda (a 1 m; 0,015 ~ 2,4% da altura)
+# e escala da capa/cartoes
+DEITADO = dict(hud=0.704, globo=0, margem=0.015, cartoes=0.48)
 
 
 def som(sc, P):

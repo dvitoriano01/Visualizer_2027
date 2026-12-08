@@ -106,6 +106,11 @@ no objeto, girando em sentidos opostos, fundo levemente desfocado; 3 câmeras in
   `renders/iterations/c6_close_<nome>_<formato>.mp4` (quadros 250–529).
 - 16:9 "sem animação": defeito do `render_reel.py` (ISSUE-2026-12-08-05); os 16:9 enviados antes estavam parados.
 
+## 5f. LAYOUT 16:9 (usuário, 12-08 ~04h45)
+- 16:9: **sem o globo wireframe**; rodapé bem no pé e cabeçalho bem no alto (),
+  para dar área livre. Close do 16:9 subiu para 0,72. O 9:16 não mudou (mantém globo).
+- Aberto: nos closes do beco o rodapé some sobre o chão claro.
+
 ## 6. Abertos
 - Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.
 - 16:9: brilho de poste cobre o fim do título; "Groove Paradise Records" quase some. Foto em retrato no 16:9 é recorte.

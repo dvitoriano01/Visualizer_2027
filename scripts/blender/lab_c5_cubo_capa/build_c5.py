@@ -59,6 +59,7 @@ cubo['luz'].data.color = c5_assunto.cor_da_luz(P, luz_cor)   # so a luz sobre a 
 sc.frame_set(1); fotos, info = c5_cenario.foto3d(sc, P, cam.matrix_world.copy(), cam, centro, tag); print('C5 foto', info, flush=True)
 c5_texto.constroi(sc, P, cam)
 cartoes = c5_roteiro.cria(sc, P, cam) if ROT else None
+c5_texto.anima_hud(sc, P, cam, luz_cor)   # estrela e globo (antes do zoom, para a compensacao de lente valer)
 sc.camera = cam; fontes = c5_fontes.constroi(sc, P, fotos, info); c5_fontes.anima(P, fontes, ch, nf)
 alvos = fotos + [f['obj'] for f in fontes]
 c5_cenario.seguidor(sc, P, cam, alvos, nf)

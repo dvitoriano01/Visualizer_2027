@@ -85,5 +85,7 @@ def constroi(sc, P, luz_cor):
     la = bpy.data.lights.new('C5_Luz_Contorno', 'AREA'); la.energy = Lz['contorno']; la.size = 2.5 * a; la.color = (1.0, 0.95, 0.9)
     lo = bpy.data.objects.new('C5_Luz_Contorno', la); sc.collection.objects.link(lo)
     rc = bpy.data.collections.new('C5_recebe_contorno'); [rc.objects.link(o) for o in (capas, mold, fio)]; lo.light_linking.receiver_collection = rc
+    if not C.get('fio', False):   # usuario desligou o fio externo (12-07)
+        bpy.data.objects.remove(fio, do_unlink=True); fio = None
     return dict(raiz=raiz, col=col, capas=capas, mold=mold, fil=fil, fio=fio, luz=lc, contorno=lo,
                 em_capa=bs.inputs['Emission Strength'], em_filete=em_f.inputs['Strength'], em_fio=em_w.inputs['Strength'])

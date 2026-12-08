@@ -125,3 +125,9 @@ início e ~80% no drop; sem borda preta em carro e rua. Partículas 1600 -> 1100
 Pedido do usuário: cubo CENTRALIZADO por padrão, com opção `posicao=acima|centro|abaixo` (`POSICAO` em `c5_params`);
 a detecção do assunto fica como `posicao=auto`. Cabeçalho do Reel (`artista=`, `titulo=`, `CABECALHO`). Prova
 `c5_iter31_posicoes.png`. Projetos prontos para abrir: `blender/abrir/` (local, fora do Git).
+
+### iter35 — ajustes do usuário em `1_cubo_com_capa`
+Fio externo do cubo desligado (`CUBO fio=False`); estrela do cabeçalho gira devagar no horário (30°/s); globo em arame
+(icosfera nossa, 42 nós) girando 360° no rodapé (`c5_texto.GLOBO`); rodapé subiu para abrir espaço. Versão para abrir:
+`blender/abrir/1_cubo_com_capa_v2.blend` (a original ficou intacta, o usuário a tinha aberta com mudanças não salvas).
+Imagem de banco de imagens enviada como referência não foi usada: só a ideia (esfera de arestas e nós).

@@ -1,8 +1,8 @@
 # C5 / texto — duas linhas discretas presas a camera, na base do quadro 9:16 (TEXTOS e cores sao parametros).
 # Ideia de ST/tpl_common/hud.py (texto preso a camera); layout novo para retrato. Um objeto e um material por linha.
-import bpy
+import bpy, math
 
-LAYOUT = ((-0.452, 0.022, 0.10), (-0.484, 0.0145, 0.16))   # (y a 1 m da camera, tamanho, espacamento entre letras) por linha
+LAYOUT = ((-0.399, 0.022, 0.10), (-0.430, 0.0145, 0.16))   # (y a 1 m da camera, tamanho, espacamento entre letras) por linha
 
 
 def constroi(sc, P, cam):
@@ -58,8 +58,54 @@ def cabecalho(sc, P, cam, m):
     y, meia, e, r = C['filete']
     obs.append(_chapa(sc, cam, 'C5_Cabecalho_Filete', ((-meia, y - e), (meia - 1.6 * r, y - e), (meia - 1.6 * r, y + e), (-meia, y + e)), m))
     k = 0.22 * r
-    obs.append(_chapa(sc, cam, 'C5_Cabecalho_Estrela', ((meia, y + r), (meia + k, y + k), (meia + r, y), (meia + k, y - k), (meia, y - r), (meia - k, y - k), (meia - r, y), (meia - k, y + k)), m))
+    estrela = _chapa(sc, cam, 'C5_Cabecalho_Estrela', ((0, r), (k, k), (r, 0), (k, -k), (0, -r), (-k, -k), (-r, 0), (-k, k)), m)
+    estrela.location = (meia, y, -1.0)   # origem no centro da estrela, para girar no lugar
+    obs.append(estrela)
     return obs
+
+
+def globo(sc, P, cam, cor):
+    """Globo em arame (icosfera nossa: arestas e nos) no rodape."""
+    import bmesh
+    from mathutils import Matrix
+    G = GLOBO
+    pai = bpy.data.objects.new('C5_Globo', None); sc.collection.objects.link(pai); pai.parent = cam; pai.location = (0, G['y'], -1.0)
+    giro = bpy.data.objects.new('C5_Globo_Giro', None); sc.collection.objects.link(giro); giro.parent = pai
+    m = bpy.data.materials.new('C5_M_Globo'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = tuple(0.55 * c + 0.45 for c in cor) + (1,); em.inputs['Strength'].default_value = G['brilho']
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out.inputs[0])
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=G['subdiv'], radius=G['raio'])
+    cu = bpy.data.curves.new('C5_Globo_Arestas', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = G['linha']; cu.bevel_resolution = 0
+    for e in bm.edges:
+        s = cu.splines.new('POLY'); s.points.add(1)
+        for p, v in zip(s.points, e.verts):
+            p.co = (*v.co, 1.0)
+    cu.materials.append(m)
+    nos = bmesh.new()
+    for v in bm.verts:
+        bmesh.ops.create_icosphere(nos, subdivisions=1, radius=G['no'], matrix=Matrix.Translation(v.co))
+    me = bpy.data.meshes.new('C5_Globo_Nos'); nos.to_mesh(me); nos.free(); bm.free(); me.materials.append(m)
+    for nome, dado in (('C5_Globo_Arestas', cu), ('C5_Globo_Nos', me)):
+        o = bpy.data.objects.new(nome, dado); sc.collection.objects.link(o); o.parent = giro; o.visible_shadow = False
+    return giro
+
+
+def anima_hud(sc, P, cam, cor):
+    """Estrela do cabecalho girando devagar (horario) e globo do rodape em 360 graus."""
+    giro = globo(sc, P, cam, cor)
+    estrela = sc.objects.get('C5_Cabecalho_Estrela')
+    for f in range(sc.frame_start, sc.frame_end + 1):
+        t = (f - 1) / P.AUDIO['fps']
+        giro.rotation_euler = (math.radians(GLOBO['inclina']), 0.0, 0.0)
+        giro.rotation_euler.rotate_axis('Y', 2 * math.pi * t / GLOBO['volta_s'])
+        giro.keyframe_insert('rotation_euler', frame=f)
+        if estrela:
+            estrela.rotation_euler = (0.0, 0.0, -math.radians(ESTRELA_GRAUS_S * t))   # negativo = horario na tela
+            estrela.keyframe_insert('rotation_euler', frame=f)
+
+
+ESTRELA_GRAUS_S = 30.0
+GLOBO = dict(y=-0.482, raio=0.028, subdiv=2, linha=0.00045, no=0.0017, volta_s=7.0, inclina=18.0, brilho=0.85)
 
 
 def som(sc, P):
@@ -83,4 +129,4 @@ def para_abrir(sc, P):
 
 CAB = dict(linhas=((0.418, 0.0165, 0.0), (0.389, 0.024, 0.018)),   # (y a 1 m, tamanho, engrossar) artistas e titulo
            filete=(0.447, 0.19, 0.0007, 0.008))                    # y, meia largura, meia espessura, raio da estrela
-BASE = dict(larg=0.62, alt=0.16, y=-0.47, opac=0.7)   # faixa atras do texto (a 1 m da camera)
+BASE = dict(larg=0.62, alt=0.17, y=-0.44, opac=0.7)   # faixa atras do texto (a 1 m da camera)

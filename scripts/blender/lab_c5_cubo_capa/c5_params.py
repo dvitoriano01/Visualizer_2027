@@ -60,6 +60,7 @@ CAM = dict(
 )
 
 CUBO = dict(
+    fio=False,                    # fio emissivo nas quinas externas: desligado pelo usuario (12-07)
     aresta=1.9,                   # aresta da capa (m)
     moldura=0.075,                # espessura dos tubos da moldura (fracao da aresta)
     recuo=0.018,                  # capa recuada da face (fracao da aresta)

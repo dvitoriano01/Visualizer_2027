@@ -133,6 +133,9 @@ no objeto, girando em sentidos opostos, fundo levemente desfocado; 3 câmeras in
 - T3 (~08h): luz de apoio presa à câmera alta (`CAMS preench alta=1100`), folha `t3_iter11_apoio.png`. Os `.blend` 19/20 e
   os vídeos `t3_close_*` entregues são ANTERIORES a essa luz (regerar se o usuário aprovar).
 
+## 5i. Quatro fotos novas (~09h): 4/4 montam sem borda aparecendo (`c6_close_iter04_fotos_novas_a/_b.png`). Falha vista:
+texto do 16:9 some sobre fundo muito claro (rocha iluminada), mesmo com a sombra; partícula passa na frente do rodapé.
+
 ## 6. Abertos
 - Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.
 - 16:9: brilho de poste cobre o fim do título; "Groove Paradise Records" quase some. Foto em retrato no 16:9 é recorte.

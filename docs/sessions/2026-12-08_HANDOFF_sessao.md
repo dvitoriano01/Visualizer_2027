@@ -111,6 +111,14 @@ no objeto, girando em sentidos opostos, fundo levemente desfocado; 3 câmeras in
   para dar área livre. Close do 16:9 subiu para 0,72. O 9:16 não mudou (mantém globo).
 - Aberto: nos closes do beco o rodapé some sobre o chão claro.
 
+## 5g. SEIS MODELOS (12-08, ~05h30) — EXPERIMENT, aguardando
+- **Sombra suave nas letras do 16:9 APROVADA** pelo usuário (`DEITADO sombra=1`, `SOMBRA_TXT`).
+- Capa menos lavada nos closes: `capa_verniz=0.12, capa_rough=0.5, capa_spec=0.2` (antes 0,6 de verniz).
+- Projetos (9:16 e 16:9, 3 câmeras em close): `blender/abrir/13_beco`, `14_caverna`, `15_praia`, `16_neon`, `17_carro`,
+  `18_rua` (`*_close.blend`). Bordas medidas: 0% em tudo, salvo praia 16:9 principal (folga de poucos px, invisível).
+- Vídeos: `renders/iterations/c6_close_v3_<modelo>_<formato>.mp4` (quadros 250–529).
+- Próximo (usuário): havendo janela semanal, trabalhar nos **modelos 3D reais** (`MAPA_DE_REUSO`).
+
 ## 6. Abertos
 - Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.
 - 16:9: brilho de poste cobre o fim do título; "Groove Paradise Records" quase some. Foto em retrato no 16:9 é recorte.

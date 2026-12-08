@@ -17,6 +17,14 @@ if 'posicao' in a: P.POSICAO = a['posicao']
 if 'artista' in a or 'titulo' in a: P.CABECALHO = (a.get('artista', P.CABECALHO[0]), a.get('titulo', P.CABECALHO[1]))
 if 'texto1' in a or 'texto2' in a: P.TEXTOS = (a.get('texto1', P.TEXTOS[0]), a.get('texto2', P.TEXTOS[1]))
 if 't0' in a: P.AUDIO['t0'] = float(a['t0'])
+if 'musica' in a: P.AUDIO['slug'] = a['musica']
+if 'wav' in a: P.AUDIO['wav'] = a['wav']
+if 'seg' in a: P.AUDIO['seg'] = float(a['seg'])
+ROT = a.get('roteiro') == '1'
+if ROT:
+    import c5_roteiro
+    P.CAM['dolly'], P.CAM['orbita'] = 0.9, (-4.0, 4.0)   # no roteiro o movimento e do cubo
+    P.TEMA['capa_emit'] *= c5_roteiro.R['brilho_faces']
 for k, v in a.items():   # cena_x=, cam_x=, foto_x= sobrepoem parametros (testes)
     pre, _, nome = k.partition('_')
     alvo = dict(cena=P.CENA, cam=P.CAM, foto=P.TEMA['foto']).get(pre)
@@ -31,6 +39,8 @@ t_ini = time.time()
 # ---- cena limpa
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 sc = bpy.context.scene; ch = c5_audio.canais(P); nf = ch['nf']; print('C5 audio', ch['resumo']['picos'], 'drops', ch['resumo']['drops_no_trecho'], flush=True)
+if ROT:
+    import c5_roteiro; A_ = c5_roteiro.plano(P); c5_roteiro.canais(P, ch, A_)
 sc.render.fps = P.AUDIO['fps']; sc.frame_start, sc.frame_end = 1, nf
 sc.render.engine = 'CYCLES'; sc.render.resolution_x, sc.render.resolution_y = R['res']; sc.render.resolution_percentage = R['pct']
 sc.cycles.samples = R['spp']; sc.cycles.use_denoising = R['denoise']; sc.render.image_settings.file_format = 'PNG'
@@ -48,6 +58,7 @@ part = c5_particulas.constroi(sc, P, centro, luz_cor)
 cubo['luz'].data.color = c5_assunto.cor_da_luz(P, luz_cor)   # so a luz sobre a foto se adapta; moldura e particulas seguem a capa
 sc.frame_set(1); fotos, info = c5_cenario.foto3d(sc, P, cam.matrix_world.copy(), cam, centro, tag); print('C5 foto', info, flush=True)
 c5_texto.constroi(sc, P, cam)
+cartoes = c5_roteiro.cria(sc, P, cam) if ROT else None
 sc.camera = cam; fontes = c5_fontes.constroi(sc, P, fotos, info); c5_fontes.anima(P, fontes, ch, nf)
 alvos = fotos + [f['obj'] for f in fontes]
 c5_cenario.seguidor(sc, P, cam, alvos, nf)
@@ -87,7 +98,8 @@ for i in range(nf):
     part['em'].default_value = X['emit'] + X['hat_emit'] * h; part['em'].keyframe_insert('default_value', frame=f)
     part['sinais'].location = (b, h, d + 0.4 * apos[i] * (1 - d)); part['sinais'].keyframe_insert('location', frame=f)
 
-c5_assunto.cabe(P, sc, cam, raiz, range(1, nf + 1, 5))   # projecao medida: o cubo nunca sai da area util
+if ROT: c5_roteiro.aplica(sc, P, cartoes, raiz, cubo, luz_cor, ch, A_)
+c5_assunto.cabe(P, sc, cam, raiz, range(int(A_['cubo'] * P.AUDIO['fps']) + 1, int(A_['final'] * P.AUDIO['fps']), 7) if ROT else range(1, nf + 1, 5))   # projecao medida: o cubo nunca sai da area util
 
 # ---- brilho em volta do que e aceso (glare no compositor; iter03: o cubo parecia "colado" sem halo)
 def bloom(sc, G):

@@ -130,6 +130,8 @@ no objeto, girando em sentidos opostos, fundo levemente desfocado; 3 câmeras in
 - Falta no T3: trecho de 30 s com o roteiro e o cubo no lugar da placa (se o usuário quiser); a câmera alta é escura
   antes do drop.
 - **Retomada:** nada renderizando. Aguardando o usuário avaliar os vídeos `c6_close_v3_*` (6 modelos) e `t3_close_*`.
+- T3 (~08h): luz de apoio presa à câmera alta (`CAMS preench alta=1100`), folha `t3_iter11_apoio.png`. Os `.blend` 19/20 e
+  os vídeos `t3_close_*` entregues são ANTERIORES a essa luz (regerar se o usuário aprovar).
 
 ## 6. Abertos
 - Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.

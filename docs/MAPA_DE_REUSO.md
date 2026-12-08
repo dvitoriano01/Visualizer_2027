@@ -159,3 +159,6 @@ explosão + turbilhão de riscos no drop, poses picotadas, um ângulo por batida
 
 **T4b cubo de vidro (12-08, E):** `VB/lab_t4_cubos/build_t4b.py`: um herói de vidro com luz interna, satélites em órbita,
 abre em 8 no drop; uma banda por coisa. É o modelo de "um herói legível"; o T4 (muitas camadas) foi reprovado.
+
+**T4c artefato (12-08, E):** `VB/lab_t4_cubos/build_t4c.py`: `divide()` enche um cubo com cubos 3/2/1 e `artefato()`
+monta a peça (herói e satélites); material `pedra()` quase opaco; abre pelo centro com uma banda por grupo de peças.

@@ -28,3 +28,10 @@ São de terceiros: inspiração de TÉCNICA; a cabeça e os cubos são nossos.
 - Focar em: **um cubo de VIDRO**, **mini cubos satélites girando em torno**, **luz dentro pulsando e reagindo ao som**.
 - No drop ele **se fragmenta mas NÃO explode: só se abre e reage**. Ref: imagem do cubo com satélites e grade no chão.
 - Implementar em `lab_t4_cubos/build_t4b.py` -> `blender/abrir/22_cubo_vidro.blend` (a cabeça segue esperando o zip).
+
+## CORREÇÃO DO CUBO (usuário, 12-08 ~11h15) — VALE ESTA
+- "A sua visão está equivocada": NÃO é caixa de vidro transparente com arestas acesas.
+- É um **vidro mais sólido, pedra consistente, opaca**, com **chanfros retos nas pontas**, **formado por vários cubinhos
+  de tamanhos diferentes**, como um **artefato alien**. Mantém: satélites girando, luz interna reagindo, drop abre sem explodir.
+- Implementado em `lab_t4_cubos/build_t4c.py` -> `blender/abrir/23_artefato.blend` (quadros `t4c_iter03_artefato.png`).
+- **Vídeo só depois do ok do usuário nos quadros.**

@@ -83,3 +83,8 @@ atualiza essa cena (cubo, câmera e foto ficavam parados; partículas viravam ri
 Solução: ativar a cena nas janelas (`window.scene = sc`) antes do laço. Conferir: comparar quadros distantes de cada
 formato antes de enviar. Quadros antigos em `lab/c6/q_*_16x9` são inválidos (o script pula arquivos existentes: usar
 pasta nova).
+
+## ISSUE-2026-12-08-06: referência lida só pelo pedido em texto (cubo "de vidro")
+- Sintoma: duas versões reprovadas (T4b: caixas transparentes com fio de luz); a referência mostrava um bloco denso.
+- Causa: modelei a partir da palavra "vidro" sem reabrir a imagem; ainda rendi vídeo antes do ok.
+- Solução: reabrir a referência e listar material, silhueta, divisão e chanfro antes de modelar; só quadros até o ok.

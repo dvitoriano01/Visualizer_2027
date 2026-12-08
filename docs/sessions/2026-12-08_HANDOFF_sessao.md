@@ -138,10 +138,12 @@ texto do 16:9 some sobre fundo muito claro (rocha iluminada), mesmo com a sombra
 
 ## 5j. CABEÇA + CUBOS (ver `2026-12-08_PEDIDO_cabeca_e_cubos.md`)
 - **T4 (mistura de cubos): REPROVADO** ("ficou muito confuso"). Não retomar essa linha sem pedido.
-- **T4b cubo de vidro (EXPERIMENT, aguardando avaliação):** `lab_t4_cubos/build_t4b.py` -> `blender/abrir/22_cubo_vidro.blend`.
-  Calma: um cubo inteiro, luz dentro pulsando, 6 satélites acima e abaixo; drop: troca por 8 peças que só se abrem.
-  Montar: `blender -b lab/c5/t3_capa_real.blend --python build_t4b.py -- salvar=<blend>`; vídeo: `render_reel.py` com
-  `pct=50 spp=32 cortes=0 t0=5.0` e o TOO SWEET [SAMPLE] -> `renders/iterations/t4b_cubo_vidro_9x16.mp4`. Falta 16:9.
+- **T4b (caixa de vidro com fio de luz): REPROVADO** (leitura errada da referência).
+- **T4c ARTEFATO (EXPERIMENT, aguardando avaliação dos quadros):** `lab_t4_cubos/build_t4c.py` ->
+  `blender/abrir/23_artefato.blend`. Pedra vítrea quase opaca, 158 cubinhos de 3 tamanhos, chanfro reto (1 segmento),
+  núcleo quente logo atrás das frestas (encolhe quando abre), mini artefatos como satélites, drop abre sem explodir.
+  Montar: `blender -b lab/c5/t3_capa_real.blend --python build_t4c.py -- salvar=<blend>`. Vídeo (só com o ok):
+  `render_reel.py ... pct=50 spp=32 cortes=0 t0=5.0` com o TOO SWEET [SAMPLE]. Falta: vídeo e 16:9.
 - **CABEÇA: esperando o zip "Human Base Meshes"** que o usuário vai pôr em `assets/third_party/human_base_meshes/`
   (blender.org pede verificação humana; não contornar). Depois: abrir com --disable-autoexec, usar a cabeça feminina na
   galeria T3; boca/olhos fechados na calma, abrem no drop; mostrar quadros antes de empilhar efeitos.

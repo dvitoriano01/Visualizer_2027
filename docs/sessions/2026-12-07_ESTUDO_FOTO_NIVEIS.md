@@ -18,6 +18,23 @@ impacto do drop, área reativa, estouro, preto, tempo por quadro.
 Quadros em `lab/estudo/` (local). Atenção: parar a tarefa em segundo plano NÃO encerra o laço do .sh; encerrar o bash e o Blender sem janela.
 
 ## Resultados
+
+**Medido em 12-07 (modo sem distorção), média de 4 fotos** (carro, rua, lua, galpão; 8 s, Too Sweet). Folhas `est_folha_q040/q160.png`, vídeos `est_<foto>_N0aN4.mp4`, números por foto em `est_medidas.json`.
+
+| Medida | N0 plana | N1 foto 3D | N2 luz+áudio | N3 +cubo | N4 túnel |
+|---|---|---|---|---|---|
+| Movimento (% da altura/s) | 0,22 | 0,32 | 0,33 | 0,94 | 0,36 |
+| Paralaxe (o que zoom/pan não explica) | 0,15 | 0,13 | 0,14 | 0,52 | 0,29 |
+| Sincronia com o áudio (r) | 0,07 | 0,19 | 0,88 | 0,89 | 0,43 |
+| Atraso (quadros) | – | – | 0 | 0 | 0 |
+| Impacto do drop (x luz) | 1,01 | 0,99 | 1,37 | 1,28 | 1,20 |
+| Área que reage (%) | 1,7 | 1,5 | 34 | 58 | 21 |
+| Estouro (%) | 2,8 | 0,0 | 1,3 | 1,4 | 1,5 |
+| Preto (%) | 4,7 | 20,5 | 17,9 | 17,5 | 0,6 |
+| Render (s/quadro, 33%) | – | 0,79 | 0,86 | 0,95 | 1,44 |
+
+**Leitura:** (1) o ganho grande está em N2 (luz reagindo): sincronia 0,19 -> 0,88 sem atraso. (2) Sem paralaxe na foto, o volume vem do cubo e das partículas (N3: 0,14 -> 0,52); N3 é o nível recomendado. (3) N1 sozinho quase não supera o Ken Burns: a malha 3D só se paga por receber luz. (4) N4 (túnel) tem um véu que mata os pretos (17% -> 0,6%) e sincroniza pior; o elemento central cobre o assunto. (5) O modo fiel corta demais a foto (sobra + zoom): no drop aparece ~73% da largura; carro e trilhos saem do quadro.
+
 (preencher ao fim do lote)
 
 ## Distorção: o que foi tentado (iter09–20, beco)

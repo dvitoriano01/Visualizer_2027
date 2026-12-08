@@ -10,7 +10,7 @@ IT = R + '/renders/iterations'
 FOTOS = dict(carro='pexels-cicero-barbosa-439687521-15381774.jpg', rua='pexels-gije-16807912.jpg',
              lua='pexels-mo-eid-1268975-9888656.jpg', galpao='pexels-harsh-kushwaha-804217-2058752.jpg')
 NIVEIS = ('N0', 'N1', 'N2', 'N3', 'N4')
-NF, W, H = 240, 356, 640
+NF, W, H = 240, 356, 632   # 1080x1920 a 33% = 356x633
 kv = dict(x.split('=', 1) for x in sys.argv[sys.argv.index('--') + 1:] if '=' in x) if '--' in sys.argv else {}
 
 
@@ -172,7 +172,7 @@ for tag in FOTOS:
     for k, n in enumerate(NIVEIS):
         c = clips[n] if clips[n] is not None else vazio
         lado[:, :, k * (W + sep):k * (W + sep) + W] = c
-    for q in folhas:
+    for q in (40, 160):
         linha = lado[q].copy()
         for k, n in enumerate(NIVEIS):
             AN.escreve(linha, NOMES[n], k * (W + sep) + 10, 10, s=3)

@@ -13,3 +13,18 @@ São de terceiros: inspiração de TÉCNICA; a cabeça e os cubos são nossos.
 - "Se conseguir mesclar a ideia dos cubos com a cabeça, vamos ver o que sai; senão, outra animação só com cubos",
   misturando **cubo sólido fragmentado**, **cubo de vidro** e **cubo de fio de luz** (light wire).
 - "Vamos misturar as ideias e ver o que sai."
+
+## Respostas do usuário (12-08)
+- Baixa energia: **boca e olhos FECHADOS**; só abrem no drop e em momentos de energia.
+- "Temos um busto romano, mas pode baixar no blender": AUTORIZADO baixar a base humana do Blender (só esse arquivo;
+  abrir com --disable-autoexec; guardar fora do Git).
+
+- 12-08: blender.org exige verificação humana (Cloudflare); NÃO contornar. O usuário baixa o zip "Human Base Meshes" e
+  põe em `assets/third_party/human_base_meshes/` (fora do Git). Depois: abrir com --disable-autoexec e anexar a cabeça
+  feminina.
+
+## Ajuste dos CUBOS (usuário, 12-08 ~11h) — substitui o pedido de mistura
+- REPROVADO o T4: "ficou muito confuso".
+- Focar em: **um cubo de VIDRO**, **mini cubos satélites girando em torno**, **luz dentro pulsando e reagindo ao som**.
+- No drop ele **se fragmenta mas NÃO explode: só se abre e reage**. Ref: imagem do cubo com satélites e grade no chão.
+- Implementar em `lab_t4_cubos/build_t4b.py` -> `blender/abrir/22_cubo_vidro.blend` (a cabeça segue esperando o zip).

@@ -72,3 +72,6 @@ blender/abrir/
 
 # referencias de terceiros: so locais
 reference/cabeca_cubos/
+
+# base humana de terceiros: so local
+assets/third_party/

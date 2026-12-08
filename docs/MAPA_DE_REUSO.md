@@ -156,3 +156,6 @@ qualquer cena 3D.
 
 **T4 cubos (12-08, E):** `VB/lab_t4_cubos/build_t4.py`: peça em 3 camadas (blocos metálicos, vidro, gaiolas de fio),
 explosão + turbilhão de riscos no drop, poses picotadas, um ângulo por batida; glitch em `render_reel.py glitch=<json>`.
+
+**T4b cubo de vidro (12-08, E):** `VB/lab_t4_cubos/build_t4b.py`: um herói de vidro com luz interna, satélites em órbita,
+abre em 8 no drop; uma banda por coisa. É o modelo de "um herói legível"; o T4 (muitas camadas) foi reprovado.

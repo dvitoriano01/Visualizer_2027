@@ -55,4 +55,5 @@ Simbiose (grade/moldura reagindo ao elemento central), variantes smiley/ícones 
 ## 2026-12-08 (EXPERIMENT, aguardando avaliação)
 - **C5/C6 em close:** 6 cenas de foto com 3 câmeras (`blender/abrir/13_` a `18_*_close.blend`), 9:16 e 16:9.
 - **T3 galeria 3D** com a capa real e 3 câmeras (`19_galeria3d_close.blend`).
-- **T4 Cubos na galeria** (`21_cubos_galeria.blend`, EXPERIMENT).
+- **T4 Cubos na galeria** (`21_cubos_galeria.blend`): reprovado.
+- **T4b Cubo de vidro** (`22_cubo_vidro.blend`, EXPERIMENT).

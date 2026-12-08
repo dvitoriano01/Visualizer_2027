@@ -24,3 +24,5 @@ suave (aprovada); 16:9 sem animação corrigido (ISSUE-2026-12-08-05). T3 3D rec
 `git push origin main`).
 
 **12-08 ~10h50:** T4 cubos pronto para avaliar; cabeça aguardando a decisão da malha (handoff §5j).
+
+**12-08 ~11h:** T4 reprovado; T4b (cubo de vidro) pronto para avaliar; cabeça esperando o zip (handoff §5j).

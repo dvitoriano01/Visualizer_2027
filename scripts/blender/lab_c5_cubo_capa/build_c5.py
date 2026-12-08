@@ -15,6 +15,8 @@ if 'foto' in a: P.FOTO = a['foto']
 if 'capa' in a: P.CAPA = a['capa']
 if 'posicao' in a: P.POSICAO = a['posicao']
 if 'desfoque' in a: P.LENTE['forca'] = float(a['desfoque'])
+if 'giro' in a: P.PLANOS['nivel'] = int(a['giro'])
+if 'close' in a: P.PLANOS['close'] = (float(a['close']),) * 2
 if 'artista' in a or 'titulo' in a: P.CABECALHO = (a.get('artista', P.CABECALHO[0]), a.get('titulo', P.CABECALHO[1]))
 if 'texto1' in a or 'texto2' in a: P.TEXTOS = (a.get('texto1', P.TEXTOS[0]), a.get('texto2', P.TEXTOS[1]))
 if 't0' in a: P.AUDIO['t0'] = float(a['t0'])
@@ -183,6 +185,8 @@ for n, x in enumerate(F):
         s.render.use_motion_blur = True; s.render.motion_blur_shutter = Q.MAO['obturador']
         if n == 0:
             c5_assunto.cabe(Q, s, x['cam'], raiz, range(int(A_['cubo'] * fps) + 1, int(A_['final'] * fps), 7) if ROT else range(int(chegada * fps), nf + 1, 5))
+        ini, fim = (A_['cubo'], A_['final']) if ROT else (chegada, nf / fps)
+        x['planos'] = c5_cameras.plano_de_cortes(Q, ch, nf, ini, fim) if Q.PLANOS['ligado'] else None
         c5_lente.aplica(s, Q, x, raiz, cubo['luz'], ch, nf, em_foco, principal)
         if Q.CENA['modo'] == 'paralaxe':   # a lente afastou a foto: refaz o seguimento para a paralaxe nao encolher
             c5_cenario.seguidor(s, Q, x['cam'], None, nf, emp=x['emp'], ganho=x['foto_esc'])
@@ -191,8 +195,7 @@ for n, x in enumerate(F):
             print('C6 FINAL %s: paralaxe %.0f px, cartoes %.0f px (tela 1080), modo %s' % (x['nome'], par[0], par[1], Q.CENA['modo']), flush=True)
         c5_sombra.constroi(s, Q, x['cam'], raiz, x['fotos'], cubo['luz'].data, ch, nf, principal, visivel)
         if Q.PLANOS['ligado']:
-            ini, fim = (A_['cubo'], A_['final']) if ROT else (chegada, nf / fps)
-            cortes = c5_cameras.plano_de_cortes(Q, ch, nf, ini, fim)
+            cortes = x['planos']
             if n == 0:
                 c5_cameras.segura_cubo(s, Q, raiz, cortes, nf)
             c5_cameras.constroi(s, Q, x, raiz, cortes, nf)

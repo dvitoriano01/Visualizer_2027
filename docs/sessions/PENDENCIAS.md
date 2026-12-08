@@ -3,7 +3,7 @@ Regra: todo item novo entra aqui no mesmo turno em que aparece; ao concluir, mov
 Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 
 ## PRIORIDADE ATUAL (usuário, 12-08) — handoff 2026-12-08
-- [U] Avaliar as 3 câmeras: `11_beco_3cameras` e `12_caverna_3cameras` (e os 4 vídeos).
+- [U] Avaliar as câmeras em close: `13_beco_close` e `14_caverna_close` (vídeos `c6_close_*`), e o limite do giro (90° x 130°).
 - [U] Avaliar as 8 amostras C6 e `blender/abrir/10_projeto_9x16_e_16x9.blend`.
 - [U] Push (bloqueado pelo classificador): rodar `git push origin main`.
 - [~] Cenário pseudo-3D que não pareça troca de fundo (multiplano por oclusão; meta de paralaxe ≥ 0,35 com ondulação ≤ 1 px).

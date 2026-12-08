@@ -76,3 +76,10 @@ sem o molde), em tamanho cheio e nos dois formatos.
 ## ISSUE-2026-12-08-04 — "a foto parece só um fundo trocado" (recorrente)
 Causa atual: o modo FIEL (anti-distorção) não desloca a foto em 13/14 imagens; paralaxe medida igual à de imagem plana.
 Solução em avaliação (C6, 12-08): multiplano por bordas de oclusão (ver `docs/sessions/2026-12-08_HANDOFF_sessao.md` §5).
+
+## ISSUE-2026-12-08-05 — vídeos 16:9 saíam sem animação
+Causa: `render_reel.py cena=16x9_YouTube` renderizava uma cena que não era a ativa; em modo headless o `frame_set` não
+atualiza essa cena (cubo, câmera e foto ficavam parados; partículas viravam riscos). O `.blend` estava certo.
+Solução: ativar a cena nas janelas (`window.scene = sc`) antes do laço. Conferir: comparar quadros distantes de cada
+formato antes de enviar. Quadros antigos em `lab/c6/q_*_16x9` são inválidos (o script pula arquivos existentes: usar
+pasta nova).

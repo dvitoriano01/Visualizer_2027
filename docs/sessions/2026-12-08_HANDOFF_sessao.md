@@ -85,14 +85,26 @@ Medido (quadro 340): sombra 1,01 (16:9) e 0,87 (9:16) da largura do cubo, centra
 
 ## 5d. TRÊS CÂMERAS (pedido do usuário, 12-08 ~05h30) — EXPERIMENT, aguardando
 Pedido: no beco e na caverna, mais duas câmeras (alta olhando para baixo e baixa olhando para cima, na diagonal), foco
-no objeto, girando em sentidos opostos, fundo levemente desfocado; 3 câmeras intercaladas; **textos fixos e que não
-desfocam** (revoga o passo "desfoca cubo+legendas" do ciclo: `LENTE ciclo=('fundo','','','')`).
+no objeto, girando em sentidos opostos, fundo levemente desfocado; 3 câmeras intercaladas; textos fixos.
 - `c5_cameras.py` + `PLANOS` em params (`ligado`, `compassos=2`, ângulos, `borrao`, `giro_cubo=0.3`). Câmeras
   `C5_Camera`, `_alta` (+29°, esq->dir), `_baixa` (-25°, dir->esq), trocadas por marcadores na linha do tempo (cortes
   no tempo 1). Foto, sombra e legendas acompanham a câmera ativa; o fundo só desliza e sobe/desce o horizonte; o giro
   do próprio cubo cai a 30% nos planos novos para o giro da câmera aparecer.
 - Projetos: `blender/abrir/11_beco_3cameras.blend` e `12_caverna_3cameras.blend` (9:16 e 16:9).
 - Planos no Reel de 30 s: principal 1-269, alta 270-385, baixa 386-501, principal 502-619, alta 620-732, principal 733-900.
+
+## 5e. AJUSTES DAS 3 CÂMERAS (usuário, 12-08 ~04h15) — ver `2026-12-08_PEDIDO_cameras_ajustes.md`
+- **Correção:** o usuário NÃO quer tirar o desfoque das legendas: `LENTE ciclo=('fundo','','frente','')` restaurado (eu havia
+  tirado por conta própria). Nas câmeras novas: só o desfoque leve e constante do fundo.
+- **As duas câmeras novas são CLOSE no objeto** (usuário, ~04h40: o zoom de 1,35x era tímido). `PLANOS close=(1.00, 0.66)`:
+  parte da tela que a silhueta do cubo ocupa (percentil 90; 9:16 largura, 16:9 altura), medida nas peças visíveis; cubo
+  apontado no centro; legendas compensadas (mesmo tamanho) e logo à frente da quina mais próxima; arg `close=`.
+- O ciclo do kick 1 anda só nos compassos da câmera principal (nas novas o desfoque do fundo é constante e leve).
+- Giro em níveis (`PLANOS nivel/niveis`, arg `giro=1|2|3`: 50°, 90°, 130° em volta do cubo). Nada de 180°. Medido: 0% de
+  borda de foto aparecendo em 90° e 130°, sem deformação nos quadros; padrão 90° (a 130° o beco acaba numa parede escura).
+- Projetos: `blender/abrir/13_beco_close.blend` e `14_caverna_close.blend` (os 11 e 12 são anteriores). Vídeos:
+  `renders/iterations/c6_close_<nome>_<formato>.mp4` (quadros 250–529).
+- 16:9 "sem animação": defeito do `render_reel.py` (ISSUE-2026-12-08-05); os 16:9 enviados antes estavam parados.
 
 ## 6. Abertos
 - Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.

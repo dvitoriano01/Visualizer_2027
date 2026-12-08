@@ -73,7 +73,10 @@ def aplica(sc, P, x, raiz, luz_cubo, ch, nf, em_foco, quadro_principal):
     longe = max(_mais_perto(sc, cam, x['fotos'][1], 70), principal * 2.0)   # plano do fundo (para focar la)
     t = np.arange(nf) / fps
     liga = np.zeros(nf); frente = np.zeros(nf, bool); eventos = []
-    for n, q in enumerate(momentos(P, ch, nf)):
+    # o ciclo anda so nos compassos da camera principal (nas novas o fundo ja esta sempre desfocado)
+    cortes = x.get('planos')
+    na_principal = lambda f: not cortes or any(a <= f <= b and tipo == 'principal' for a, b, tipo in cortes)
+    for n, q in enumerate([m for m in momentos(P, ch, nf) if na_principal(int(round(m * fps)) + 1)]):
         modo = L['ciclo'][n % len(L['ciclo'])]
         eventos.append((round(q, 2), modo or 'nitido'))
         if not modo:

@@ -1,8 +1,10 @@
 # C5 / 3 cameras intercaladas (usuario, 2026-12-08): a principal, uma ALTA (olha para baixo) e uma BAIXA (olha para cima),
-# as duas girando em volta do cubo (uma da esquerda para a direita, a outra ao contrario), com o fundo levemente desfocado.
+# as duas em CLOSE no cubo e girando em volta dele (uma da esquerda para a direita, a outra ao contrario), fundo levemente
+# desfocado.
 # Truque: foto, sombra e legendas acompanham a camera nova; so o cubo e as particulas sao vistos de outro angulo (3D de
 # verdade). O fundo muda pouco (horizonte sobe/desce e desliza), entao a foto nunca e vista de lado nem entorta.
-# As legendas ficam num suporte que segue a camera ativa: paradas na tela e sempre no plano de foco (nunca borram).
+# As legendas ficam num suporte que segue a camera ativa: paradas na tela e do mesmo tamanho (o zoom das novas e
+# compensado e elas ficam logo a frente do cubo). Nas novas o desfoque e so o do fundo, leve e constante; o ciclo do kick 1 vale na camera principal.
 import bpy, math, numpy as np
 from mathutils import Matrix, Vector
 
@@ -51,10 +53,12 @@ def constroi(sc, P, x, raiz, planos, nf):
     C, cam, h = P.PLANOS, x['cam'], P.CUBO['aresta'] / 2
     emp = x['emp']
     luzes = [o for o in sc.objects if o.name.startswith(('C5_Luz_Sombra', 'C5_Luz_Respingo'))]
-    A, E, centro, L = [], [], [], {o.name: [] for o in luzes}
+    A, E, W, centro, Lm, L = [], [], [], [], [], {o.name: [] for o in luzes}
     for f in range(1, nf + 1):                       # o que ja esta animado para a camera principal
         sc.frame_set(f); bpy.context.view_layer.update()
         A.append(cam.matrix_world.copy()); E.append(emp.matrix_world.copy()); centro.append(raiz.matrix_world.translation.copy())
+        W.append(raiz.matrix_world.copy())
+        Lm.append(cam.data.lens)                     # a lente principal e animada
         for o in luzes:
             L[o.name].append(o.matrix_world.copy())
 
@@ -73,22 +77,46 @@ def constroi(sc, P, x, raiz, planos, nf):
     ativa = list(A)                                  # matriz da camera ativa, quadro a quadro
     foto = list(E)
     luz = {n: list(v) for n, v in L.items()}
+    escala = [(1.0, 1.0)] * nf                       # das legendas: (lado a lado, profundidade)
+    N = C['niveis'][C['nivel']]
+    def pose(i, qual, a, b):                         # -> (avanco do plano 0..1, orbita em volta do cubo, camera apontada)
+        K = C[qual]
+        u = float(np.clip((min(max(i + 1, a), b) - a) / max(b - a, 1), 0, 1))
+        u = 0.35 * u + 0.65 * u * u * (3 - 2 * u)
+        Rz = Matrix.Rotation(math.radians(K['centro'] + K['sentido'] * N['varre'] * (u - 0.5)), 4, 'Z')
+        direita = (Rz @ A[i]).col[0].xyz.normalized()
+        R = Matrix.Rotation(-math.radians(K['el']), 4, direita) @ Rz
+        T = Matrix.Translation(centro[i])
+        orbita = T @ R @ T.inverted() @ A[i]
+        ao_cubo = (orbita.inverted() @ centro[i]).normalized()      # close: o objeto no meio da tela
+        return u, orbita, orbita @ Vector((0, 0, -1)).rotation_difference(ao_cubo).to_matrix().to_4x4()
+
+    # close: mede a silhueta do cubo nas novas e fecha a lente ate ele ocupar `close` da tela (9 de cada 10 quadros cabem)
+    novos = [(f - 1, q, a, b) for a, b, q in planos if q != 'principal' for f in range(a, b + 1, 3)]
+    i0 = novos[0][0] if novos else 0
+    sc.frame_set(i0 + 1); bpy.context.view_layer.update()
+    pecas = [o for o in raiz.children_recursive if o.type == 'MESH' and o.visible_camera and not o.hide_render]   # sem os moldes de sombra
+    pts = [raiz.matrix_world.inverted() @ o.matrix_world @ Vector(v) for o in pecas for v in o.bound_box]
+    tr, _, bl, tl = cam.data.view_frame(scene=sc)
+    tela = (abs(tr.x - tl.x) / abs(tr.z), abs(tl.y - bl.y) / abs(tr.z))
+    lado = 0 if tela[1] >= tela[0] else 1            # em pe manda a largura; deitado, a altura
+    tam = []
+    for i, q, a, b in novos:
+        inv = pose(i, q, a, b)[2].inverted()
+        v = [inv @ (W[i] @ p) for p in pts]
+        tam.append(2 * max(abs(p[lado] / p.z) for p in v) * Lm[i] / Lm[i0])
+    alvo = C['close'][lado]
+    zoom = max(1.0, alvo * tela[lado] / float(np.percentile(tam, 90))) if tam else 1.0
+
     for a, b, qual in planos:
         if qual == 'principal':
             continue
         K, c = C[qual], novas[qual]
-        sentido = 1 if K['az'][1] > K['az'][0] else -1
+        sentido = K['sentido']
         anterior = None
         for f in range(max(a - 1, 1), min(b + 1, nf) + 1):        # um quadro de folga de cada lado
             i = f - 1
-            u = float(np.clip((min(max(f, a), b) - a) / max(b - a, 1), 0, 1))
-            u = 0.35 * u + 0.65 * u * u * (3 - 2 * u)
-            az = math.radians(K['az'][0] + (K['az'][1] - K['az'][0]) * u)
-            Rz = Matrix.Rotation(az, 4, 'Z')
-            direita = (Rz @ A[i]).col[0].xyz.normalized()
-            R = Matrix.Rotation(-math.radians(K['el']), 4, direita) @ Rz
-            T = Matrix.Translation(centro[i])
-            M = T @ R @ T.inverted() @ A[i]
+            u, orbita, M = pose(i, qual, a, b)
             loc, q, _ = M.decompose()
             if anterior:
                 q.make_compatible(anterior)
@@ -97,17 +125,21 @@ def constroi(sc, P, x, raiz, planos, nf):
             c.keyframe_insert('location', frame=f); c.keyframe_insert('rotation_quaternion', frame=f)
             # foco no cubo; mesma distancia da principal, entao as legendas continuam no plano de foco
             d = (centro[i] - loc).length - h
+            c.data.lens = Lm[i] * zoom; c.data.keyframe_insert('lens', frame=f)
             disco = C['borrao'] * c.data.sensor_width / c.data.lens
             c.data.dof.use_dof = True
             c.data.dof.focus_distance = d; c.data.dof.keyframe_insert('focus_distance', frame=f)
             c.data.dof.aperture_fstop = (c.data.lens / 1000.0) / max(disco * d, 1e-4)
             c.data.dof.keyframe_insert('aperture_fstop', frame=f)
             if a <= f <= b:
-                fundo = (Matrix.Translation((-sentido * C['desliza_m'] * (u - 0.5), 0, 0))
-                         @ Matrix.Rotation(-sentido * math.radians(C['giro_fundo']) * (u - 0.5), 4, 'Y')
+                fundo = (Matrix.Translation((-sentido * N['desliza_m'] * (u - 0.5), 0, 0))
+                         @ Matrix.Rotation(-sentido * math.radians(N['giro_fundo']) * (u - 0.5), 4, 'Y')
                          @ Matrix.Rotation(math.radians(K['horizonte']), 4, 'X'))
-                gira = M @ A[i].inverted()
+                gira = orbita @ A[i].inverted()
                 ativa[i] = M
+                dc = (centro[i] - loc).length
+                fr = min(1.0, (dc - 1.73 * h) / max(dc - h, 0.1))   # legendas na frente da quina mais proxima
+                escala[i] = (fr / zoom, fr)
                 foto[i] = M @ fundo @ A[i].inverted() @ E[i]
                 for n in luz:
                     luz[n][i] = gira @ L[n][i]
@@ -121,6 +153,7 @@ def constroi(sc, P, x, raiz, planos, nf):
         ant_s = q
         suporte.location, suporte.rotation_quaternion = loc, q
         suporte.keyframe_insert('location', frame=f); suporte.keyframe_insert('rotation_quaternion', frame=f)
+        suporte.scale = (escala[i][0], escala[i][0], escala[i][1]); suporte.keyframe_insert('scale', frame=f)
         loc, q, _ = foto[i].decompose()
         if ant_e: q.make_compatible(ant_e)
         ant_e = q
@@ -141,4 +174,4 @@ def constroi(sc, P, x, raiz, planos, nf):
     for n, (a, b, qual) in enumerate(planos):
         m = sc.timeline_markers.new('%02d_%s' % (n + 1, qual), frame=a)
         m.camera = cam if qual == 'principal' else novas[qual]
-    print('C5 cameras %s: %s' % (x['nome'], [(a, b, q) for a, b, q in planos]), flush=True)
+    print('C5 cameras %s: giro nivel %d, close %.2f (lente x%.2f, %d pecas do cubo): %s' % (x['nome'], C['nivel'], alvo, zoom, len(pecas), [(a, b, q) for a, b, q in planos]), flush=True)

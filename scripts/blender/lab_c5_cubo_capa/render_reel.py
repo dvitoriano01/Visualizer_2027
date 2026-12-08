@@ -11,6 +11,8 @@ TR = dict(grao=0.018, vinheta=0.22,                                    # acabame
 
 a = sys.argv[sys.argv.index('--') + 1:]; saida, pasta = a[0], a[1]; kv = dict(x.split('=', 1) for x in a[2:] if '=' in x)
 sc = bpy.data.scenes[kv['cena']] if 'cena' in kv else bpy.context.scene   # cena=9x16_Reels | 16x9_YouTube
+for _w in bpy.context.window_manager.windows:                             # sem ativar, a cena nao anima (ISSUE-2026-12-08-05)
+    _w.scene = sc
 wav, fps = kv.get('wav', P.AUDIO['wav']), sc.render.fps
 P.AUDIO.update(slug=kv.get('musica', P.AUDIO['slug']), t0=float(kv.get('t0', 0.0)), seg=sc.frame_end / fps)
 A = c5_roteiro.plano(P) if kv.get('cortes', '1') != '0' else None

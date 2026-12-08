@@ -87,7 +87,7 @@ def cria(sc, P, cam):
     ms = nt.nodes.new('ShaderNodeMixShader'); ms.inputs['Fac'].default_value = R['veu']
     out = nt.nodes.new('ShaderNodeOutputMaterial')
     nt.links.new(tr.outputs[0], ms.inputs[1]); nt.links.new(em.outputs[0], ms.inputs[2]); nt.links.new(ms.outputs[0], out.inputs[0])
-    veu = _chapa(sc, raiz, 'C5_Cartao_Veu', 0.9, 1.4, m); veu.location = (0, 0, -0.004)
+    veu = _chapa(sc, raiz, 'C5_Cartao_Veu', 2.4, 2.4, m); veu.location = (0, 0, -0.004)
     grupos['veu'] = [veu]
     return grupos
 

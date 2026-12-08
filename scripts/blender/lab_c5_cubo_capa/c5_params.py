@@ -42,6 +42,7 @@ CENA = dict(
 # cubo x assunto da foto (c5_assunto): alturas e pegada em fracao da tela; altura_visivel = metros na distancia do cubo
 ASSUNTO = dict(
     posicoes=dict(acima=0.385, centro=0.49, abaixo=0.61), escala_fixa=0.9,
+    horizontal=dict(escala=0.72, topo=0.22, base=0.79, posicoes=dict(acima=0.42, centro=0.50, abaixo=0.57)),   # 16:9
     padrao=0.42, alturas=(0.42, 0.36, 0.50, 0.60), escalas=(0.9, 0.78, 0.66), pegada=(0.66, 0.36), topo=0.19, base=0.80,
     altura_visivel=8.1, custo_encolher=0.45, custo_mover=0.35,
     claro=(0.24, 0.46), fagulha_emit=0.9, fagulha_encolhe=0.45,   # luminancia do alto da foto -> particulas viram fagulhas
@@ -58,6 +59,9 @@ CAM = dict(
     kick_shake=0.006,             # tremor minimo no kick (m)
     mira_z=-0.62,                 # a camera mira abaixo do cubo: o cubo fica no terco de cima, o texto livre embaixo (iter02)
 )
+
+# cenario desfocado (so a foto): base = quanto fica borrado; foco = quanto abre nos impactos
+DESFOQUE = dict(base=0.88, foco=0.85, foco_dura_s=1.1)
 
 CUBO = dict(
     fio=False,                    # fio emissivo nas quinas externas: desligado pelo usuario (12-07)

@@ -14,6 +14,8 @@ it = int(a.get('iter', 1)); tag = a.get('tag', 'beco'); modo = a.get('modo', 'am
 if 'foto' in a: P.FOTO = a['foto']
 if 'capa' in a: P.CAPA = a['capa']
 if 'posicao' in a: P.POSICAO = a['posicao']
+if a.get('formato') in ('16x9', '16:9'): P.RENDER['res'], P.PART['n'] = (1920, 1080), int(P.PART['n'] * 0.65)   # quadro largo mostra mais particulas
+if 'desfoque' in a: P.DESFOQUE['base'] = float(a['desfoque'])
 if 'artista' in a or 'titulo' in a: P.CABECALHO = (a.get('artista', P.CABECALHO[0]), a.get('titulo', P.CABECALHO[1]))
 if 'texto1' in a or 'texto2' in a: P.TEXTOS = (a.get('texto1', P.TEXTOS[0]), a.get('texto2', P.TEXTOS[1]))
 if 't0' in a: P.AUDIO['t0'] = float(a['t0'])
@@ -60,6 +62,7 @@ sc.frame_set(1); fotos, info = c5_cenario.foto3d(sc, P, cam.matrix_world.copy(),
 c5_texto.constroi(sc, P, cam)
 cartoes = c5_roteiro.cria(sc, P, cam) if ROT else None
 c5_texto.anima_hud(sc, P, cam, luz_cor)   # estrela e globo (antes do zoom, para a compensacao de lente valer)
+c5_texto.formato(sc, P, cam)
 sc.camera = cam; fontes = c5_fontes.constroi(sc, P, fotos, info); c5_fontes.anima(P, fontes, ch, nf)
 alvos = fotos + [f['obj'] for f in fontes]
 c5_cenario.seguidor(sc, P, cam, alvos, nf)
@@ -130,6 +133,8 @@ for tp in ('OPTIX', 'CUDA'):
     except Exception: pass
 print('C5 montado em %.1f s; dispositivo %s' % (time.time() - t_ini, sc.cycles.device), flush=True)
 os.makedirs(P.LAB, exist_ok=True)
+if ROT: P.DESFOQUE.update(cartoes_ate=A_['nasce'], cartoes_de=A_['final'])
+import c5_desfoque; c5_desfoque.aplica(P, tag, ch, nf)
 c5_texto.para_abrir(sc, P)   # camera, previa e som prontos para quem abrir o .blend
 if modo in ('blend', 'ambos'):
     sc.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=P.LAB + '/c5_%s.blend' % tag); print('C5 SALVO', P.LAB + '/c5_%s.blend' % tag, flush=True)

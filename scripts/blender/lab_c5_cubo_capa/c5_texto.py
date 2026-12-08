@@ -108,6 +108,30 @@ ESTRELA_GRAUS_S = 30.0
 GLOBO = dict(y=-0.482, raio=0.028, subdiv=2, linha=0.00045, no=0.0017, volta_s=7.0, inclina=18.0, brilho=0.85)
 
 
+def formato(sc, P, cam):
+    """16:9: o que foi desenhado para o retrato vira dois grupos presos as bordas de cima e de baixo, menores."""
+    w, h = P.RENDER['res']
+    if h >= w:
+        return
+    meia0, meia = 0.5625, 0.5625 * h / w
+    grupos = {}
+    for lado in (1, -1):
+        g = bpy.data.objects.new('C5_HUD_%s' % ('topo' if lado > 0 else 'base'), None); sc.collection.objects.link(g)
+        g.parent = cam; g.location = (0, lado * meia, -1.0); g.scale = (HUD_DEITADO,) * 3; grupos[lado] = g
+    for o in list(cam.children):
+        if o in grupos.values() or o.name == 'C5_Cartoes':
+            continue
+        y = o.location.y + (sum(v.co.y for v in o.data.vertices) / len(o.data.vertices) if o.type == 'MESH' else 0.0)
+        lado = 1 if y > 0 else -1
+        o.parent = grupos[lado]; o.location = (o.location.x, o.location.y - lado * meia0, o.location.z + 1.0)
+    cartoes = sc.objects.get('C5_Cartoes')
+    if cartoes:
+        cartoes.scale = (0.6,) * 3   # a capa cabe entre o titulo e o rodape
+
+
+HUD_DEITADO = 0.88
+
+
 def som(sc, P):
     """Trilha na linha do tempo, para ouvir ao tocar no Blender."""
     ed = sc.sequence_editor_create()

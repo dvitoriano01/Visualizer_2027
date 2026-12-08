@@ -131,3 +131,10 @@ Fio externo do cubo desligado (`CUBO fio=False`); estrela do cabeçalho gira dev
 (icosfera nossa, 42 nós) girando 360° no rodapé (`c5_texto.GLOBO`); rodapé subiu para abrir espaço. Versão para abrir:
 `blender/abrir/1_cubo_com_capa_v2.blend` (a original ficou intacta, o usuário a tinha aberta com mudanças não salvas).
 Imagem de banco de imagens enviada como referência não foi usada: só a ideia (esfera de arestas e nós).
+
+### iter37–39 — desfoque do cenário e formato 16:9 (pedido do usuário)
+- `c5_desfoque.py` (`DESFOQUE base=0.88 foco=0.85`, arg `desfoque=0..1`): só a foto borra (mistura com cópia borrada);
+  abre o foco nos impactos. `render_reel.py` desfoca o quadro todo nos cortes e no meio dos trechos.
+- `formato=16x9`: cabeçalho e rodapé viram grupos presos às bordas (`c5_texto.formato`), capa/cartões menores, cubo
+  x0,72, partículas x0,65. As fontes de luz da foto passam a usar o recorte do plano (9:16) em qualquer formato.
+- Projetos: `blender/abrir/4_reel_9x16.blend` e `4_reel_16x9.blend`.

@@ -59,6 +59,11 @@ def lugar_do_cubo(S, over, A):
 def aplica(P):
     """Ajusta P.CAM['mira_z'] e P.CUBO['aresta']; guarda a saturacao da foto para a cor da luz."""
     A = P.ASSUNTO
+    vis = P.RENDER['res'][1] / max(P.RENDER['res'])   # 1 em retrato, 0,5625 em 16:9
+    deitado = vis < 1
+    if deitado:
+        H = A['horizontal']; A.update(posicoes=H['posicoes'], topo=H['topo'], base=H['base'], escala_fixa=A['escala_fixa'] * H['escala'],
+                                      escalas=tuple(e * H['escala'] for e in A['escalas']))
     img = _foto(P)
     mx, mn = img.max(-1), img.min(-1)
     P.CENA['foto_sat'] = float(((mx - mn) / np.maximum(mx, 1e-3) * mx).sum() / max(mx.sum(), 1e-6))
@@ -72,7 +77,7 @@ def aplica(P):
         _, y, esc, cob = lugar_do_cubo(saliencia(img), P.CENA['over'], A)
     else:
         y, esc, cob = A['posicoes'][P.POSICAO], A['escala_fixa'], 0.0
-    P.CAM['mira_z'] += (y - A['padrao']) * A['altura_visivel']
+    P.CAM['mira_z'] = (y - 0.5) * A['altura_visivel'] * vis   # altura na tela -> mira da camera
     P.CUBO['aresta'] *= esc
     print('C5 assunto: cubo %s em y=%.2f escala %.2f; saturacao da foto %.2f' % (P.POSICAO, y, esc, P.CENA['foto_sat']), flush=True)
 

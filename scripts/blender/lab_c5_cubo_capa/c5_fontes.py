@@ -22,7 +22,7 @@ def constroi(sc, P, fotos, info):
     plano = plano_de(P)
     img = bpy.data.images.load(P.FOTO, check_existing=True)
     w, h = img.size
-    W, H = P.RENDER['res']                       # o plano foi feito sobre o recorte central 9:16
+    W, H = plano['tamanho']                      # o plano foi feito sobre o recorte central 9:16, qualquer que seja o render
     s = max(W / w, H / h); gw, gh = w * s, h * s
     sensor, lente = sc.camera.data.sensor_width, info['lente_foto']
     dg = bpy.context.evaluated_depsgraph_get()

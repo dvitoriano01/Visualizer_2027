@@ -6,7 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path: sys.path.insert(0, HERE)
 import c5_params as P, c5_roteiro
 
-TR = dict(meia=0.27, zoom=0.14, copias=18, luz=0.55, clarao=0.12, cor=(1.0, 0.72, 0.18))
+TR = dict(desfoque=0.014, respiro=0.55, respiro_meia=0.5,   # desfoque de camera (fracao da largura) nos cortes e no meio dos trechos
+          meia=0.27, zoom=0.14, copias=18, luz=0.55, clarao=0.12, cor=(1.0, 0.72, 0.18))
 
 a = sys.argv[sys.argv.index('--') + 1:]; saida, pasta = a[0], a[1]; kv = dict(x.split('=', 1) for x in a[2:] if '=' in x)
 sc = bpy.context.scene
@@ -57,6 +58,17 @@ def transicao(x, s, lado):
     return out
 
 
+pontos = [A['cubo']] + A['trechos'] + [A['final']]
+respiros = [(p + q) / 2 for p, q in zip(pontos, pontos[1:])]
+
+
+def desfoca(x, r):
+    import c5_assunto
+    y = c5_assunto._borra(x[..., :3], r); y = c5_assunto._borra(y, r)
+    out = x.copy(); out[..., :3] = y
+    return out
+
+
 quadros = []
 for f in range(de, ate + 1):
     t = (f - 1) / fps
@@ -67,8 +79,16 @@ for f in range(de, ate + 1):
             s, lado = forca * u * u, n % 2
     q = '%s/q%04d.jpg' % (finais, f)
     x = le('%s/q%04d.jpg' % (brutos, f))
+    foca = s
+    for c in respiros:
+        u = 1 - abs(t - c) / TR['respiro_meia']
+        if u > 0:
+            foca = max(foca, TR['respiro'] * u * u * (3 - 2 * u))
     if s > 0.02:
         x = transicao(x, s, lado)
+    r = int(round(foca * TR['desfoque'] * x.shape[1]))
+    if r > 0:
+        x = desfoca(x, r)
     im = bpy.data.images.new('f', x.shape[1], x.shape[0], alpha=True); im.pixels.foreach_set(x.ravel())
     im.filepath_raw = q; im.file_format = 'JPEG'; im.save(quality=93); bpy.data.images.remove(im)
     quadros.append(q)

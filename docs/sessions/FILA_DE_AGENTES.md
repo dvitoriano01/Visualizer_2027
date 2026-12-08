@@ -89,5 +89,5 @@ Brief e critério de pronto: `2026-12-08_HANDOFF_sessao.md` §5. Reusar `09_prof
 `lab_estudo_foto/estudo_ondula.py` e `estudo_medir.py`. Sem modelos novos. Amostras em várias fotos de `assets/images`.
 
 ## Próximos (2026-12-08)
-1. T3 3D: legendas do C5, 16:9, 30 s com o roteiro e opção cubo no lugar da placa (`t3_cameras.py` pronto).
+1. T3 3D: 30 s com o roteiro e opção cubo no lugar da placa (legendas e 16:9 feitos).
 2. C5: rodapé 9:16 com partícula na frente das letras; sombra geométrica em piso claro (carro); título atrás de lâmpada.

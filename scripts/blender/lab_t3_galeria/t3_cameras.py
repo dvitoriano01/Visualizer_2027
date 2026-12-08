@@ -6,8 +6,8 @@ from mathutils import Vector
 
 # varre = graus do giro; acima de ~44 a coluna do primeiro portico entra na frente da placa
 # close = parte do menor lado da tela que a placa ocupa (em pe: largura; deitado: altura)
-CAMS = dict(lente=50.0, close=(0.90, 0.66), fstop=1.0, varre=44.0,
-            alta=dict(sentido=1, el=22.0), baixa=dict(sentido=-1, el=-12.0))
+CAMS = dict(lente=50.0, close=(0.90, 0.68), fstop=1.0, varre=44.0,
+            alta=dict(sentido=1, el=(22.0, 14.0)), baixa=dict(sentido=-1, el=(-12.0, -12.0)))   # el = (em pe, deitado)
 
 
 def constroi(sc, alvo, lado, planos):
@@ -33,7 +33,7 @@ def constroi(sc, alvo, lado, planos):
             u = (f - a) / max(b - a, 1)
             u = 0.35 * u + 0.65 * u * u * (3 - 2 * u)
             az = math.radians(K['sentido'] * CAMS['varre'] * (u - 0.5))
-            el = math.radians(K['el'])
+            el = math.radians(K['el'][0 if h >= w else 1])
             o.location = alvo + dist * Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
             e = (alvo - o.location).to_track_quat('-Z', 'Y').to_euler('XYZ', anterior) if anterior else \
                 (alvo - o.location).to_track_quat('-Z', 'Y').to_euler('XYZ')

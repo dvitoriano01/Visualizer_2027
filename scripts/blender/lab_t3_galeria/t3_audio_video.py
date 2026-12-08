@@ -51,7 +51,11 @@ if kv.get('cameras'):          # cameras=1: duas cameras em close girando na gal
     from mathutils import Vector
     if nf / sc.render.fps < 12: P5.PLANOS['compassos'] = 1
     S = C.G['simbolo']
-    t3_cameras.constroi(sc, Vector((0, S['y'], S['z'])), S['lado'], c5_cameras.plano_de_cortes(P5, ch, nf, 0.0, nf / sc.render.fps))
+    planos = c5_cameras.plano_de_cortes(P5, ch, nf, 0.0, nf / sc.render.fps)
+    t3_cameras.constroi(sc, Vector((0, S['y'], S['z'])), S['lado'], planos)
+    if kv.get('legendas'):
+        import c5_texto, t3_legendas
+        t3_legendas.constroi(sc, P5, c5_texto, planos)
 
 if kv.get('blend'):
     sys.path.insert(0, C5); import c5_texto

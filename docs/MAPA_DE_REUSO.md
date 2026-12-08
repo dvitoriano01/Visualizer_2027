@@ -151,3 +151,5 @@ Em aberto (perguntar, não inventar): as imagens de exemplo do cubo enviadas pel
 
 **T3 com 3 câmeras (12-08, E):** `VB/lab_t3_galeria/t3_cameras.py` + `t3_audio_video.py cameras=1`: closes alto/baixo
 girando em volta da peça numa cena 3D real (sem limite de foto); reusa os cortes de `c5_cameras.plano_de_cortes`.
+`VB/lab_t3_galeria/t3_legendas.py` (`legendas=1`): HUD do C5 num suporte que segue a câmera ativa, reutilizável em
+qualquer cena 3D.

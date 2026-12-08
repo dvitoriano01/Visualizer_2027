@@ -125,7 +125,11 @@ no objeto, girando em sentidos opostos, fundo levemente desfocado; 3 câmeras in
 - Projeto: `blender/abrir/19_galeria3d_close.blend` (só 9:16, 8 s; sem legendas/HUD). Folha: `t3_iter09_cameras_close.png`.
 - Montar: `build_t3.py -- --capa <capa> --blend lab/c5/t3_capa_real.blend` e depois `t3_audio_video.py -- <png|mp4>
   cameras=1 blend=<saida.blend>`.
-- Falta no T3: legendas do C5, formato 16:9, trecho de 30 s e o cubo no lugar da placa (se o usuário quiser).
+- **Feito depois (~07h):** legendas do C5 (`t3_legendas.py`, `legendas=1`) e 16:9 (`20_galeria3d_close_16x9.blend`; câmera
+  alta mais baixa no deitado para a viga não cruzar a capa). Vídeos `renders/iterations/t3_close_9x16.mp4` / `_16x9`.
+- Falta no T3: trecho de 30 s com o roteiro e o cubo no lugar da placa (se o usuário quiser); a câmera alta é escura
+  antes do drop.
+- **Retomada:** nada renderizando. Aguardando o usuário avaliar os vídeos `c6_close_v3_*` (6 modelos) e `t3_close_*`.
 
 ## 6. Abertos
 - Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.

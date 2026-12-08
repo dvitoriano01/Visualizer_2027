@@ -30,3 +30,5 @@ suave (aprovada); 16:9 sem animação corrigido (ISSUE-2026-12-08-05). T3 3D rec
 **12-08 ~11h20 (semana a 98%):** vale o T4c artefato (`23_artefato.blend`), aguardando o ok dos quadros; T4 e T4b reprovados; cabeça esperando o zip.
 
 **12-08 ~12h:** artefato com fratura quadrada (`24_artefato_square.blend`) aguardando o ok; vídeo só depois.
+
+**12-08 ~12h15:** vale `25_artefato_borda.blend` (fratura quadrada, chanfro só na borda externa); vídeo só com o ok.

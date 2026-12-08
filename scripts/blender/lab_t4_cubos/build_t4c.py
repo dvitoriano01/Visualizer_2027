@@ -12,7 +12,7 @@ import t3_params as C3, t3_lib, c5_texto, c5_params as P5, c5_audio, c5_cameras
 
 T = dict(centro=(0.0, 12.0, 4.7), lado=2.2,
          grade=8, grandes=5, medios=0.42,            # celulas por aresta; cubos 3x3x3; fracao de tentativas 2x2x2
-         fresta=0.040, chanfro=0.030, saliencia=0.11, abre=0.22,           # abre = deslocamento de cada um dos 8 blocos (x lado)
+         fresta=0.040, chanfro=0.040, saliencia=0.11, abre=0.22,           # abre = deslocamento de cada um dos 8 blocos (x lado)
         
          pedra=((0.035, 0.07, 0.30), (0.14, 0.05, 0.34), (0.05, 0.16, 0.36), (0.22, 0.06, 0.26)),
          metal=0.55, rug=0.2, vidro=0.14,            # pedra vitrea: densa, quase opaca
@@ -124,12 +124,13 @@ def artefato(nome, lado, n, grandes, pai, placas=True, corte=0):
         if (s, m) not in meshes:
             meshes[(s, m)] = malha('%s_m%d_%d' % (nome, s, m), s * cel - T['fresta'] * lado / 2.4, M_pedra[m])
         o = novo('%s_%03d' % (nome, idx), meshes[(s, m)], pai, p0 + fora * sal)
-        chanfra(o, T['chanfro'] * lado / 2.4)
+        if corte and sum(v == 0 or v + s == n for v in c) >= 2:                 # chanfro SO nos cubos da borda externa
+            chanfra(o, T['chanfro'] * lado / 2.4)
         if placas and por_fora and rnd.random() < 0.35:                                       # placa menor sobre a face
             lp = s * cel * rnd.uniform(0.36, 0.62); esp = cel * 0.14
             pl = novo(o.name + '_placa', malha(o.name + '_placa', lp, M_pedra[(m + 1) % len(M_pedra)], esp), o,
                       fora * (s * cel / 2 + esp * 0.3))
-            pl.rotation_euler = fora.to_track_quat('Z', 'Y').to_euler(); chanfra(pl, esp * 0.25)
+            pl.rotation_euler = fora.to_track_quat('Z', 'Y').to_euler()
         pecas.append((o, p0.copy(), fora * sal, fora.copy(), rnd.uniform(0.6, 1.25),
                       Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))), rnd.randrange(3) if por_fora else -1))
     return pecas

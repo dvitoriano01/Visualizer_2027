@@ -37,3 +37,5 @@ São de terceiros: inspiração de TÉCNICA; a cabeça e os cubos são nossos.
 - **Vídeo só depois do ok do usuário nos quadros.**
 - 12-08 ~12h: "Mude a fratura do cubo para square" -> o drop abre em **8 blocos quadrados** (3 planos), sem girar nem
   espalhar; nenhum cubinho atravessa o corte. `24_artefato_square.blend`, quadros `t4c_iter04_square.png`.
+- 12-08 ~12h: fratura quadrada aceita. **Chanfro SÓ nos cubos da borda externa do cubo grande** (entendido como as 12
+  arestas); cubinhos das fraturas, placas e satélites sem chanfro. `25_artefato_borda.blend`, `t4c_iter05_borda.png`.

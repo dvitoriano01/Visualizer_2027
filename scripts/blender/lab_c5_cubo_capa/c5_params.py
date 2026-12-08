@@ -33,6 +33,7 @@ CENA = dict(
     fol=0.9, fol_frente=0.3,      # seguidor da foto (c3_dentro iter17): segue 90% lateral/giro, 30% do avanco
     centro=True, fundo_frac=0.03, centro_v=0.5, centro_max=8.0, centro_zona=(0.25, 0.80, 0.15, 0.85),
     grade=480, suavizar=0, relevo=0.0, planos=0, caixa=1, spec=0.0, suave=(1.06, 1.2), fundo_rec=0.97,   # retas retas (12-07): profundidade plana por partes, sem relevo pela textura
+    zoom_fiel=dict(ini=0.91, pleno=0.12, medio=0.10, contido=0.08),   # modo fiel: abre a lente no inicio para cortar menos a foto
     cubo_z=0.35,                  # cubo um pouco acima do eixo (espaco para o texto embaixo)
 )
 
@@ -40,7 +41,7 @@ CENA = dict(
 ASSUNTO = dict(
     padrao=0.42, alturas=(0.42, 0.32, 0.27, 0.60), escalas=(0.9, 0.78, 0.66), pegada=(0.66, 0.36), topo=0.06, base=0.80,
     altura_visivel=8.1, custo_encolher=0.45, custo_mover=0.35,
-    claro=(0.14, 0.42), fagulha_emit=0.9, fagulha_encolhe=0.45,   # luminancia do alto da foto -> particulas viram fagulhas
+    claro=(0.24, 0.46), fagulha_emit=0.9, fagulha_encolhe=0.45,   # luminancia do alto da foto -> particulas viram fagulhas
     lado=0.02, encolhe_min=0.7,   # margens da area util (topo/base acima) medidas na projecao
     sat_neutra=0.22, branco=(1.0, 0.94, 0.9), k_neutra=0.7, k_cor=0.35,
 )
@@ -74,7 +75,7 @@ LUZ = dict(
 )
 
 PART = dict(
-    n=1600, seed=7, raio=(1.6, 7.5), altura=(-3.2, 4.5), prof=(-5.2, 9.0),   # nuvem em varios planos (y relativo ao cubo)
+    n=1100, seed=7, raio=(1.6, 7.5), altura=(-3.2, 4.5), prof=(-5.2, 9.0),   # nuvem em varios planos (y relativo ao cubo)
     tam=(0.05, 0.13), esp=0.012, giro_hz=0.015, sobe=0.10, gira_peca=1.2,
     baixo_empurra=0.10, drop_empurra=0.45, hat_emit=0.6, emit=0.04,
 )

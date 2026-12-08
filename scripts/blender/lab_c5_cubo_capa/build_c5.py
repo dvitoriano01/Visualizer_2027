@@ -51,7 +51,7 @@ alvos = fotos + [f['obj'] for f in fontes]
 c5_cenario.seguidor(sc, P, cam, alvos, nf)
 if not c5_receita.porta(P, sc, fotos[1], (int(nf * 0.66), nf)):   # regra: a foto nunca deforma
     P.CENA['fol'], P.CENA['fol_frente'], P.CENA['fol_giro'] = 1.0, 1.0, 0.85
-    P.CENA['zoom'] = dict(pleno=0.16, medio=0.13, contido=0.10)[P.CENA['nivel']]
+    P.CENA['zoom'] = P.CENA['zoom_fiel'][P.CENA['nivel']]; P.CENA['zoom_ini'] = P.CENA['zoom_fiel']['ini']
     c5_cenario.seguidor(sc, P, cam, alvos, nf)
 
 if P.CENA.get('zoom'):   # zoom de lente: avanca na imagem sem deformar nada; soco no drop
@@ -59,7 +59,7 @@ if P.CENA.get('zoom'):   # zoom de lente: avanca na imagem sem deformar nada; so
     presos = [(o, o.location.copy(), o.scale.copy()) for o in cam.children]
     for i in range(nf):
         u = i / max(nf - 1, 1); u = u * u * (3 - 2 * u)
-        cam.data.lens = L0 * (1 + P.CENA['zoom'] * u + 0.05 * float(ch['drop'][i])); cam.data.keyframe_insert('lens', frame=i + 1)
+        cam.data.lens = L0 * (P.CENA.get('zoom_ini', 1.0) + P.CENA['zoom'] * u + 0.05 * float(ch['drop'][i])); cam.data.keyframe_insert('lens', frame=i + 1)
         k = L0 / cam.data.lens                      # texto preso a tela: compensa o zoom
         for o, p0, s0 in presos:
             o.location = (p0.x * k, p0.y * k, p0.z); o.scale = (s0.x * k, s0.y * k, s0.z)

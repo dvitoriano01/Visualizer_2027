@@ -115,3 +115,8 @@ Preço: sem paralaxe dentro da foto; volume vem do cubo, partículas e luz. Recu
 Em trecho 4x4 (kick em ≥ 60% dos tempos do drop), ataque a mais de 2 quadros do tempo reage com 35% da força; em batida
 quebrada nada muda. É escolha de ANIMAÇÃO: o detector não foi ajustado e não há medida de acerto (ISSUE-2026-12-05-02).
 Too Sweet 7,9–15,9 s: 10 ataques, 3 fora da grade, todos antes do drop. Falta ver e ouvir em vídeo.
+
+### iter28–29 — enquadramento no modo fiel (achado do estudo)
+No drop só ~73% da largura aparecia. Lente começa em 0,91x e o zoom ficou 0,12/0,10/0,08 (`CENA zoom_fiel`): ~93% no
+início e ~80% no drop; sem borda preta em carro e rua. Partículas 1600 -> 1100 e fagulha só a partir de luminância 0,24
+(em foto escura pareciam confete).

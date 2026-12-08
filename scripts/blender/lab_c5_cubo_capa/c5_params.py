@@ -103,7 +103,7 @@ LUZ = dict(
 SOMBRA = dict(x=0.5, abaixo=0.10, y_max=0.80, y_max_multi=0.87, chao_rel=1.8, molde_max=1.8,     # ponto na tela onde a sombra cai (centrada sob o cubo)
               altura=3.0,                          # distancia do refletor ao cubo, em multiplos de (cubo -> chao)
               de_cima=0.5,                         # inclina a luz para cima enquanto a sombra continuar visivel
-              poca=2.4, borda=1.0, raio=0.14,      # raio da poca (em arestas), suavidade da borda, dureza da sombra
+              poca=2.4, borda=1.0, raio=0.24,      # raio da poca (em arestas), suavidade da borda, dureza da sombra
               tamanho=1.45, forca=18.0,               # largura da sombra em relacao ao cubo na tela; W/m2 no chao
               piso=(0.35, 0.75), raio_parede=0.45, forca_parede=0.45,   # normal.z da superficie: parede -> chao
               base=0.85, kick=0.35, baixo=0.2, drop=0.8)

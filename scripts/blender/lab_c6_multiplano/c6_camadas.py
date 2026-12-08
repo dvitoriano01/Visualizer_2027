@@ -9,7 +9,7 @@ from scipy import ndimage as ndi
 X = dict(
     chao_v=0.45, chao_tol=0.022, chao_min=0.07, chao_base=0.5, ransac=400,          # chao: faixa de baixo, folga e area minima
     salto=0.11, janela=7,                                            # salto relativo de disparidade que conta como borda
-    niveis=16, area=(0.004, 0.42), nota_min=0.58, borda_min=0.35,    # cartoes: tamanho e quanto do contorno e salto/apoio
+    niveis=16, area=(0.012, 0.42), nota_min=0.58, borda_min=0.35,    # cartoes: tamanho e quanto do contorno e salto/apoio
     destaque=0.045, max_cartoes=9,                                   # quanto o cartao esta a frente do que o cerca
     guia_raio=0.006, guia_eps=6e-4,                                  # recorte guiado pelas bordas da foto
     fundo_sig=0.085, chao_sig=0.05, folga_fundo=0.035,                              # suavizacao do fundo (fracao da largura)

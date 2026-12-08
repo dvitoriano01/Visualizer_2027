@@ -32,3 +32,5 @@ suave (aprovada); 16:9 sem animação corrigido (ISSUE-2026-12-08-05). T3 3D rec
 **12-08 ~12h:** artefato com fratura quadrada (`24_artefato_square.blend`) aguardando o ok; vídeo só depois.
 
 **12-08 ~12h15:** vale `25_artefato_borda.blend` (fratura quadrada, chanfro só na borda externa); vídeo só com o ok.
+
+**12-08 ~13h:** vale `26_artefato_flutua.blend` aguardando o ok; vídeo só depois.

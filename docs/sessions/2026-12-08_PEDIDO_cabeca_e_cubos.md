@@ -39,3 +39,6 @@ São de terceiros: inspiração de TÉCNICA; a cabeça e os cubos são nossos.
   espalhar; nenhum cubinho atravessa o corte. `24_artefato_square.blend`, quadros `t4c_iter04_square.png`.
 - 12-08 ~12h: fratura quadrada aceita. **Chanfro SÓ nos cubos da borda externa do cubo grande** (entendido como as 12
   arestas); cubinhos das fraturas, placas e satélites sem chanfro. `25_artefato_borda.blend`, `t4c_iter05_borda.png`.
+- 12-08 ~13h: não quer só 8 cubos: **separação aleatória, fragmentos flutuando desgarrados e girando** (o padrão de
+  8 pode aparecer na animação). **Chanfro SOMENTE nas arestas externas do cubão** (não em cada cubo).
+  Feito: `26_artefato_flutua.blend`, quadros `t4c_iter07_flutua.png` (calma, padrão de 8, fragmentos soltos).

@@ -2,7 +2,7 @@
 # vitrea quase opaca, com chanfros RETOS, formado por varios cubinhos de TAMANHOS DIFERENTES, como um artefato alien.
 # Calma: fechado, luz de dentro pulsando pelas frestas e veios. DROP: SE ABRE (nao explode) e reage. Satelites = mini artefatos.
 # Uso: blender -b lab/c5/t3_capa_real.blend --python build_t4c.py -- salvar=<blend> [t0=5 seg=14]
-import bpy, sys, os, math, random
+import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); VB = os.path.dirname(AQUI)
@@ -12,7 +12,9 @@ import t3_params as C3, t3_lib, c5_texto, c5_params as P5, c5_audio, c5_cameras
 
 T = dict(centro=(0.0, 12.0, 4.7), lado=2.2,
          grade=8, grandes=5, medios=0.42,            # celulas por aresta; cubos 3x3x3; fracao de tentativas 2x2x2
-         fresta=0.040, chanfro=0.040, saliencia=0.11, abre=0.22,           # abre = deslocamento de cada um dos 8 blocos (x lado)
+         fresta=0.040, chanfro=0.17,                       # chanfro SO nas 12 arestas do cubao (m, medido na face)
+        frag=44, solto=(0.35, 1.70), padrao_s=1.3,      # fragmentos aleatorios; distancia; segundos no padrao de 8 blocos
+         saliencia=0.11, abre=0.22,           # abre = deslocamento de cada um dos 8 blocos (x lado)
         
          pedra=((0.035, 0.07, 0.30), (0.14, 0.05, 0.34), (0.05, 0.16, 0.36), (0.22, 0.06, 0.26)),
          metal=0.55, rug=0.2, vidro=0.14,            # pedra vitrea: densa, quase opaca
@@ -87,6 +89,23 @@ M_pedra = [pedra('T4c_Pedra_%d' % i, c) for i, c in enumerate(T['pedra'])]
 M_nucleo = mat('T4c_Nucleo', T['quente'], emite=6.0)
 
 
+def chanfra_cubao(me, desloc, meia, w):
+    """Corta a peca pelos 12 planos de chanfro do cubo GRANDE (as pecas em si ficam de canto vivo)."""
+    bm = bmesh.new(); bm.from_mesh(me)
+    for a, b in ((0, 1), (0, 2), (1, 2)):
+        for sa in (-1, 1):
+            for sb in (-1, 1):
+                no = Vector((0, 0, 0)); no[a], no[b] = sa, sb
+                if not any(no.dot(v.co + desloc) > 2 * meia - w + 1e-5 for v in bm.verts):
+                    continue
+                co = Vector((0, 0, 0)); co[a], co[b] = sa * (meia - w), sb * meia
+                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co - desloc,
+                                       plane_no=no.normalized(), clear_outer=True)
+                bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+
+
 def divide(n, grandes, corte=0):
     """Enche um cubo n x n x n com cubos de 3, 2 e 1 celulas; devolve os que aparecem por fora ou numa face de corte. Com corte, nenhum cubinho atravessa o plano."""
     livre = {(x, y, z) for x in range(n) for y in range(n) for z in range(n)}; saida = []
@@ -119,25 +138,47 @@ def artefato(nome, lado, n, grandes, pai, placas=True, corte=0):
         p0 = Vector(tuple((c[i] + s / 2) * cel - lado / 2 for i in range(3)))
         d = max(range(3), key=lambda i: abs(p0[i]) + rnd.random() * 0.05)
         fora = Vector((0, 0, 0)); fora[d] = 1.0 if p0[d] >= 0 else -1.0          # direcao da face onde a peca esta
-        sal = rnd.uniform(-0.5, 1.0) * T['saliencia'] * lado / 2.4 * por_fora
+        aresta = sum(v == 0 or v + s == n for v in c) >= 2                     # peca numa aresta do cubo: rente
+        sal = rnd.uniform(-0.5, 1.0) * T['saliencia'] * lado / 2.4 * por_fora * (not (corte and aresta))
         m = rnd.randrange(len(M_pedra))
         if (s, m) not in meshes:
             meshes[(s, m)] = malha('%s_m%d_%d' % (nome, s, m), s * cel - T['fresta'] * lado / 2.4, M_pedra[m])
         o = novo('%s_%03d' % (nome, idx), meshes[(s, m)], pai, p0 + fora * sal)
-        if corte and sum(v == 0 or v + s == n for v in c) >= 2:                 # chanfro SO nos cubos da borda externa
-            chanfra(o, T['chanfro'] * lado / 2.4)
-        if placas and por_fora and rnd.random() < 0.35:                                       # placa menor sobre a face
+        if corte:
+            me = o.data.copy(); chanfra_cubao(me, p0 + fora * sal, lado / 2 - T['fresta'] * lado / 4.8, T['chanfro']); o.data = me
+        if placas and por_fora and not aresta and rnd.random() < 0.35:                                       # placa menor sobre a face
             lp = s * cel * rnd.uniform(0.36, 0.62); esp = cel * 0.14
             pl = novo(o.name + '_placa', malha(o.name + '_placa', lp, M_pedra[(m + 1) % len(M_pedra)], esp), o,
                       fora * (s * cel / 2 + esp * 0.3))
             pl.rotation_euler = fora.to_track_quat('Z', 'Y').to_euler()
         pecas.append((o, p0.copy(), fora * sal, fora.copy(), rnd.uniform(0.6, 1.25),
-                      Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))), rnd.randrange(3) if por_fora else -1))
+                      Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))), rnd.randrange(3) if por_fora and not aresta else -1))
     return pecas
 
 
 heroi = novo('T4c_Heroi', None, loc=CENTRO)
 pecas = artefato('T4c_P', L, T['grade'], T['grandes'], heroi, corte=T['grade'] // 2)
+# fragmentos: grupos aleatorios de pecas vizinhas (mais algumas sozinhas), cada um com rumo e giro proprios
+sementes = rnd.sample(range(len(pecas)), T['frag'])
+grupos = {i: [] for i in sementes}
+for i, pc in enumerate(pecas):
+    if i not in grupos and rnd.random() < 0.10:
+        grupos[i] = [i]
+        continue
+    perto = i if i in sementes else min(sementes, key=lambda j: (pecas[j][1] - pc[1]).length * (1.0 + 0.5 * (j % 3)))
+    grupos[perto].append(i)
+frags = []
+for n_, membros in enumerate(g_ for g_ in grupos.values() if g_):
+    meio = sum((pecas[i][1] for i in membros), Vector()) / len(membros)
+    fr = novo('T4c_Frag_%02d' % n_, None, heroi, meio)
+    for i in membros:
+        pecas[i][0].parent = fr
+    acaso = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)))
+    rumo = (meio.normalized() + acaso * 0.7).normalized()
+    pecas_no = [(pecas[i], meio) for i in membros]
+    frags.append((fr, meio.copy(), rumo, rnd.uniform(*T['solto']),
+                  Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))), rnd.uniform(0.0, 6.3), pecas_no))
+
 nucleo = novo('T4c_Nucleo', malha('T4c_Nucleo', L * 0.84, M_nucleo), heroi); chanfra(nucleo, L * 0.05)
 ld = bpy.data.lights.new('T4c_Luz', 'POINT'); ld.shadow_soft_size, ld.color = 0.5, T['quente']
 novo('T4c_Luz', ld, heroi)
@@ -179,7 +220,7 @@ bpy.data.objects['T4c_Chao'].visible_glossy = False
 
 # ---- animacao
 e = t3_lib.bands(); e.animation_data_clear()
-suave = 0.0; giro_sat = 0.0
+suave = 0.0; giro_sat = 0.0; livre = 0.0; giro_frag = 0.0
 for i in range(nf):
     f = i + 1
     k, h, b, c = float(ch['kick'][i]), float(ch['hat'][i]), float(ch['bass'][i]), float(ch['snare'][i])
@@ -192,12 +233,21 @@ for i in range(nf):
     suave += (alvo - suave) * (0.40 if alvo > suave else 0.14)          # abre rapido, fecha macio
     heroi.rotation_euler = (math.radians(4), math.radians(-5), math.radians(28) + f / nf * math.radians(140))
     heroi.keyframe_insert('rotation_euler', frame=f)
-    for o, p0, sal, fora, peso, eixo, banda in pecas:
-        bate = (k, c, h)[banda] if banda >= 0 else 0.0                  # cada grupo de pecas responde a uma banda
-        bloco = Vector(tuple(1.0 if x >= 0 else -1.0 for x in p0))       # fratura QUADRADA: 8 blocos, sem girar
-        o.location = p0 + sal + bloco * (suave * T['abre'] * L) + fora * (bate * 0.045)
-        o.keyframe_insert('location', frame=f)
-    nucleo.scale = (1.0 - 0.46 * suave,) * 3; nucleo.keyframe_insert('scale', frame=f)   # fechado: logo atras das frestas
+    solta = 1.0 if f >= drop_q + int(T['padrao_s'] * fps) else 0.0          # 1o o padrao de 8 blocos, depois soltos
+    livre += (solta - livre) * 0.07
+    giro_frag += livre / fps
+    for fr, meio, rumo, dist, eixo, fase, membros in frags:
+        bloco = Vector(tuple(1.0 if x >= 0 else -1.0 for x in meio))
+        deriva = Vector((math.sin(f * 0.045 + fase), math.sin(f * 0.037 + fase * 2), math.sin(f * 0.052 + fase * 3))) * 0.09
+        fr.location = (meio + bloco * (suave * T['abre'] * L * (1.0 - 0.7 * livre))
+                       + (rumo * dist * (1.0 + 0.10 * k) + deriva) * livre)
+        fr.rotation_euler = eixo * (giro_frag * 0.9)
+        fr.keyframe_insert('location', frame=f); fr.keyframe_insert('rotation_euler', frame=f)
+        for (o, p0, sal, fora, peso, _, banda), centro_f in membros:
+            bate = (k, c, h)[banda] if banda >= 0 else 0.0               # cada grupo de pecas responde a uma banda
+            o.location = p0 + sal - centro_f + fora * (bate * 0.045)
+            o.keyframe_insert('location', frame=f)
+    nucleo.scale = (1.0 - 0.46 * suave - 0.18 * livre,) * 3; nucleo.keyframe_insert('scale', frame=f)   # fechado: logo atras das frestas
     pulso = 0.2 + 0.8 * k + 0.35 * b + 1.2 * imp
     ld.energy = 20 + 140 * pulso + 120 * suave; ld.keyframe_insert('energy', frame=f)
     chao.energy = 40 + 150 * pulso; chao.keyframe_insert('energy', frame=f)
@@ -221,7 +271,7 @@ for i in range(nf):
 # ---- duas cameras lentas, um pouco de cima (o topo do artefato aparece)
 sc.timeline_markers.clear(); cams = []
 for n, (a, b, p0, p1, tipo) in enumerate(((1, drop_q - 1, (-12, 21, 16.5), (12, 15, 14.0), 'principal'),
-                                          (drop_q, nf, (8, 23, 15.0), (-18, 13, 13.6), 'drop'))):
+                                          (drop_q, nf, (8, 23, 16.0), (-18, 13, 16.2), 'drop'))):
     cd = bpy.data.cameras.new('T4c_Cam_%d' % n); cd.lens, cd.sensor_width = T['lente'], 36.0
     cam = novo(cd.name, cd)
     for f in range(a, b + 1, 6):

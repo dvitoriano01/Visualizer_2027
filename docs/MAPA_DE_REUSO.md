@@ -162,3 +162,4 @@ abre em 8 no drop; uma banda por coisa. É o modelo de "um herói legível"; o T
 
 **T4c artefato (12-08, E):** `VB/lab_t4_cubos/build_t4c.py`: `divide()` enche um cubo com cubos 3/2/1 e `artefato()`
 monta a peça (herói e satélites); material `pedra()` quase opaco; abre pelo centro com uma banda por grupo de peças.
+No T4c: `chanfra_cubao()` (chanfro só na silhueta do cubo grande) e fragmentos por grupo com rumo e giro próprios.

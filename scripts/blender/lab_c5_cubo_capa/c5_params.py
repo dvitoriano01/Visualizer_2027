@@ -71,8 +71,15 @@ CAM = dict(
 
 # cenario desfocado (so a foto): base = quanto fica borrado; foco = quanto abre nos impactos
 # PROFUNDIDADE DE CAMPO da camera (c5_lente): foco no cubo e nas legendas; troca de foco no kick 1 de cada compasso
+# 3 cameras intercaladas: alta e baixa girando em volta do cubo, em sentidos opostos; cortes no tempo 1
+PLANOS = dict(ligado=1, compassos=2, minimo_s=1.5, borrao=0.009,       # borrao = desfoque leve e constante do fundo nas novas
+              giro_fundo=8.0, desliza_m=0.30, giro_cubo=0.3,                          # o quanto o fundo gira (graus) e desliza no giro
+              alta=dict(az=(-40.0, 10.0), el=29.0, horizonte=6.5),      # graus: da esquerda para a direita, de cima para baixo
+              baixa=dict(az=(40.0, -10.0), el=-25.0, horizonte=-6.5))   # da direita para a esquerda, de baixo para cima
+
 LENTE = dict(forca=1.0, borrao=0.012, base=0.0,                 # disco no fundo distante (fracao do lado maior); base = DOF fixo
-             ciclo=('fundo', '', 'frente', ''),                # um item por KICK 1: desfoca o fundo, nitido, desfoca cubo+legendas, nitido
+             ciclo=('fundo', '', '', ''),                      # legendas nunca borram (usuario 12-08): saiu o passo 'frente'
+             # um item por KICK 1: desfoca o fundo, nitido, nitido, nitido
              dura_s=1.0, entra_s=0.2, sai_s=0.45,              # duracao e rampa de cada desfoque
              laminas=7, folga=1.15)                             # folga: o ponto mais proximo da foto fica atras das legendas
 

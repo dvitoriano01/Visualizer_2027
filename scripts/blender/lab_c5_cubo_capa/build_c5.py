@@ -30,7 +30,7 @@ for k, v in a.items():   # cena_x=, cam_x=, foto_x= sobrepoem parametros (testes
     pre, _, nome = k.partition('_')
     alvo = dict(cena=P.CENA, cam=P.CAM, foto=P.TEMA['foto']).get(pre)
     if alvo is not None and nome: alvo[nome] = int(float(v)) if isinstance(alvo.get(nome), int) else float(v)
-import copy, types, c5_planos, c5_receita, c5_assunto, c5_cinema, c5_sombra, c5_lente
+import copy, types, c5_planos, c5_receita, c5_assunto, c5_cinema, c5_sombra, c5_cameras, c5_lente
 FORMATOS = dict(v=('9x16_Reels', (1080, 1920)), h=('16x9_YouTube', (1920, 1080)))
 pedidos = a.get('formatos', a.get('formato', '9x16,16x9')).replace(':', 'x').split(',')
 pedidos = [k for k, (_, res) in FORMATOS.items() if '%dx%d' % ((9, 16) if k == 'v' else (16, 9)) in pedidos]
@@ -190,6 +190,12 @@ for n, x in enumerate(F):
             par = Q.CENA['_camadas']['mod'].paralaxe(s, x['cam'], x['fotos'][0], Q.CENA['_camadas'], *(Q.CENA['_nos'][Q.CENA['_nos_lado'].index(f(Q.CENA['_nos_lado']))] for f in (min, max)))
             print('C6 FINAL %s: paralaxe %.0f px, cartoes %.0f px (tela 1080), modo %s' % (x['nome'], par[0], par[1], Q.CENA['modo']), flush=True)
         c5_sombra.constroi(s, Q, x['cam'], raiz, x['fotos'], cubo['luz'].data, ch, nf, principal, visivel)
+        if Q.PLANOS['ligado']:
+            ini, fim = (A_['cubo'], A_['final']) if ROT else (chegada, nf / fps)
+            cortes = c5_cameras.plano_de_cortes(Q, ch, nf, ini, fim)
+            if n == 0:
+                c5_cameras.segura_cubo(s, Q, raiz, cortes, nf)
+            c5_cameras.constroi(s, Q, x, raiz, cortes, nf)
         if Q.RENDER.get('glare'): print('C5 glare', bloom(s, Q.RENDER['glare']), flush=True)
 
 # ---- GPU (mesmo trecho do c3_dentro)

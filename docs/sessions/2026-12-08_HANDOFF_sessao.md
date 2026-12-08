@@ -83,6 +83,17 @@ Medido (quadro 340): sombra 1,01 (16:9) e 0,87 (9:16) da largura do cubo, centra
   (~13 min por vídeo de 8 s). Montagem de cena: `build_c5.py ... foto= tag= roteiro=1 seg=30.0 modo=blend salvar=`.
 - PUSH: bloqueado pelo classificador em 12-08 01h35; o usuário pode rodar `git push origin main`.
 
+## 5d. TRÊS CÂMERAS (pedido do usuário, 12-08 ~05h30) — EXPERIMENT, aguardando
+Pedido: no beco e na caverna, mais duas câmeras (alta olhando para baixo e baixa olhando para cima, na diagonal), foco
+no objeto, girando em sentidos opostos, fundo levemente desfocado; 3 câmeras intercaladas; **textos fixos e que não
+desfocam** (revoga o passo "desfoca cubo+legendas" do ciclo: `LENTE ciclo=('fundo','','','')`).
+- `c5_cameras.py` + `PLANOS` em params (`ligado`, `compassos=2`, ângulos, `borrao`, `giro_cubo=0.3`). Câmeras
+  `C5_Camera`, `_alta` (+29°, esq->dir), `_baixa` (-25°, dir->esq), trocadas por marcadores na linha do tempo (cortes
+  no tempo 1). Foto, sombra e legendas acompanham a câmera ativa; o fundo só desliza e sobe/desce o horizonte; o giro
+  do próprio cubo cai a 30% nos planos novos para o giro da câmera aparecer.
+- Projetos: `blender/abrir/11_beco_3cameras.blend` e `12_caverna_3cameras.blend` (9:16 e 16:9).
+- Planos no Reel de 30 s: principal 1-269, alta 270-385, baixa 386-501, principal 502-619, alta 620-732, principal 733-900.
+
 ## 6. Abertos
 - Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.
 - 16:9: brilho de poste cobre o fim do título; "Groove Paradise Records" quase some. Foto em retrato no 16:9 é recorte.

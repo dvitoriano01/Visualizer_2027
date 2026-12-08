@@ -156,3 +156,9 @@ desfoque bom, só no FUNDO, ligado ao kick 1 e durando 1 s; **nenhum render de v
 - Projetos: `blender/abrir/5_cine_9x16.blend` e `5_cine_16x9.blend`. Quadros: `renders/iterations/c5_iter52_reel.png`,
   `c5_iter54_reel_h.png`. Sem vídeo, a pedido.
 - A conferir tocando no Blender: força do tremor, ritmo do desfoque e a sombra durante o giro.
+
+### iter55–56 — sombra em outras fotos (heartbeat 23h40)
+- A faixa do rodapé aumentada para o 16:9 encobria a sombra no 9:16: agora o retrato usa `BASE_RETRATO` (faixa baixa).
+- Sombra/poça visível em beco, carro (`pexels-cicero...`) e lua (recortada, forte sobre a água). **Limite:** no galpão
+  (`pexels-harsh...`), já cheio de feixes de luz, a poça quase não se destaca. Força por refletância do chão foi testada
+  e descartada (o chão do galpão reflete mais que o do beco). Prova `c5_iter56_sombra_3fotos.png`.

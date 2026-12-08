@@ -64,3 +64,8 @@ classificador de permissões bloquear: não contornar, avisar o usuário. Entreg
 - Próximo: (1) subject-avoidance no núcleo do túnel; (2) remedir N3/N4; (3) vídeo do túnel sem véu; (4) áudio: voz em
   material sem voz (VOZ-GATE; a curva é CANON, mudar só com medida), alternativas de BPM.
 - Commits locais sem push: pedir o OK do usuário (o push das 23h05 UTC usou a autorização anterior).
+
+### Noite (23h40 local) — estado para retomar
+- Usuário: **nenhum render de vídeo até o .blend estar aprovado**. Aguardando avaliação de `blender/abrir/5_cine_9x16.blend`
+  e `5_cine_16x9.blend` e a resposta: desfoque a cada 4 compassos (atual) ou em todo kick 1 (`LENTE a_cada`).
+- Semanal 91%. Até a resposta, só itens pequenos e sem vídeo (o vídeo do túnel da fila fica suspenso pela regra acima).

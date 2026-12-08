@@ -69,3 +69,10 @@ classificador de permissões bloquear: não contornar, avisar o usuário. Entreg
 - Usuário: **nenhum render de vídeo até o .blend estar aprovado**. Aguardando avaliação de `blender/abrir/5_cine_9x16.blend`
   e `5_cine_16x9.blend` e a resposta: desfoque a cada 4 compassos (atual) ou em todo kick 1 (`LENTE a_cada`).
 - Semanal 91%. Até a resposta, só itens pequenos e sem vídeo (o vídeo do túnel da fila fica suspenso pela regra acima).
+
+### 2026-12-08 00h26 — ESTADO ATUAL (substitui o bloco da noite acima)
+- Projeto vigente: `blender/abrir/6_projeto_9x16_e_16x9.blend` (cenas `9x16_Reels` e `16x9_YouTube`). Detalhes no
+  handoff da frente C5, iter58–60. Aguardando a avaliação do usuário.
+- Regras vigentes: sem render de vídeo e sem enviar imagens (só o link do .blend) até o ok; desfoque só por Depth of
+  Field, ciclo no kick 1 (fundo, nítido, cubo+legendas, nítido); 9:16 e 16:9 no mesmo projeto.
+- Semanal 92%: não abrir frente nova; só atender o retorno do usuário, de preferência em sessão nova (contexto 83%).

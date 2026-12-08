@@ -75,4 +75,4 @@ sem o molde), em tamanho cheio e nos dois formatos.
 
 ## ISSUE-2026-12-08-04 — "a foto parece só um fundo trocado" (recorrente)
 Causa atual: o modo FIEL (anti-distorção) não desloca a foto em 13/14 imagens; paralaxe medida igual à de imagem plana.
-Em aberto: multiplano por bordas de oclusão (ver `docs/sessions/2026-12-08_HANDOFF_sessao.md` §5).
+Solução em avaliação (C6, 12-08): multiplano por bordas de oclusão (ver `docs/sessions/2026-12-08_HANDOFF_sessao.md` §5).

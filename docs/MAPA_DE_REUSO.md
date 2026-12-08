@@ -38,6 +38,7 @@ Histórico e medições: `docs/sessions/2026-12-05_C1_CENARIO_IMAGEM.md` (cobre 
 
 **C5, módulos por foto (12-07, E, aguardando):** `c5_receita.py` (tipo de cena -> nível de movimento + porta contra deformação), `c5_planos.py` (exposição pela claridade; caixa de planos), `c5_assunto.py` (cubo fora do assunto; cor da luz pela paleta). Lote em várias fotos: `VB/lab_estudo_foto/estudo_receitas.sh`; medida de deformação: `estudo_ondula.py`. Ver ISSUE-2026-12-07-04.
 **C5, cinema (12-07, E, aguardando):** `c5_cinema.py` (câmera de mão, objeto vindo do fundo), `c5_sombra.py` (poça de luz + sombra do objeto na foto, qualquer imagem), `c5_lente.py` (Depth of Field da câmera, ciclo no kick 1: fundo, nítido, cubo+legendas, nítido; legendas no plano do cubo).
+**C6, cenário em multiplano (12-08, E, aguardando):** `VB/lab_c6_multiplano/c6_camadas.py` (`monta`, `paralaxe`): chão plano + cartões rígidos + fundo refeito; já ligado ao C5 (`CENA multiplano=1`). É a peça atual de foto -> cenário; ver handoff 12-08 §5b.
 **C5, um projeto e dois formatos (12-08, E):** cenas `9x16_Reels` e `16x9_YouTube` no mesmo .blend (`build_c5 formatos=`); sombra proporcional à profundidade do chão (`c5_sombra`). **Limite central:** modo fiel = foto parada (13/14); o cenário pseudo-3D de verdade ainda NÃO existe (ISSUE-2026-12-08-04).
 
 ### 2.3 Movimentos de câmera

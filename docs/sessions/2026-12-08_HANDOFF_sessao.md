@@ -58,6 +58,20 @@ Medido (quadro 340): sombra 1,01 (16:9) e 0,87 (9:16) da largura do cubo, centra
 - Critério de pronto: paralaxe dentro da foto claramente acima da plana (alvo ≥ 0,35) com ondulação p90 ≤ 1 px.
 - Segmentação por modelo continua fora (licença + dupla autorização).
 
+## 5b. C6 FEITO (12-08, ~02h, EXPERIMENT, aguardando o usuário)
+- `scripts/blender/lab_c6_multiplano/c6_camadas.py`: chão por RANSAC (plano exato), cartões rígidos só com salto de
+  profundidade no contorno, recorte por filtro guiado, fundo suave refeito por textura espelhada, medida de paralaxe.
+- Ligado ao C5 (`CENA multiplano=1`; `multiplano=0` não existe como argumento: mudar em params). Porta: o maior
+  movimento (`multi_fol`) com ondulação do fundo p90 ≤ 2 px e paralaxe dos cartões ≤ 75 px. A paralaxe é compensada
+  depois que a lente afasta a foto (`seguidor(..., ganho=)`). Câmera em pernas de 7,7 s (`CAM poses`, Catmull-Rom).
+- Sombra no multiplano: o ponto desce na tela até o chão ficar a ≤ 1,8x a distância do cubo; penumbra mais aberta.
+- Paralaxe medida (9:16 / 16:9, px numa tela de 1080): beco 25/39, praia 63/60, néon 37/22, caverna 45/47,
+  carro 63/22, rua 26/6. Antes: 0 em 13/14 fotos.
+- Projetos de teste: `lab/c6/<tag>.blend` (roteiro=1, 30 s). Amostras: `renders/iterations/c6_amostra_<tag>_9x16.mp4`
+  (quadros 170–409, 540×960). Decomposição: `c6_iter03_camadas.png`; cenas: `c6_iter04_tres_cenas.png`.
+- Limites: chão não detectado em caverna, praia e galpão; fundo refeito é textura espelhada (aparece se o movimento
+  crescer); rua 16:9 quase sem paralaxe; faixa do rodapé 9:16 encobre parte da sombra; o `9_projeto` do usuário é anterior.
+
 ## 6. Abertos
 - Sombra discreta no 9:16 (metade de baixo atrás da faixa do rodapé). Pergunta ao usuário ainda sem resposta.
 - 16:9: brilho de poste cobre o fim do título; "Groove Paradise Records" quase some. Foto em retrato no 16:9 é recorte.

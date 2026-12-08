@@ -35,7 +35,52 @@ def constroi(sc, P, cam):
         tr = nt.nodes.new('ShaderNodeBsdfTransparent'); em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0, 0, 0, 1)
         ms = nt.nodes.new('ShaderNodeMixShader'); Lk(op.outputs[0], ms.inputs['Fac']); Lk(tr.outputs[0], ms.inputs[1]); Lk(em.outputs[0], ms.inputs[2])
         out = nt.nodes.new('ShaderNodeOutputMaterial'); Lk(ms.outputs[0], out.inputs[0]); me.materials.append(mb)
+    return obs + cabecalho(sc, P, cam, m)
+
+
+def _chapa(sc, cam, nome, pontos, mat, z=-1.0):
+    me = bpy.data.meshes.new(nome); me.from_pydata([(x, y, 0) for x, y in pontos], [], [list(range(len(pontos)))]); me.materials.append(mat)
+    ob = bpy.data.objects.new(nome, me); sc.collection.objects.link(ob); ob.parent = cam; ob.location = (0, 0, z); ob.visible_shadow = False
+    return ob
+
+
+def cabecalho(sc, P, cam, m):
+    """Filete com estrela, artistas e titulo no alto (layout do Reel de referencia, elementos nossos)."""
+    if not any(P.CABECALHO):
+        return []
+    C = CAB; obs = []
+    for i, (txt, (y, tam, forte)) in enumerate(zip(P.CABECALHO, C['linhas'])):
+        if not txt: continue
+        cu = bpy.data.curves.new('C5_Cabecalho_%d' % (i + 1), 'FONT'); cu.body = txt; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.size = tam
+        cu.offset = forte * tam; cu.materials.append(m)
+        ob = bpy.data.objects.new(cu.name, cu); sc.collection.objects.link(ob); ob.parent = cam; ob.location = (0, y, -1.0); ob.visible_shadow = False
+        obs.append(ob)
+    y, meia, e, r = C['filete']
+    obs.append(_chapa(sc, cam, 'C5_Cabecalho_Filete', ((-meia, y - e), (meia - 1.6 * r, y - e), (meia - 1.6 * r, y + e), (-meia, y + e)), m))
+    k = 0.22 * r
+    obs.append(_chapa(sc, cam, 'C5_Cabecalho_Estrela', ((meia, y + r), (meia + k, y + k), (meia + r, y), (meia + k, y - k), (meia, y - r), (meia - k, y - k), (meia - r, y), (meia - k, y + k)), m))
     return obs
 
 
-BASE = dict(larg=0.62, alt=0.16, y=-0.47, opac=0.55)   # faixa atras do texto (a 1 m da camera)
+def som(sc, P):
+    """Trilha na linha do tempo, para ouvir ao tocar no Blender."""
+    ed = sc.sequence_editor_create()
+    tiras = ed.strips if hasattr(ed, 'strips') else ed.sequences
+    tiras.new_sound('C5_Som', P.AUDIO['wav'], 1, 1 - int(round(P.AUDIO['t0'] * P.AUDIO['fps'])))
+    sc.sync_mode = 'AUDIO_SYNC'
+
+
+def para_abrir(sc, P):
+    """Ao abrir o .blend: vista pela camera, previa de material com as luzes da cena e Espaco toca com som."""
+    som(sc, P)
+    for tela in bpy.data.screens:
+        for area in tela.areas:
+            if area.type != 'VIEW_3D': continue
+            e = area.spaces.active; e.region_3d.view_perspective = 'CAMERA'
+            e.shading.type = 'MATERIAL'; e.shading.use_scene_lights = True; e.shading.use_scene_world = True
+            e.overlay.show_overlays = False
+
+
+CAB = dict(linhas=((0.418, 0.0165, 0.0), (0.389, 0.024, 0.018)),   # (y a 1 m, tamanho, engrossar) artistas e titulo
+           filete=(0.447, 0.19, 0.0007, 0.008))                    # y, meia largura, meia espessura, raio da estrela
+BASE = dict(larg=0.62, alt=0.16, y=-0.47, opac=0.7)   # faixa atras do texto (a 1 m da camera)

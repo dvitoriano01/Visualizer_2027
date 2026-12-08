@@ -68,11 +68,13 @@ def aplica(P):
     P.PART['emit'] += A['fagulha_emit'] * k
     P.PART['tam'] = tuple(t * (1 - A['fagulha_encolhe'] * k) for t in P.PART['tam'])
     print('C5 particulas: fundo %.2f -> fagulha %.2f' % (claro, k), flush=True)
-    nota, y, esc, cob = lugar_do_cubo(saliencia(img), P.CENA['over'], A)
+    if P.POSICAO == 'auto':
+        _, y, esc, cob = lugar_do_cubo(saliencia(img), P.CENA['over'], A)
+    else:
+        y, esc, cob = A['posicoes'][P.POSICAO], A['escala_fixa'], 0.0
     P.CAM['mira_z'] += (y - A['padrao']) * A['altura_visivel']
     P.CUBO['aresta'] *= esc
-    print('C5 assunto: cubo em y=%.2f escala %.2f (cobre %.0f%% do assunto); saturacao da foto %.2f'
-          % (y, esc, 100 * cob, P.CENA['foto_sat']), flush=True)
+    print('C5 assunto: cubo %s em y=%.2f escala %.2f; saturacao da foto %.2f' % (P.POSICAO, y, esc, P.CENA['foto_sat']), flush=True)
 
 
 def cor_da_luz(P, capa):

@@ -62,3 +62,6 @@ Resultado: 1 paralaxe (praia, p90 0,36), 13 fiel (p90 0,5 a 9,2). Mosaico `c5_it
 - Véu do túnel: névoa volumétrica x0,2 sobre a foto (`C3_NEVOA`; `c3_iter30_dentro_nevoa_beco.png` contra `c3_iter24`).
 - Falta remedir N3/N4 com essas correções (`estudo_lote.sh` após apagar os blends do estudo, `estudo_medir.py`).
 - Aberto: no túnel o elemento central cobre o assunto (carro); aplicar `c5_assunto` ao núcleo.
+
+**Remedição com as correções (mesmas 4 fotos), média:** N3 sincronia 0,89, paralaxe 0,48, área reativa 49%, preto 19%.
+N4 preto 0,6% -> 9% (véu reduzido), sincronia 0,44 (segue fraca). Anterior em `est_v1_*`.

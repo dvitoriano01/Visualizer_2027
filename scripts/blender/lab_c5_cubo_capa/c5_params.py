@@ -10,6 +10,8 @@ ITER = ROOT + '/renders/iterations'
 FOTO = ROOT + '/assets/images/pexels-alexwfeeney-30731388.jpg'   # beco (visto pelo usuario em 12-07)
 CAPA = ROOT + '/reference/capas/GPR001_too_sweet.png'             # capa REAL do single (local, fora do Git)
 TEXTOS = ('AVAILABLE ON ALL PLATFORMS', 'GROOVE PARADISE RECORDS')
+CABECALHO = ('PLAYITAGAIN, DENYS VICTORIANO, JACKIT', 'TOO SWEET (DANCE VERSION)')   # artistas e titulo (ref. Reel GPR001); '' desliga
+POSICAO = 'centro'   # cubo: 'acima' | 'centro' (padrao) | 'abaixo' | 'auto' (desvia do assunto da foto)
 
 # ------------------------------------------------------------------ TEMA (Khronos PBR Neutral; hard-surface; luz vem do cubo)
 TEMA = dict(
@@ -39,7 +41,8 @@ CENA = dict(
 
 # cubo x assunto da foto (c5_assunto): alturas e pegada em fracao da tela; altura_visivel = metros na distancia do cubo
 ASSUNTO = dict(
-    padrao=0.42, alturas=(0.42, 0.32, 0.27, 0.60), escalas=(0.9, 0.78, 0.66), pegada=(0.66, 0.36), topo=0.06, base=0.80,
+    posicoes=dict(acima=0.385, centro=0.49, abaixo=0.61), escala_fixa=0.9,
+    padrao=0.42, alturas=(0.42, 0.36, 0.50, 0.60), escalas=(0.9, 0.78, 0.66), pegada=(0.66, 0.36), topo=0.19, base=0.80,
     altura_visivel=8.1, custo_encolher=0.45, custo_mover=0.35,
     claro=(0.24, 0.46), fagulha_emit=0.9, fagulha_encolhe=0.45,   # luminancia do alto da foto -> particulas viram fagulhas
     lado=0.02, encolhe_min=0.7,   # margens da area util (topo/base acima) medidas na projecao

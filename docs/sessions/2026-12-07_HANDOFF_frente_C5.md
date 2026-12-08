@@ -120,3 +120,8 @@ Too Sweet 7,9–15,9 s: 10 ataques, 3 fora da grade, todos antes do drop. Falta 
 No drop só ~73% da largura aparecia. Lente começa em 0,91x e o zoom ficou 0,12/0,10/0,08 (`CENA zoom_fiel`): ~93% no
 início e ~80% no drop; sem borda preta em carro e rua. Partículas 1600 -> 1100 e fagulha só a partir de luminância 0,24
 (em foto escura pareciam confete).
+
+### iter31 — posição escolhida pelo usuário + cabeçalho
+Pedido do usuário: cubo CENTRALIZADO por padrão, com opção `posicao=acima|centro|abaixo` (`POSICAO` em `c5_params`);
+a detecção do assunto fica como `posicao=auto`. Cabeçalho do Reel (`artista=`, `titulo=`, `CABECALHO`). Prova
+`c5_iter31_posicoes.png`. Projetos prontos para abrir: `blender/abrir/` (local, fora do Git).

@@ -72,3 +72,4 @@ Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 - [x] Estudo de níveis N0–N4 medido (12-07): N3 recomendado; corte da foto e véu do túnel corrigidos.
 - [ ] Túnel: núcleo cobre o assunto da foto; remedir N3/N4 com as correções.
 - [U] Avaliar `est_folha_q160.png`, vídeo `c5_iter27_video_beco.mp4` e túnel `c3_iter30_dentro_nevoa_beco.png`.
+- [U] **Reel completo** (`2026-12-07_REF_reel_GPR001.md`): montar roteiro de 30 s? Precisa do PNG do logo da gravadora.

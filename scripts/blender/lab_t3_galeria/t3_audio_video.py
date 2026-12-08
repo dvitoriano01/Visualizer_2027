@@ -46,6 +46,10 @@ for i in range(nf):
                     z0 + CAMERA['sobe'] * u + CAMERA['kick_tremor'] * k)
     cam.keyframe_insert('location', frame=f)
 
+if kv.get('blend'):
+    sys.path.insert(0, C5); import c5_texto
+    c5_texto.para_abrir(sc, P5); sc.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=kv['blend'], copy=True); print('T3A SALVO', kv['blend'], flush=True)
+
 t = time.time()
 if saida.lower().endswith('.png'):
     paineis = []

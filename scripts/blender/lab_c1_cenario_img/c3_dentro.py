@@ -159,4 +159,6 @@ for i, t in enumerate(tiles):
     y = (nl - 1 - i // nc) * (h + g); x = (i % nc) * (w + g); out[y:y + h, x:x + w] = t   # linha 0 = BAIXO -> 1o quadro no topo
 o = bpy.data.images.new('c3d', out.shape[1], out.shape[0]); o.pixels.foreach_set(out.ravel()); o.filepath_raw = P.ITER + '/c3_iter%02d_dentro_%s.png' % (it, tag); o.file_format = 'PNG'; o.save()
 print('C3D FIM', o.filepath_raw, flush=True)
+if E('C3_SAVE'):
+    import c5_texto, c5_params; c5_texto.para_abrir(sc, c5_params)
 if E('C3_SAVE'): sc.frame_set(qs[len(qs) // 2]); bpy.ops.wm.save_as_mainfile(filepath=E('C3_SAVE'), copy=True); print('C3D SALVO', E('C3_SAVE'), flush=True)

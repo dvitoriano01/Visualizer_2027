@@ -13,6 +13,8 @@ a = dict(x.split('=', 1) for x in sys.argv[sys.argv.index('--') + 1:] if '=' in 
 it = int(a.get('iter', 1)); tag = a.get('tag', 'beco'); modo = a.get('modo', 'ambos')
 if 'foto' in a: P.FOTO = a['foto']
 if 'capa' in a: P.CAPA = a['capa']
+if 'posicao' in a: P.POSICAO = a['posicao']
+if 'artista' in a or 'titulo' in a: P.CABECALHO = (a.get('artista', P.CABECALHO[0]), a.get('titulo', P.CABECALHO[1]))
 if 'texto1' in a or 'texto2' in a: P.TEXTOS = (a.get('texto1', P.TEXTOS[0]), a.get('texto2', P.TEXTOS[1]))
 if 't0' in a: P.AUDIO['t0'] = float(a['t0'])
 for k, v in a.items():   # cena_x=, cam_x=, foto_x= sobrepoem parametros (testes)
@@ -115,8 +117,10 @@ for tp in ('OPTIX', 'CUDA'):
     except Exception: pass
 print('C5 montado em %.1f s; dispositivo %s' % (time.time() - t_ini, sc.cycles.device), flush=True)
 os.makedirs(P.LAB, exist_ok=True)
+c5_texto.para_abrir(sc, P)   # camera, previa e som prontos para quem abrir o .blend
 if modo in ('blend', 'ambos'):
     sc.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=P.LAB + '/c5_%s.blend' % tag); print('C5 SALVO', P.LAB + '/c5_%s.blend' % tag, flush=True)
+    if 'salvar' in a: bpy.ops.wm.save_as_mainfile(filepath=a['salvar'], copy=True); print('C5 COPIA', a['salvar'], flush=True)
 if modo in ('folha', 'ambos'):
     tiles = []; tq = []
     for q in R['quadros']:

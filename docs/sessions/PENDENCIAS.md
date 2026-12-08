@@ -3,6 +3,7 @@ Regra: todo item novo entra aqui no mesmo turno em que aparece; ao concluir, mov
 Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 
 ## 0. Aguardando o usuário (resumo)
+- C5 (2026-12-08): avaliar `blender/abrir/9_projeto_9x16_e_16x9.blend`; o usuário vai refazer os ajustes manuais dele (não salvos) e pedir para incluir no script. Abertos: sombra fraca no 9:16; título (poste) e rodapé pouco legíveis no 16:9.
 - [U] **C4**: avaliar quadros (`c4_iter07_ico_beco_e_capa.png`) e o vídeo `c4_iter08_video_sweet_drop.mp4`.
 - [U] **T3 galeria 3D** (`t3_iter04_folha.png`): avaliar; pôr o nosso Ico no centro dela?
 - [U] **Integrar na exportação**: kick2 (0,93/0,91 em EDM 4x4; GT1 geral 0,603); fase ancorada no kick; fronteira no impacto do drop.

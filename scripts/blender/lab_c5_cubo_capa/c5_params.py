@@ -96,10 +96,10 @@ LUZ = dict(
 SOMBRA = dict(x=0.5, abaixo=0.10, y_max=0.80,     # ponto na tela onde a sombra cai (centrada sob o cubo)
               altura=3.0,                          # distancia do refletor ao cubo, em multiplos de (cubo -> chao)
               de_cima=0.5,                         # inclina a luz para cima enquanto a sombra continuar visivel
-              poca=1.6, borda=0.6, raio=0.05,      # raio da poca (em arestas), suavidade da borda, dureza da sombra
-              molde=0.72, forca=18.0,               # tamanho do molde (fracao do cubo); W/m2 no chao
+              poca=2.4, borda=1.0, raio=0.045,      # raio da poca (em arestas), suavidade da borda, dureza da sombra
+              tamanho=1.45, forca=18.0,               # largura da sombra em relacao ao cubo na tela; W/m2 no chao
               piso=(0.35, 0.75), raio_parede=0.45, forca_parede=0.45,   # normal.z da superficie: parede -> chao
-              base=0.75, kick=0.6, baixo=0.35, drop=1.6)
+              base=0.85, kick=0.35, baixo=0.2, drop=0.8)
 
 PART = dict(
     n=1100, seed=7, raio=(1.6, 7.5), altura=(-3.2, 4.5), prof=(-5.2, 9.0),   # nuvem em varios planos (y relativo ao cubo)

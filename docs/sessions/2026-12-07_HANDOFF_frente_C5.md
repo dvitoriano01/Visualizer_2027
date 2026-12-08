@@ -183,3 +183,11 @@ Globo 20% menor nos dois; 9:16: faixa do rodapé de lado a lado até a borda. 16
 segura ~5,5%), fontes -20%, cubo -10% (lente), capa -20%, sem faixa (`c5_texto.DEITADO`, `ASSUNTO horizontal`).
 Projeto vigente: `blender/abrir/7_projeto_9x16_e_16x9.blend`. Visto nos quadros: sem a faixa, o rodapé do 16:9 perde
 leitura quando passa sobre a poça de luz.
+
+## iter63–65 (2026-12-08): sombra proporcional ao cubo
+Pedido: sombra muito pequena e luz estranha (visto no 16:9 em tamanho cheio). Causa: molde de tamanho fixo, sem contar
+que o chão fica 1,5–1,6x mais longe que o cubo. Agora `c5_sombra` calcula o molde por formato (`SOMBRA['tamanho']` =
+alvo relativo ao cubo na tela), poça mais larga e de borda suave. Medido no quadro 340 (render com e sem o molde):
+largura 0,6 → 1,01 (16:9) e 0,87 (9:16) do cubo, centrada, escurece ~59%. No 9:16 ainda lê fraca a olho (a parte de
+baixo cai atrás da faixa do rodapé). No 16:9 o brilho de um poste cobre o fim do título.
+Projeto vigente: `blender/abrir/9_projeto_9x16_e_16x9.blend`.

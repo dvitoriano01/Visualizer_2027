@@ -78,3 +78,4 @@ classificador de permissões bloquear: não contornar, avisar o usuário. Entreg
 - Semanal 92%: não abrir frente nova; só atender o retorno do usuário, de preferência em sessão nova (contexto 83%).
 - Projeto vigente agora: `blender/abrir/7_projeto_9x16_e_16x9.blend` (ajustes de layout, 12-08).
 - 12-08: usar `blender/abrir/8_projeto_9x16_e_16x9.blend` (100%; o 7 saiu em 25%). Pendente: legibilidade do rodapé no 16:9 sobre a poça de luz.
+- 12-08 (depois): vigente é `blender/abrir/9_projeto_9x16_e_16x9.blend` (sombra proporcional, iter65). O usuário não salvou os ajustes manuais dele e vai refazê-los depois e pedir para incluir no script. Ver sombra fraca no 9:16 e título coberto pelo poste no 16:9.

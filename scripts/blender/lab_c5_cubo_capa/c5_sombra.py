@@ -71,21 +71,21 @@ def constroi(sc, P, cam, raiz, fotos, luz_cubo, ch, nf, quadro, ativo):
     alto = dist * S['altura']
     D = dist + alto
 
-    molde = bpy.data.objects.get('C5_Sombra_Molde')          # um so molde, usado pelos dois formatos
-    if molde is None:
-        me = bpy.data.meshes.new('C5_Sombra_Molde')
-        k = h * S['molde']
-        v_ = [(x, y, z) for x in (-k, k) for y in (-k, k) for z in (-k, k)]
-        me.from_pydata(v_, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
-        molde = bpy.data.objects.new('C5_Sombra_Molde', me); molde.parent = raiz
-        for a in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'):
-            setattr(molde, a, False)
-        molde.display_type = 'BOUNDS'
-    if molde.name not in sc.collection.objects:
-        sc.collection.objects.link(molde)
+    # tamanho em PROPORCAO ao cubo na tela: o chao fica mais longe que o cubo, entao o molde cresce na mesma razao
+    olho = cam.matrix_world.translation; eixo = -cam.matrix_world.col[2].xyz.normalized()
+    longe_rel = (chao - olho).dot(eixo) / max((C - olho).dot(eixo), 0.1)
+    razao = min(max(S['tamanho'] * longe_rel / (1 + 1 / S['altura']), 0.4), 2.5)
+    me = bpy.data.meshes.new('C5_Sombra_Molde')                # um molde por formato
+    k = h * razao
+    v_ = [(x, y, z) for x in (-k, k) for y in (-k, k) for z in (-k, k)]
+    me.from_pydata(v_, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+    molde = bpy.data.objects.new('C5_Sombra_Molde', me); molde.parent = raiz; sc.collection.objects.link(molde)
+    for a in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'):
+        setattr(molde, a, False)
+    molde.display_type = 'BOUNDS'
 
     ld = bpy.data.lights.new('C5_Luz_Sombra', 'SPOT')
-    ld.spot_size = min(2 * math.atan(S['poca'] * 2 * h / D), math.radians(120)); ld.spot_blend = mistura(1.0, S['borda'])
+    ld.spot_size = min(2 * math.atan(S['poca'] * 2 * h * longe_rel / D), math.radians(120)); ld.spot_blend = mistura(1.0, S['borda'])
     ld.shadow_soft_size = mistura(S['raio_parede'], S['raio']) * 2 * h
     lo = bpy.data.objects.new('C5_Luz_Sombra', ld); sc.collection.objects.link(lo)
 
@@ -97,10 +97,8 @@ def constroi(sc, P, cam, raiz, fotos, luz_cubo, ch, nf, quadro, ativo):
 
     lo.light_linking.receiver_collection = colecao('C5_recebe_sombra', fotos)
     lo.light_linking.blocker_collection = colecao('C5_faz_sombra', [molde])
-    sem = bpy.data.collections.get('C5_ignora_molde')
-    if sem is None:
-        sem = colecao('C5_ignora_molde', [molde])
-        sem.collection_objects[0].light_linking.link_state = 'EXCLUDE'
+    sem = bpy.data.collections.get('C5_ignora_molde') or bpy.data.collections.new('C5_ignora_molde')
+    sem.objects.link(molde); sem.collection_objects[len(sem.objects) - 1].light_linking.link_state = 'EXCLUDE'
     for x in sc.objects:                                   # as outras luzes atravessam o molde
         if x.type == 'LIGHT' and not x.name.startswith('C5_Luz_Sombra'):
             x.light_linking.blocker_collection = sem
@@ -116,5 +114,6 @@ def constroi(sc, P, cam, raiz, fotos, luz_cubo, ch, nf, quadro, ativo):
         mult = S['base'] + S['kick'] * float(ch['kick'][i]) + S['baixo'] * float(ch['bass'][i]) + S['drop'] * float(ch['drop'][i])
         ld.energy = base * mult if ativo(f) else 0.0; ld.keyframe_insert('energy', frame=f)
         ld.color = luz_cubo.color; ld.keyframe_insert('color', frame=f)
+    print('C5 sombra: molde x%.2f (chao %.2f x a distancia do cubo)' % (razao, longe_rel), flush=True)
     print('C5 sombra: piso %.2f (normal %.2f); luz de cima/lado %.2f; chao na tela y=%.2f, a %.1f m do cubo; refletor %.0f W' % (piso, nz, peso, sy, dist, base), flush=True)
     return lo

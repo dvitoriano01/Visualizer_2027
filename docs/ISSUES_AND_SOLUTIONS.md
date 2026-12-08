@@ -50,3 +50,12 @@ shell (`ps -ef | grep estudo_lot[e]`) e só os Blender sem janela e recentes; nu
 Paralaxe por malha de profundidade deforma a foto, mesmo com caixa de planos. Solução em uso: porta medida
 (`c5_receita.porta`, ondulação local) e modo fiel (zoom + panorâmica) quando reprova. Não medir só em poucas retas longas:
 comparar a região apontada com a foto original. O nível túnel (`c3_dentro.py`) usa a mesma porta desde o iter24 (beco: p90 5,8 px -> fiel).
+
+## ISSUE-2026-12-07-05 — desfoque "nada cinematográfico"
+Misturar a foto inteira com uma cópia borrada em baixa resolução vira borrão e, em foto clara, nuvem cinza. A
+profundidade de campo real desfoca também o primeiro plano e os textos presos à câmera. Solução em uso (`c5_lente.py`):
+disco de lente em luz linear só sobre os pixels distantes (convolução normalizada pela máscara), ligado por tempo curto.
+
+## ISSUE-2026-12-07-06 — render em laço continuou depois de "parado"
+Parar a tarefa e matar o Blender fazia o laço do shell iniciar o render seguinte. Conferir os processos de novo depois
+de encerrar (e olhar se ainda há quadros sendo gravados); evitar laços de render em um único comando.

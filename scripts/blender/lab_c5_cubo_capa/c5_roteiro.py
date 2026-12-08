@@ -7,7 +7,7 @@ R = dict(
     compassos=dict(chamada=1, gravadora=1, nasce=1, final=3),                    # o cubo ocupa o que sobra
     giro=(34.0, 21.0, 47.0), giro_kick=14.0,                                     # graus por segundo (x, y, z) e tranco no kick
     veu=0.5, brilho_faces=1.8,                                                    # escurece o cenario atras dos cartoes; faces mais acesas
-    cubo_pequeno=0.22, capa_larg=0.50, cartao_pop=0.07,
+    cubo_pequeno=0.65, capa_larg=0.50, cartao_pop=0.07,
     trecho=4,                                                                    # compassos entre mudancas de tom
     tons=(None, (1.0, 0.45, 0.12), (0.72, 0.82, 1.0)),                           # None = cor da capa
     impacto=dict(entrada=1.0, trecho=0.55, final=0.7), decai=0.45)

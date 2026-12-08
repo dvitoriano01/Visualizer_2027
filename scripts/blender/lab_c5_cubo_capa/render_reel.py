@@ -6,8 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path: sys.path.insert(0, HERE)
 import c5_params as P, c5_roteiro
 
-TR = dict(desfoque=0.014, respiro=0.55, respiro_meia=0.5,   # desfoque de camera (fracao da largura) nos cortes e no meio dos trechos
-          meia=0.27, zoom=0.14, copias=18, luz=0.55, clarao=0.12, cor=(1.0, 0.72, 0.18))
+TR = dict(grao=0.018, vinheta=0.22,                                    # acabamento de filme
+          meia=0.27, zoom=0.0, copias=18, luz=0.55, clarao=0.12, cor=(1.0, 0.72, 0.18))
 
 a = sys.argv[sys.argv.index('--') + 1:]; saida, pasta = a[0], a[1]; kv = dict(x.split('=', 1) for x in a[2:] if '=' in x)
 sc = bpy.context.scene
@@ -46,26 +46,15 @@ def transicao(x, s, lado):
     h, w = x.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w]
     soma = np.zeros_like(x[..., :3])
-    for k in range(TR['copias']):
+    for k in range(TR['copias'] if TR['zoom'] else 1):
         z = 1 + TR['zoom'] * s * k / (TR['copias'] - 1)
         iy = np.clip(((yy - h / 2) / z + h / 2).astype(int), 0, h - 1); ix = np.clip(((xx - w / 2) / z + w / 2).astype(int), 0, w - 1)
         soma += x[iy, ix, :3]
-    y = soma / TR['copias']
+    y = soma / (TR['copias'] if TR['zoom'] else 1)
     d = (xx / w if lado else 1 - xx / w)
     vaza = (np.clip(d, 0, 1) ** 2.2 * (0.6 + 0.4 * yy / h))[..., None] * np.array(TR['cor'], np.float32) * TR['luz'] * s
     y = 1 - (1 - y) * (1 - vaza)                       # soma em modo "tela": nao estoura
     out = x.copy(); out[..., :3] = np.clip(y + TR['clarao'] * s * s, 0, 1)
-    return out
-
-
-pontos = [A['cubo']] + A['trechos'] + [A['final']]
-respiros = [(p + q) / 2 for p, q in zip(pontos, pontos[1:])]
-
-
-def desfoca(x, r):
-    import c5_assunto
-    y = c5_assunto._borra(x[..., :3], r); y = c5_assunto._borra(y, r)
-    out = x.copy(); out[..., :3] = y
     return out
 
 
@@ -79,16 +68,13 @@ for f in range(de, ate + 1):
             s, lado = forca * u * u, n % 2
     q = '%s/q%04d.jpg' % (finais, f)
     x = le('%s/q%04d.jpg' % (brutos, f))
-    foca = s
-    for c in respiros:
-        u = 1 - abs(t - c) / TR['respiro_meia']
-        if u > 0:
-            foca = max(foca, TR['respiro'] * u * u * (3 - 2 * u))
     if s > 0.02:
         x = transicao(x, s, lado)
-    r = int(round(foca * TR['desfoque'] * x.shape[1]))
-    if r > 0:
-        x = desfoca(x, r)
+    h_, w_ = x.shape[:2]
+    yy_, xx_ = np.mgrid[0:h_, 0:w_]
+    r2 = ((xx_ / w_ - 0.5) ** 2 + (yy_ / h_ - 0.5) ** 2) * 2
+    ruido = np.random.default_rng(f).normal(0, TR['grao'], (h_, w_)).astype(np.float32)
+    x[..., :3] = np.clip(x[..., :3] * (1 - TR['vinheta'] * r2 ** 1.5)[..., None] + ruido[..., None], 0, 1)
     im = bpy.data.images.new('f', x.shape[1], x.shape[0], alpha=True); im.pixels.foreach_set(x.ravel())
     im.filepath_raw = q; im.file_format = 'JPEG'; im.save(quality=93); bpy.data.images.remove(im)
     quadros.append(q)

@@ -15,7 +15,7 @@ if 'foto' in a: P.FOTO = a['foto']
 if 'capa' in a: P.CAPA = a['capa']
 if 'posicao' in a: P.POSICAO = a['posicao']
 if a.get('formato') in ('16x9', '16:9'): P.RENDER['res'], P.PART['n'] = (1920, 1080), int(P.PART['n'] * 0.65)   # quadro largo mostra mais particulas
-if 'desfoque' in a: P.DESFOQUE['base'] = float(a['desfoque'])
+if 'desfoque' in a: P.LENTE['forca'] = float(a['desfoque'])
 if 'artista' in a or 'titulo' in a: P.CABECALHO = (a.get('artista', P.CABECALHO[0]), a.get('titulo', P.CABECALHO[1]))
 if 'texto1' in a or 'texto2' in a: P.TEXTOS = (a.get('texto1', P.TEXTOS[0]), a.get('texto2', P.TEXTOS[1]))
 if 't0' in a: P.AUDIO['t0'] = float(a['t0'])
@@ -103,7 +103,14 @@ for i in range(nf):
     part['sinais'].location = (b, h, d + 0.4 * apos[i] * (1 - d)); part['sinais'].keyframe_insert('location', frame=f)
 
 if ROT: c5_roteiro.aplica(sc, P, cartoes, raiz, cubo, luz_cor, ch, A_)
-c5_assunto.cabe(P, sc, cam, raiz, range(int(A_['cubo'] * P.AUDIO['fps']) + 1, int(A_['final'] * P.AUDIO['fps']), 7) if ROT else range(1, nf + 1, 5))   # projecao medida: o cubo nunca sai da area util
+import c5_cinema
+c5_cinema.entrada(sc, P, cam, raiz, fotos[1], centro, nf, *((A_['nasce'], A_['cubo']) if ROT else (0.0, P.CUBO['entrada_s'])))
+c5_cinema.tremor(sc, P, cam, ch, nf)
+import c5_sombra
+c5_sombra.constroi(sc, P, cam, raiz, fotos, cubo['luz'].data, ch, nf, int((A_['cubo'] if ROT else P.CUBO['entrada_s']) * P.AUDIO['fps']) + 1,
+                   (lambda f: A_['chamada'] <= (f - 1) / P.AUDIO['fps'] < A_['final']) if ROT else (lambda f: True))
+sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = P.MAO['obturador']
+c5_assunto.cabe(P, sc, cam, raiz, range(int(A_['cubo'] * P.AUDIO['fps']) + 1, int(A_['final'] * P.AUDIO['fps']), 7) if ROT else range(int(P.CUBO['entrada_s'] * P.AUDIO['fps']), nf + 1, 5))   # projecao medida: o cubo nunca sai da area util
 
 # ---- brilho em volta do que e aceso (glare no compositor; iter03: o cubo parecia "colado" sem halo)
 def bloom(sc, G):
@@ -117,7 +124,8 @@ def bloom(sc, G):
             if s is not None:
                 try: s.default_value = v
                 except Exception: pass
-        ng.links.new(rl.outputs['Image'], gl.inputs['Image']); ng.links.new(gl.outputs['Image'], go.inputs[0])
+        ng.links.new(rl.outputs['Image'], gl.inputs['Image'])
+        ng.links.new(gl.outputs['Image'], go.inputs[0])
         sc.compositing_node_group = ng; sc.render.use_compositing = True; return 'ok'
     except Exception as ex: return 'falhou: %r' % ex
 
@@ -133,8 +141,8 @@ for tp in ('OPTIX', 'CUDA'):
     except Exception: pass
 print('C5 montado em %.1f s; dispositivo %s' % (time.time() - t_ini, sc.cycles.device), flush=True)
 os.makedirs(P.LAB, exist_ok=True)
-if ROT: P.DESFOQUE.update(cartoes_ate=A_['nasce'], cartoes_de=A_['final'])
-import c5_desfoque; c5_desfoque.aplica(P, tag, ch, nf)
+import c5_lente
+c5_lente.aplica(P, tag, ch, nf, A_['cubo'] if ROT else float(np.argmax(ch['drop'])) / P.AUDIO['fps'])
 c5_texto.para_abrir(sc, P)   # camera, previa e som prontos para quem abrir o .blend
 if modo in ('blend', 'ambos'):
     sc.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=P.LAB + '/c5_%s.blend' % tag); print('C5 SALVO', P.LAB + '/c5_%s.blend' % tag, flush=True)

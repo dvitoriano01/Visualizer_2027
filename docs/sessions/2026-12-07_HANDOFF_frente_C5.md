@@ -138,3 +138,21 @@ Imagem de banco de imagens enviada como referência não foi usada: só a ideia 
 - `formato=16x9`: cabeçalho e rodapé viram grupos presos às bordas (`c5_texto.formato`), capa/cartões menores, cubo
   x0,72, partículas x0,65. As fontes de luz da foto passam a usar o recorte do plano (9:16) em qualquer formato.
 - Projetos: `blender/abrir/4_reel_9x16.blend` e `4_reel_16x9.blend`.
+
+### iter41–54 — câmera de cinema, sombra explícita e desfoque só no fundo (pedidos do usuário, noite de 12-07)
+Pedidos: tremor/pitch/yaw com textos estáticos; cubo vindo de trás e 10% menor; luz e sombra explícitas no chão;
+desfoque bom, só no FUNDO, ligado ao kick 1 e durando 1 s; **nenhum render de vídeo até o .blend estar aprovado**.
+- `c5_cinema.py`: câmera de mão (`MAO`), tremor no impacto/kick, desfoque de movimento; cubo chega do fundo da foto
+  (`CUBO entrada_m/entrada_s`, distância limitada por raio na foto). Cubo ~11% menor na tela (`escala_fixa=0.72`).
+- `c5_sombra.py` (`SOMBRA`): refletor que acompanha o cubo, com molde invisível (shadow linking), joga poça de luz e
+  sombra no que está logo abaixo. Chão (normal para cima) = sombra recortada; superfície de frente (carro) = difusa.
+  Luz interna do cubo reduzida para não lavar a sombra; foto com emissão 0,22.
+- `c5_lente.py` (`LENTE`) **substitui** `c5_desfoque.py`: padrão nítido; no kick do tempo 1 a cada 4 compassos
+  (7,0 / 14,8 / 22,5 s no Reel) o FUNDO ganha bokeh oval por 1 s, calculado pela profundidade (no máximo ~45% da foto).
+  `a_cada=1` liga em todo compasso; `desfoque=0` desliga.
+- Tentativa descartada no caminho: profundidade de campo real da câmera (desfoca também o primeiro plano).
+- Faixas escuras atrás de cabeçalho e rodapé (legibilidade no 16:9). `render_reel.py`: sem borrão de zoom nem desfoque
+  do quadro inteiro (ficam vazamento de luz e clarão), com grão e vinheta.
+- Projetos: `blender/abrir/5_cine_9x16.blend` e `5_cine_16x9.blend`. Quadros: `renders/iterations/c5_iter52_reel.png`,
+  `c5_iter54_reel_h.png`. Sem vídeo, a pedido.
+- A conferir tocando no Blender: força do tremor, ritmo do desfoque e a sombra durante o giro.

@@ -24,7 +24,7 @@ TEMA = dict(
     capa_teto=0.82,               # teto da arte antes da emissao (branco da capa nao passa disto)
     particula=(0.72, 0.72, 0.75), particula_rough=0.18, particula_emit_cor=None,   # None = luz_cor
     texto=(0.78, 0.78, 0.80), texto_emit=0.9,
-    foto=dict(emit=0.34, diffuse=1.5, bump=0.0),  # material da foto (07.photo_material); bump 0: com bump a luz mostrava a malha amassada (12-07)
+    foto=dict(emit=0.22, diffuse=1.5, bump=0.0),  # material da foto (07.photo_material); bump 0: com bump a luz mostrava a malha amassada (12-07)
 )
 
 # ------------------------------------------------------------------ CENA (metros; camera olha +Y; Z para cima)
@@ -35,15 +35,15 @@ CENA = dict(
     fol=0.9, fol_frente=0.3,      # seguidor da foto (c3_dentro iter17): segue 90% lateral/giro, 30% do avanco
     centro=True, fundo_frac=0.03, centro_v=0.5, centro_max=8.0, centro_zona=(0.25, 0.80, 0.15, 0.85),
     grade=480, suavizar=0, relevo=0.0, planos=0, caixa=1, spec=0.0, suave=(1.06, 1.2), fundo_rec=0.97,   # retas retas (12-07): profundidade plana por partes, sem relevo pela textura
-    zoom_fiel=dict(ini=0.91, pleno=0.12, medio=0.10, contido=0.08),   # modo fiel: abre a lente no inicio para cortar menos a foto
+    zoom_fiel=dict(ini=0.98, pleno=0.12, medio=0.10, contido=0.08),   # modo fiel: abre a lente no inicio para cortar menos a foto
     cubo_z=0.35,                  # cubo um pouco acima do eixo (espaco para o texto embaixo)
 )
 
 # cubo x assunto da foto (c5_assunto): alturas e pegada em fracao da tela; altura_visivel = metros na distancia do cubo
 ASSUNTO = dict(
-    posicoes=dict(acima=0.385, centro=0.49, abaixo=0.61), escala_fixa=0.9,
+    posicoes=dict(acima=0.385, centro=0.49, abaixo=0.61), escala_fixa=0.72,
     horizontal=dict(escala=0.72, topo=0.22, base=0.79, posicoes=dict(acima=0.42, centro=0.50, abaixo=0.57)),   # 16:9
-    padrao=0.42, alturas=(0.42, 0.36, 0.50, 0.60), escalas=(0.9, 0.78, 0.66), pegada=(0.66, 0.36), topo=0.19, base=0.80,
+    padrao=0.42, alturas=(0.42, 0.36, 0.50, 0.60), escalas=(0.8, 0.7, 0.6), pegada=(0.66, 0.36), topo=0.19, base=0.80,
     altura_visivel=8.1, custo_encolher=0.45, custo_mover=0.35,
     claro=(0.24, 0.46), fagulha_emit=0.9, fagulha_encolhe=0.45,   # luminancia do alto da foto -> particulas viram fagulhas
     lado=0.02, encolhe_min=0.7,   # margens da area util (topo/base acima) medidas na projecao
@@ -61,9 +61,16 @@ CAM = dict(
 )
 
 # cenario desfocado (so a foto): base = quanto fica borrado; foco = quanto abre nos impactos
-DESFOQUE = dict(base=0.88, foco=0.85, foco_dura_s=1.1)
+# desfoque de lente SO NO FUNDO (c5_lente): padrao tudo nitido; liga no kick do tempo 1
+LENTE = dict(forca=1.0, borrao=0.016, anamorfico=1.5, realce=1.6,  # raio do disco (fracao do lado maior), oval, brilho das luzes
+             a_cada=4, dura_s=1.0, entra_s=0.07, sai_s=0.35,       # a cada N compassos; dura 1 s
+             fundo=(1.15, 0.35), max_fundo=0.45, largura=900)      # comeca em N x distancia do cubo, completa 35% depois; no maximo 45% da foto
+
+# camera de mao (graus): deriva lenta + tremor no impacto e no kick; desfoque de movimento (obturador)
+MAO = dict(yaw=1.2, pitch=0.8, roll=0.45, periodo_s=6.0, impacto=0.75, impacto_dura_s=0.35, kick=0.14, tremor_periodo_s=0.17, obturador=0.5)
 
 CUBO = dict(
+    entrada_m=11.0, entrada_s=2.6,   # o cubo chega do fundo (metros atras do ponto principal; segundos no clipe sem roteiro)
     fio=False,                    # fio emissivo nas quinas externas: desligado pelo usuario (12-07)
     aresta=1.9,                   # aresta da capa (m)
     moldura=0.075,                # espessura dos tubos da moldura (fracao da aresta)
@@ -76,11 +83,20 @@ CUBO = dict(
 )
 
 LUZ = dict(
-    cubo=900.0, cubo_raio=0.5,    # luz pontual no centro do cubo (as capas nao fazem sombra: a luz sai pelas faces)
-    baixo=1300.0, kick=800.0, drop=2600.0, drop_joelho=0.6,
+    cubo=300.0, cubo_raio=0.25,    # luz pontual no centro do cubo (as capas nao fazem sombra: a luz sai pelas faces)
+    baixo=300.0, kick=350.0, drop=900.0, drop_joelho=0.6,
     contorno=140.0,               # area de contorno, so no cubo (separa a silhueta; nao toca a foto)
     borda=4.0,                    # emissao do filete em repouso
 )
+
+# refletor que desenha a poca de luz e a sombra do cubo no chao / objeto logo abaixo (c5_sombra)
+SOMBRA = dict(x=0.53, abaixo=0.11, y_max=0.80,   # ponto na tela onde a sombra cai
+              altura=1.25,                          # distancia do refletor ao cubo, em multiplos de (cubo -> chao)
+              de_cima=0.9, de_lado=0.55,           # quanto a luz foge da linha cubo->chao para cima e para a esquerda
+              poca=2.0, borda=0.5,  raio=0.045,         # raio da poca (em arestas), suavidade da borda, dureza da sombra
+              molde=1.12, forca=18.0,  
+              piso=(0.35, 0.75), raio_parede=0.45, forca_parede=0.45,   # normal.z da superficie: parede -> chao               # tamanho do molde (fracao do cubo); W/m2 no chao
+              base=0.75, kick=0.6, baixo=0.35, drop=1.6)
 
 PART = dict(
     n=1100, seed=7, raio=(1.6, 7.5), altura=(-3.2, 4.5), prof=(-5.2, 9.0),   # nuvem em varios planos (y relativo ao cubo)

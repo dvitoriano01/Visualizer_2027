@@ -48,6 +48,7 @@ def foto3d(sc, P, C0, cam, alvo_pt, tag):
     os.makedirs(P.LAB, exist_ok=True); pre = P.LAB + '/c5_%s' % tag
     F01.save_gray(d, pre + '_prof.exr', True); F01.save_gray(rel, pre + '_relevo.exr', True)
     df = F09.fundo(d); F01.save_gray(df * X['fundo_rec'], pre + '_fundo.exr', True)
+    X['_prof'] = (d, df * X['fundo_rec'], near, far, dn)   # para o desfoque so no fundo (c5_lente)
     cor = F09.fundo_cor(rgb, d, df); ci = bpy.data.images.new('c5cor', cor.shape[1], cor.shape[0]); px = np.ones(cor.shape[:2] + (4,), np.float32); px[..., :3] = cor
     ci.pixels.foreach_set(px.ravel()); ci.filepath_raw = pre + '_fundo_cor.png'; ci.file_format = 'PNG'; ci.save(); bpy.data.images.remove(ci)
     mat = P.TEMA['foto']; sensor = cam.data.sensor_width

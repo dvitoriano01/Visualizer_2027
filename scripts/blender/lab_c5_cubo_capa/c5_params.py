@@ -20,7 +20,7 @@ TEMA = dict(
     metal=(0.16, 0.16, 0.17), metal_rough=0.26,    # moldura (arestas)
     borda_cor=(1.0, 0.93, 0.86),  # filete aceso em volta de cada capa (branco quente; mistura com luz_cor)
     borda_mistura=0.25,           # 0 = borda_cor pura, 1 = luz_cor
-    capa_emit=0.55, capa_rough=0.38,   # capa: Principled com a arte + emissao baixa (legivel, sem estourar o branco)
+    capa_emit=0.55, capa_rough=0.5, capa_verniz=0.12, capa_spec=0.2,   # verniz alto lavava a capa nos closes;   # capa: Principled com a arte + emissao baixa (legivel, sem estourar o branco)
     capa_teto=0.82,               # teto da arte antes da emissao (branco da capa nao passa disto)
     particula=(0.72, 0.72, 0.75), particula_rough=0.18, particula_emit_cor=None,   # None = luz_cor
     texto=(0.78, 0.78, 0.80), texto_emit=0.9,

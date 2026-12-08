@@ -143,11 +143,35 @@ def formato(sc, P, cam):
     cartoes = next((o for o in cam.children if o.name.startswith('C5_Cartoes')), None)
     if cartoes:
         cartoes.scale = (D['cartoes'],) * 3
+    if D.get('sombra'):                                    # aprovada pelo usuario (12-08: "pode deixar, ficou bom")
+        sombra_das_letras(sc, [o for g in grupos.values() for o in g.children if o.type == 'FONT'])
+
+
+def sombra_das_letras(sc, textos):
+    """Sombra suave no formato das letras (sem faixa): copias um pouco mais gordas, escuras e quase transparentes atras."""
+    mats = []
+    for k, (_, opac) in enumerate(SOMBRA_TXT):
+        m = bpy.data.materials.new('C5_M_SombraTxt_%d' % (k + 1)); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+        tr = nt.nodes.new('ShaderNodeBsdfTransparent'); em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0, 0, 0, 1)
+        mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = opac
+        out = nt.nodes.new('ShaderNodeOutputMaterial')
+        nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs[0])
+        mats.append(m)
+    for o in textos:
+        for k, (gordo, _) in enumerate(SOMBRA_TXT):
+            cu = o.data.copy(); cu.name = o.data.name + '_sombra%d' % (k + 1)
+            cu.offset = o.data.offset + gordo * cu.size; cu.materials.clear(); cu.materials.append(mats[k])
+            s = bpy.data.objects.new(cu.name, cu); sc.collection.objects.link(s); s.parent = o
+            s.location = (0.04 * cu.size, -0.05 * cu.size, -0.0002 * (k + 1)); s.visible_shadow = False
+
+
+# (quanto engorda, em fracao do corpo da letra; opacidade)
+SOMBRA_TXT = ((0.05, 0.40), (0.12, 0.24), (0.22, 0.13))
 
 
 # 16:9: escala dos textos e do globo (0 = sem globo; usuario 12-08), margem ate a borda (a 1 m; 0,015 ~ 2,4% da altura)
 # e escala da capa/cartoes
-DEITADO = dict(hud=0.704, globo=0, margem=0.015, cartoes=0.48)
+DEITADO = dict(hud=0.704, globo=0, margem=0.015, cartoes=0.48, sombra=1)
 
 
 def som(sc, P):

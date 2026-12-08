@@ -54,7 +54,8 @@ def constroi(sc, P, luz_cor):
     teto.inputs[7].default_value = (T['capa_teto'],) * 3 + (1,); L(tx.outputs['Color'], teto.inputs[6])
     L(teto.outputs[2], bs.inputs['Base Color']); L(teto.outputs[2], bs.inputs['Emission Color'])
     bs.inputs['Emission Strength'].default_value = T['capa_emit']; bs.inputs['Roughness'].default_value = T['capa_rough']
-    try: bs.inputs['Coat Weight'].default_value = 0.6; bs.inputs['Coat Roughness'].default_value = 0.08
+    bs.inputs['Specular IOR Level'].default_value = T.get('capa_spec', 0.5)
+    try: bs.inputs['Coat Weight'].default_value = T.get('capa_verniz', 0.6); bs.inputs['Coat Roughness'].default_value = 0.08
     except Exception: pass
     capas.data.materials.append(m); capas.visible_shadow = False
     # --- moldura metalica (tubos nas 12 arestas, fora da arte) + chanfro hard-surface

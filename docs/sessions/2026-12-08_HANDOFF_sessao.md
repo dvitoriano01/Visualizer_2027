@@ -107,7 +107,7 @@ no objeto, girando em sentidos opostos, fundo levemente desfocado; 3 câmeras in
 - 16:9 "sem animação": defeito do `render_reel.py` (ISSUE-2026-12-08-05); os 16:9 enviados antes estavam parados.
 
 ## 5f. LAYOUT 16:9 (usuário, 12-08 ~04h45)
-- 16:9: **sem o globo wireframe**; rodapé bem no pé e cabeçalho bem no alto (),
+- 16:9: **sem o globo wireframe**; rodapé bem no pé e cabeçalho bem no alto (`c5_texto.DEITADO globo=0, margem=0.015`),
   para dar área livre. Close do 16:9 subiu para 0,72. O 9:16 não mudou (mantém globo).
 - Aberto: nos closes do beco o rodapé some sobre o chão claro.
 

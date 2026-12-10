@@ -91,3 +91,13 @@ Brief e critério de pronto: `2026-12-08_HANDOFF_sessao.md` §5. Reusar `09_prof
 ## Próximos (2026-12-08)
 1. T3 3D: 30 s com o roteiro e opção cubo no lugar da placa (legendas e 16:9 feitos).
 2. C5: rodapé 9:16 com partícula na frente das letras; sombra geométrica em piso claro (carro); título atrás de lâmpada.
+
+## FILA TPL20 — REFINO (12-10; ler `2026-12-10_HANDOFF_sessao.md` e os docs `2026-12-10_TPL20_*.md`; um escritor por arquivo)
+Regra: não regredir o que está BOM (aneis, corredores, lua_grade/agua, tunel_runico). Provar com quadros calma/kick/caixa/hat/baixo/drop.
+1. (Sonnet) **PLANETAS**: picos com silhueta real (ruído ridged + erosão, GN/displace), planetas com rugosidade/atmosfera/nuvens sem faixas; poeira; 9:16 sem língua de terreno.
+2. (Sonnet) **ESFERA**: esfera_cristal (cristais como joia: refração, dispersão, facetas), esfera_olho (esclera com vasos/SSS, íris maior, estados mais diferentes), plateia menos repetida.
+3. (Sonnet) **HÉLICE**: helice_dna (contas maiores, bastões, mais densidade, resolver o crescente de refração), helice_fita (fita larga com espessura, brilho que corre).
+4. (Opus) **EVOLUÇÕES**: drop legível em galeria_agua e artefato_alien (menos elementos, um herói), monolitos_fog (herói maior), todas com animação testada.
+5. (Sonnet) **REAÇÕES**: mapa canal→verbo por template em `tpl_params` + teste com 3 áudios (Sweet, Hey Ya, Mambo); nem tudo reage igual.
+6. (Haiku/Sonnet) **9:16 + HUD**: prova 9:16 de todos; HUD/legendas (reuso `t3_legendas`/`c5_texto`).
+7. (Opus, núcleo — único escritor de `tpl_core.py`): SPOT e `spec_fator` em `K.luz`, `volumetric_end`/`clip_end` por família, céu estrelado procedural, gancho de compositor, `K.driver` por palavra inteira.

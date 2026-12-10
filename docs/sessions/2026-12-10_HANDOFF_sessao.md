@@ -27,8 +27,15 @@ Junto com `docs/MAPA_DE_REUSO.md` (seção TPL20), `PENDENCIAS.md` e `2026-12-10
 - Família feita por mim: `fam_aneis.py` (3 templates: ciano, magenta, âmbar). Quadros: `renders/iterations/tpl20_iter03/04/05_*.png`.
   Medido: ~2,6 s por quadro 960×540 a 32 amostras; ~1 s a 40% em animação.
 - Contrato de família: `fam_<familia>.py` com `build(spec, formato) -> camera`. Quem adiciona família não mexe no núcleo.
-- Em execução (agentes, 12-10): corredor+planeta (Sonnet), lua+esfera (Sonnet), hélice+evolução dos T1/T2/T3/T4c (Opus).
-  Handoffs deles: `2026-12-10_TPL20_*.md`.
+- Entregues pelos agentes (12-10, só QUADROS PARADOS calma e drop; nenhuma animação verificada por eles): corredor+planeta, lua+esfera,
+  hélice+evolução. Docs: `2026-12-10_TPL20_corredor_planeta.md`, `_lua_esfera.md`, `_helice_evolucao.md`. Folhas de comparação:
+  `renders/iterations/tpl20_iter06/07/08_*.png`. Catálogo = 20 renderizando.
+- **Avaliação minha (olhando as folhas):** BONS: corredores (violeta, circuito), lua_grade, lua_agua (melhor), tunel_runico, aneis.
+  FRACOS: planetas (picos de poucos polígonos, planeta azul listrado artificial), esfera_cristal, helice_fita (fita fina), helice_dna
+  (esparsa), esfera_olho (esclera lisa/laranja cartunesca), evoluções galeria_agua/artefato_alien (drop confuso), monolitos_fog (herói pequeno).
+- Lote headless: `rodar_lote.sh <slug> <t0> <seg> <formato> todos` anima os 20 com a análise de um áudio e grava quadros em
+  `lab/tpl20/lote/<slug>/` (resumo OK/FALHA). Resultado: ver §6.
+- Uso: o agente Opus passou do teto (19 pontos contra 15). Janela de 5 h em 41% após os 3 agentes (12-10 ~16h50).
 
 ## 4. Limites conhecidos do TPL20 (aneis)
 - As 3 variantes de anéis diferem só por paleta/semente/qtde: faltam variações estruturais (raio, raios, palco, água).
@@ -40,3 +47,10 @@ Junto com `docs/MAPA_DE_REUSO.md` (seção TPL20), `PENDENCIAS.md` e `2026-12-10
 2. Variações de REAÇÃO por template (mapa canal→verbo em `tpl_params`), testando 3 áudios (Sweet, Hey Ya, Mambo).
 3. Vídeo curto com som (render_video_audio.py) só dos aprovados nos quadros; depois HUD/legendas (reuso `t3_legendas`/`c5_texto`).
 4. Rotina headless única (`rodar_todos.py`) para o SaaS: lote de 20 × áudio × formato.
+
+## 6. Lote headless (12-10 ~17h) — RESULTADO
+`bash scripts/blender/lab_tpl20/rodar_lote.sh REEL_GPR001 20 4 16x9 todos`: **20/20 templates animam com a análise do REEL (4 s, quadros 8/60/116, 25%, 16
+amostras) e renderizam sem erro, ~8–13 s por template** (montagem + animação + 3 quadros; log por template em `lab/tpl20/lote/`).
+Prova visual de que a animação muda no tempo: `renders/iterations/tpl20_iter09_lote_animado_prova.png` (lua_agua e helice_dna, quadro 8 x 116: notas, grade,
+hélice e câmera mudam). Só 2 dos 20 foram conferidos a olho; os outros 18 têm só "arquivo gerado" (conteúdo não verificado).
+Não testado: mais de 1 áudio, 9:16 em lote, vídeo com som, Cycles, duração de 30 s.

@@ -2,6 +2,9 @@
 Regra: todo item novo entra aqui no mesmo turno em que aparece; ao concluir, mover para "Concluídas" com data e onde ficou registrado.
 Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 
+## 2026-12-10 — plano de execução autônoma (rascunho, aguarda ok): `2026-12-10_PLANO_AUTONOMO.md`
+- [U] Aprovar o plano (blocos 0, A=Audio Analyser, B=3D) e o modo (Normal). F: está a 99% (7,7 GB livres).
+
 ## PRIORIDADE ATUAL (usuário, 12-08) — handoff 2026-12-08
 - [U] Avaliar os seis modelos em close (`13_` a `18_`, vídeos `c6_close_v3_*`) e o limite do giro (90° x 130°).
 - [C] Depois do C5, com janela sobrando: trabalhar nos modelos 3D reais (pedido do usuário, 12-08).

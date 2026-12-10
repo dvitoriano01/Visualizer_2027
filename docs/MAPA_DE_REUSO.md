@@ -163,3 +163,8 @@ abre em 8 no drop; uma banda por coisa. É o modelo de "um herói legível"; o T
 **T4c artefato (12-08, E):** `VB/lab_t4_cubos/build_t4c.py`: `divide()` enche um cubo com cubos 3/2/1 e `artefato()`
 monta a peça (herói e satélites); material `pedra()` quase opaco; abre pelo centro com uma banda por grupo de peças.
 No T4c: `chanfra_cubao()` (chanfro só na silhueta do cubo grande) e fragmentos por grupo com rumo e giro próprios.
+
+**TPL20 fábrica de templates (12-10, E):** `VB/lab_tpl20/` — `tpl_params.py` (catálogo 20, paletas, canais incl. `onda`), `tpl_core.py`
+(piso molhado, metal escovado, água, neblina reativa, LED sequencial, luz por driver), `build_tpl.py` (um template/estado),
+`tpl_animar.py` (anima com a análise de qualquer áudio de `lab/export`; câmera de cinema), `fam_<familia>.py` (aneis feita; corredor,
+planeta, lua, esfera, helice, evolucao em execução). Detalhe e limites: `docs/sessions/2026-12-10_HANDOFF_sessao.md`.

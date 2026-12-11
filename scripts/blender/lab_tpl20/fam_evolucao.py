@@ -28,12 +28,9 @@ REACOES = {
         sobe='baixo*baixo + 0.3*drop', glifo='0.12*base + 0.9*hat*hat + 0.6*drop', explode='drop',
         anel='0.4*caixa*caixa + 0.15*drop', nevoa='0.3*base + baixo*baixo + 0.4*drop', feixe='0.35*caixa*caixa + drop',
         faisca='drop', glitch='drop'),
-    't4c': dict(  # artefato_alien: kick -> veios A + luz interna; baixo -> veios B + nevoa; hat -> veios C + feixes;
-                  # caixa -> satelites pulsam; onda -> grade do piso corre para fora; drop -> 8 blocos ABREM
-        veio_a='0.2 + 3.2*kick*kick + 1.5*drop', veio_b='0.2 + 3.2*baixo*baixo + 1.5*drop', veio_c='0.2 + 2.0*hat*hat + 1.5*drop',
-        abre='drop', luz='0.2 + 0.8*kick*kick + 0.35*baixo + 1.4*drop', satelite='caixa*caixa',
-        feixe='0.7*hat*hat + 0.8*drop', nevoa='0.3*base + baixo*baixo + 0.4*drop', grade='0.03*base + 0.4*drop',
-        faisca='drop', glitch='drop'),
+    't4c': dict(  # artefato_alien v2 (12-10): reacoes POR CUBINHO em core_artefato.ART (kick respiro, baixo deriva,
+                  # hat tremor, caixa giro de poucos, drop dispersao limitada, tudo volta a origem); aqui so ambiente
+        nevoa='0.3*base + 0.5*baixo*baixo + 0.3*drop', contra='0.4 + 0.2*drop'),
 }
 
 
@@ -245,51 +242,26 @@ def _t2(spec, formato, pal, rnd):
 
 # =====================================================================  T4c -> artefato_alien
 def _t4c(spec, formato, pal, rnd):
-    # refino 12-10: SEM a galeria (confundia o drop). Salao escuro: piso molhado, nevoa baixa, grade de LED no piso.
+    # v2 12-10: o T4c antigo (cubo + 4 satelites + blocos de fratura + grade/feixes/faiscas) foi REPROVADO; refeito do
+    # zero em core_artefato. Salao escuro e simples: piso molhado discreto, nevoa baixa, contraluz fria fraca, chave
+    # suave; a luz principal e o NUCLEO dentro do cubao (vaza pelas frestas).
+    import core_artefato as A
     R = REACOES['t4c']
     K.bands()
-    K.mundo((0.0012, 0.0016, 0.0028), 1.0)
-    T = E.T4C
-    r4 = random.Random(T['semente'])
-    centro = Vector((0.0, 0.0, 3.0)); L = 2.6
-    E.piso('piso', 30.0, 0.0)
-    E.grade_led('grade', (0.0, 0.0), 9, 1.1, pal['luz'], 3.0, R['grade'])
-    K.neblina('nevoa', (0, 0, 1.0), (60, 60, 2.2), (0.55, 0.62, 0.75), dens=0.018, expr=R['nevoa'], ganho=0.03, aniso=0.4)
-    K.neblina('ar', (0, 0, 8.0), (60, 60, 12.0), (0.7, 0.75, 0.85), dens=0.0035, expr='0.3*drop', ganho=0.004, aniso=0.6)
-    for i in range(3):                           # feixes de cima (hat/drop), cruzando o heroi
-        a = math.radians(90 + 120 * i + 20)
-        E.feixe('feixe_%d' % i, (math.cos(a) * 5.0, math.sin(a) * 5.0, 13.0), (math.cos(a) * 0.6, math.sin(a) * 0.6, 0.0),
-                pal['luz'], R['feixe'], 5200.0, 5.5)
-    K.luz('contra', 'AREA', (0.0, 7.0, 6.5), tuple(centro), pal['luz'], '0.25*base + 0.3*drop', 900.0, tam=(6.0, 2.0))
-    mats = [E.pedra('T4c_Pedra_%d' % i, c, (R['veio_a'], R['veio_b'], R['veio_c'], R['veio_a'])[i], T['quente'])
-            for i, c in enumerate(T['pedra'])]
-    heroi = bpy.data.objects.new('T4c_Heroi', None); K.colecao('heroi').objects.link(heroi)
-    heroi.location = centro; heroi.rotation_euler = (math.radians(4), math.radians(-5), math.radians(40))
-    pecas = E.artefato('T4c_P', L, T['grade'], T['grandes'], heroi, mats, r4, corte=T['grade'] // 2)
-    for o, p0, fora in pecas:                    # drop: os 8 blocos ABREM pelo centro (nao explodem) + fora da face
-        bloco = Vector(tuple(1.0 if x >= 0 else -1.0 for x in p0))
-        for k in range(3):
-            K.driver(o, 'location', R['abre'], bloco[k] * T['abre'] * L + fora[k] * 0.12, o.location[k], idx=k)
-    nuc = bpy.data.objects.new('T4c_Nucleo', E.cubo('T4c_Nucleo', L * 0.84, K.emissivo('T4c_Nucleo', T['quente'], R['luz'], 3.2, 0.6)))
-    K.colecao('heroi').objects.link(nuc); nuc.parent = heroi
-    bv = nuc.modifiers.new('chanfro', 'BEVEL'); bv.width, bv.segments = L * 0.05, 1
-    K.luz('T4c_Luz', 'POINT', tuple(centro), None, T['quente'], R['luz'], 260.0, tam=(0.5, 0.5))
-    K.luz('T4c_Chao', 'AREA', tuple(centro + Vector((0, 0, -2.0))), tuple(centro + Vector((0, 0, -6))), T['quente'], R['luz'], 260.0, tam=(1.4, 1.4))
-    for i in range(4):                          # 4 fragmentos-satelite GIRANDO (1 volta por compasso), caixa -> pulso
-        s = bpy.data.objects.new('T4c_Sat_%d' % i, None); K.colecao('heroi').objects.link(s)
-        a = i * math.pi / 2 + 0.5 + r4.uniform(-0.2, 0.2); rr = 2.9 + 0.3 * (i % 2)
-        s.location = centro + Vector((rr * math.cos(a), rr * math.sin(a) * 0.5, 1.2 if i % 2 else -1.0))
-        s.rotation_euler = (a, a * 0.7, a * 1.3)
-        E.artefato('T4c_S%d' % i, r4.uniform(0.36, 0.52), 3, 0, s, mats, r4)
-        for k in range(3):
-            K.driver(s, 'scale', R['satelite'], 0.35, 1.0, idx=k)
-        K.driver(s, 'rotation_euler', 'onda', 6.2832 * (1 if i % 2 else -1), a * 1.3, idx=2)
-    E.faiscas('faisca', tuple(centro), 2.6, 26, T['quente'], rnd, R['faisca'], 0.7)
-    E.glitch(R['glitch'], 0.015)
+    K.mundo((0.0010, 0.0011, 0.0014), 1.0)
+    centro = Vector((0.0, 0.0, 3.4))
+    E.piso('piso', 30.0, 0.0, cor=(0.008, 0.008, 0.009), poca=0.45)
+    K.neblina('nevoa', (0, 0, 0.9), (60, 60, 1.8), (0.62, 0.64, 0.68), dens=0.014, expr=R['nevoa'], ganho=0.02, aniso=0.4)
+    K.luz('contra', 'AREA', (0.0, 7.5, 6.0), tuple(centro), (0.70, 0.76, 0.86), R['contra'], 700.0, tam=(5.0, 2.0))
+    K.luz('chave', 'AREA', (-5.0, -5.5, 8.0), tuple(centro), (0.85, 0.85, 0.88), '1', 450.0, tam=(3.0, 3.0))
+    heroi = bpy.data.objects.new('Art_Heroi', None); K.colecao('heroi').objects.link(heroi)
+    heroi.location = centro; heroi.rotation_euler = (math.radians(4), math.radians(-5), math.radians(38))
+    A.artefato(heroi)
+    A.nucleo(heroi, centro)
     vert = formato == '9x16'
-    az, el, d = math.radians(-16), math.radians(10), (19.0 if vert else 17.5)
+    az, el, d = math.radians(-16), math.radians(9), 17.0
     loc = centro + d * Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
-    return K.camera(tuple(loc), tuple(centro - Vector((0, 0, 0.35))), formato, lente=(35.0 if vert else 50.0))
+    return K.camera(tuple(loc), tuple(centro - Vector((0, 0, 0.3))), formato, lente=(40.0 if vert else 45.0))
 
 
 def build(spec, formato):

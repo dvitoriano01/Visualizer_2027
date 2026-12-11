@@ -301,13 +301,18 @@ class Relogio:
             raise JobErro('E_TIMEOUT', 'tempo interno excedido (%.0fs) em %s' % (self.limite, onde), J.SAIDA['timeout'])
 
 
+def achar_template(tid):
+    import tpl_params as C
+    cat = [t for t in list(C.TEMPLATES) + list(J.CATALOGO_EXTRA) if t['id'] == tid]
+    if not cat:
+        raise JobErro('E_TEMPLATE', 'template "%s" nao existe no catalogo' % tid, J.SAIDA['validacao'])
+    return dict(cat[0])
+
+
 def montar(sp, nf_hint=0):
     import tpl_params as C
     import tpl_core as K
-    cat = [t for t in C.TEMPLATES if t['id'] == sp['template']['id']]
-    if not cat:
-        raise JobErro('E_TEMPLATE', 'template "%s" nao existe no catalogo' % sp['template']['id'], J.SAIDA['validacao'])
-    tpl = dict(cat[0])
+    tpl = achar_template(sp['template']['id'])
     t = sp['template']
     if t.get('paleta'):
         if t['paleta'] not in C.PALETAS:
@@ -418,15 +423,20 @@ def rodar(sp_bruto, caminho_spec):
     saidas = dict(video=None, frames_dir=None, sheet=None, thumbs=[], analysis=None)
     detalhe = dict(por_etapa={}, por_quadro_s=[])
     nf = 0
+    ico = achar_template(sp['template']['id']).get('familia') == 'ico_t1'       # T1/ANIM1: pipeline proprio (job_t1.py); a animacao nasce com a cena
+    if ico and sp['motor'] != 'CYCLES':
+        zlog('ico_tunel so e suportado em CYCLES (EEVEE nao verificado): usando CYCLES', 'warn')
+        sp['motor'] = 'CYCLES'
+    precisa_analise = kind != 'preview_stills' or ico
 
-    if kind != 'preview_stills' or (sp.get('analise') or {}).get('path'):
+    if precisa_analise or (sp.get('analise') or {}).get('path'):
         if not os.path.isfile(audio):
             raise JobErro('E_AUDIO', 'audio nao encontrado: %s' % audio, J.SAIDA['midia'])
         if not audio.lower().endswith(J.AUDIO_EXT):
             raise JobErro('E_AUDIO', 'extensao de audio nao suportada', J.SAIDA['midia'])
     # --- analise (so quando ha video; os estados de preview_stills usam canais fixos)
     caminho_analise = None
-    if kind != 'preview_stills':
+    if precisa_analise:
         caminho_analise, tm['analysis'], reus = resolver_analise(sp, pasta)
         saidas['analysis'] = caminho_analise
         zlog('analise %s (%.1fs)' % ('reutilizada' if reus else 'gerada', tm['analysis']))
@@ -440,7 +450,18 @@ def rodar(sp_bruto, caminho_spec):
     # --- montagem
     zprogress('building', 0, 1)
     t = time.perf_counter()
-    tpl, cam, C, K = montar(sp)
+    S_ico = None
+    if ico:
+        import job_t1
+        tpl = achar_template(sp['template']['id']); cam = C = K = None
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        S_ico, _ctx, _rel = job_t1.montar(sp, os.path.dirname(caminho_analise), os.path.basename(caminho_analise)[:-len(J.ANALISE_SUFIXO)], audio, t0, nf, fps)
+        for k in (sp['template'].get('flags') or {}):
+            zlog('flag "%s" ignorada (ico_tunel nao tem flags)' % k, 'warn')
+        if sp['template'].get('paleta') or 'semente' in sp['template']:
+            zlog('ico_tunel: paleta/semente fixas no T1 (ignoradas)', 'warn')
+    else:
+        tpl, cam, C, K = montar(sp)
     sc = bpy.context.scene
     tm['build'] = time.perf_counter() - t
     sc.frame_set(1)
@@ -456,10 +477,16 @@ def rodar(sp_bruto, caminho_spec):
             pdir = _barra(os.path.join(pasta, 'estados')); os.makedirs(pdir, exist_ok=True)
             pngs = []
             t = time.perf_counter()
+            q_est = job_t1.quadros_por_estado(S_ico, estados) if ico else {}
+            if ico:
+                zlog('estados do ico_tunel (quadro da animacao): %s' % q_est)
             for n, est in enumerate(estados):
                 relogio.checa('render')
                 zprogress('rendering', n, len(estados))
-                K.estado(est); sc.frame_set(1)
+                if ico:
+                    sc.frame_set(q_est[est])
+                else:
+                    K.estado(est); sc.frame_set(1)
                 p = _barra(os.path.join(pdir, est + '.png'))
                 tq = time.perf_counter(); renderiza_quadro(p); detalhe['por_quadro_s'].append(round(time.perf_counter() - tq, 2))
                 pngs.append(p)
@@ -476,12 +503,13 @@ def rodar(sp_bruto, caminho_spec):
             saidas['frames_dir'] = pdir
             nf = len(estados)
         else:
-            import job_anim
-            ch, S = job_anim.sinais(os.path.dirname(caminho_analise), os.path.basename(caminho_analise)[:-len('.full.v02.json')], fps, t0, nf)
-            tt = time.perf_counter()
-            cortes = job_anim.animar(tpl, cam, ch, S, fps, t0, nf)
-            zlog('animacao pronta em %.1fs; cortes: %s' % (time.perf_counter() - tt, cortes))
-            tm['build'] += time.perf_counter() - tt
+            if not ico:
+                import job_anim
+                ch, S = job_anim.sinais(os.path.dirname(caminho_analise), os.path.basename(caminho_analise)[:-len(J.ANALISE_SUFIXO)], fps, t0, nf)
+                tt = time.perf_counter()
+                cortes = job_anim.animar(tpl, cam, ch, S, fps, t0, nf)
+                zlog('animacao pronta em %.1fs; cortes: %s' % (time.perf_counter() - tt, cortes))
+                tm['build'] += time.perf_counter() - tt
             fdir = _barra(os.path.join(pasta, 'frames')); os.makedirs(fdir, exist_ok=True)
             t = time.perf_counter()
             for q in range(1, nf + 1):

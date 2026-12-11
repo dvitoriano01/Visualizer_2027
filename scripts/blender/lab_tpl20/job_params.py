@@ -40,3 +40,15 @@ CAM = dict(avanco=4.0, emp_drop=1.2, emp_suav=0.05, tremor_x=0.05, tremor_z=0.03
            ordem_cortes=(0, 1, 0, 2, 0, 1, 0, 2), drop_cam=2,      # indices: 0 principal, 1 baixa, 2 macro (teleobjetiva)
            # familias onde o heroi e grande: a macro enche o quadro com textura (lua, medido 12-11); usa principal/baixa
            por_familia={'lua': dict(ordem_cortes=(0, 1, 0, 1), drop_cam=1)})
+
+# ---- templates fora de tpl_params.TEMPLATES (nao altera o catalogo CANON do lote) ----
+# ico_tunel = T1/ANIM1 "Tunel runico fraturado" (Artifact_Ico aprovado; ANIM1 aprovado pelo dono em 12-05): pipeline proprio em lab_t1_tunel/.
+CATALOGO_EXTRA = [
+    dict(id='ico_tunel', familia='ico_t1', paleta='brasa_ciano', semente=0, so_cycles=True),
+]
+T1_DIR = ROOT + '/scripts/blender/lab_t1_tunel'
+T1_MODULOS = ('01_tunel', '02_terreno', '03_nucleo', '04_fraturas', '05_runas', '06_luzes_camera', '07_reacoes', '08_render_pos')
+T1_RES = {'16x9': (1920, 1080), '9x16': (1080, 1920)}    # resolucao base por formato (o pct do spec reduz)
+T1_SENSOR_RETRATO = 'HORIZONTAL'                         # 9:16: mantem o campo horizontal do 16:9 (tunel enquadrado, mais teto/piso)
+# estados de preview_stills do ico_tunel: quadro da animacao que melhor representa cada papel (T1 nao tem estados fixos)
+T1_ESTADOS = {'1_calma': 'min_energia', '2_kick': 'down', '3_caixa': 'backbeat', '4_hat': 'hat', '5_baixo': 'bass', '6_drop': 'drop'}

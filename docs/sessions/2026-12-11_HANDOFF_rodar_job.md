@@ -24,7 +24,7 @@ Nada em `tpl_*`/`core_*`/`fam_*` foi alterado (CANON preservado). Sem push, sem 
 - `midia.capa`/`midia.foto`: aceitas pelo schema, **ignoradas** pelo motor por enquanto (lua_agua não usa).
 
 ## 3. Vídeos da vitrine (C1) — evidência
-`lua_agua`, faixa **TOO SWEET [SAMPLE]** (faixa do próprio dono; análise já em `lab/export`), janela t0=10,0 s, 15 s, 24 fps (360 quadros; drop em 13,13 s ⇒ 3,1 s de build + 11,9 s de drop), EEVEE, 50% × 24 amostras, `kind=preview_clip`.
+`lua_agua`, faixa **TOO SWEET [SAMPLE]** (análise já em `lab/export`; direitos de publicação NÃO verificados, ver §9), janela t0=10,0 s, 15 s, 24 fps (360 quadros; drop em 13,13 s ⇒ 3,1 s de build + 11,9 s de drop), EEVEE, 50% × 24 amostras, `kind=preview_clip`.
 | Arquivo | Tamanho | Resolução | Render | s/quadro | Total do job |
 |---|---|---|---|---|---|
 | `renders/iterations/vitrine_lua_agua_9x16.mp4` | 3,0 MB | 540×960 | 268 s | 0,745 | 280 s |
@@ -70,3 +70,14 @@ Disco: F: com ~6,3 GB livres (100% cheio). Os quadros PNG de um clip de 15 s a 5
 
 ## 8. Próxima tarefa que eu seguiria
 Rodar `rodar_job.py` em lote nos 20 templates (`preview_stills`, 16:9 e 9:16, 6 estados) para dar à plataforma o catálogo de miniaturas e medir tempo por template; depois um `preview_clip` curto (6 s) por família para fechar os cortes de câmera por família em `job_params`.
+
+## 9. MUDANÇA DE PRIORIDADE (sessão principal, 12-11): vitrine = T1/ANIM1 (`ico_tunel`), não a `lua_agua`
+O dono não viu a `lua_agua` funcionando e pediu o template aprovado derivado do `Artifact_Ico` (T1/ANIM1; "grande salto" em 12-05). `lua_agua` segue como 2º template. Direitos autorais: **adiado** por decisão do dono (dev/teste pode usar qualquer faixa; a vitrine pública comercial exige faixa liberada — **item aberto para a abertura comercial**; a TOO SWEET e a Sweet Disposition NÃO tiveram posse/licença verificadas por mim).
+**Clipes existentes (`anim1_*_1.mp4`)** — só existem `anim1_sweet_1.mp4` (8,3 MB) e `anim1_heyya_1.mp4` (7,7 MB); candy/mambo têm .blend mas não MP4. Ambos: 960×540, 30 fps, **10 s** (não 15), 16:9, Cycles 12 amostras, H.264+AAC. Medido agora com `verifica_video.py`: Sweet = 300 quadros, áudio 48 kHz estéreo 10,005 s, RMS 0,27, atraso A/V −3,2 ms (corr. 0,57) → bom. Hey Ya = atraso aparente +200 ms com correlação fraca (0,41; lag 0 só 0,15): sem prova de sincronia (o handoff ANIM1 só registrou duração/RMS do áudio; a sincronia foi validada por *escuta do usuário* na grade, não por medida no MP4). Melhor = **Sweet**. Cópia para o site: `renders/iterations/vitrine_ico_sweet_10s_16x9_existente.mp4` (8,34 MB = 7,95 MiB, sem re-render).
+**Re-render 15 s** (necessário: 10 s só; 9:16 não existia): `ico_tunel` entrou no `rodar_job.py` (`job_t1.py` reaproveita os módulos 01–08 de `lab_t1_tunel` na ordem de `build_t1.py`; `T1` fica intacto; catálogo extra em `job_params.CATALOGO_EXTRA`, sem tocar `tpl_params`). Só CYCLES (EEVEE pedido → `ZLOG warn` e Cycles). Paleta/semente/flags fixas (avisa e ignora). **9:16 novo**: resolução 1080×1920 e `sensor_fit=HORIZONTAL` (mantém o campo horizontal do 16:9; túnel enquadrado, mais teto/piso) — conferido em quadros (`lab/jobs_teste/ico_stills916/`). `preview_stills` do ico_tunel usa 6 quadros da animação escolhidos por papel (calma = mínimo de energia, kick = tempo 1, caixa = contratempo, hat, baixo, drop = +0,25 s do início do drop).
+| Arquivo | Tamanho | Resolução | Quadros | Render | s/quadro | Atraso A/V | Corr. |
+|---|---|---|---|---|---|---|---|
+| `renders/iterations/vitrine_ico_sweet_9x16.mp4` | 6,9 MB | 540×960 | 450 @30 | 486 s | 1,08 | −4,4 ms | 0,57 |
+| `renders/iterations/vitrine_ico_sweet_16x9.mp4` | 7,97 MB | 960×540 | 450 @30 | 510 s | 1,13 | −4,6 ms | 0,56 |
+Faixa: SWEET DISPOSITION [AUDIO TEST] EDIT (WAV copiado do S&T, só cópia; `lab/jobs_teste/audio/`, fora do Git), t0=41,233 s (drop em ~45,2 s ⇒ ~4 s de build + 11 s de drop). Config = a do ANIM1 aprovado (Cycles OptiX 12 amostras, 50%), CRF MEDIUM (o ANIM1 usava HIGH). Folhas: `vitrine_ico_sweet_{9x16,16x9}_folha.png` (quadros a 5/25/45/60/75/95%: túnel calmo → fraturas → explosão do portal no drop). Conferido a olho nas folhas; **não ouvi o som** (só medi). O teste de 3 s dava −21 ms com corr. 0,27 (curto demais para confiar); os de 15 s são os válidos.
+Pendências: `ico_tunel` não aplica a camada de cinema do TPL20 (§9 do handoff 12-10) — é o T1/ANIM1 como aprovado (DOF/névoa/câmeras próprios do T1); EEVEE; `kick/snare/hat` individuais seguem desligados no T1 (grade manda, como no ANIM1); Hey Ya sem validação A/V.

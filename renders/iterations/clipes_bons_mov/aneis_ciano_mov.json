@@ -1,0 +1,48 @@
+{
+ "arquivo": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/clipes_bons/aneis_ciano/out/clip_aneis_ciano.mp4",
+ "quadros": 240,
+ "mov_medio": 0.0168,
+ "mov_cv": 1.21,
+ "lum_min": 0.038,
+ "lum_max": 0.309,
+ "quadros_estaticos_pct": 8.8,
+ "mapa_3x3_pct": [
+  [
+   11.2,
+   11.3,
+   9.9
+  ],
+  [
+   15.2,
+   10.8,
+   13.8
+  ],
+  [
+   6.8,
+   13.4,
+   7.6
+  ]
+ ],
+ "reatividade": {
+  "kick": {
+   "n": 14,
+   "reatividade": 1.59
+  },
+  "snare": {
+   "n": 8,
+   "reatividade": 1.55
+  },
+  "hat": {
+   "n": 3,
+   "reatividade": 0.26
+  },
+  "downbeat": {
+   "n": 4,
+   "reatividade": 1.96
+  },
+  "bass_note": {
+   "n": 16,
+   "reatividade": 1.36
+  }
+ }
+}

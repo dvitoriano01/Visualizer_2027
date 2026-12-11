@@ -1,0 +1,48 @@
+{
+ "arquivo": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/clipes_bons/lua_agua/out/clip_lua_agua.mp4",
+ "quadros": 240,
+ "mov_medio": 0.0063,
+ "mov_cv": 1.12,
+ "lum_min": 0.11,
+ "lum_max": 0.161,
+ "quadros_estaticos_pct": 0.4,
+ "mapa_3x3_pct": [
+  [
+   1.3,
+   1.3,
+   1.0
+  ],
+  [
+   19.1,
+   18.5,
+   14.3
+  ],
+  [
+   12.2,
+   21.3,
+   11.1
+  ]
+ ],
+ "reatividade": {
+  "kick": {
+   "n": 14,
+   "reatividade": 1.7
+  },
+  "snare": {
+   "n": 8,
+   "reatividade": 1.93
+  },
+  "hat": {
+   "n": 3,
+   "reatividade": 1.03
+  },
+  "downbeat": {
+   "n": 4,
+   "reatividade": 1.84
+  },
+  "bass_note": {
+   "n": 16,
+   "reatividade": 1.27
+  }
+ }
+}

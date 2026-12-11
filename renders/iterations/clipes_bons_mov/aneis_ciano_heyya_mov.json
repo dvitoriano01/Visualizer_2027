@@ -1,0 +1,48 @@
+{
+ "arquivo": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/clipes_bons/aneis_ciano_heyya/out/clip_aneis_ciano_heyya.mp4",
+ "quadros": 240,
+ "mov_medio": 0.0175,
+ "mov_cv": 0.96,
+ "lum_min": 0.033,
+ "lum_max": 0.138,
+ "quadros_estaticos_pct": 7.5,
+ "mapa_3x3_pct": [
+  [
+   7.6,
+   13.5,
+   7.8
+  ],
+  [
+   21.7,
+   21.7,
+   21.8
+  ],
+  [
+   2.1,
+   1.7,
+   1.9
+  ]
+ ],
+ "reatividade": {
+  "kick": {
+   "n": 14,
+   "reatividade": 1.93
+  },
+  "snare": {
+   "n": 7,
+   "reatividade": 0.98
+  },
+  "hat": {
+   "n": 8,
+   "reatividade": 0.94
+  },
+  "downbeat": {
+   "n": 3,
+   "reatividade": 1.89
+  },
+  "bass_note": {
+   "n": 3,
+   "reatividade": 1.38
+  }
+ }
+}

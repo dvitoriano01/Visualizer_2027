@@ -1,0 +1,48 @@
+{
+ "arquivo": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/clipes_bons/galeria_agua/out/clip_galeria_agua.mp4",
+ "quadros": 240,
+ "mov_medio": 0.0155,
+ "mov_cv": 1.27,
+ "lum_min": 0.035,
+ "lum_max": 0.349,
+ "quadros_estaticos_pct": 0.4,
+ "mapa_3x3_pct": [
+  [
+   11.9,
+   10.6,
+   10.2
+  ],
+  [
+   13.3,
+   11.3,
+   12.9
+  ],
+  [
+   9.2,
+   12.7,
+   7.9
+  ]
+ ],
+ "reatividade": {
+  "kick": {
+   "n": 14,
+   "reatividade": 1.46
+  },
+  "snare": {
+   "n": 8,
+   "reatividade": 1.83
+  },
+  "hat": {
+   "n": 3,
+   "reatividade": 0.94
+  },
+  "downbeat": {
+   "n": 4,
+   "reatividade": 1.76
+  },
+  "bass_note": {
+   "n": 16,
+   "reatividade": 1.16
+  }
+ }
+}

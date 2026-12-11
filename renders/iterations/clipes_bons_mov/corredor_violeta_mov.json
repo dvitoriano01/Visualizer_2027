@@ -1,0 +1,48 @@
+{
+ "arquivo": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/clipes_bons/corredor_violeta/out/clip_corredor_violeta.mp4",
+ "quadros": 240,
+ "mov_medio": 0.0171,
+ "mov_cv": 1.02,
+ "lum_min": 0.027,
+ "lum_max": 0.234,
+ "quadros_estaticos_pct": 0.4,
+ "mapa_3x3_pct": [
+  [
+   12.2,
+   11.5,
+   8.1
+  ],
+  [
+   16.4,
+   18.0,
+   14.5
+  ],
+  [
+   5.8,
+   8.1,
+   5.5
+  ]
+ ],
+ "reatividade": {
+  "kick": {
+   "n": 14,
+   "reatividade": 1.65
+  },
+  "snare": {
+   "n": 8,
+   "reatividade": 1.62
+  },
+  "hat": {
+   "n": 3,
+   "reatividade": 0.54
+  },
+  "downbeat": {
+   "n": 4,
+   "reatividade": 1.82
+  },
+  "bass_note": {
+   "n": 16,
+   "reatividade": 1.2
+  }
+ }
+}

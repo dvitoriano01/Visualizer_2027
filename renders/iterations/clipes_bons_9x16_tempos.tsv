@@ -1,0 +1,9 @@
+id	exit	total_s	render_s	per_frame_s	bytes	atraso_ms	corr
+lua_agua	0	174	154.341	0.643	1612500	0.3	
+aneis_ciano	0	227	209.11	0.871	1970919	0.3	
+corredor_violeta	0	368	336.758	1.403	1409918	-0.2	
+tunel_runico	0	221	203.193	0.847	2178861	-3.1	
+planeta_azul	0	174	153.206	0.638	611431	-5.9	
+galeria_agua	0	402	381.897	1.591	1603680	-4.5	
+aneis_ciano_heyya	0	225	207.418	0.864	1734900	5.6	
+FIM

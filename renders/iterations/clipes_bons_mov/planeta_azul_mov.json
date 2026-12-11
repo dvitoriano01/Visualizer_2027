@@ -1,0 +1,48 @@
+{
+ "arquivo": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/clipes_bons/planeta_azul/out/clip_planeta_azul.mp4",
+ "quadros": 240,
+ "mov_medio": 0.0041,
+ "mov_cv": 4.38,
+ "lum_min": 0.095,
+ "lum_max": 0.237,
+ "quadros_estaticos_pct": 38.3,
+ "mapa_3x3_pct": [
+  [
+   2.1,
+   2.5,
+   1.5
+  ],
+  [
+   17.3,
+   18.1,
+   13.2
+  ],
+  [
+   15.3,
+   16.0,
+   14.0
+  ]
+ ],
+ "reatividade": {
+  "kick": {
+   "n": 14,
+   "reatividade": 1.05
+  },
+  "snare": {
+   "n": 8,
+   "reatividade": 2.22
+  },
+  "hat": {
+   "n": 3,
+   "reatividade": 2.0
+  },
+  "downbeat": {
+   "n": 4,
+   "reatividade": 1.94
+  },
+  "bass_note": {
+   "n": 16,
+   "reatividade": 0.94
+  }
+ }
+}

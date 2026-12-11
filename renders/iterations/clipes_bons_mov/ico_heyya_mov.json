@@ -1,0 +1,48 @@
+{
+ "arquivo": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/clipes_bons/ico_heyya/out/clip_ico_heyya.mp4",
+ "quadros": 240,
+ "mov_medio": 0.0195,
+ "mov_cv": 0.92,
+ "lum_min": 0.076,
+ "lum_max": 0.239,
+ "quadros_estaticos_pct": 0.4,
+ "mapa_3x3_pct": [
+  [
+   11.7,
+   13.1,
+   10.2
+  ],
+  [
+   12.9,
+   14.3,
+   14.3
+  ],
+  [
+   6.8,
+   7.2,
+   9.6
+  ]
+ ],
+ "reatividade": {
+  "kick": {
+   "n": 14,
+   "reatividade": 1.26
+  },
+  "snare": {
+   "n": 7,
+   "reatividade": 1.58
+  },
+  "hat": {
+   "n": 8,
+   "reatividade": 1.42
+  },
+  "downbeat": {
+   "n": 3,
+   "reatividade": 2.75
+  },
+  "bass_note": {
+   "n": 3,
+   "reatividade": 0.66
+  }
+ }
+}

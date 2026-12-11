@@ -1,0 +1,48 @@
+{
+ "arquivo": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/clipes_bons/tunel_runico/out/clip_tunel_runico.mp4",
+ "quadros": 240,
+ "mov_medio": 0.0232,
+ "mov_cv": 1.17,
+ "lum_min": 0.065,
+ "lum_max": 0.407,
+ "quadros_estaticos_pct": 0.4,
+ "mapa_3x3_pct": [
+  [
+   13.4,
+   13.8,
+   11.8
+  ],
+  [
+   13.2,
+   9.9,
+   11.7
+  ],
+  [
+   7.9,
+   9.9,
+   8.5
+  ]
+ ],
+ "reatividade": {
+  "kick": {
+   "n": 14,
+   "reatividade": 1.55
+  },
+  "snare": {
+   "n": 8,
+   "reatividade": 2.25
+  },
+  "hat": {
+   "n": 3,
+   "reatividade": 1.22
+  },
+  "downbeat": {
+   "n": 4,
+   "reatividade": 2.31
+  },
+  "bass_note": {
+   "n": 16,
+   "reatividade": 1.14
+  }
+ }
+}

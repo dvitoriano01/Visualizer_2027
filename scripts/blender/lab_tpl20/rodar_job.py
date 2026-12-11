@@ -185,17 +185,47 @@ def resolver_analise(sp, pasta):
         shutil.copyfile(alvo, cp)
         return cp, time.perf_counter() - t, True
     destino = _barra(alvo) if (alvo and alvo.endswith(suf)) else _barra(os.path.join(pasta, 'analise' + suf))
-    zlog('analisando o audio (%s)' % os.path.basename(audio))
+    # opcionais por ambiente (nao fazem parte do contrato): ZENTRAW_ANALISE_RAPIDA=1 (mono, sem estereo/voz; ~2,5x mais rapida, mesmos eventos e secoes)
+    # e ZENTRAW_CACHE_ANALISE=<pasta> (reaproveita a analise da mesma faixa+modo entre jobs: stills -> clipe -> final)
+    rapida = os.environ.get('ZENTRAW_ANALISE_RAPIDA', '0') == '1'
+    cache = os.environ.get('ZENTRAW_CACHE_ANALISE')
+    chave = None
+    if cache:
+        try:
+            import hashlib
+            h = hashlib.sha1()
+            with open(audio, 'rb') as fh:
+                for blk in iter(lambda: fh.read(1 << 20), b''):
+                    h.update(blk)
+            chave = os.path.join(cache, h.hexdigest()[:20] + ('_rapida' if rapida else '_completa') + suf)
+            if os.path.isfile(chave):
+                os.makedirs(os.path.dirname(destino), exist_ok=True)
+                shutil.copyfile(chave, destino)
+                zlog('analise reaproveitada do cache (%s)' % os.path.basename(chave))
+                return destino, time.perf_counter() - t, True
+        except OSError as e:
+            zlog('cache de analise indisponivel: %s' % str(e)[:80], 'warn')
+            chave = None
+    zlog('analisando o audio (%s)%s' % (os.path.basename(audio), ' [modo rapido]' if rapida else ''))
     zprogress('analysing', 0, 1)
     try:
         sys.path.insert(0, J.ROOT + '/scripts/audio')
-        import analisar_job
-        importlib.reload(analisar_job)
-        dur, el = analisar_job.analisar(audio, destino, J.ANALISE_PARAMS)
+        if rapida:
+            import analisar_rapido as _an
+        else:
+            import analisar_job as _an
+        importlib.reload(_an)
+        dur, el = _an.analisar(audio, destino, J.ANALISE_PARAMS)
     except Exception as e:
         raise JobErro('E_AUDIO', 'falha ao analisar o audio: %s' % str(e)[:160], J.SAIDA['midia'])
     zprogress('analysing', 1, 1)
     zlog('analise concluida: %.1fs de audio em %.1fs' % (dur, el))
+    if chave:
+        try:
+            os.makedirs(cache, exist_ok=True)
+            shutil.copyfile(destino, chave)
+        except OSError as e:
+            zlog('nao gravou no cache: %s' % str(e)[:80], 'warn')
     return destino, time.perf_counter() - t, False
 
 
@@ -208,8 +238,10 @@ def escolher_janela(sp, caminho_analise, fps):
     if total <= 0:
         raise JobErro('E_ANALISE', 'analise sem duracao do audio', J.SAIDA['midia'])
     w = sp.get('janela', J.JANELA_PADRAO) if sp.get('janela') is not None else J.JANELA_PADRAO
+    if sp.get('janela') is None and sp.get('kind') == 'preview_stills':
+        w = 'auto_drop'          # stills sem janela: estados tirados em volta do drop (o inicio da faixa costuma ser calmo)
     if w == 'auto_drop':
-        dur = min(J.AUTO_DROP_DUR_S, total)
+        dur = min(float(os.environ.get('ZENTRAW_AUTO_DROP_DUR_S') or J.AUTO_DROP_DUR_S), total)   # env opcional (teste/preview curto); contrato fixa 15 s
         drops = [float(s['t0']) for s in (j.get('music') or {}).get('sections', []) if s.get('label') == 'drop']
         if drops:
             t0 = drops[0] - J.AUTO_DROP_FRAC * dur

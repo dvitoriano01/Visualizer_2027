@@ -1,0 +1,23 @@
+id	exit	total_s	build_s	render_s	per_frame_s	codigo
+aneis_ciano	0	24	1.006	18.657	3.11	
+aneis_magenta	0	14	1.083	7.645	1.274	
+aneis_ambar	0	13	0.917	7.464	1.244	
+corredor_violeta	0	24	5.553	13.225	2.204	
+corredor_circuito	0	20	4.9	10.086	1.681	
+corredor_verde	0	23	5.785	11.914	1.986	
+planeta_rosa	0	22	4.326	12.608	2.101	
+planeta_azul	0	16	4.63	6.115	1.019	
+planeta_ambar	0	15	4.109	6.083	1.014	
+lua_grade	0	13	2.294	5.847	0.975	
+lua_agua	0	13	2.412	5.895	0.982	
+lua_nuvens	0	13	2.302	6.072	1.012	
+esfera_olho	0	35	2.255	27.683	4.614	
+esfera_cristal	0	22	1.643	15.668	2.611	
+helice_dna	0	16	1.103	10.281	1.714	
+helice_fita	0	15	0.599	8.728	1.455	
+galeria_agua	0	20	1.467	14.163	2.361	
+tunel_runico	0	20	1.282	12.902	2.15	
+monolitos_fog	0	17	0.746	11.692	1.949	
+artefato_alien	0	18	0.825	12.126	2.021	
+ico_tunel	0	12	2.334	4.61	0.768	
+FIM

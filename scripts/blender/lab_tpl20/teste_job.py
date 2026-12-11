@@ -77,6 +77,16 @@ invalido('semente 1000000', base(template=dict(id='lua_agua', semente=1000000)))
 invalido('flags com lista', base(template=dict(id='lua_agua', flags=dict(a=[1]))))
 invalido('estados duplicados', base(estados=['1_calma', '1_calma']))
 invalido('estado inexistente', base(estados=['7_x']))
+valido('janela auto_drop com dur_s', base(janela=dict(auto_drop=True, dur_s=8)))
+valido('janela auto_drop dur_s 60', base(janela=dict(auto_drop=True, dur_s=60)))
+invalido('janela auto_drop false', base(janela=dict(auto_drop=False, dur_s=8)), 'auto_drop')
+invalido('janela auto_drop sem dur_s', base(janela=dict(auto_drop=True)), 'dur_s')
+invalido('janela auto_drop dur_s 0', base(janela=dict(auto_drop=True, dur_s=0)))
+invalido('janela auto_drop dur_s 61', base(janela=dict(auto_drop=True, dur_s=61)))
+invalido('janela auto_drop dur_s texto', base(janela=dict(auto_drop=True, dur_s='8')))
+invalido('janela auto_drop com t0_s', base(janela=dict(auto_drop=True, t0_s=1, dur_s=5)))
+valido('analise null (= analisar)', base(analise=None))
+valido('analise path null', base(analise=dict(path=None)))
 invalido('janela string errada', base(janela='drop'))
 invalido('janela sem dur', base(janela=dict(t0_s=1)))
 invalido('janela dur 61', base(janela=dict(t0_s=0, dur_s=61)))
@@ -135,6 +145,7 @@ def roda(nome, spec_obj, esperado_exit, esperado_cod, env=None, bruto=None):
     pasta = (spec_obj or {}).get('saida', {}).get('pasta') if isinstance(spec_obj, dict) else None
     er = checa_result(pasta + '/result.json') if (pasta and esperado_cod) else []
     regista('saida %s (%s) exit=%d ultima=%s' % (nome, esperado_cod, p.returncode, ult[:60]), ok_exit and ok_cod and not er, 'exit=%s cod=%s erros_result=%s' % (p.returncode, cod, er))
+    return p.stdout
 
 
 def pasta(n):
@@ -154,6 +165,73 @@ roda('e2_janela_alem_do_audio', base(janela=dict(t0_s=500, dur_s=5), analise=dic
 roda('e4_render_simulado', base(kind='preview_stills', resolucao_pct=10, amostras=4, estados=['1_calma'], saida=dict(pasta=pasta('h'))), 4, 'E_RENDER', env=dict(ZENTRAW_FALHA_SIMULADA='render'))
 roda('e5_timeout', base(kind='preview_stills', saida=dict(pasta=pasta('i'))), 5, 'E_TIMEOUT', env=dict(ZENTRAW_TIMEOUT_S='0.0001'))
 roda('e1_inesperado', base(saida=dict(pasta=pasta('j'))), 1, 'E_UNEXPECTED', env=dict(ZENTRAW_FALHA_SIMULADA='inesperado'))
+# ------------------------------------------------------------ escolha do drop (maior salto de energia) e duracao da janela auto_drop
+def analise_sint(drops, energia_fn, total=100.0, nome='sint'):
+    n = int(total * 100)
+    j = dict(schema=J.SCHEMA_ANALISE, source=dict(duration_s=total), curves=dict(fps=100, energy=[energia_fn(i / 100.0) for i in range(n)]),
+             music=dict(sections=[dict(t0=t, t1=t + 5, label='drop') for t in drops] + [dict(t0=0, t1=1, label='main')]))
+    p = TMP + '/%s.full.v02.json' % nome
+    json.dump(j, open(p, 'w')); return j, p
+
+
+# energia 0,2 ate 20 s; 0,4 de 20 a 50; 0,9 a partir de 50  -> salto em 20 s = x2, em 50 s = x2,25, em 80 s = x1
+f3 = lambda t: 0.2 if t < 20 else (0.4 if t < 50 else 0.9)
+j3, p3 = analise_sint([20.0, 50.0, 80.0], f3, nome='tres')
+d, info = RJ.escolher_drop(j3)
+regista('escolher_drop: 3 candidatos -> maior salto (50 s)', d == 50.0 and '3 drops' in info, info)
+j3b, _ = analise_sint([50.0, 20.0], f3, nome='dois_ordem')                     # ordem das secoes nao importa
+regista('escolher_drop: ordem invertida -> 50 s', RJ.escolher_drop(j3b)[0] == 50.0)
+j1, p1 = analise_sint([20.0], f3, nome='um')
+d, info = RJ.escolher_drop(j1)
+regista('escolher_drop: um so -> o proprio (comportamento anterior)', d == 20.0, info)
+j0, p0 = analise_sint([], f3, nome='zero')
+regista('escolher_drop: nenhum -> None', RJ.escolher_drop(j0)[0] is None)
+jplano, _ = analise_sint([10.0, 60.0], lambda t: 0.5, nome='plano')
+regista('escolher_drop: empate -> o primeiro', RJ.escolher_drop(jplano)[0] == 10.0)
+jsc = copy.deepcopy(j3); del jsc['curves']['energy']
+regista('escolher_drop: sem curva de energia -> o primeiro', RJ.escolher_drop(jsc)[0] == 20.0)
+regista('salto_energia: drop em 0 s usa o piso (sem divisao por zero)', (RJ.salto_energia(j3, 0.0) or 0) > 0)
+regista('salto_energia: valor x2,25 em 50 s', abs(RJ.salto_energia(j3, 50.0) - 2.25) < 0.01, str(RJ.salto_energia(j3, 50.0)))
+# janela: dur_s do contrato > env > padrao
+def jan(janela, env=None):
+    sp = base(janela=janela); old = os.environ.get('ZENTRAW_AUTO_DROP_DUR_S')
+    if env: os.environ['ZENTRAW_AUTO_DROP_DUR_S'] = env
+    else: os.environ.pop('ZENTRAW_AUTO_DROP_DUR_S', None)
+    try: return RJ.escolher_janela(sp, p3, 30)
+    finally:
+        if old is None: os.environ.pop('ZENTRAW_AUTO_DROP_DUR_S', None)
+        else: os.environ['ZENTRAW_AUTO_DROP_DUR_S'] = old
+t0, dur, tot = jan(dict(auto_drop=True, dur_s=8))
+regista('janela {auto_drop,dur_s=8}: 8 s centrados no drop de 50 s (46-54)', abs(dur - 8) < 1e-6 and abs(t0 - 46.0) < 0.04, '%s %s' % (t0, dur))
+t0, dur, tot = jan(dict(auto_drop=True, dur_s=8), env='4')
+regista('janela {auto_drop,dur_s}: dur_s ganha da env', abs(dur - 8) < 1e-6)
+t0, dur, tot = jan('auto_drop', env='4')
+regista('janela "auto_drop": env vira o padrao (4 s)', abs(dur - 4) < 1e-6 and abs(t0 - 48.0) < 0.04, '%s %s' % (t0, dur))
+t0, dur, tot = jan('auto_drop')
+regista('janela "auto_drop": padrao do motor (%.0f s)' % J.AUTO_DROP_DUR_S, abs(dur - J.AUTO_DROP_DUR_S) < 1e-6)
+t0, dur, tot = jan(dict(auto_drop=True, dur_s=60))
+regista('janela {auto_drop,dur_s=60} em audio de 100 s cabe (t0 ajustado)', abs(dur - 60) < 1e-6 and 0 <= t0 <= 40.0 + 0.04, '%s %s' % (t0, dur))
+t0, dur, tot = jan(dict(t0_s=3, dur_s=5))
+regista('janela fixa {t0_s,dur_s} inalterada', abs(t0 - 3) < 0.04 and abs(dur - 5) < 1e-6)
+
+# ------------------------------------------------------------ analise null + cache + modo rapido (subprocessos; stills do ico_tunel a 10%, audio curto)
+CACHE = TMP + '/cache_analise'
+envc = dict(ZENTRAW_ANALISE_RAPIDA='1', ZENTRAW_CACHE_ANALISE=CACHE)
+sp_ico = lambda n, **kw: base(kind='preview_stills', template=dict(id='ico_tunel'), resolucao_pct=10, amostras=4, estados=['1_calma', '6_drop'],
+                              analise=None, saida=dict(pasta=pasta(n)), **kw)
+o1 = roda('analise_null_rapida_cache_miss', sp_ico('k1', janela=dict(auto_drop=True, dur_s=2)), 0, None, env=envc)
+regista('analise null: motor analisou em modo rapido e gravou no cache', 'modo rapido' in o1 and 'analise gerada' in o1 and len(os.listdir(CACHE)) == 1 and os.listdir(CACHE)[0].endswith('_rapida.full.v02.json'), o1[-300:])
+regista('janela {auto_drop,dur_s=2} no job real: 2 s (48 quadros a 24 fps)', 'dur=2.00s (48 quadros' in o1, o1[-400:])
+o2 = roda('analise_null_cache_hit', sp_ico('k2', janela=dict(auto_drop=True, dur_s=2)), 0, None, env=envc)
+regista('cache de analise: 2o job reaproveita (sem reanalisar)', 'reaproveitada do cache' in o2 and 'analisando o audio' not in o2, o2[-300:])
+envf = dict(ZENTRAW_ANALISE_RAPIDA='0', ZENTRAW_CACHE_ANALISE=CACHE)
+o3 = roda('analise_completa_cache_separado', sp_ico('k3', janela=dict(auto_drop=True, dur_s=2)), 0, None, env=envf)
+regista('cache separa modo rapido e completo (completa nao reaproveita a rapida)', 'reaproveitada do cache' not in o3 and len(os.listdir(CACHE)) == 2, o3[-300:])
+a1 = json.load(open(pasta('k1') + '/analise.full.v02.json')); a3 = json.load(open(pasta('k3') + '/analise.full.v02.json'))
+regista('rapida e completa: mesmos kicks e secoes na faixa de teste', len(a1['events']['kick']) == len(a3['events']['kick']) and [s['label'] for s in a1['music']['sections']] == [s['label'] for s in a3['music']['sections']])
+o4 = roda('analise_null_sem_cache', sp_ico('k4'), 0, None, env=dict(ZENTRAW_ANALISE_RAPIDA='1', ZENTRAW_CACHE_ANALISE=''))
+regista('sem cache e janela omitida (stills): analisa e usa auto_drop', 'analise gerada' in o4 and 'auto_drop' in o4, o4[-300:])
+
 # result.json dos jobs reais ja gerados (sucesso) tambem seguem o contrato
 for n in ('vitrine_ico_9x16', 'vitrine_ico_16x9', 'vitrine_16x9', 'ico_stills916'):
     p = J.ROOT + '/lab/jobs_teste/%s/out/result.json' % n

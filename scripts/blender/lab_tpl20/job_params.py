@@ -20,6 +20,7 @@ ANALISE_PARAMS = ROOT + '/assets/audio/bench/tuned4.json'   # parametros do anal
 
 # janela 'auto_drop': o drop cai nesta fracao da janela (0 = no inicio, 0.5 = centro). Contrato diz "centra no drop".
 AUTO_DROP_FRAC = 0.5
+DROP_JANELA_S = 4.0                    # janela (antes/depois) para medir o salto de energia ao escolher entre varios drops
 AUTO_DROP_DUR_S = 15.0                 # duracao usada quando a janela e 'auto_drop' (o schema nao traz duracao)
 JANELA_PADRAO = dict(t0_s=0.0, dur_s=15.0)     # sem 'janela' no spec
 

@@ -114,14 +114,23 @@ def validar(sp):
         w = sp['janela']
         if w != 'auto_drop':
             if not _tipo(w, 'object'):
-                err('janela deve ser "auto_drop" ou {t0_s, dur_s}')
-            so(w, ('t0_s', 'dur_s'), 'janela')
-            if not ('t0_s' in w and 'dur_s' in w and _tipo(w['t0_s'], 'number') and _tipo(w['dur_s'], 'number')):
-                err('janela precisa de t0_s e dur_s numericos')
-            if not (math.isfinite(w['t0_s']) and math.isfinite(w['dur_s'])):
-                err('janela com valor nao finito')
-            if w['t0_s'] < 0 or not (0 < w['dur_s'] <= 60):
-                err('janela fora dos limites (t0_s >= 0; 0 < dur_s <= 60)')
+                err('janela deve ser "auto_drop", {auto_drop:true, dur_s} ou {t0_s, dur_s}')
+            if 'auto_drop' in w:                      # {"auto_drop": true, "dur_s": N}
+                so(w, ('auto_drop', 'dur_s'), 'janela')
+                if w['auto_drop'] is not True:
+                    err('janela.auto_drop deve ser true')
+                if not ('dur_s' in w and _tipo(w['dur_s'], 'number')):
+                    err('janela {auto_drop} precisa de dur_s numerico')
+                if not math.isfinite(w['dur_s']) or not (0 < w['dur_s'] <= 60):
+                    err('janela.dur_s fora dos limites (0 < dur_s <= 60)')
+            else:
+                so(w, ('t0_s', 'dur_s'), 'janela')
+                if not ('t0_s' in w and 'dur_s' in w and _tipo(w['t0_s'], 'number') and _tipo(w['dur_s'], 'number')):
+                    err('janela precisa de t0_s e dur_s numericos')
+                if not (math.isfinite(w['t0_s']) and math.isfinite(w['dur_s'])):
+                    err('janela com valor nao finito')
+                if w['t0_s'] < 0 or not (0 < w['dur_s'] <= 60):
+                    err('janela fora dos limites (t0_s >= 0; 0 < dur_s <= 60)')
     m = sp['midia']
     if not _tipo(m, 'object'):
         err('midia deve ser objeto')
@@ -131,7 +140,7 @@ def validar(sp):
     for k in ('capa', 'foto'):
         if m.get(k) is not None and not _tipo(m[k], 'string'):
             err('midia.%s deve ser texto ou null' % k)
-    if 'analise' in sp:
+    if sp.get('analise') is not None:            # null = analisar o audio (contrato 6c57a6d)
         a = sp['analise']
         if not _tipo(a, 'object'):
             err('analise deve ser objeto')
@@ -150,7 +159,7 @@ def validar(sp):
         if k in s and not _tipo(s[k], 'boolean'):
             err('saida.%s deve ser booleano' % k)
     caminhos = [('midia.audio', m['audio']), ('saida.pasta', s['pasta'])] + [('midia.' + k, m[k]) for k in ('capa', 'foto') if m.get(k)]
-    if sp.get('analise', {}).get('path'):
+    if (sp.get('analise') or {}).get('path'):
         caminhos.append(('analise.path', sp['analise']['path']))
     for nome, c in caminhos:
         if not os.path.isabs(c):
@@ -229,6 +238,39 @@ def resolver_analise(sp, pasta):
     return destino, time.perf_counter() - t, False
 
 
+def salto_energia(j, t, janela_s=None):
+    """Razao entre a energia media DEPOIS e ANTES de t (curva 'energy' da analise, 100 qps). Antes <= 0,5 s de dados -> usa o piso 5% do maximo."""
+    janela_s = janela_s or J.DROP_JANELA_S
+    cv = (j.get('curves') or {})
+    e = cv.get('energy')
+    if not e:
+        return None
+    fps = float(cv.get('fps') or 100)
+    n = len(e)
+    i = int(round(t * fps)); w = int(janela_s * fps)
+    dep = e[min(i, n):min(i + w, n)]
+    ant = e[max(0, i - w):min(i, n)]
+    if not dep:
+        return None
+    piso = 0.05 * (max(e) or 1.0)
+    return (sum(dep) / len(dep)) / max(sum(ant) / len(ant) if len(ant) > 0.5 * fps else 0.0, piso)
+
+
+def escolher_drop(j):
+    """(t_do_drop, descricao). Candidatos = secoes rotuladas 'drop'; com varios, o de MAIOR salto de energia (empate/sem curva -> o primeiro).
+    Com um so, comportamento anterior (o proprio). Sem candidatos -> (None, ...)."""
+    cand = [float(s['t0']) for s in (j.get('music') or {}).get('sections', []) if s.get('label') == 'drop']
+    if not cand:
+        return None, 'nenhum drop'
+    if len(cand) == 1:
+        return cand[0], 'drop em %.2fs' % cand[0]
+    sc = [salto_energia(j, t) for t in cand]
+    if any(v is None for v in sc):
+        return cand[0], '%d drops, sem curva de energia: primeiro em %.2fs' % (len(cand), cand[0])
+    k = max(range(len(cand)), key=lambda i: (sc[i], -i))      # maior salto; empate -> o mais cedo
+    return cand[k], '%d drops; maior salto de energia (x%.2f) em %.2fs' % (len(cand), sc[k], cand[k])
+
+
 def escolher_janela(sp, caminho_analise, fps):
     """Retorna (t0_s, dur_s) ja ajustados ao audio e ao relogio de quadros."""
     j = json.load(open(caminho_analise, encoding='utf-8'))
@@ -240,12 +282,17 @@ def escolher_janela(sp, caminho_analise, fps):
     w = sp.get('janela', J.JANELA_PADRAO) if sp.get('janela') is not None else J.JANELA_PADRAO
     if sp.get('janela') is None and sp.get('kind') == 'preview_stills':
         w = 'auto_drop'          # stills sem janela: estados tirados em volta do drop (o inicio da faixa costuma ser calmo)
-    if w == 'auto_drop':
-        dur = min(float(os.environ.get('ZENTRAW_AUTO_DROP_DUR_S') or J.AUTO_DROP_DUR_S), total)   # env opcional (teste/preview curto); contrato fixa 15 s
-        drops = [float(s['t0']) for s in (j.get('music') or {}).get('sections', []) if s.get('label') == 'drop']
-        if drops:
-            t0 = drops[0] - J.AUTO_DROP_FRAC * dur
-            zlog('auto_drop: drop em %.2fs; janela %.2fs..%.2fs' % (drops[0], max(0.0, t0), max(0.0, t0) + dur))
+    if w == 'auto_drop' or (isinstance(w, dict) and w.get('auto_drop')):
+        # duracao: janela.dur_s (contrato) > env ZENTRAW_AUTO_DROP_DUR_S (so quando dur_s nao vem) > padrao do motor
+        if isinstance(w, dict):
+            dur = float(w['dur_s'])
+        else:
+            dur = float(os.environ.get('ZENTRAW_AUTO_DROP_DUR_S') or J.AUTO_DROP_DUR_S)
+        dur = min(dur, total)
+        drop, info = escolher_drop(j)
+        if drop is not None:
+            t0 = drop - J.AUTO_DROP_FRAC * dur
+            zlog('auto_drop: %s; janela %.2fs..%.2fs' % (info, max(0.0, t0), max(0.0, t0) + dur))
         else:
             t0 = 0.0
             zlog('auto_drop: nenhum drop detectado; usando o inicio do audio', 'warn')

@@ -373,6 +373,8 @@ def foco_empty(foco):
 def configura_lente(cd, foco_obj, fstop, lente=None, blades=7):
     if lente:
         cd.lens = lente
+    if fstop < 0.5 and cd.sensor_width < 50:                     # grande formato (mesmo enquadramento, bokeh 2x): so p/ plateias desfocadas
+        cd.sensor_width *= 2.0; cd.lens *= 2.0
     cd.dof.use_dof = True
     cd.dof.aperture_fstop = fstop
     cd.dof.aperture_blades = blades
@@ -416,11 +418,11 @@ def cinema(cam, foco=None, fstop=None, dispersao=None, vinheta=None, grade=True,
     L.update(C.P.get('lente', {}))
     fam = (spec or {}).get('familia', '')
     if fam in ('helice', 'esfera'):
-        L.setdefault('rampa', (0.72, 0.92)); L['blur_plateia'] = max(L.get('blur_plateia', 1), 1.4)
+        L.setdefault('rampa', (0.72, 0.92)); pass
     if fam not in ('aneis', 'corredor'):                      # mundos abertos: neblina global de mundo apaga a cena (planeta, galeria); a local basta
         L['fog_global'] = 0
     if fstop is None:                                         # abertura por familia: heroi grande e perto = mais fechado
-        fstop = {'esfera': 4.0, 'helice': 2.8, 'planeta': 5.6, 'lua': 5.6, 'evolucao': 4.0}.get(fam, L['fstop'])
+        fstop = {'esfera': 0.1, 'helice': 0.5, 'planeta': 5.6, 'lua': 5.6, 'evolucao': 4.0}.get(fam, L['fstop'])
     fstop = fstop if fstop is not None else L['fstop']
     dispersao = dispersao if dispersao is not None else L['dispersao']
     vinheta = vinheta if vinheta is not None else L['vinheta']
@@ -484,7 +486,7 @@ def cinema(cam, foco=None, fstop=None, dispersao=None, vinheta=None, grade=True,
         gl.inputs['Threshold'].default_value, gl.inputs['Strength'].default_value, gl.inputs['Size'].default_value = B['limiar'], B['forca'], B['tamanho']
         base_img = rl.outputs['Image']
         pc = bpy.data.collections.get('plateia')
-        if pc is not None and len(pc.all_objects) and L.get('blur_plateia', 1):
+        if pc is not None and len(pc.all_objects) and L.get('blur_plateia', 0):
             try:                                                  # pessoas = blockout: desfoque por profundidade so no que esta perto (plateia)
                 bpy.context.view_layer.use_pass_z = True
                 dist = (Vector(foco) - cam.matrix_world.translation).length; print('TPL blur plateia dist', round(dist, 1), flush=True)

@@ -89,3 +89,11 @@ Não testado: mais de 1 áudio, 9:16 em lote, vídeo com som, Cycles, duração 
   Animacao: soco de lente no kick/drop, 3 cameras (principal, baixa f/2.2, macro tele f/4) com cortes nos tempos 1 (min. 3,5 s) e corte para a macro no drop (`cortes=0` desliga; `cinema=0` desliga tudo). Parametros: `P['lente']`.
 - Prova: `renders/iterations/tpl20_iter15_cortes_dof_aneis.png`. Cycles ~10-30 s por quadro (antes EEVEE ~3 s).
 - Pendente: ajustar `foco` por familia (rings usa o palco no chao), render do 9:16 com cortes, aplicar nos 20 em lote, fog_mult por familia (agente de realismo reporta), video com som.
+
+## 10. Rodada 2026-12-11 — pessoas, luz e lente real
+- **Bug de luz corrigido:** `core_realismo._luz_luzes` capava TODA luz em 900 W (inclusive feixes calibrados a 40 m, 6e5 W) porque `l.energy` era 0 (potencia vem de driver). Agora o teto so vale para luzes com ganho <= 5e3 W (le o driver). Esfera/helice voltaram a ter feixes e nevoa iluminada.
+- **Plateia (esfera/helice):** `K.penumbra` (escurece fileiras proximas por Y de mundo), contraluz de area atras da plateia (`contraluz_plateia`, spec['contraluz']), desfoque POR LENTE (nao Gaussian): esfera f/0.1 e helice f/0.5; `configura_lente` usa "grande formato" (sensor e lente x2, mesmo enquadramento) quando f<0.5. Compositor com blur por profundidade ficou desligado (`L['blur_plateia']=0`, so por opcao).
+- **Exposicao por template:** `ev=` em `tpl_params.TEMPLATES` (galeria_agua 0.8, monolitos_fog 0.5, planeta_ambar 0.4).
+- Soco de lente no kick agora proporcional a lente.
+- Provas: `renders/iterations/tpl20_iter18_lote_A/B.png`, `iter19_lente_real.png`, `iter20_helice_lente.png`.
+- **Pendente:** push (negado pelo classificador; usuario roda `git push origin main`); galeria_agua ainda escura; monolitos_fog enquadramento ruim no corte; esfera: pontas das ultimas fileiras ainda "espinhosas"; lote 2o audio e 9:16 nao reexecutados com a camada nova; animacao (proxima fase).

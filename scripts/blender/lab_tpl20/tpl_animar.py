@@ -89,7 +89,7 @@ fe = bpy.data.objects.get('foco_heroi')
 foco = fe.location.copy() if fe else (_mu.Vector((x0, y0, z0)) + _mu.Vector((fx, fy, 0)) * 9.0)
 lente0 = cam.data.lens
 for i in range(nf):                                                  # kick empurra a lente 1.5 mm (sutil), volta sozinha
-    cam.data.lens = lente0 - 1.5 * float(ch['kick'][i]) ** 2 - 1.0 * float(ch['drop'][i])
+    cam.data.lens = lente0 * (1.0 - 0.068 * float(ch['kick'][i]) ** 2 - 0.045 * float(ch['drop'][i]))
     cam.data.keyframe_insert('lens', frame=i + 1)
 if kv.get('cortes', '1') != '0':
     cams = [cam]

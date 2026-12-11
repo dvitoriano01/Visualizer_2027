@@ -223,7 +223,7 @@ def build(spec, formato):
     f.display_type = 'BOUNDS'; f.visible_shadow = False
 
     # --- contraluz da plateia: faz as pessoas aparecerem como silhuetas com borda de luz (penumbra) contra a nevoa ---
-    K.luz('contraluz_plateia', 'AREA', (0.0, 27.0, 5.5), (0.0, -2.0, 1.8), pal['alt'], '0.55 + 0.45*base + 0.3*kick*kick', spec.get('contraluz', 2.0e4),
+    K.luz('contraluz_plateia', 'AREA', (0.0, 27.0, 5.5), (0.0, -2.0, 1.8), pal['alt'], '0.55 + 0.45*base + 0.3*kick*kick', spec.get('contraluz', 1.2e4),
           tam=(80.0, 8.0), col='plateia')
     # --- camera ---
     if retrato:

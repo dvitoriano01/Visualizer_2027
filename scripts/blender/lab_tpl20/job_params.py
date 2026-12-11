@@ -37,4 +37,6 @@ MARCA_DAGUA_TEXTO = 'ZENTRAW'
 # camera/cinema (copiado de tpl_animar.py, parametrizado)
 CAM = dict(avanco=4.0, emp_drop=1.2, emp_suav=0.05, tremor_x=0.05, tremor_z=0.03, kick_z=0.010,
            soco_kick=0.068, soco_drop=0.045, corte_min_s=3.5, preroll_s=3.0,
-           ordem_cortes=(0, 1, 0, 2, 0, 1, 0, 2))
+           ordem_cortes=(0, 1, 0, 2, 0, 1, 0, 2), drop_cam=2,      # indices: 0 principal, 1 baixa, 2 macro (teleobjetiva)
+           # familias onde o heroi e grande: a macro enche o quadro com textura (lua, medido 12-11); usa principal/baixa
+           por_familia={'lua': dict(ordem_cortes=(0, 1, 0, 1), drop_cam=1)})

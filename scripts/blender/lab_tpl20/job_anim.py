@@ -102,13 +102,15 @@ def animar(spec, cam, ch, S, fps, t0, nf, cortes=True):
         dbs = np.array(S.downbeats or [0.0])
         fr_db = [int(round((t_ - t0) * fps)) + 1 for t_ in dbs if 0 <= (t_ - t0) * fps < nf]
         drop_f = next((i + 1 for i in range(nf) if ch['drop'][i] > 0.5), None)
-        ordem = CM['ordem_cortes']
+        PF = CM.get('por_familia', {}).get(spec.get('familia'), {})
+        ordem = PF.get('ordem_cortes', CM['ordem_cortes'])
+        cam_drop = PF.get('drop_cam', CM['drop_cam'])
         cs, k, ult = [], 0, 1
         for f in fr_db:
             if f - ult >= int(fps * CM['corte_min_s']):
                 cs.append((f, ordem[k % len(ordem)])); k += 1; ult = f
         if drop_f:
-            cs = [c for c in cs if abs(c[0] - drop_f) > fps * 2] + [(drop_f, 2)]
+            cs = [c for c in cs if abs(c[0] - drop_f) > fps * 2] + [(drop_f, cam_drop)]
         for f, idx in [(1, 0)] + sorted(cs):
             m = sc.timeline_markers.new('corte_%04d' % f, frame=f); m.camera = cams[idx]
             resultado.append((f, cams[idx].name))

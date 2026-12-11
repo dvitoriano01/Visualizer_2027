@@ -3,7 +3,8 @@ Regra: todo item novo entra aqui no mesmo turno em que aparece; ao concluir, mov
 Status: [ ] aberto · [~] em andamento · [U] aguarda o USUÁRIO · [x] feito.
 
 ## 2026-12-10 — plano de execução autônoma (rascunho, aguarda ok): `2026-12-10_PLANO_AUTONOMO.md`
-- [U] Aprovar o plano (blocos 0, A=Audio Analyser, B=3D) e o modo (Normal). F: está a 99% (7,7 GB livres).
+- [U] Aprovar o plano (blocos 0, A=Audio Analyser, B=3D) e o modo (Normal). F: está a 99% (7,5 GB livres).
+- [U] TPL20 (12-10): decidir baixar ~25 texturas PBR CC0 (Poly Haven/ambientCG, ≤ 500 MB) ou exportar do Quixel Bridge; reconectar o Blender MCP; push (~58 commits locais). Projetos: `blender/abrir/tpl20/`. Ver `2026-12-10_HANDOFF_sessao.md` §8.
 
 ## PRIORIDADE ATUAL (usuário, 12-08) — handoff 2026-12-08
 - [U] Avaliar os seis modelos em close (`13_` a `18_`, vídeos `c6_close_v3_*`) e o limite do giro (90° x 130°).

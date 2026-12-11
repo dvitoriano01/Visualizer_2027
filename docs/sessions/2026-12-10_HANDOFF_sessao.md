@@ -66,3 +66,18 @@ Não testado: mais de 1 áudio, 9:16 em lote, vídeo com som, Cycles, duração 
 - Agentes ativos: cabos+texturas (Sonnet, `core_cabos/core_texturas`), evoluções T1–T4c (Opus, `fam_evolucao/core_evolucao`).
 - Entregues e commitados: planetas (refino), hélices (refino), esferas (refino). Folhas `tpl20_iter10/11/12_*.png`.
 - Avaliação minha das esferas: cristal agora tem facetas prismáticas legíveis; olho ainda lê como bola laranja brilhante (plástico) e a plateia é de bastões.
+
+## 8. Fechamento da rodada TPL20 (12-10 ~22h)
+- **Lotes headless (`rodar_lote.sh`)**: 20/20 OK com REEL 16:9 (4 s), 20/20 OK com Mambo 16:9 e 20/20 OK com REEL 9:16 (≤ 14 s por template; 3 quadros cada).
+  Conferidos a olho só 3 quadros 9:16 (corredor_violeta, esfera_olho, planeta_azul: enquadram e leem bem) e 2 templates 16:9 animados; o resto é "arquivo gerado".
+- **Projetos abríveis**: `blender/abrir/tpl20/<id>.blend` (20, estado drop, 16:9, estáticos; fora do Git).
+- **Módulos novos**: `core_cabos.py` (7 conjuntos, procedural; ativos em `assets/tpl20/cabos/`; flag `cabos` LIGADA por padrão só no corredor),
+  `core_texturas.py` (`pbr_de_pasta`, `rocha_lib`, `metal_sujo`, `concreto`; texturas 2K em `assets/third_party/tpl20/texturas/`, origem em `ORIGENS.md`).
+  Tech Cables só liga headless e cobre malha hospedeira (não liga A a B): receita no doc; Texture Wrangler não usado.
+- **Estado dos 20 (minha leitura das folhas)**: bons = aneis×3, corredores×3, lua×3, tunel_runico, helice_fita, planeta_ambar/azul, galeria_agua,
+  artefato_alien, monolitos_fog; razoáveis = planeta_rosa, helice_dna, esfera_cristal; fraco = esfera_olho (bola laranja brilhante, plateia de bastões).
+- **Pendências TPL20**: texturas PBR completas (decisão do usuário: baixar ~25 conjuntos CC0 de Poly Haven/ambientCG, ≤ 500 MB, ou exportar do Quixel Bridge);
+  flags `cabos`/`textura_rocha` registrar em `tpl_params`; esfera_olho (córnea de vidro, esclera, plateia com forma humana); reações do artefato_alien;
+  monolitos_fog monocromático; drop animado em vídeo (trecho com drop); Cycles; vídeo com som; HUD/legendas; núcleo (SPOT, `volumetric_end`, `K.driver` por palavra inteira);
+  push (≈ 58 commits locais); reconectar o Blender MCP; decidir uso do physicallybased (valores físicos).
+- **Uso**: ~5 agentes Sonnet + 2 Opus no dia, vários acima do teto de 12 a 15 pontos; janela de 5 h ~43% e semanal ~10% no último indicador.

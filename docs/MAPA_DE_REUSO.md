@@ -168,3 +168,6 @@ No T4c: `chanfra_cubao()` (chanfro só na silhueta do cubo grande) e fragmentos 
 (piso molhado, metal escovado, água, neblina reativa, LED sequencial, luz por driver), `build_tpl.py` (um template/estado),
 `tpl_animar.py` (anima com a análise de qualquer áudio de `lab/export`; câmera de cinema), `fam_<familia>.py` (aneis feita; corredor,
 planeta, lua, esfera, helice, evolucao em execução). Detalhe e limites: `docs/sessions/2026-12-10_HANDOFF_sessao.md`.
+**TPL20 cabos e texturas (12-10, E):** `VB/lab_tpl20/core_cabos.py` (cabos procedurais com catenária, abraçadeiras e conectores; 7 conjuntos; runtime `cabos()` usa ativo em
+`assets/tpl20/cabos/` ou monta na hora), `core_texturas.py` (`pbr_de_pasta` triplanar sem UV, `rocha_lib`, `metal_sujo`, `concreto`; fontes e licenças em
+`assets/third_party/tpl20/ORIGENS.md`). Projetos abríveis dos 20: `blender/abrir/tpl20/`. Lote headless: `rodar_lote.sh`.

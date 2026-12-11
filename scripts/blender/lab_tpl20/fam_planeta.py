@@ -103,6 +103,9 @@ def build(spec, formato):
     cor_b = mix((0.03, 0.028, 0.04), pal['nevoa'], 0.10)
     poeira = mix((0.10, 0.09, 0.105), pal['alt'], 0.10)
     mrocha = CP.rocha('rocha', cor_a, cor_b, poeira)
+    if spec.get('textura_rocha'):              # Megascans + paleta do tema (core_texturas); sem arquivos cai no procedural acima
+        import core_texturas as TX
+        mrocha = TX.rocha_lib('rocha_lib', cor_a, cor_b, poeira, fallback=lambda: mrocha) or mrocha
     me, altura, (xs, ys) = CP.terreno('terreno', P, rnd, mrocha)
     K.obj('terreno', me, 'cenario')
 

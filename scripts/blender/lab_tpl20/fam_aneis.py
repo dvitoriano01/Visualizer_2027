@@ -86,5 +86,20 @@ def build(spec, formato):
     K.luz('lz_palco', 'AREA', (0, yp - 0.2, 3.2), (0, yp - 8, 1.0), pal['alt'], K.grupo('heroi'), 1800.0, tam=(5, 5))
     K.neblina('nevoa', (0, y0 + comp / 2 - 5, zc), (R * 2.1, comp + 24, R * 2.0), pal['nevoa'], dens=0.0025, ganho=0.015)
 
+    if spec.get('cabos'):
+        cabos(spec, pal, n, passo, y0, zc, R, comp, yp)
     cam = K.camera((0.0, -8.5, 1.45), (0.0, y0 + comp, 2.1), formato)
     return cam
+
+
+def cabos(spec, pal, n, passo, y0, zc, R, comp, yp):
+    """Cabos tecnicos (flag spec['cabos']; core_cabos): feixes no teto do tunel, bandeja sobre o palco, chicote junto ao piso."""
+    import core_cabos as CB
+    o = spec['cabos'] if isinstance(spec['cabos'], dict) else {}
+    sm = spec['semente'] * 0.173
+    for s in (-1, 1):                                   # feixes suspensos sob os aneis (LED de cabo na cor alt)
+        CB.cabos('feixe_teto', (s * 1.4, y0 - 4.0, zc + R - 1.65), (0, 0, 0), (2.2, 1, 2.2), sm + s, comp=comp + 8.0,
+                 led=(pal['alt'], 10), semente=spec['semente'] + s)
+        CB.cabos('chicote_piso', (s * 2.7, y0 + 1.0, 0.07), (0, 0, 0), (2.2, 1, 2.2), sm + 0.31 * s, comp=comp * 0.8, semente=spec['semente'] + 2 * s)
+    CB.cabos('bandeja', (2.2, yp - 11.0, 4.3), (0, 0, 0), (2.2, 1, 2.2), sm + 0.5, comp=12.0, semente=spec['semente'])
+    CB.cabos('descida_plateia', (2.2, yp + 0.9, 0.0), (0, 0, 0), (2.2, 1, 2.2), sm + 0.7, comp=4.3, semente=spec['semente'] + 5)

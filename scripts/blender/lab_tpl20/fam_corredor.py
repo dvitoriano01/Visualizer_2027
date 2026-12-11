@@ -166,6 +166,8 @@ def build(spec, formato):
         K.luz('lz_kick_%02d' % i, 'AREA', (0, y, H - 0.7), (0, y + 1.0, 0.0), pal['luz'], K.grupo('kick'), p['luz_kick'], tam=(2.0, 1.2))
     K.neblina('nevoa', (0, (ys + ye) / 2, H / 2), (2 * W, ye - ys, H), pal['nevoa'], dens=p['nevoa_dens'], ganho=p['nevoa_ganho'])
 
+    if spec.get('cabos', True):          # DEFAULT LIGADO (melhora comprovada, antes x depois 12-10); cabos=False desliga
+        _cabos(spec, pal, acento, p)
     return K.camera(p['cam'], p['cam_alvo'], formato)
 
 
@@ -259,3 +261,15 @@ def _circuito(p, pal, acento, rnd, led, metal, cache):
         mat = led('no%d' % cor, cores[cor], i, p['ganho_trilho'] * 1.6, p['larg_onda'],
                   base='0.35*base + 0.9*hat*hat + 0.7*drop')
         K.obj('no_%02d_%d' % (i, cor), CC.para_malha('no', b, mat), 'leds')
+
+
+def _cabos(spec, pal, acento, p):
+    """Cabos tecnicos (flag spec['cabos']; core_cabos): feixes sob o teto e cabos de parede entre os pilares."""
+    import core_cabos as CB
+    W, H, pas, n, ys = p['meia_larg'], p['altura'], p['passo'], p['baias'], p['y_ini']
+    comp = n * pas + 6.0
+    sm = spec['semente'] * 0.211
+    for s in (-1, 1):
+        CB.cabos('feixe_teto', (s * 1.05, ys - 3.0, H - 0.5), (0, 0, 0), (2.0, 1, 2.0), sm + s, comp=comp, led=(acento, 10), semente=spec['semente'] + s)
+        CB.cabos('parede_corredor', (s * (W - 0.75), ys - 3.0, 1.9), (0, 0, 0), (2.0, 1, 2.0), sm + 0.4 * s, comp=comp, semente=spec['semente'] + 3 * s)
+    CB.cabos('chicote_piso', (-1.0, ys, 0.07), (0, 0, 0), (1.5, 1, 2.0), sm + 0.9, comp=n * pas * 0.5, semente=spec['semente'] + 9)

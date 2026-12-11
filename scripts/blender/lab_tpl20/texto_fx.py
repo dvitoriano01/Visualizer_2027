@@ -1,0 +1,432 @@
+# TEXTO FX nativo no Blender (experimento, frente C, 2026-12-11): texto "MIDNIGHT CITY" sobre o clipe do ico_tunel, com 3 efeitos lidos de um JSON:
+#   arc       -> warp por INVERSE MAPPING no shader (nos Math sobre o UV do texto renderizado), formula da capa: sy = ny - bend*(1 - nx^2),
+#                coordenadas normalizadas [-1,1], y para baixo, orientacao/H/V como no warp-pro-editor (doc 05); `bend` ligado ao kick
+#   chromatic -> separacao de canais no compositor (R +d, B -d), distancia ligada ao kick
+#   glitch    -> faixas horizontais deslocadas por quadro no compositor (semente fixa), disparadas pela caixa
+# Nao altera CANON: reusa rodar_job.py (analise, janela, encode, faststart) e job_t1.py (cena T1) como biblioteca.
+#   blender -b --factory-startup --python texto_fx.py -- spec=<json> [modo=render|bench|fidelidade]
+import bpy, sys, os, json, time, math, importlib.util, shutil
+import numpy as np
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
+import job_params as J
+_s = importlib.util.spec_from_file_location('rodar_job', os.path.join(AQUI, 'rodar_job.py'))
+RJ = importlib.util.module_from_spec(_s); _s.loader.exec_module(RJ)
+barra = RJ._barra
+
+SINAIS = {'kick': 'kick', 'caixa': 'snare', 'snare': 'snare', 'hat': 'hat', 'baixo': 'bass', 'bass': 'bass'}
+
+
+# ------------------------------------------------------------------ funcao pura do warp (a mesma da capa) + referencia numpy
+def warp_ponto(nx, ny, e, bend):
+    """(nx,ny) do pixel de SAIDA -> (sx,sy) da FONTE, em [-1,1], y para baixo. Receita: {type, bend, h, v, orientation}."""
+    vert = e.get('orientation', 'horizontal') == 'vertical'
+    if vert:
+        nx, ny = ny, nx
+    hD, vD = float(e.get('h', 0)), float(e.get('v', 0))
+    nx = nx / (1 - ny * hD * 0.5)
+    ny = ny / (1 - nx * vD * 0.5)
+    sx, sy = nx, ny
+    if e['type'] == 'arc':
+        sy = ny - bend * (1 - nx * nx)
+    else:
+        raise ValueError('efeito de warp nao suportado neste experimento: %s' % e['type'])
+    if vert:
+        sx, sy = sy, sx
+    return sx, sy
+
+
+def warp_ref_imagem(src, e, bend, n_out=None):
+    """Referencia numpy: amostragem bilinear (como o Worker JS). src = (H,W) float, origem no TOPO. Fora da fonte = 0."""
+    H, W = src.shape
+    n = n_out or W
+    ys, xs = np.mgrid[0:n, 0:n]
+    nx = (xs + 0.5) / n * 2 - 1
+    ny = (ys + 0.5) / n * 2 - 1
+    sx, sy = warp_ponto(nx, ny, e, bend)
+    px = (sx + 1) * W / 2 - 0.5
+    py = (sy + 1) * H / 2 - 0.5
+    x0 = np.floor(px).astype(int); y0 = np.floor(py).astype(int)
+    fx = px - x0; fy = py - y0
+    def g(yy, xx):
+        ok = (xx >= 0) & (xx < W) & (yy >= 0) & (yy < H)
+        return np.where(ok, src[np.clip(yy, 0, H - 1), np.clip(xx, 0, W - 1)], 0.0)
+    return (g(y0, x0) * (1 - fx) * (1 - fy) + g(y0, x0 + 1) * fx * (1 - fy) + g(y0 + 1, x0) * (1 - fx) * fy + g(y0 + 1, x0 + 1) * fx * fy)
+
+
+# ------------------------------------------------------------------ bitmap do texto (cena temporaria, Workbench plano)
+def renderiza_bitmap(tx, N, saida_png):
+    """Texto -> PNG NxN (RGB=1, alfa = forma). Escala o texto para largura_rel do canvas ([-1,1]). Retorna alfa (N,N) topo-origem e info."""
+    fonte = bpy.data.fonts.load(tx['fonte'])
+    sc = bpy.data.scenes.new('txbmp')
+    sc.render.engine = 'BLENDER_WORKBENCH'
+    sc.render.resolution_x = sc.render.resolution_y = N; sc.render.resolution_percentage = 100
+    sc.render.film_transparent = True
+    sc.view_settings.view_transform = 'Standard'
+    sc.display.shading.light = 'FLAT'; sc.display.shading.color_type = 'SINGLE'; sc.display.shading.single_color = (1, 1, 1)
+    sc.display.render_aa = '32'
+    cd = bpy.data.cameras.new('c'); cd.type = 'ORTHO'; cd.ortho_scale = 2.0
+    co = bpy.data.objects.new('c', cd); co.location = (0, 0, 5); sc.collection.objects.link(co); sc.camera = co
+    cv = bpy.data.curves.new('t', 'FONT'); cv.body = tx['conteudo']; cv.font = fonte
+    cv.align_x = 'CENTER'; cv.align_y = 'CENTER'; cv.space_line = float(tx.get('espaco_linha', 1.0)); cv.size = 1.0
+    ob = bpy.data.objects.new('t', cv); sc.collection.objects.link(ob)
+    sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
+    sc.render.filepath = barra(saida_png)
+
+    def passe(esc):
+        ob.scale = (esc, esc, esc)
+        bpy.ops.render.render(write_still=True, scene='txbmp')
+        im = bpy.data.images.load(saida_png, check_existing=False)
+        a = np.array(im.pixels[:], np.float32).reshape(N, N, 4)[::-1, :, 3].copy()   # topo-origem
+        bpy.data.images.remove(im)
+        return a
+    a = passe(0.3)
+    cols = np.nonzero(a.max(0) > 0.5)[0]
+    if len(cols) == 0:
+        raise RuntimeError('texto nao apareceu no bitmap (fonte/escala)')
+    larg1 = (cols[-1] - cols[0] + 1) / N * 2.0
+    esc = 0.3 * (2.0 * float(tx['largura_rel'])) / larg1
+    a = passe(esc)
+    # grava RGB=1 com alfa da forma (alfa reto)
+    rgba = np.ones((N, N, 4), np.float32); rgba[..., 3] = a
+    im = bpy.data.images.new('txbmp_final', N, N, alpha=True); im.alpha_mode = 'STRAIGHT'
+    im.pixels = rgba[::-1].ravel().tolist(); im.filepath_raw = barra(saida_png); im.file_format = 'PNG'; im.save()
+    linhas = np.nonzero(a.max(1) > 0.5)[0]; cols = np.nonzero(a.max(0) > 0.5)[0]
+    info = dict(fonte=tx['fonte'], escala=round(esc, 4), bbox_norm=dict(x=[round(cols[0] / N * 2 - 1, 3), round((cols[-1] + 1) / N * 2 - 1, 3)],
+                y=[round(linhas[0] / N * 2 - 1, 3), round((linhas[-1] + 1) / N * 2 - 1, 3)]))
+    bpy.data.scenes.remove(sc)
+    return a, info, im
+
+
+# ------------------------------------------------------------------ material do warp (nos Math sobre o UV = inverse mapping)
+def material_warp(img, e, cor, intensidade):
+    mat = bpy.data.materials.new('warp_texto')
+    mat.use_nodes = True
+    try:
+        mat.surface_render_method = 'BLENDED'
+    except Exception:
+        pass
+    nt = mat.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    L = nt.links
+
+    def M(op, a, b=None):
+        n = nt.nodes.new('ShaderNodeMath'); n.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = float(v)
+            else:
+                L.new(v, n.inputs[i])
+        return n.outputs[0]
+    uv = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); L.new(uv.outputs['UV'], sep.inputs[0])
+    u, v = sep.outputs['X'], sep.outputs['Y']
+    nx = M('SUBTRACT', M('MULTIPLY', u, 2.0), 1.0)           # nx = 2u - 1
+    ny = M('SUBTRACT', 1.0, M('MULTIPLY', v, 2.0))           # ny = 1 - 2v   (y para BAIXO como no canvas da capa)
+    vert = e.get('orientation', 'horizontal') == 'vertical'
+    if vert:
+        nx, ny = ny, nx
+    hD, vD = float(e.get('h', 0)), float(e.get('v', 0))
+    nx = M('DIVIDE', nx, M('SUBTRACT', 1.0, M('MULTIPLY', ny, hD * 0.5)))
+    ny = M('DIVIDE', ny, M('SUBTRACT', 1.0, M('MULTIPLY', nx, vD * 0.5)))
+    bend = nt.nodes.new('ShaderNodeValue'); bend.label = 'bend'; bend.name = 'bend'; bend.outputs[0].default_value = float(e['bend'])
+    sx, sy = nx, M('SUBTRACT', ny, M('MULTIPLY', bend.outputs[0], M('SUBTRACT', 1.0, M('MULTIPLY', nx, nx))))   # arc
+    if vert:
+        sx, sy = sy, sx
+    su = M('MULTIPLY', M('ADD', sx, 1.0), 0.5)
+    sv = M('MULTIPLY', M('SUBTRACT', 1.0, sy), 0.5)
+    comb = nt.nodes.new('ShaderNodeCombineXYZ'); L.new(su, comb.inputs['X']); L.new(sv, comb.inputs['Y'])
+    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = img; tex.interpolation = 'Linear'; tex.extension = 'CLIP'
+    L.new(comb.outputs[0], tex.inputs['Vector'])
+    mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
+    mix.inputs['Factor'].default_value = 1.0; L.new(tex.outputs['Color'], mix.inputs['A'])
+    mix.inputs['B'].default_value = (cor[0] * intensidade, cor[1] * intensidade, cor[2] * intensidade, 1.0)
+    em = nt.nodes.new('ShaderNodeEmission'); L.new(mix.outputs['Result'], em.inputs['Color'])
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent'); ms = nt.nodes.new('ShaderNodeMixShader')
+    L.new(tex.outputs['Alpha'], ms.inputs['Fac']); L.new(tr.outputs[0], ms.inputs[1]); L.new(em.outputs[0], ms.inputs[2])
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); L.new(ms.outputs[0], out.inputs['Surface'])
+    return mat, bend
+
+
+def cena_texto(nome, res, img, e, tx, centro_xy, larg_rel, ortho_h):
+    """Cena do texto: camera ortografica + plano com o material do warp. ortho_h: escala horizontal (=2 -> x em [-1,1])."""
+    sc = bpy.data.scenes.new(nome)
+    sc.render.engine = 'BLENDER_EEVEE'
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = res[0], res[1], 100
+    sc.render.film_transparent = True
+    sc.view_settings.view_transform = 'Standard'
+    try:
+        sc.eevee.taa_render_samples = 4
+    except Exception:
+        pass
+    cd = bpy.data.cameras.new(nome + '_cam'); cd.type = 'ORTHO'; cd.ortho_scale = ortho_h; cd.sensor_fit = 'HORIZONTAL'
+    co = bpy.data.objects.new(nome + '_cam', cd); co.location = (0, 0, 5); sc.collection.objects.link(co); sc.camera = co
+    me = bpy.data.meshes.new(nome + '_plano')
+    me.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)])
+    uvl = me.uv_layers.new(name='UV')
+    for lp in me.loops:
+        vx, vy, _ = me.vertices[lp.vertex_index].co
+        uvl.data[lp.index].uv = ((vx + 1) / 2, (vy + 1) / 2)
+    po = bpy.data.objects.new(nome + '_plano', me)
+    po.scale = (larg_rel * ortho_h / 2, larg_rel * ortho_h / 2, 1); po.location = (centro_xy[0], centro_xy[1], 0)
+    sc.collection.objects.link(po)
+    mat, bend = material_warp(img, e, tx.get('cor', [1, 1, 1]), float(tx.get('intensidade', 1.0)))
+    po.data.materials.append(mat)
+    return sc, bend
+
+
+# ------------------------------------------------------------------ compositor (cena A): glitch por faixas + chromatic + alpha over
+class Comp:
+    def __init__(self, scA, scB, W, H, canvas_px, cfg):
+        """cfg: dict(texto=bool, glitch=dict|None, chromatic=dict|None). canvas_px = (y0_px_da_base, altura_px) da regiao do texto."""
+        self.glitch_tr, self.chroma = [], None
+        ng = bpy.data.node_groups.new('textfx', 'CompositorNodeTree'); scA.compositing_node_group = ng
+        ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+        N = ng.nodes; L = ng.links
+        out = N.new('NodeGroupOutput')
+        rlA = N.new('CompositorNodeRLayers'); rlA.scene = scA
+        if not cfg.get('texto'):
+            L.new(rlA.outputs['Image'], out.inputs['Image']); return
+        rlB = N.new('CompositorNodeRLayers'); rlB.scene = scB
+        cur = rlB.outputs['Image']
+        g = cfg.get('glitch')
+        if g:
+            n = int(g['bandas']); y0, hh = canvas_px
+            acc = None
+            for i in range(n):
+                cr = N.new('CompositorNodeCrop'); L.new(rlB.outputs['Image'], cr.inputs['Image'])
+                cr.inputs['X'].default_value = 0; cr.inputs['Width'].default_value = W
+                cr.inputs['Y'].default_value = int(y0 + hh * i / n); cr.inputs['Height'].default_value = int(math.ceil(hh / n)) + 1
+                cr.inputs['Alpha Crop'].default_value = True
+                tr = N.new('CompositorNodeTranslate'); L.new(cr.outputs['Image'], tr.inputs['Image']); self._bilinear(tr)
+                self.glitch_tr.append(tr)
+                if acc is None:
+                    acc = tr.outputs['Image']
+                else:
+                    ao = N.new('CompositorNodeAlphaOver'); L.new(acc, ao.inputs['Background']); L.new(tr.outputs['Image'], ao.inputs['Foreground']); acc = ao.outputs['Image']
+            cur = acc
+        c = cfg.get('chromatic')
+        if c:
+            trR = N.new('CompositorNodeTranslate'); trB = N.new('CompositorNodeTranslate')
+            for t in (trR, trB):
+                L.new(cur, t.inputs['Image']); self._bilinear(t)
+            sR, sG, sB = [N.new('CompositorNodeSeparateColor') for _ in range(3)]
+            L.new(trR.outputs['Image'], sR.inputs['Image']); L.new(cur, sG.inputs['Image']); L.new(trB.outputs['Image'], sB.inputs['Image'])
+            cb = N.new('CompositorNodeCombineColor')
+            L.new(sR.outputs['Red'], cb.inputs['Red']); L.new(sG.outputs['Green'], cb.inputs['Green']); L.new(sB.outputs['Blue'], cb.inputs['Blue'])
+            m1 = N.new('ShaderNodeMath'); m1.operation = 'MAXIMUM'; L.new(sR.outputs['Alpha'], m1.inputs[0]); L.new(sG.outputs['Alpha'], m1.inputs[1])
+            m2 = N.new('ShaderNodeMath'); m2.operation = 'MAXIMUM'; L.new(m1.outputs[0], m2.inputs[0]); L.new(sB.outputs['Alpha'], m2.inputs[1])
+            L.new(m2.outputs[0], cb.inputs['Alpha'])
+            self.chroma = (trR, trB); cur = cb.outputs['Image']
+        ao = N.new('CompositorNodeAlphaOver'); L.new(rlA.outputs['Image'], ao.inputs['Background']); L.new(cur, ao.inputs['Foreground'])
+        L.new(ao.outputs['Image'], out.inputs['Image'])
+
+    @staticmethod
+    def _bilinear(tr):
+        try:
+            tr.inputs['Interpolation'].default_value = 'Bilinear'
+        except Exception:
+            pass
+
+
+# ------------------------------------------------------------------ pipeline
+def sinal(S, nome):
+    return np.asarray(S.clip(getattr(S, SINAIS[nome])), np.float32)
+
+
+def valores_quadro(i, E, S_cache, W, seed_base):
+    """Parametros por quadro (indice 0-based). Retorna dict(bend, chroma_px, glitch=[dx_px por faixa])."""
+    v = {}
+    a = E.get('arc')
+    if a:
+        au = a.get('audio') or {}
+        v['bend'] = float(a['bend']) + (float(au.get('ganho', 0)) * S_cache[au['sinal']][i] if au else 0.0)
+    c = E.get('chromatic')
+    if c:
+        au = c.get('audio') or {}
+        v['chroma_px'] = (float(c['dist_rel']) + (float(au.get('ganho', 0)) * S_cache[au['sinal']][i] if au else 0.0)) * W
+    g = E.get('glitch')
+    if g:
+        au = g['audio']; on = S_cache[au['sinal']][i] >= float(au['limiar'])
+        rng = np.random.RandomState((int(g['seed']) * 100003 + i) % (2 ** 31))
+        n = int(g['bandas']); sel = rng.rand(n) < float(g['prob_faixa']); dx = rng.uniform(-1, 1, n) * float(g['max_rel']) * W
+        v['glitch'] = [float(d) if (on and s) else 0.0 for d, s in zip(dx, sel)]
+        v['glitch_on'] = bool(on)
+    return v
+
+
+def aplica(v, bendnode, comp):
+    if 'bend' in v and bendnode is not None:
+        bendnode.outputs[0].default_value = v['bend']
+    if comp is not None:
+        if 'chroma_px' in v and comp.chroma:
+            comp.chroma[0].inputs['X'].default_value = v['chroma_px']; comp.chroma[1].inputs['X'].default_value = -v['chroma_px']
+        if 'glitch' in v and comp.glitch_tr:
+            for tr, dx in zip(comp.glitch_tr, v['glitch']):
+                tr.inputs['X'].default_value = dx
+
+
+def main():
+    args = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:] if '=' in a)
+    spec = json.load(open(args['spec'], encoding='utf-8'))
+    modo = args.get('modo', 'render')
+    E = {e['type']: e for e in spec['efeitos']}
+    base = json.load(open(os.path.join(os.path.dirname(os.path.abspath(args['spec'])), spec['base_spec']), encoding='utf-8'))
+    base.update(spec.get('sobrescreve_base', {}))
+    base['janela'] = spec['janela']
+    out_dir = barra(spec['saida']['pasta']); os.makedirs(out_dir, exist_ok=True)
+    base['saida'] = dict(pasta=out_dir, mux_audio=True)
+    sp = RJ.validar(base)
+    fps = sp['fps']; audio = sp['midia']['audio']
+    tm = {}
+    t = time.perf_counter()
+    caminho, _s_an, _reus = RJ.resolver_analise(sp, out_dir)
+    t0, dur, total = RJ.escolher_janela(sp, caminho, fps)
+    nf = max(1, int(round(dur * fps)))
+    print('TEXTOFX janela t0=%.3f dur=%.2f nf=%d' % (t0, dur, nf), flush=True)
+    import job_t1
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    S, _ctx, _rel = job_t1.montar(sp, os.path.dirname(caminho), os.path.basename(caminho)[:-len(J.ANALISE_SUFIXO)], audio, t0, nf, fps)
+    scA = bpy.context.scene
+    W = int(scA.render.resolution_x * scA.render.resolution_percentage / 100); H = int(scA.render.resolution_y * scA.render.resolution_percentage / 100)
+    # ---- texto
+    N = int(spec['texto'].get('bitmap_px', 1024))
+    alfa, info_bmp, img = renderiza_bitmap(spec['texto'], N, out_dir + '/texto_bitmap.png')
+    arc = E['arc']
+    # folga (bounding box): pior caso de bend = base + ganho; o texto deformado nao pode encostar na borda do canvas
+    au = arc.get('audio') or {}
+    bend_max = float(arc['bend']) + abs(float(au.get('ganho', 0)))
+    folga = {}
+    for b in (-bend_max, bend_max):
+        o = warp_ref_imagem(alfa, arc, b)
+        folga[('bend_%+.2f' % b)] = dict(area_mantida=round(float(o.sum() / max(alfa.sum(), 1e-9)), 4), alfa_na_borda=round(float(max(o[:2].max(), o[-2:].max(), o[:, :2].max(), o[:, -2:].max())), 3))
+    folga_ok = all(f['area_mantida'] > 0.995 and f['alfa_na_borda'] < 0.01 for f in folga.values())
+    print('TEXTOFX folga', json.dumps(folga), 'ok=%s' % folga_ok, flush=True)
+    lay = spec['layout']
+    centro = (lay['centro_x'] * 1.0, lay['centro_y'] * (H / W) * 1.0)           # y em unidades de largura (ortho horizontal = 2 -> x in [-1,1])
+    scB, bendnode = cena_texto('texto', (W, H), img, arc, spec['texto'], centro, float(lay['canvas_larg_rel']), 2.0)
+    # folga no QUADRO: o texto deformado (pior bend, chromatic e glitch maximos) precisa caber no enquadramento, nao so no canvas
+    gl = E.get('glitch'); cr_ = E.get('chromatic')
+    folga_x = (float(gl['max_rel']) if gl else 0.0) + ((float(cr_['dist_rel']) + abs(float((cr_.get('audio') or {}).get('ganho', 0)))) if cr_ else 0.0)   # em fracao da largura (quadro x in [-1,1] = 2 larguras de meia)
+    quadro = {}
+    bend_min = min(float(arc['bend']), float(arc['bend']) + float((arc.get('audio') or {}).get('ganho', 0)))   # faixa realmente percorrida pelo bend
+    for b in (bend_min, bend_max):
+        o = warp_ref_imagem(alfa, arc, b)
+        ys_, xs_ = np.nonzero(o > 0.05)
+        cs = float(spec['layout']['canvas_larg_rel'])
+        x0f = centro[0] + (xs_.min() / N * 2 - 1) * cs - folga_x * 2; x1f = centro[0] + ((xs_.max() + 1) / N * 2 - 1) * cs + folga_x * 2
+        y1f = centro[1] - (ys_.min() / N * 2 - 1) * cs; y0f = centro[1] - ((ys_.max() + 1) / N * 2 - 1) * cs      # y mundo (cima positivo)
+        quadro['bend_%+.2f' % b] = dict(x=[round(x0f, 3), round(x1f, 3)], y=[round(y0f, 3), round(y1f, 3)])
+    lim_y = H / W
+    folga_quadro_ok = all(q['x'][0] >= -0.97 and q['x'][1] <= 0.97 and q['y'][0] >= -lim_y * 0.97 and q['y'][1] <= lim_y * 0.97 for q in quadro.values())
+    print('TEXTOFX folga_quadro', json.dumps(quadro), 'ok=%s' % folga_quadro_ok, flush=True)
+    S_cache = {k: sinal(S, k) for k in ('kick', 'caixa', 'hat', 'baixo')}
+    # regiao (px, origem embaixo) ocupada pelo canvas, para as faixas do glitch
+    ch_px = lay['canvas_larg_rel'] * W; cy_px = H / 2 + lay['centro_y'] * H / 2
+    canvas_px = (int(cy_px - ch_px / 2), int(ch_px))
+    cfg_full = dict(texto=True, glitch=E.get('glitch'), chromatic=E.get('chromatic'))
+
+    def monta(cfg):
+        scA.render.use_compositing = True
+        return Comp(scA, scB, W, H, canvas_px, cfg)
+
+    def render_quadro(q, caminho):
+        scA.frame_set(q); scB.frame_current = q
+        scA.render.image_settings.file_format = 'PNG'; scA.render.image_settings.color_mode = 'RGB'; scA.render.filepath = caminho
+        bpy.ops.render.render(write_still=True)
+
+    if modo == 'fidelidade':
+        fidelidade(spec, arc, img, alfa, out_dir); return
+    if modo == 'bench':
+        bench(spec, E, S_cache, W, canvas_px, scA, scB, bendnode, nf, out_dir, monta, render_quadro); return
+    # ---- render completo
+    comp = monta(cfg_full)
+    fdir = out_dir + '/frames'; shutil.rmtree(fdir, ignore_errors=True); os.makedirs(fdir)
+    t = time.perf_counter(); por_quadro = []; vals = []
+    for i in range(nf):
+        v = valores_quadro(i, E, S_cache, W, 0); vals.append(v); aplica(v, bendnode, comp)
+        tq = time.perf_counter(); render_quadro(i + 1, barra('%s/f_%05d.png' % (fdir, i + 1))); por_quadro.append(time.perf_counter() - tq)
+        print('TEXTOFX q %d/%d %.2fs' % (i + 1, nf, por_quadro[-1]), flush=True)
+    tm['render'] = time.perf_counter() - t; tm['per_frame_avg'] = tm['render'] / nf
+    # ---- "antes": mesmos quadros sem texto (compositor so com o fundo)
+    k = np.asarray(S_cache['kick']); c = np.asarray(S_cache['caixa'])
+    idx = sorted(set([int(np.argmin(k + c)) + 1, int(np.argmax(k)) + 1, int(np.argmax(c)) + 1, nf // 2, int(nf * 0.8), nf]))
+    comp0 = monta(dict(texto=False))
+    antes = []
+    for q in idx:
+        p = barra('%s/antes_%05d.png' % (out_dir, q)); render_quadro(q, p); antes.append(p)
+    depois = [barra('%s/f_%05d.png' % (fdir, q)) for q in idx]
+    folha_antes_depois(antes, depois, idx, out_dir + '/folha_antes_depois.png', vals)
+    # ---- encode + faststart + inspecao
+    t = time.perf_counter()
+    mp4 = barra(out_dir + '/' + spec['saida']['nome_mp4'])
+    RJ.encode(fdir, nf, fps, W, H, audio, t0, mp4, True, False)
+    import mp4_util
+    mp4_util.faststart(mp4); info = mp4_util.inspeciona(mp4)
+    tm['encode'] = time.perf_counter() - t
+    for q in idx:
+        pass
+    shutil.rmtree(fdir, ignore_errors=True)
+    res = dict(schema='visualizer.texto_fx.result.v0', mp4=mp4, nf=nf, fps=fps, t0=t0, dur=dur, resolucao=[W, H], motor=sp['motor'], amostras=sp['amostras'],
+               timings_s={k: round(v, 3) for k, v in tm.items()}, por_quadro_s=[round(x, 3) for x in por_quadro], quadros_antes_depois=idx,
+               texto=info_bmp, folga=dict(ok=folga_ok and folga_quadro_ok, canvas=folga, quadro=quadro), efeitos=spec['efeitos'], mp4_info=dict(faststart=info.get('faststart'), bytes=info.get('bytes')),
+               glitch_quadros_ativos=sum(1 for v in vals if v.get('glitch_on')))
+    json.dump(res, open(out_dir + '/texto_fx_result.json', 'w'), indent=1)
+    print('TEXTOFX_OK', json.dumps(dict(mp4=mp4, per_frame_avg=round(tm['per_frame_avg'], 3), render=round(tm['render'], 1))), flush=True)
+
+
+def folha_antes_depois(antes, depois, idx, saida, vals):
+    def lin(ps):
+        return np.concatenate([RJ._carrega(p)[:, :, :3] for p in ps], axis=1)
+    a, d = lin(antes), lin(depois)
+    g = np.concatenate([d, a], axis=0)            # origem inferior: 'depois' em cima? (array bottom-origin: ultima linha do array = topo) -> a (antes) no topo
+    g = np.concatenate([g, np.ones(g.shape[:2] + (1,), np.float32)], axis=2)
+    RJ._grava(g[::2, ::2], saida)
+
+
+def bench(spec, E, S_cache, W, canvas_px, scA, scB, bendnode, nf, out_dir, monta, render_quadro):
+    """Tempo por efeito: mesmos quadros (os de maior kick/caixa) em 4 configuracoes; 1 quadro de aquecimento por configuracao."""
+    k = S_cache['kick']; c = S_cache['caixa']
+    ordem = list(np.argsort(-(k + c))[:8])
+    cfgs = [('so_cena', dict(texto=False)), ('+arc', dict(texto=True)), ('+arc+chromatic', dict(texto=True, chromatic=E.get('chromatic'))),
+            ('+arc+chromatic+glitch', dict(texto=True, chromatic=E.get('chromatic'), glitch=E.get('glitch')))]
+    res = {}
+    for nome, cfg in cfgs:
+        comp = monta(cfg)
+        render_quadro(1, barra(out_dir + '/bench_warm.png'))
+        tt = []
+        for i in ordem:
+            v = valores_quadro(int(i), E, S_cache, W, 0); aplica(v, bendnode, comp)
+            t = time.perf_counter(); render_quadro(int(i) + 1, barra(out_dir + '/bench.png')); tt.append(time.perf_counter() - t)
+        res[nome] = round(float(np.median(tt)), 4)
+        print('TEXTOFX bench', nome, res[nome], flush=True)
+    json.dump(res, open(out_dir + '/bench.json', 'w'), indent=1)
+
+
+def fidelidade(spec, arc, img, alfa, out_dir):
+    """Compara o shader do Blender com a referencia numpy (mesma formula da capa) em varios bends/orientacoes. Canvas 512x512, plano cobrindo o quadro."""
+    n = 512; rel = []
+    casos = [('arc b=0.45', dict(arc, bend=0.45)), ('arc b=-0.30', dict(arc, bend=-0.30)), ('arc b=0.30 h=0.4 v=-0.3', dict(arc, bend=0.3, h=0.4, v=-0.3)),
+             ('arc b=0.35 vertical', dict(arc, bend=0.35, orientation='vertical'))]
+    for nome, e in casos:
+        sc, bn = cena_texto('fid', (n, n), img, e, spec['texto'], (0, 0), 1.0, 2.0)
+        sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = barra(out_dir + '/fid.png')
+        bpy.ops.render.render(write_still=True, scene='fid')
+        im = bpy.data.images.load(out_dir + '/fid.png', check_existing=False)
+        a = np.array(im.pixels[:], np.float32).reshape(n, n, 4)[::-1, :, 3].copy(); bpy.data.images.remove(im)
+        ref = warp_ref_imagem(alfa, e, float(e['bend']), n_out=n)
+        mae = float(np.abs(a - ref).mean()); iou = float(((a > 0.5) & (ref > 0.5)).sum() / max(1, ((a > 0.5) | (ref > 0.5)).sum()))
+        # desloca? centro de massa
+        yy, xx = np.mgrid[0:n, 0:n]
+        cm = lambda m: (float((m * xx).sum() / max(m.sum(), 1e-9)), float((m * yy).sum() / max(m.sum(), 1e-9)))
+        (cxa, cya), (cxr, cyr) = cm(a), cm(ref)
+        rel.append(dict(caso=nome, mae_alfa=round(mae, 5), iou=round(iou, 4), dcm_px=[round(cxa - cxr, 2), round(cya - cyr, 2)]))
+        print('TEXTOFX fid', json.dumps(rel[-1]), flush=True)
+        bpy.data.scenes.remove(sc)
+    json.dump(rel, open(out_dir + '/fidelidade.json', 'w'), indent=1)
+
+
+if __name__ == '__main__':
+    main()

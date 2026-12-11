@@ -186,3 +186,5 @@ Não regride: o motor NÃO altera `tpl_*`/`core_*`/`fam_*`. Cortes de câmera po
 **Faixa nova e análise rápida (12-11, C):** `scripts/audio/analisar_rapido.py` (mono, 2,5× mais rápida, mesmos eventos/seções), `rodar_job.py` com `ZENTRAW_ANALISE_RAPIDA`, `ZENTRAW_CACHE_ANALISE`, `ZENTRAW_AUTO_DROP_DUR_S`; `lab_tpl20/auditar_drop.py` (audita o drop por salto de energia). Medição em faixa completa de 4,5 min: `docs/sessions/2026-12-11_HANDOFF_faixa_nova.md`.
 
 **Contrato 6c57a6d no motor (12-11, C):** `rodar_job.py` aceita `janela {auto_drop:true, dur_s}` e `analise: null`; com vários drops escolhe o de maior salto de energia (`escolher_drop`); `teste_job.py` com 104 casos. O que é produto vs lab: `docs/sessions/2026-12-11_HANDOFF_motor_produto_vs_lab.md`.
+
+**TextFX nativo (12-11, C, experimento):** `lab_tpl20/texto_fx.py` + `exemplos_spec/texto_fx_midnight_city.json` — warp Arc por inverse mapping em shader (nós Math), chromatic e glitch no compositor, ligados ao kick/caixa; texto sobre o `ico_tunel`. Fidelidade e tempos: `docs/sessions/2026-12-11_HANDOFF_texto_fx.md`.

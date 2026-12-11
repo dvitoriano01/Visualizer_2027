@@ -3,7 +3,7 @@
 # blender -b --factory-startup --python tpl_animar.py -- id=<template> slug=<export em lab/export> t0=<s> seg=<s> salvar=<ABS.blend>
 #        [formato=16x9] [fps=30] [mapa=<nome em tpl_params.MAPAS>] [avanco=metros] [png=<ABS.png> quadros=12,70,..]
 # Depois o video com som: blender -b <ABS.blend> --python scripts/blender/e6_sphere_ring/render_video_audio.py -- <mp4> <pct> <wav> <t0>
-import bpy, sys, os, importlib, importlib.util, time
+import bpy, sys, os, math, importlib, importlib.util, time
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
@@ -46,8 +46,15 @@ def canais(slug):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-K.render_setup(formato, kv.get('motor', 'EEVEE'))
+K.render_setup(formato, kv.get('motor', C.P['motor']))
 cam = importlib.import_module('fam_' + spec['familia']).build(spec, formato)
+try:
+    import core_realismo
+    core_realismo.aplicar(spec, cam)
+except ImportError:
+    pass
+if kv.get('cinema', '1') != '0' and C.P.get('cinema', True):
+    K.cinema(cam)
 ch, S = canais(kv['slug'])
 sc = bpy.context.scene
 sc.frame_start, sc.frame_end, sc.render.fps = 1, nf, fps
@@ -74,6 +81,57 @@ for i in range(nf):
     d = av * u + 1.2 * emp
     cam.location = (x0 + fx * d + 0.05 * ruido[0][i], y0 + fy * d, z0 + 0.03 * ruido[1][i] + 0.010 * k)
     cam.keyframe_insert('location', frame=i + 1)
+
+
+# ---- CINEMA: soco de zoom no kick + 3 cameras (principal, baixa de chao, macro) com cortes nos tempos 1 e no drop (tecnica do Artifact_Ico) ----
+import mathutils as _mu
+fe = bpy.data.objects.get('foco_heroi')
+foco = fe.location.copy() if fe else (_mu.Vector((x0, y0, z0)) + _mu.Vector((fx, fy, 0)) * 9.0)
+lente0 = cam.data.lens
+for i in range(nf):                                                  # kick empurra a lente 1.5 mm (sutil), volta sozinha
+    cam.data.lens = lente0 - 1.5 * float(ch['kick'][i]) ** 2 - 1.0 * float(ch['drop'][i])
+    cam.data.keyframe_insert('lens', frame=i + 1)
+if kv.get('cortes', '1') != '0':
+    cams = [cam]
+    def _nova(nome, lente, fstop):
+        d = bpy.data.cameras.new(nome); d.sensor_width = cam.data.sensor_width; d.lens = lente
+        o = bpy.data.objects.new(nome, d); K.colecao('camera').objects.link(o)
+        K.configura_lente(d, fe, fstop)
+        if fe:
+            t = o.constraints.new('TRACK_TO'); t.target = fe; t.track_axis = 'TRACK_NEGATIVE_Z'; t.up_axis = 'UP_Y'
+        return o
+    def _copia_rot(o):
+        t = o.constraints.new('COPY_ROTATION'); t.target = cam
+    c_low = _nova('cam_baixa', lente0 * 0.8, 2.2)        # rente ao chao, olhando o heroi de baixo
+    c_mac = _nova('cam_macro', lente0 * 2.0, 4.0)        # teleobjetiva fechando no heroi, bokeh forte
+    for _t in [c for c in c_mac.constraints]:
+        c_mac.constraints.remove(_t)
+    _copia_rot(c_mac)                                      # macro = teleobjetiva com a mesma direcao da principal
+    ref = [c_low, c_mac]
+    for i in range(nf):
+        sc.frame_set(i + 1)
+        p = cam.location.copy()
+        v = foco - p
+        c_low.location = p + _mu.Vector((0.9 * (1 if spec['semente'] % 2 else -1), 0, 0)) + v.normalized() * min(v.length * 0.35, 3.0)
+        c_low.location.z = max(0.18, z0 * 0.18) + 0.02 * float(ch['baixo'][i])
+        c_mac.location = p.lerp(foco, 0.5) + _mu.Vector((-0.5 * math.sin(i / 70.0), 0, 0.2 * math.cos(i / 90.0)))
+        c_mac.location.z = z0 + 0.25 * math.cos(i / 90.0)          # altura de olho: macro nunca olha o chao
+        c_low.keyframe_insert('location', frame=i + 1); c_mac.keyframe_insert('location', frame=i + 1)
+    cams += ref
+    dbs = np.array(S.downbeats or [0.0]); t0_ = float(kv.get('t0', 0)); fps_ = fps
+    fr_db = [int(round((t - t0_) * fps_)) + 1 for t in dbs if 0 <= (t - t0_) * fps_ < nf]
+    drop_f = next((i + 1 for i in range(nf) if ch['drop'][i] > 0.5), None)
+    ordem = [0, 1, 0, 2, 0, 1, 0, 2]
+    cortes, k, ult = [], 0, 1
+    for f in fr_db:
+        if f - ult >= int(fps_ * 3.5):                      # no minimo 3,5 s entre cortes
+            cortes.append((f, ordem[k % len(ordem)])); k += 1; ult = f
+    if drop_f:                                               # o drop sempre corta para a macro
+        cortes = [c for c in cortes if abs(c[0] - drop_f) > fps_ * 2] + [(drop_f, 2)]
+    for f, idx in [(1, 0)] + sorted(cortes):
+        m = sc.timeline_markers.new('corte_%04d' % f, frame=f); m.camera = cams[idx]
+    sc.camera = cam
+    print('TPL cortes:', [(f, ['principal', 'baixa', 'macro'][i]) for f, i in sorted(cortes)], flush=True)
 
 if kv.get('salvar'):
     sc.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=kv['salvar'], copy=True); print('TPL anim salvo', kv['salvar'], flush=True)

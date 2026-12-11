@@ -237,7 +237,30 @@ def neblina(nome, centro, dim, cor, dens=0.012, expr='baixo*baixo + 0.2*drop', g
     pv.inputs['Color'].default_value = (*cor, 1)
     pv.inputs['Anisotropy'].default_value = aniso
     nt.links.new(pv.outputs['Volume'], out.inputs['Volume'])
-    driver(pv.inputs['Density'], 'default_value', expr, ganho, dens)
+    mult = float(C.P.get('fog_mult', 1.0))
+    base = nt.nodes.new('ShaderNodeValue')                       # densidade reativa (driver) x ruido x altura
+    driver(base.outputs[0], 'default_value', expr, ganho * mult, dens * mult)
+    if C.P.get('fog_ruido', True):
+        geo = nt.nodes.new('ShaderNodeNewGeometry')
+        mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.0, 0.6, 1.0)
+        ns = nt.nodes.new('ShaderNodeTexNoise')
+        ns.inputs['Scale'].default_value, ns.inputs['Detail'].default_value, ns.inputs['Roughness'].default_value = 0.55, 5.0, 0.6
+        rg = nt.nodes.new('ShaderNodeMapRange'); rg.inputs['From Min'].default_value, rg.inputs['From Max'].default_value = 0.30, 0.75
+        rg.inputs['To Min'].default_value, rg.inputs['To Max'].default_value = 0.05, 2.4
+        sz = nt.nodes.new('ShaderNodeSeparateXYZ')
+        al = nt.nodes.new('ShaderNodeMapRange')                   # nevoa mais densa perto do chao, rala em cima
+        al.inputs['From Min'].default_value, al.inputs['From Max'].default_value = 0.0, dim[2] * 0.9
+        al.inputs['To Min'].default_value, al.inputs['To Max'].default_value = 1.8, 0.35
+        m1 = nt.nodes.new('ShaderNodeMath'); m1.operation = 'MULTIPLY'
+        m2 = nt.nodes.new('ShaderNodeMath'); m2.operation = 'MULTIPLY'
+        nt.links.new(geo.outputs['Position'], mp.inputs['Vector'])
+        nt.links.new(mp.outputs['Vector'], ns.inputs['Vector']); nt.links.new(ns.outputs['Fac'], rg.inputs['Value'])
+        nt.links.new(geo.outputs['Position'], sz.inputs['Vector']); nt.links.new(sz.outputs['Z'], al.inputs['Value'])
+        nt.links.new(base.outputs[0], m1.inputs[0]); nt.links.new(rg.outputs['Result'], m1.inputs[1])
+        nt.links.new(m1.outputs[0], m2.inputs[0]); nt.links.new(al.outputs['Result'], m2.inputs[1])
+        nt.links.new(m2.outputs[0], pv.inputs['Density'])
+    else:
+        nt.links.new(base.outputs[0], pv.inputs['Density'])
     me.materials.append(m)
     o = obj(nome, me, 'atmosfera', loc=centro)
     o.display_type = 'BOUNDS'
@@ -321,3 +344,146 @@ def estado(nome_ou_dict, frame=1):
     for c in C.CANAIS:
         e[c] = float(v[c])
         e.keyframe_insert('["%s"]' % c, frame=frame)
+
+
+# ---------- CAMADA CINEMA (12-10): DOF de objetivas reais, glow, dispersao, neblina global, poeira de bokeh, Cycles ----------
+# Tecnica herdada do Artifact_Ico (aprovado pelo usuario em 12-01, S&T): foco no heroi, f/1.1-1.8, 7 laminas, glow + aberracao 0.025,
+# neblina volumetrica global (aniso 0.35) e pontos de luz flutuando. Parametros em P['lente'].
+def centro_heroi(col='heroi'):
+    c = bpy.data.collections.get(col)
+    pts = [o.matrix_world.translation.copy() for o in (c.all_objects if c else []) if o.type == 'MESH']
+    if not pts:
+        return None
+    s = Vector((0, 0, 0))
+    for p in pts:
+        s += p
+    return s / len(pts)
+
+
+def foco_empty(foco):
+    e = bpy.data.objects.get('foco_heroi')
+    if not e:
+        e = bpy.data.objects.new('foco_heroi', None)
+        colecao('camera').objects.link(e)
+    e.location = foco
+    return e
+
+
+def configura_lente(cd, foco_obj, fstop, lente=None, blades=7):
+    if lente:
+        cd.lens = lente
+    cd.dof.use_dof = True
+    cd.dof.aperture_fstop = fstop
+    cd.dof.aperture_blades = blades
+    cd.dof.aperture_rotation = 0.3
+    if foco_obj is not None:
+        cd.dof.focus_object = foco_obj
+
+
+def poeira(foco, n=240, raio=7.0, cor=(1.0, 0.93, 0.82), forca=5.0, semente=7):
+    """Pontos de luz flutuando (bokeh): 3 camadas (uma malha cada) com deriva lenta propria (drivers por frame)."""
+    from mathutils import Matrix
+    rng = random.Random(semente)
+    for camada in range(3):
+        bm = bmesh.new()
+        for _ in range(n // 3):
+            p = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.35, 1))) * raio
+            bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rng.uniform(0.008, 0.028) * (1 + 0.5 * camada),
+                                       matrix=Matrix.Translation(p))
+        me = bpy.data.meshes.new('poeira%d' % camada); bm.to_mesh(me); bm.free()
+        m = bpy.data.materials.new('poeira%d' % camada); m.use_nodes = True
+        nt = m.node_tree
+        for nn in list(nt.nodes):
+            nt.nodes.remove(nn)
+        em = nt.nodes.new('ShaderNodeEmission'); out = nt.nodes.new('ShaderNodeOutputMaterial')
+        em.inputs['Color'].default_value = (*cor, 1); em.inputs['Strength'].default_value = forca * (0.6 + 0.4 * camada)
+        nt.links.new(em.outputs[0], out.inputs['Surface'])
+        me.materials.append(m)
+        o = bpy.data.objects.new('poeira%d' % camada, me)
+        colecao('poeira').objects.link(o)
+        o.location = foco
+        o.visible_shadow = False
+        for ax, (a, per) in enumerate(((0.35, 311), (0.25, 457), (0.30, 389))):
+            d = o.driver_add('location', ax).driver
+            d.type = 'SCRIPTED'
+            d.expression = '%.3f + %.2f*sin(frame/%.1f + %d)' % (foco[ax], a * (1 + camada), per / (1 + camada) / 10.0, camada * 2 + ax)
+
+
+def cinema(cam, foco=None, fstop=None, dispersao=None, vinheta=None, grade=True, cam_extra=()):
+    """Camada de cinema sem mexer na cena: DOF no heroi, Cycles com indireta/volume, neblina global, poeira de bokeh, pos-processamento."""
+    L = dict(fstop=1.8, dispersao=0.022, vinheta=0.45, fog_global=0.008, poeira=240, distorcao=0.012)
+    L.update(C.P.get('lente', {}))
+    fstop = fstop if fstop is not None else L['fstop']
+    dispersao = dispersao if dispersao is not None else L['dispersao']
+    vinheta = vinheta if vinheta is not None else L['vinheta']
+    sc = bpy.context.scene
+    foco = foco if foco is not None else centro_heroi()
+    if foco is None:
+        foco = cam.location + (cam.matrix_world.to_quaternion() @ Vector((0, 0, -9.0)))
+    fe = foco_empty(foco)
+    for c in (cam,) + tuple(cam_extra):
+        configura_lente(c.data, fe, fstop)
+    if L['fog_global'] > 0 and sc.world and sc.world.use_nodes:
+        try:
+            wn = sc.world.node_tree
+            vs = wn.nodes.new('ShaderNodeVolumeScatter')
+            vs.inputs['Density'].default_value, vs.inputs['Anisotropy'].default_value = L['fog_global'], 0.35
+            vs.inputs['Color'].default_value = (0.62, 0.72, 0.78, 1)
+            wn.links.new(vs.outputs[0], wn.nodes['World Output'].inputs['Volume'])
+        except Exception as e:
+            print('TPL cinema: neblina global:', str(e)[:80], flush=True)
+    if L['poeira']:
+        try:
+            r = max(4.0, min((Vector(foco) - cam.location).length * 0.9, 16.0))
+            poeira(Vector(foco), n=int(L['poeira']), raio=r)
+        except Exception as e:
+            print('TPL cinema: poeira:', str(e)[:80], flush=True)
+    if sc.render.engine == 'CYCLES':
+        cy = sc.cycles
+        cy.use_adaptive_sampling, cy.adaptive_threshold = True, 0.02
+        cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces, cy.volume_bounces = 10, 4, 6, 6, 3
+        cy.sample_clamp_indirect, cy.sample_clamp_direct = 6.0, 40.0
+        cy.use_denoising = True
+        try:
+            cy.denoiser = 'OPENIMAGEDENOISE'
+        except Exception:
+            pass
+    try:
+        B = C.P.get('bloom') or dict(limiar=1.0, forca=0.5, tamanho=0.6)
+        nt = bpy.data.node_groups.new('composicao_cinema', 'CompositorNodeTree')
+        sc.compositing_node_group = nt
+        nt.interface.new_socket(name='Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+        rl, out = nt.nodes.new('CompositorNodeRLayers'), nt.nodes.new('NodeGroupOutput')
+        gl = nt.nodes.new('CompositorNodeGlare')
+        gl.inputs['Type'].default_value = 'Bloom'
+        gl.inputs['Threshold'].default_value, gl.inputs['Strength'].default_value, gl.inputs['Size'].default_value = B['limiar'], B['forca'], B['tamanho']
+        nt.links.new(rl.outputs['Image'], gl.inputs['Image'])
+        ult = gl.outputs['Image']
+        ld = nt.nodes.new('CompositorNodeLensdist')
+        ld.inputs['Dispersion'].default_value, ld.inputs['Distortion'].default_value = dispersao, L['distorcao']
+        nt.links.new(ult, ld.inputs['Image']); ult = ld.outputs['Image']
+        if grade:
+            cb = nt.nodes.new('CompositorNodeColorBalance')
+            try:
+                cb.inputs['Type'].default_value = 'Lift/Gamma/Gain'
+                cb.inputs['Lift'].default_value = (0.96, 0.98, 1.04, 1.0)
+                cb.inputs['Gain'].default_value = (1.04, 1.02, 0.98, 1.0)
+            except Exception:
+                pass
+            nt.links.new(ult, cb.inputs['Image']); ult = cb.outputs['Image']
+        if vinheta:
+            mk = nt.nodes.new('CompositorNodeEllipseMask')
+            mk.inputs['Size'].default_value = (0.92, 0.92)
+            bl = nt.nodes.new('CompositorNodeBlur')
+            try:
+                bl.inputs['Size'].default_value = (160.0, 160.0)
+            except Exception:
+                bl.inputs['Size'].default_value = 160.0
+            mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
+            mx.inputs['Factor'].default_value = vinheta
+            nt.links.new(mk.outputs['Mask'], bl.inputs['Image'])
+            nt.links.new(ult, mx.inputs['A']); nt.links.new(bl.outputs['Image'], mx.inputs['B'])
+            ult = mx.outputs['Result']
+        nt.links.new(ult, out.inputs['Image'])
+    except Exception as e:
+        print('TPL cinema: pos-processamento parcial:', str(e)[:120], flush=True)

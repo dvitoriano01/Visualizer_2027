@@ -6,6 +6,9 @@ ROOT = 'F:/Projetos_2/Visualizer_2027'
 P = dict(
     formato='16x9',
     amostras=48,
+    motor='CYCLES',                 # 'EEVEE' = previa rapida; CYCLES = qualidade (luz indireta, nevoa e LEDs iluminando o volume)
+    fog_mult=2.5, fog_ruido=True,   # neblina: densidade global e ruido
+    cinema=True,
     exposicao=0.0,
     bloom=dict(limiar=1.0, forca=0.55, tamanho=0.6),
     fps=30,

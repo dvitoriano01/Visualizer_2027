@@ -12,14 +12,23 @@ a = sys.argv[sys.argv.index('--') + 1:]
 kv = dict(x.split('=', 1) for x in a if '=' in x)
 spec = next(t for t in C.TEMPLATES if t['id'] == kv['id'])
 formato = kv.get('formato', C.P['formato'])
+if 'fog' in kv:
+    C.P['fog_mult'] = float(kv['fog'])
 if 'amostras' in kv:
     C.P['amostras'] = int(kv['amostras'])
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-K.render_setup(formato, kv.get('motor', 'EEVEE'))
+K.render_setup(formato, kv.get('motor', C.P['motor']))
 fam = importlib.import_module('fam_' + spec['familia'])
 t = time.time()
-fam.build(spec, formato)
+_cam = fam.build(spec, formato)
+try:
+    import core_realismo
+    core_realismo.aplicar(spec, _cam)         # camada de materiais/luz realista (HDRI, sujeira, emissao dessaturada)
+except ImportError:
+    pass
+if kv.get('cinema', '1') != '0' and C.P.get('cinema', True):
+    K.cinema(_cam)
 print('TPL montado', spec['id'], '%.1fs' % (time.time() - t), flush=True)
 
 est = kv.get('estado', '6_drop')

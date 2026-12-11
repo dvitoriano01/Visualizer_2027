@@ -81,3 +81,11 @@ Não testado: mais de 1 áudio, 9:16 em lote, vídeo com som, Cycles, duração 
   monolitos_fog monocromático; drop animado em vídeo (trecho com drop); Cycles; vídeo com som; HUD/legendas; núcleo (SPOT, `volumetric_end`, `K.driver` por palavra inteira);
   push (≈ 58 commits locais); reconectar o Blender MCP; decidir uso do physicallybased (valores físicos).
 - **Uso**: ~5 agentes Sonnet + 2 Opus no dia, vários acima do teto de 12 a 15 pontos; janela de 5 h ~43% e semanal ~10% no último indicador.
+
+## 9. Camada de cinema (12-10 noite, pedido do usuario: lente, DOF, cinematica; referencia = projeto aprovado)
+- **Projeto aprovado achado**: S&T `blender/Artifact_Ico.blend` (usuario 12-01: tunel, nevoa e cameras "perfeitos"; render `renders/iterations/artifact_ico_004.png`; scripts `scripts/blender/artifact/03_camera.py`, `01_tunnel.py`).
+  Tecnica: DOF com foco no objeto (f/1.1-1.8, 7 laminas), 4 cameras com cortes nas batidas, soco de zoom no beat, flutuacao organica, glow + dispersao 0.025, nevoa global (aniso 0.35), pontos de luz flutuando. Tambem aprovados: ANIM1/T1 tunel (2026-12-05, "grande salto"), cubo C5.
+- **Implementado** (`tpl_core.cinema`, `tpl_animar`): DOF no heroi (empty `foco_heroi`, 7 laminas, f/1.8), Cycles (indireta, volume, denoise), nevoa global + nevoa local com ruido e altura, poeira de bokeh (3 camadas com deriva), bloom, dispersao 0.022, barril 0.012, vinheta, grade fria/quente.
+  Animacao: soco de lente no kick/drop, 3 cameras (principal, baixa f/2.2, macro tele f/4) com cortes nos tempos 1 (min. 3,5 s) e corte para a macro no drop (`cortes=0` desliga; `cinema=0` desliga tudo). Parametros: `P['lente']`.
+- Prova: `renders/iterations/tpl20_iter15_cortes_dof_aneis.png`. Cycles ~10-30 s por quadro (antes EEVEE ~3 s).
+- Pendente: ajustar `foco` por familia (rings usa o palco no chao), render do 9:16 com cortes, aplicar nos 20 em lote, fog_mult por familia (agente de realismo reporta), video com som.

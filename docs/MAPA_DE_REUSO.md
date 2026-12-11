@@ -171,3 +171,9 @@ planeta, lua, esfera, helice, evolucao em execução). Detalhe e limites: `docs/
 **TPL20 cabos e texturas (12-10, E):** `VB/lab_tpl20/core_cabos.py` (cabos procedurais com catenária, abraçadeiras e conectores; 7 conjuntos; runtime `cabos()` usa ativo em
 `assets/tpl20/cabos/` ou monta na hora), `core_texturas.py` (`pbr_de_pasta` triplanar sem UV, `rocha_lib`, `metal_sujo`, `concreto`; fontes e licenças em
 `assets/third_party/tpl20/ORIGENS.md`). Projetos abríveis dos 20: `blender/abrir/tpl20/`. Lote headless: `rodar_lote.sh`.
+
+**Motor para a plataforma Zentraw (12-11, E):** `VB/lab_tpl20/rodar_job.py` = ponto de entrada ÚNICO por contrato (`3dv.render_spec.v0.1` -> `result.json` `3dv.render_result.v0.1`, protocolo `ZPROGRESS/ZLOG/ZRESULT/ZERROR`, saídas 0/1/2/3/4/5):
+`blender -b --factory-startup --python rodar_job.py -- spec=<ABS>/spec.json`. Reusa `tpl_params/tpl_core/fam_*` (templates), `job_anim.py` (cópia parametrizada da animação de `tpl_animar.py`; canais via `lab_t1_tunel/t1_signals.py`),
+`scripts/audio/analisar_job.py` (envoltório de `run_export`/`analyser.export`) e o sequenciador do Blender para H.264+AAC (substitui `e6_sphere_ring/render_video_audio.py` no fluxo de jobs; mesmo método de trilha). Parâmetros em `job_params.py`.
+`verifica_video.py` mede quadros, áudio e atraso A/V de qualquer MP4. Vitrine: `renders/iterations/vitrine_lua_agua_{9x16,16x9}.mp4` (+ `_folha.png`); exemplos em `lab_tpl20/exemplos_spec/`. Detalhe, medições e pendências: `docs/sessions/2026-12-11_HANDOFF_rodar_job.md`.
+Não regride: o motor NÃO altera `tpl_*`/`core_*`/`fam_*`. Cortes de câmera por família ficam em `job_params.CAM['por_familia']` (só `lua`; a macro enchia o quadro com a lua).

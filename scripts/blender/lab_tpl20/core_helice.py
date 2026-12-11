@@ -171,7 +171,7 @@ def mundo_estudio(pal, forca=1.0, luzes=5.5, horizonte=0.55):
 
 
 def silhueta(nome='silhueta'):
-    m = K.pbr(nome, (0.006, 0.006, 0.007), 0.0, 0.62)
+    m = K.penumbra(K.pbr(nome, (0.006, 0.006, 0.007), 0.0, 0.62), 3.0, 18.0, 0.28)
     return m
 
 

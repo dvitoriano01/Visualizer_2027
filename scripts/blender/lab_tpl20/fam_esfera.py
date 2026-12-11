@@ -154,8 +154,8 @@ def build(spec, formato):
         lo.data.spot_size = math.radians(14); lo.data.spot_blend = 0.6
 
     # --- plateia ---
-    mat_pessoa = E.material_plateia('plateia', pal)
-    pele = K.pbr('plateia_pele', (0.004, 0.0035, 0.0035), 0.0, 0.7)
+    mat_pessoa = K.penumbra(E.material_plateia('plateia', pal), 3.0, 24.0, spec.get('penumbra', 0.4))
+    pele = K.penumbra(K.pbr('plateia_pele', (0.004, 0.0035, 0.0035), 0.0, 0.7), 3.0, 24.0, spec.get('penumbra', 0.4))
     corpo_cel = K.pbr('celular_corpo', (0.01, 0.01, 0.012), 0.6, 0.3)
     tela = E.material_tela_celular('celular_tela', pal)
     NV = 6
@@ -222,6 +222,9 @@ def build(spec, formato):
     f = K.obj('fumaca', me_f, 'atmosfera', loc=(0, 42, 9))
     f.display_type = 'BOUNDS'; f.visible_shadow = False
 
+    # --- contraluz da plateia: faz as pessoas aparecerem como silhuetas com borda de luz (penumbra) contra a nevoa ---
+    K.luz('contraluz_plateia', 'AREA', (0.0, 27.0, 5.5), (0.0, -2.0, 1.8), pal['alt'], '0.55 + 0.45*base + 0.3*kick*kick', spec.get('contraluz', 2.0e4),
+          tam=(80.0, 8.0), col='plateia')
     # --- camera ---
     if retrato:
         cam = K.camera((0.0, -0.5, 2.9), (0.0, 46.0, 13.5), formato, lente=spec.get('lente', 22.0))

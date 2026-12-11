@@ -9,7 +9,7 @@
 #     luzes de area maiores/spots mais macios, bloom mais fraco, view transform escolhido por P['view'].
 # Desligar: variavel de ambiente TPL_REALISMO=0 (tudo) ou TPL_REALISMO_PARTES=amb,des,luz (so essas). TPL_VIEW=<nome> forca o view.
 # Parametros: REALISMO (abaixo) e sobrescritos por C.P['realismo'] (dict parcial). Tudo falha em silencio (nunca derruba a montagem).
-import bpy, os, sys, math, colorsys
+import bpy, os, sys, math, colorsys, re
 AQUI = os.path.dirname(os.path.abspath(__file__))
 if AQUI not in sys.path:
     sys.path.insert(0, AQUI)
@@ -159,6 +159,15 @@ def _luz_luzes(R):
     for l in bpy.data.lights:
         l.color = _branco_para(l.color, R['branco_luz'])
         teto = R['sol_teto'] if l.type == 'SUN' else R['luz_teto']
+        ref = l.energy
+        if l.animation_data:
+            for d in l.animation_data.drivers:
+                if d.data_path == 'energy':
+                    mm = re.match(r'\s*([-\d.e+]+)\s*\+\s*([-\d.e+]+)\*', d.driver.expression)
+                    if mm:
+                        ref = max(ref, float(mm.group(2)))
+        if l.type != 'SUN' and ref > 5.0e3:
+            teto = 1.0e12                                                   # luz calibrada para longa distancia (feixes, contraluz): so a escala vale
         mult = 1.0 if l.type == 'SUN' else R['luz_mult']
         if l.type == 'AREA':
             l.size *= R['area_tam_mult']

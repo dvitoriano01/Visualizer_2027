@@ -59,7 +59,7 @@ TEMPLATES = [
     # --- F3 planeta alienigena com lago (refs 4, 5, 6) ---
     dict(id='planeta_rosa',  familia='planeta',  paleta='magenta', semente=1),
     dict(id='planeta_azul',  familia='planeta',  paleta='ciano',   semente=9),
-    dict(id='planeta_ambar', familia='planeta',  paleta='ambar',   semente=11),
+    dict(id='planeta_ambar', familia='planeta',  paleta='ambar',   semente=11, ev=0.4),
     # --- F4 lua + grade + notas (refs 7-10) ---
     dict(id='lua_grade',     familia='lua',      paleta='violeta', semente=4),
     dict(id='lua_agua',      familia='lua',      paleta='ciano',   semente=7, agua=True),
@@ -71,8 +71,8 @@ TEMPLATES = [
     dict(id='helice_dna',    familia='helice',   paleta='ciano',   semente=2),
     dict(id='helice_fita',   familia='helice',   paleta='magenta', semente=6),
     # --- evolucoes dos nossos (reaproveitam lab_t1/t2/t3/t4): variam reacao e ambiente ---
-    dict(id='galeria_agua',  familia='evolucao', base='t3', paleta='ciano',   semente=1),
+    dict(id='galeria_agua',  familia='evolucao', base='t3', paleta='ciano',   semente=1, ev=0.8),
     dict(id='tunel_runico',  familia='evolucao', base='t1', paleta='violeta', semente=1),
-    dict(id='monolitos_fog', familia='evolucao', base='t2', paleta='ambar',   semente=1),
+    dict(id='monolitos_fog', familia='evolucao', base='t2', paleta='ambar',   semente=1, ev=0.5),
     dict(id='artefato_alien', familia='evolucao', base='t4c', paleta='verde', semente=1),
 ]

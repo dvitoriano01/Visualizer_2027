@@ -415,14 +415,20 @@ def cinema(cam, foco=None, fstop=None, dispersao=None, vinheta=None, grade=True,
     L = dict(fstop=1.8, dispersao=0.022, vinheta=0.45, fog_global=0.008, poeira=240, distorcao=0.012, cy=True, pos=True, dof=True)
     L.update(C.P.get('lente', {}))
     fam = (spec or {}).get('familia', '')
+    if fam in ('helice', 'esfera'):
+        L.setdefault('rampa', (0.72, 0.92)); L['blur_plateia'] = max(L.get('blur_plateia', 1), 1.4)
     if fam not in ('aneis', 'corredor'):                      # mundos abertos: neblina global de mundo apaga a cena (planeta, galeria); a local basta
         L['fog_global'] = 0
     if fstop is None:                                         # abertura por familia: heroi grande e perto = mais fechado
-        fstop = {'esfera': 9.0, 'helice': 5.6, 'planeta': 5.6, 'lua': 5.6, 'evolucao': 4.0}.get(fam, L['fstop'])
+        fstop = {'esfera': 4.0, 'helice': 2.8, 'planeta': 5.6, 'lua': 5.6, 'evolucao': 4.0}.get(fam, L['fstop'])
     fstop = fstop if fstop is not None else L['fstop']
     dispersao = dispersao if dispersao is not None else L['dispersao']
     vinheta = vinheta if vinheta is not None else L['vinheta']
     sc = bpy.context.scene
+    try:
+        sc.view_settings.exposure += float((spec or {}).get('ev', 0.0))      # ajuste fino de exposicao por template
+    except Exception:
+        pass
     foco = foco if foco is not None else centro_heroi()
     if foco is None:
         bpy.context.view_layer.update()
@@ -476,7 +482,38 @@ def cinema(cam, foco=None, fstop=None, dispersao=None, vinheta=None, grade=True,
         gl = nt.nodes.new('CompositorNodeGlare')
         gl.inputs['Type'].default_value = 'Bloom'
         gl.inputs['Threshold'].default_value, gl.inputs['Strength'].default_value, gl.inputs['Size'].default_value = B['limiar'], B['forca'], B['tamanho']
-        nt.links.new(rl.outputs['Image'], gl.inputs['Image'])
+        base_img = rl.outputs['Image']
+        pc = bpy.data.collections.get('plateia')
+        if pc is not None and len(pc.all_objects) and L.get('blur_plateia', 1):
+            try:                                                  # pessoas = blockout: desfoque por profundidade so no que esta perto (plateia)
+                bpy.context.view_layer.use_pass_z = True
+                dist = (Vector(foco) - cam.matrix_world.translation).length; print('TPL blur plateia dist', round(dist, 1), flush=True)
+                bs = nt.nodes.new('CompositorNodeBlur')
+                larg = sc.render.resolution_x * sc.render.resolution_percentage / 100.0
+                tam = float(L.get('blur_plateia', 1)) * 0.011 * larg
+                try:
+                    bs.inputs['Size'].default_value = (tam, tam)
+                except Exception:
+                    bs.inputs['Size'].default_value = tam
+                nt.links.new(rl.outputs['Image'], bs.inputs['Image'])
+                mr = nt.nodes.new('ShaderNodeMapRange')
+                mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = dist * L.get('rampa', (0.50, 0.66))[0], dist * L.get('rampa', (0.50, 0.66))[1]
+                mr.inputs['To Min'].default_value, mr.inputs['To Max'].default_value = 1.0, 0.0
+                mr.clamp = True
+                nt.links.new(rl.outputs['Depth'], mr.inputs['Value'])
+                mp = nt.nodes.new('ShaderNodeMix'); mp.data_type = 'RGBA'
+                bm_ = nt.nodes.new('CompositorNodeBlur')              # suaviza a borda da mascara: sem isso a silhueta continua nitida
+                try:
+                    bm_.inputs['Size'].default_value = (tam * 0.8, tam * 0.8)
+                except Exception:
+                    bm_.inputs['Size'].default_value = tam * 0.8
+                nt.links.new(mr.outputs['Result'], bm_.inputs['Image'])
+                nt.links.new(bm_.outputs['Image'], mp.inputs['Factor'])
+                nt.links.new(rl.outputs['Image'], mp.inputs['A']); nt.links.new(bs.outputs['Image'], mp.inputs['B'])
+                base_img = mp.outputs['Result']
+            except Exception as e:
+                print('TPL cinema: blur plateia:', str(e)[:100], flush=True)
+        nt.links.new(base_img, gl.inputs['Image'])
         ult = gl.outputs['Image']
         ld = nt.nodes.new('CompositorNodeLensdist')
         ld.inputs['Dispersion'].default_value, ld.inputs['Distortion'].default_value = dispersao, L['distorcao']
@@ -506,3 +543,37 @@ def cinema(cam, foco=None, fstop=None, dispersao=None, vinheta=None, grade=True,
         nt.links.new(ult, out.inputs['Image'])
     except Exception as e:
         print('TPL cinema: pos-processamento parcial:', str(e)[:120], flush=True)
+
+
+# ---------- penumbra de plateia (pessoas vistas como bloco: escurece as fileiras proximas e suaviza o brilho) ----------
+def penumbra(m, y0=3.0, y1=22.0, minimo=0.30, spec_min=0.25):
+    """Multiplica Base Color (e o reflexo) por uma rampa em Y de mundo: fileiras da frente quase sem luz, o fundo some na nevoa."""
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    ent = b.inputs['Base Color']
+    ge = nt.nodes.new('ShaderNodeNewGeometry')
+    sp = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(ge.outputs['Position'], sp.inputs['Vector'])
+    mr = nt.nodes.new('ShaderNodeMapRange')
+    mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = y0, y1
+    mr.inputs['To Min'].default_value, mr.inputs['To Max'].default_value = minimo, 1.0
+    nt.links.new(sp.outputs['Y'], mr.inputs['Value'])
+    mx = nt.nodes.new('ShaderNodeMix')
+    mx.data_type, mx.blend_type = 'RGBA', 'MULTIPLY'
+    mx.inputs['Factor'].default_value = 1.0
+    if ent.is_linked:
+        src = ent.links[0].from_socket
+        nt.links.new(src, mx.inputs[6])
+    else:
+        mx.inputs[6].default_value = ent.default_value
+    cg = nt.nodes.new('ShaderNodeCombineColor')
+    for k in ('Red', 'Green', 'Blue'):
+        nt.links.new(mr.outputs['Result'], cg.inputs[k])
+    nt.links.new(cg.outputs['Color'], mx.inputs[7])
+    nt.links.new(mx.outputs[2], ent)
+    sm = nt.nodes.new('ShaderNodeMapRange')
+    sm.inputs['From Min'].default_value, sm.inputs['From Max'].default_value = y0, y1
+    sm.inputs['To Min'].default_value, sm.inputs['To Max'].default_value = spec_min * 0.5, 0.5
+    nt.links.new(sp.outputs['Y'], sm.inputs['Value'])
+    nt.links.new(sm.outputs['Result'], b.inputs['Specular IOR Level'])
+    return m

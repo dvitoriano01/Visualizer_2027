@@ -54,7 +54,7 @@ try:
 except ImportError:
     pass
 if kv.get('cinema', '1') != '0' and C.P.get('cinema', True):
-    K.cinema(cam)
+    K.cinema(cam, spec=spec)
 ch, S = canais(kv['slug'])
 sc = bpy.context.scene
 sc.frame_start, sc.frame_end, sc.render.fps = 1, nf, fps

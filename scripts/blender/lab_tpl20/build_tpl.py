@@ -28,7 +28,7 @@ try:
 except ImportError:
     pass
 if kv.get('cinema', '1') != '0' and C.P.get('cinema', True):
-    K.cinema(_cam)
+    K.cinema(_cam, spec=spec)
 print('TPL montado', spec['id'], '%.1fs' % (time.time() - t), flush=True)
 
 est = kv.get('estado', '6_drop')

@@ -350,6 +350,7 @@ def estado(nome_ou_dict, frame=1):
 # Tecnica herdada do Artifact_Ico (aprovado pelo usuario em 12-01, S&T): foco no heroi, f/1.1-1.8, 7 laminas, glow + aberracao 0.025,
 # neblina volumetrica global (aniso 0.35) e pontos de luz flutuando. Parametros em P['lente'].
 def centro_heroi(col='heroi'):
+    bpy.context.view_layer.update()
     c = bpy.data.collections.get(col)
     pts = [o.matrix_world.translation.copy() for o in (c.all_objects if c else []) if o.type == 'MESH']
     if not pts:
@@ -409,19 +410,35 @@ def poeira(foco, n=240, raio=7.0, cor=(1.0, 0.93, 0.82), forca=5.0, semente=7):
             d.expression = '%.3f + %.2f*sin(frame/%.1f + %d)' % (foco[ax], a * (1 + camada), per / (1 + camada) / 10.0, camada * 2 + ax)
 
 
-def cinema(cam, foco=None, fstop=None, dispersao=None, vinheta=None, grade=True, cam_extra=()):
+def cinema(cam, foco=None, fstop=None, dispersao=None, vinheta=None, grade=True, cam_extra=(), spec=None):
     """Camada de cinema sem mexer na cena: DOF no heroi, Cycles com indireta/volume, neblina global, poeira de bokeh, pos-processamento."""
-    L = dict(fstop=1.8, dispersao=0.022, vinheta=0.45, fog_global=0.008, poeira=240, distorcao=0.012)
+    L = dict(fstop=1.8, dispersao=0.022, vinheta=0.45, fog_global=0.008, poeira=240, distorcao=0.012, cy=True, pos=True, dof=True)
     L.update(C.P.get('lente', {}))
+    fam = (spec or {}).get('familia', '')
+    if fam not in ('aneis', 'corredor'):                      # mundos abertos: neblina global de mundo apaga a cena (planeta, galeria); a local basta
+        L['fog_global'] = 0
+    if fstop is None:                                         # abertura por familia: heroi grande e perto = mais fechado
+        fstop = {'esfera': 9.0, 'helice': 5.6, 'planeta': 5.6, 'lua': 5.6, 'evolucao': 4.0}.get(fam, L['fstop'])
     fstop = fstop if fstop is not None else L['fstop']
     dispersao = dispersao if dispersao is not None else L['dispersao']
     vinheta = vinheta if vinheta is not None else L['vinheta']
     sc = bpy.context.scene
     foco = foco if foco is not None else centro_heroi()
     if foco is None:
-        foco = cam.location + (cam.matrix_world.to_quaternion() @ Vector((0, 0, -9.0)))
+        bpy.context.view_layer.update()
+        foco = cam.matrix_world.translation + (cam.matrix_world.to_quaternion() @ Vector((0, 0, -9.0)))
+    try:                                                          # heroi grande: focar na SUPERFICIE voltada a camera, nao no centro
+        hc = bpy.data.collections.get('heroi')
+        if hc and len(hc.all_objects):
+            gr = max((o for o in hc.all_objects if o.type == 'MESH'), key=lambda o: max(o.dimensions))
+            r = 0.5 * max(gr.dimensions) * 0.85
+            d = (cam.matrix_world.translation - Vector(foco))
+            if r < d.length * 0.8 and r > 0.3:
+                foco = Vector(foco) + d.normalized() * r
+    except Exception:
+        pass
     fe = foco_empty(foco)
-    for c in (cam,) + tuple(cam_extra):
+    for c in ((cam,) + tuple(cam_extra) if L['dof'] else ()):
         configura_lente(c.data, fe, fstop)
     if L['fog_global'] > 0 and sc.world and sc.world.use_nodes:
         try:
@@ -438,7 +455,7 @@ def cinema(cam, foco=None, fstop=None, dispersao=None, vinheta=None, grade=True,
             poeira(Vector(foco), n=int(L['poeira']), raio=r)
         except Exception as e:
             print('TPL cinema: poeira:', str(e)[:80], flush=True)
-    if sc.render.engine == 'CYCLES':
+    if sc.render.engine == 'CYCLES' and L['cy']:
         cy = sc.cycles
         cy.use_adaptive_sampling, cy.adaptive_threshold = True, 0.02
         cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces, cy.volume_bounces = 10, 4, 6, 6, 3
@@ -449,6 +466,8 @@ def cinema(cam, foco=None, fstop=None, dispersao=None, vinheta=None, grade=True,
         except Exception:
             pass
     try:
+        if not L['pos']:
+            return
         B = C.P.get('bloom') or dict(limiar=1.0, forca=0.5, tamanho=0.6)
         nt = bpy.data.node_groups.new('composicao_cinema', 'CompositorNodeTree')
         sc.compositing_node_group = nt

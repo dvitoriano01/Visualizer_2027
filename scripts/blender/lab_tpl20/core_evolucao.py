@@ -46,6 +46,29 @@ def agua(nome, x0, x1, y0, y1, z, expr_ondula, ganho=0.25, cor=(0.004, 0.01, 0.0
     return o
 
 
+def piso(nome, meia, z=0.0, cor=(0.010, 0.011, 0.014), poca=0.55, escala=1.4, col='cenario'):
+    """Piso molhado (pocas espelhadas + seco fosco) + light probe plano para o reflexo do heroi (refino 2026-12-10)."""
+    m = K.piso_molhado(nome, cor, poca, escala)
+    o = K.obj(nome, K.malha(nome, [(-meia, -meia, z), (meia, -meia, z), (meia, meia, z), (-meia, meia, z)], [(0, 1, 2, 3)], m), col)
+    pr = bpy.data.lightprobes.new(nome + '_probe', 'PLANE')
+    po = bpy.data.objects.new(nome + '_probe', pr); bpy.context.scene.collection.objects.link(po)
+    po.location, po.scale = (0, 0, z + 0.002), (meia, meia, 1)
+    return o
+
+
+def grade_led(nome, centro, n, passo, cor, ganho=3.0, base_expr='0.03*base + 0.45*drop', esp=0.014, z=0.004):
+    """Aneis QUADRADOS concentricos de LED embutidos no piso: a 'onda' corre do centro para fora (anel k acende em k/n)."""
+    cx, cy = centro
+    for k in range(1, n + 1):
+        m = K.led_seq('%s_%d' % (nome, k), cor, k - 1, n, ganho, 1.4, base_expr)
+        d = k * passo
+        for (ax, ay), (bx, by) in (((-d, -d), (d, -d)), ((d, -d), (d, d)), ((d, d), (-d, d)), ((-d, d), (-d, -d))):
+            a3, b3 = Vector((cx + ax, cy + ay, z)), Vector((cx + bx, cy + by, z))
+            dd = b3 - a3
+            o = K.obj(nome, K.caixa(nome, (esp, esp, dd.length), m), 'leds', loc=(a3 + b3) / 2)
+            o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = dd.to_track_quat('Z', 'Y')
+
+
 def feixe(nome, loc, alvo, cor, expr, watts, abertura=7.0):
     l = bpy.data.lights.new(nome, 'SPOT')
     l.color, l.spot_size, l.spot_blend, l.shadow_soft_size = cor, math.radians(abertura), 0.3, 0.04

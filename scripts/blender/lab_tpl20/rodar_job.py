@@ -433,9 +433,6 @@ def rodar(sp_bruto, caminho_spec):
     PARCIAL['tm'] = tm
     nf = 0
     ico = achar_template(sp['template']['id']).get('familia') == 'ico_t1'       # T1/ANIM1: pipeline proprio (job_t1.py); a animacao nasce com a cena
-    if ico and sp['motor'] != 'CYCLES':
-        zlog('ico_tunel so e suportado em CYCLES (EEVEE nao verificado): usando CYCLES', 'warn')
-        sp['motor'] = 'CYCLES'
     precisa_analise = kind != 'preview_stills' or ico
 
     if precisa_analise or (sp.get('analise') or {}).get('path'):

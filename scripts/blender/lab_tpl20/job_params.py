@@ -52,3 +52,6 @@ T1_RES = {'16x9': (1920, 1080), '9x16': (1080, 1920)}    # resolucao base por fo
 T1_SENSOR_RETRATO = 'HORIZONTAL'                         # 9:16: mantem o campo horizontal do 16:9 (tunel enquadrado, mais teto/piso)
 # estados de preview_stills do ico_tunel: quadro da animacao que melhor representa cada papel (T1 nao tem estados fixos)
 T1_ESTADOS = {'1_calma': 'min_energia', '2_kick': 'down', '3_caixa': 'backbeat', '4_hat': 'hat', '5_baixo': 'bass', '6_drop': 'drop'}
+
+# EEVEE rascunho do ico_tunel (tier gratis): ajustes medidos em 12-11 (ver handoff). Trocavel aqui.
+EEVEE_T1 = dict(raytracing=True, rt_scale='1', vol_samples=64, vol_tile='4', vol_shadows=True, motion_blur=True)

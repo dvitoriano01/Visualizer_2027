@@ -13,6 +13,21 @@ def _carrega(nome):
     return m
 
 
+def setup_eevee(sc, amostras):
+    """Rascunho rapido (tier gratis): mesma cena do T1, motor EEVEE Next (raytracing + volumetria do mundo). Compositor/DOF/motion blur ficam como no T1."""
+    sc.render.engine = 'BLENDER_EEVEE'
+    e = sc.eevee
+    e.taa_render_samples = amostras
+    Q = J.EEVEE_T1
+    e.use_raytracing = Q['raytracing']
+    e.ray_tracing_options.resolution_scale = Q['rt_scale']
+    e.volumetric_start, e.volumetric_end = 0.5, 90.0
+    e.volumetric_tile_size = Q['vol_tile']
+    e.volumetric_samples = Q['vol_samples']
+    e.use_volumetric_shadows = Q['vol_shadows']
+    sc.render.use_motion_blur = Q['motion_blur']
+
+
 def montar(sp, export_dir, slug, audio, t0, nf, fps):
     """Constroi a cena T1 + animacao para nf quadros. Retorna (S, cam, resumo)."""
     if J.T1_DIR not in sys.path:
@@ -31,6 +46,8 @@ def montar(sp, export_dir, slug, audio, t0, nf, fps):
     for nome in J.T1_MODULOS:
         rel[nome] = _carrega(nome).build(ctx)
     sc = bpy.context.scene
+    if sp['motor'] == 'EEVEE':
+        setup_eevee(sc, int(sp['amostras']))
     if sp['formato'] == '9x16':
         ctx['cam_data'].sensor_fit = J.T1_SENSOR_RETRATO
     sc.frame_set(1)

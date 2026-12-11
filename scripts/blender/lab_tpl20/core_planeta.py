@@ -35,41 +35,128 @@ def smooth(a, b, x):
     return t * t * (3 - 2 * t)
 
 
+# ---------------- ruido numpy (vetorizado; LOD pelo espacamento da malha) ----------------
+def _h2(ix, iy, seed):
+    n = (ix.astype(np.int64) * 374761393 + iy.astype(np.int64) * 668265263 + int(seed) * 1442695041) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    n = n ^ (n >> 16)
+    return n.astype(np.float64) / 4294967296.0
+
+
+def gnoise(x, y, seed=0):
+    """Ruido de gradiente 2D (Perlin), ~[-1,1]."""
+    x0, y0 = np.floor(x), np.floor(y)
+    fx, fy = x - x0, y - y0
+
+    def g(ix, iy, dx, dy):
+        a = _h2(ix, iy, seed) * 6.283185307
+        return np.cos(a) * dx + np.sin(a) * dy
+    u = fx * fx * fx * (fx * (fx * 6 - 15) + 10)
+    v = fy * fy * fy * (fy * (fy * 6 - 15) + 10)
+    n00, n10 = g(x0, y0, fx, fy), g(x0 + 1, y0, fx - 1, fy)
+    n01, n11 = g(x0, y0 + 1, fx, fy - 1), g(x0 + 1, y0 + 1, fx - 1, fy - 1)
+    a = n00 + (n10 - n00) * u
+    b = n01 + (n11 - n01) * u
+    return (a + (b - a) * v) * 1.41
+
+
+def fbm(x, y, comp, oct=6, gain=0.5, seed=0, S=None, ridge=False, warp=0.0):
+    """fBm com comprimento de onda base 'comp' (m). Se S (espacamento local da malha) for dado, oitavas com comprimento
+    de onda < ~3*S somem (anti-aliasing = detalhe adaptativo: so aparece onde a malha tem resolucao). ridge=True -> cristas
+    multifractais (cada oitava ponderada pela anterior). warp = domain-warp relativo ao comprimento de onda."""
+    f = 1.0 / comp
+    tot = np.zeros_like(x)
+    amp, wsum, wgt = 1.0, 0.0, np.ones_like(x)
+    for i in range(oct):
+        xx, yy = x, y
+        if warp:
+            xx = x + warp * (1.0 / f) * gnoise(x * f * 0.5 + 7.1, y * f * 0.5 + 3.3, seed + 91)
+            yy = y + warp * (1.0 / f) * gnoise(x * f * 0.5 + 1.7, y * f * 0.5 + 9.9, seed + 92)
+        n = gnoise(xx * f, yy * f, seed + i * 7)
+        if ridge:
+            n = 1.0 - np.abs(n)
+            n = n * n * wgt
+            wgt = np.clip(n * 1.6, 0.0, 1.0)
+        w = 1.0 if S is None else smooth(2.0, 6.0, (1.0 / f) / np.maximum(S, 1e-6))
+        tot = tot + amp * n * w
+        wsum += amp
+        amp *= gain
+        f *= 2.03
+    return tot / wsum
+
+
+def eroder(h, xs, ys, talus, it=14, k=0.45):
+    """Erosao termica vetorizada na grade (espacamento variavel): material acima do angulo de repouso desliza para o vizinho
+    mais baixo -> encostas com talude/escoria em vez de espinhos."""
+    dxs = np.diff(xs); dys = np.diff(ys)
+    ddx = np.concatenate([dxs[:1], 0.5 * (dxs[:-1] + dxs[1:]), dxs[-1:]])[None, :] * np.ones_like(h)
+    ddy = np.concatenate([dys[:1], 0.5 * (dys[:-1] + dys[1:]), dys[-1:]])[:, None] * np.ones_like(h)
+    for _ in range(it):
+        for ax, dd in ((1, ddx), (0, ddy)):
+            for sg in (1, -1):
+                hn = np.roll(h, sg, axis=ax)
+                dn = np.roll(dd, sg, axis=ax)
+                dist = 0.5 * (dd + dn)
+                exc = np.maximum(h - hn - talus * dist, 0.0)
+                mv = k * 0.5 * exc
+                h = h - mv + np.roll(mv, -sg, axis=ax)
+    return h
+
+
 # ---------------- terreno ----------------
 def terreno(nome, P, rnd, mat):
-    """Malha de resolucao crescente com a distancia (65k verts); relevo = bacia do lago + serras ridged + picos gaussianos
-    em potencia + rochas baixas. Retorna (objeto-malha, funcao de altura amostrada em (x,y) via grade)."""
+    """Malha de resolucao crescente com a distancia; relevo = bacia do lago + serras de cristas com domain-warp + MACICOS
+    (envelope largo x cristas ridged multifractais, nao cones) + erosao termica + detalhe adaptativo por LOD.
+    Retorna (objeto-malha, funcao de altura (x,y), (xs, ys))."""
     xs = _eixo(P['x_max'], P['dx0'], P['dx_k'])
     ys = _eixo(P['y_max'], P['dy0'], P['dy_k'], ini=P['y_min'], sim=False)
     X, Y = np.meshgrid(xs, ys)
+    S = np.maximum(np.gradient(xs)[None, :] * np.ones_like(X), np.gradient(ys)[:, None] * np.ones_like(X))
+    sem = rnd.randint(1, 9999)
     lx, ly, ax, ay = P['lago']
     d = np.hypot((X - lx) / ax, (Y - ly) / ay)
     s = smooth(P['borda'][0], P['borda'][1], d)
     off = rnd.uniform(0, 100)
-
-    def campo(fn, sc):
-        return np.array([fn(Vector((x * sc + off, y * sc, 0.0))) for x, y in zip(X.ravel(), Y.ravel())]).reshape(X.shape)
-    fb = campo(lambda p: noise.fractal(p, 0.7, 2.0, 5), P['esc_rolo'])
-    fb2 = campo(lambda p: noise.fractal(p, 0.8, 2.0, 4), P['esc_rolo'] * 6.0)
-    rid = campo(lambda p: noise.ridged_multi_fractal(p, 1.0, 2.1, 6, 0.95, 1.8), P['esc_serra'])
+    Xo, Yo = X + off, Y
+    fb = fbm(Xo, Yo, 1.0 / P['esc_rolo'] / 3.0, 5, 0.55, sem + 1) * 0.5 + 0.5
+    fb2 = fbm(Xo, Yo, 1.0 / (P['esc_rolo'] * 6.0) / 3.0, 4, 0.5, sem + 2) * 0.5 + 0.5
+    rid = fbm(Xo, Yo, 1.0 / P['esc_serra'] / 3.0, 7, 0.52, sem + 3, S=S, ridge=True, warp=0.55)
     rid = np.clip(rid / max(np.percentile(rid, 96), 1e-6), 0, 1.3)
-    det = campo(lambda p: noise.ridged_multi_fractal(p, 1.0, 2.0, 4, 0.9, 1.6), P['esc_detalhe'])
-    det = np.clip(det / max(np.percentile(det, 96), 1e-6), 0, 1.2)
     mont = smooth(P['serra_ini'], P['serra_fim'], d)
     h = s * (P['rolo'][0] + P['rolo'][1] * fb) + (1 - s) * (P['fundo_lago'] + 0.5 * fb2)
     h = h + mont * rid ** P['serra_pot'] * P['serra_alt'] * (1.0 + P['serra_dist'] * np.maximum(Y, 0))
-    # picos (gaussiana em potencia, silhueta serrilhada por modulacao angular)
-    for (px, py, Hs, w, pw) in P['picos']:
-        dx, dy = X - px, Y - py
-        r = np.hypot(dx, dy)
-        th = np.arctan2(dy, dx)
-        w_ef = w * (0.72 + 0.28 * np.cos(rnd.randint(3, 7) * th + rnd.uniform(0, 6.28)))
-        prof = np.clip(1.0 - r / w_ef, 0, 1) ** pw
-        h = np.maximum(h, np.where(d > P['borda'][1] - 0.05, Hs * prof * (0.85 + 0.3 * rid), -99))
-    h = h + det * P['detalhe'] * smooth(1.5, 14.0, h) * np.where(d > 1.0, 1.0, 0.0)
+    # macicos: envelope largo e suave x cristas warpadas em varias escalas (silhueta irregular, paredoes e contrafortes)
+    for k, (px, py, Hs, w, pw) in enumerate(P['picos']):
+        W = w * P.get('macico_larg', 1.3)
+        i0, i1 = np.searchsorted(xs, px - W), np.searchsorted(xs, px + W) + 1
+        j0, j1 = np.searchsorted(ys, py - W), np.searchsorted(ys, py + W) + 1
+        if i1 - i0 < 2 or j1 - j0 < 2:
+            continue
+        sl = (slice(j0, j1), slice(i0, i1))                      # so a janela do macico (rapido)
+        Xs, Ys, Ss = X[sl], Y[sl], S[sl]
+        r = np.hypot(Xs - px, Ys - py)
+        env = smooth(0.0, 1.0, np.clip(1.0 - r / W, 0, 1)) ** 1.15
+        comp = max(W * 0.60, 3.0 * float(Ss.min()))
+        cr = fbm(Xs + k * 31.7, Ys, comp, 7, 0.52, sem + 11 + k, S=Ss, ridge=True, warp=0.6)
+        cr = np.clip(cr / 0.55, 0.0, 1.3)
+        top = fbm(Xs + 13.0 * k, Ys, W * 0.24, 5, 0.5, sem + 40 + k, S=Ss, ridge=True)
+        prof = env * (0.16 + 0.84 * cr ** 1.5) * (0.80 + 0.40 * np.clip(top / 0.6, 0, 1.2))
+        h[sl] = np.maximum(h[sl], np.where(d[sl] > P['borda'][1] - 0.05, Hs * 1.08 * prof, -99))
+    # erosao termica (talude) + rochas em varias escalas (LOD)
+    h = eroder(h, xs, ys, P.get('talus', 1.45), it=P.get('erosao_it', 8))
+    for comp, amp, gn in P.get('rocha_escalas', ((18.0, 7.0, 0.5), (5.5, 3.2, 0.5), (1.7, 0.7, 0.55))):
+        dd = fbm(Xo, Yo, comp, 4, gn, sem + 70 + int(comp * 10), S=S, ridge=True, warp=0.4)
+        dd = np.clip(dd / 0.55, 0, 1.2)
+        h = h + dd * amp * smooth(1.0, 10.0, h) * np.where(d > 1.0, 1.0, 0.0) * (1.0 + 0.003 * np.maximum(Y, 0))
+    # leitos sedimentares: degraus suaves (mistura parcial) com altura de camada variando por ruido -> beirais e paredoes
+    esp = 5.5 + 3.0 * fbm(Xo, Yo, 90.0, 3, 0.5, sem + 5)
+    hh = h / esp + 0.25 * fbm(Xo, Yo, 35.0, 3, 0.5, sem + 6)
+    fr = hh - np.floor(hh)
+    terr = (np.floor(hh) + smooth(0.55, 1.0, fr)) * esp
+    h = h + P.get('estrato_mix', 0.30) * (terr - h) * smooth(3.0, 12.0, h) * np.where(d > 1.0, 1.0, 0.0)
     h = np.maximum(h, np.where(d > 1.05, P['piso_min'], -99))
-    cx, cy, cr = P['cam_plano']
-    h = h + (P['cam_z0'] - h) * np.exp(-(np.hypot(X - cx, Y - cy) / cr) ** 2)
+    cx, cy, cr_ = P['cam_plano']
+    h = h + (P['cam_z0'] - h) * np.exp(-(np.hypot(X - cx, Y - cy) / cr_) ** 2)
     ny, nx = X.shape
     verts = np.stack([X, Y, h], -1).reshape(-1, 3).tolist()
     idx = np.arange(ny * nx).reshape(ny, nx)
@@ -85,35 +172,58 @@ def terreno(nome, P, rnd, mat):
 
 
 def rocha(nome, cor_a, cor_b, cor_poeira, escala=0.03):
-    """Rocha estratificada: faixas em Z distorcidas por ruido, poeira nas faces planas (normal.z), cracks Voronoi no relevo,
-    rugosidade variavel. Parametros de cor vem da paleta."""
+    """Rocha realista: 2 tons por ruido em grande escala, estratos SUAVES (ruido esticado em Z, nao ondas), poeira nas
+    superficies pouco inclinadas com borda irregular, fissuras Voronoi, bump em 3 escalas, rugosidade variavel."""
     m = K.pbr(nome, cor_a, 0.0, 0.8)
     b = m.node_tree.nodes['Principled BSDF']
     L = m.node_tree.links.new
-    tc = _no(m, 'ShaderNodeTexCoord'); ge = _no(m, 'ShaderNodeNewGeometry'); sp = _no(m, 'ShaderNodeSeparateXYZ')
-    ns = _no(m, 'ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 0.12; ns.inputs['Detail'].default_value = 6.0
-    ns.inputs['Distortion'].default_value = 0.6
-    wv = _no(m, 'ShaderNodeTexWave'); wv.bands_direction = 'Z'; wv.wave_profile = 'SAW'
-    wv.inputs['Scale'].default_value = escala; wv.inputs['Distortion'].default_value = 6.0; wv.inputs['Detail'].default_value = 2.0
+    tc = _no(m, 'ShaderNodeTexCoord'); ge = _no(m, 'ShaderNodeNewGeometry')
+    n_g = _no(m, 'ShaderNodeTexNoise'); n_g.inputs['Scale'].default_value = 0.035; n_g.inputs['Detail'].default_value = 5.0
+    n_g.inputs['Distortion'].default_value = 0.4
+    mpz = _no(m, 'ShaderNodeMapping'); mpz.inputs['Scale'].default_value = (0.35, 0.35, 2.6)
+    n_s = _no(m, 'ShaderNodeTexNoise'); n_s.inputs['Scale'].default_value = 0.22; n_s.inputs['Detail'].default_value = 3.0
+    n_s.inputs['Roughness'].default_value = 0.65; n_s.inputs['Distortion'].default_value = 0.8
+    mxa = _no(m, 'ShaderNodeMix'); mxa.data_type = 'FLOAT'; mxa.inputs['Factor'].default_value = 0.45
     cr = _no(m, 'ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (*cor_a, 1); cr.color_ramp.elements[1].color = (*cor_b, 1)
+    cr.color_ramp.elements[0].position = 0.30; cr.color_ramp.elements[1].position = 0.72
     sp_z = _no(m, 'ShaderNodeSeparateXYZ')
-    pz = _no(m, 'ShaderNodeMapRange'); pz.inputs['From Min'].default_value = 0.35; pz.inputs['From Max'].default_value = 0.85
+    n_d = _no(m, 'ShaderNodeTexNoise'); n_d.inputs['Scale'].default_value = 1.8; n_d.inputs['Detail'].default_value = 8.0
+    sm_ = _no(m, 'ShaderNodeMath'); sm_.operation = 'MULTIPLY_ADD'; sm_.inputs[1].default_value = 0.55
+    sm_.inputs[2].default_value = -0.25
+    ad_ = _no(m, 'ShaderNodeMath'); ad_.operation = 'ADD'
+    pz = _no(m, 'ShaderNodeMapRange'); pz.inputs['From Min'].default_value = 0.50; pz.inputs['From Max'].default_value = 0.92
     mx = _no(m, 'ShaderNodeMix'); mx.data_type = 'RGBA'
-    vo = _no(m, 'ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 0.9
-    n2 = _no(m, 'ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 5.0; n2.inputs['Detail'].default_value = 5.0
-    ad = _no(m, 'ShaderNodeMath'); ad.operation = 'ADD'
-    bp = _no(m, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.6; bp.inputs['Distance'].default_value = 1.2
-    rr = _no(m, 'ShaderNodeMapRange'); rr.inputs['To Min'].default_value = 0.55; rr.inputs['To Max'].default_value = 0.95
-    L(tc.outputs['Object'], ns.inputs['Vector']); L(tc.outputs['Object'], wv.inputs['Vector'])
-    L(ns.outputs['Fac'], wv.inputs['Phase Offset'])
-    L(wv.outputs['Fac'], cr.inputs['Fac'])
-    L(ge.outputs['Normal'], sp_z.inputs['Vector']); L(sp_z.outputs['Z'], pz.inputs['Value'])
+    vo = _no(m, 'ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 0.16
+    vr = _no(m, 'ShaderNodeMapRange'); vr.inputs['From Min'].default_value = 0.0; vr.inputs['From Max'].default_value = 0.08; vr.inputs['To Max'].default_value = 0.0
+    n2 = _no(m, 'ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 0.42; n2.inputs['Detail'].default_value = 10.0
+    n3 = _no(m, 'ShaderNodeTexNoise'); n3.inputs['Scale'].default_value = 1.6; n3.inputs['Detail'].default_value = 8.0
+    ad2 = _no(m, 'ShaderNodeMath'); ad2.operation = 'ADD'
+    ad3 = _no(m, 'ShaderNodeMath'); ad3.operation = 'MULTIPLY_ADD'; ad3.inputs[1].default_value = 0.08
+    bp = _no(m, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = 1.0; bp.inputs['Distance'].default_value = 1.6
+    rr = _no(m, 'ShaderNodeMapRange'); rr.inputs['To Min'].default_value = 0.5; rr.inputs['To Max'].default_value = 0.97
+    L(tc.outputs['Object'], n_g.inputs['Vector'])
+    L(tc.outputs['Object'], mpz.inputs['Vector']); L(mpz.outputs['Vector'], n_s.inputs['Vector'])
+    L(n_g.outputs['Fac'], mxa.inputs['A']); L(n_s.outputs['Fac'], mxa.inputs['B'])
+    L(mxa.outputs['Result'], cr.inputs['Fac'])
+    L(ge.outputs['Normal'], sp_z.inputs['Vector']); L(tc.outputs['Object'], n_d.inputs['Vector'])
+    L(n_d.outputs['Fac'], sm_.inputs[0]); L(sp_z.outputs['Z'], ad_.inputs[0]); L(sm_.outputs[0], ad_.inputs[1])
+    L(ad_.outputs[0], pz.inputs['Value'])
     mx.inputs['B'].default_value = (*cor_poeira, 1)
     L(cr.outputs['Color'], mx.inputs['A']); L(pz.outputs['Result'], mx.inputs['Factor'])
     L(mx.outputs['Result'], b.inputs['Base Color'])
-    L(tc.outputs['Object'], vo.inputs['Vector']); L(tc.outputs['Object'], n2.inputs['Vector'])
-    L(vo.outputs['Distance'], ad.inputs[0]); L(n2.outputs['Fac'], ad.inputs[1])
-    L(ad.outputs[0], bp.inputs['Height']); L(bp.outputs['Normal'], b.inputs['Normal'])
+    L(tc.outputs['Object'], vo.inputs['Vector']); L(tc.outputs['Object'], n2.inputs['Vector']); L(tc.outputs['Object'], n3.inputs['Vector'])
+    L(vo.outputs['Distance'], vr.inputs['Value'])
+    def _crista(n):                                    # 1 - |2n-1|: cristas/vincos de rocha (em vez de grao difuso)
+        a = _no(m, 'ShaderNodeMath'); a.operation = 'SUBTRACT'; a.inputs[1].default_value = 0.5; L(n.outputs['Fac'], a.inputs[0])
+        b2 = _no(m, 'ShaderNodeMath'); b2.operation = 'ABSOLUTE'; L(a.outputs[0], b2.inputs[0])
+        c = _no(m, 'ShaderNodeMath'); c.operation = 'MULTIPLY_ADD'; c.inputs[1].default_value = -2.0; c.inputs[2].default_value = 1.0
+        L(b2.outputs[0], c.inputs[0])
+        return c
+    c2, c3 = _crista(n2), _crista(n3)
+    L(vr.outputs['Result'], ad2.inputs[0]); L(c2.outputs[0], ad2.inputs[1])
+    ad3.inputs[1].default_value = 0.6
+    L(c3.outputs[0], ad3.inputs[0]); L(ad2.outputs[0], ad3.inputs[2])
+    L(ad3.outputs[0], bp.inputs['Height']); L(bp.outputs['Normal'], b.inputs['Normal'])
     L(n2.outputs['Fac'], rr.inputs['Value']); L(rr.outputs['Result'], b.inputs['Roughness'])
     return m
 
@@ -214,11 +324,26 @@ def planeta_mat(nome, tipo, cor_a, cor_b, cor_atm, expr_pulso, pulso, brilho_bas
         L(ns.outputs['Fac'], cr.inputs['Fac'])
         mask = ve.outputs['Color']
     elif tipo == 'bandas':
-        wv = N('ShaderNodeTexWave'); wv.bands_direction = 'Z'; wv.inputs['Scale'].default_value = 2.2
-        wv.inputs['Distortion'].default_value = 5.0; wv.inputs['Detail'].default_value = 3.0
-        L(mp.outputs['Vector'], wv.inputs['Vector']); L(ns.outputs['Fac'], wv.inputs['Phase Offset'])
-        ns.inputs['Scale'].default_value = 1.8
-        L(wv.outputs['Fac'], cr.inputs['Fac'])
+        # gigante gasoso: nuvens turbilhonadas (domain-warp 2 niveis), zonas de latitude so como tom suave (sem listras)
+        w1 = N('ShaderNodeTexNoise'); w1.inputs['Scale'].default_value = 1.1; w1.inputs['Detail'].default_value = 6.0
+        L(mp.outputs['Vector'], w1.inputs['Vector'])
+        w0 = N('ShaderNodeVectorMath'); w0.operation = 'SUBTRACT'; w0.inputs[1].default_value = (0.5, 0.5, 0.5)
+        L(w1.outputs['Color'], w0.inputs[0])
+        w2 = N('ShaderNodeVectorMath'); w2.operation = 'SCALE'; w2.inputs['Scale'].default_value = 0.9
+        L(w0.outputs[0], w2.inputs['Vector'])
+        w3 = N('ShaderNodeVectorMath'); w3.operation = 'ADD'; L(mp.outputs['Vector'], w3.inputs[0]); L(w2.outputs[0], w3.inputs[1])
+        st = N('ShaderNodeMapping'); st.inputs['Scale'].default_value = (1.0, 1.0, 1.7); L(w3.outputs[0], st.inputs['Vector'])
+        ns.inputs['Scale'].default_value = 2.6; ns.inputs['Detail'].default_value = 14.0; ns.inputs['Roughness'].default_value = 0.58
+        L(st.outputs['Vector'], ns.inputs['Vector'])
+        sz = N('ShaderNodeSeparateXYZ'); L(mp.outputs['Vector'], sz.inputs['Vector'])
+        lat = N('ShaderNodeMath'); lat.operation = 'MULTIPLY'; lat.inputs[1].default_value = 3.0; L(sz.outputs['Z'], lat.inputs[0])
+        ls = N('ShaderNodeMath'); ls.operation = 'SINE'; L(lat.outputs[0], ls.inputs[0])
+        lm = N('ShaderNodeMath'); lm.operation = 'MULTIPLY_ADD'; lm.inputs[1].default_value = 0.10; lm.inputs[2].default_value = 0.5
+        L(ls.outputs[0], lm.inputs[0])
+        mf = N('ShaderNodeMix'); mf.data_type = 'FLOAT'; mf.inputs['Factor'].default_value = 0.78
+        L(lm.outputs[0], mf.inputs['A']); L(ns.outputs['Fac'], mf.inputs['B'])
+        cr.color_ramp.elements[0].position = 0.28; cr.color_ramp.elements[1].position = 0.72
+        L(mf.outputs['Result'], cr.inputs['Fac'])
         ve = N('ShaderNodeValToRGB'); ve.color_ramp.elements[0].position = 0.72; ve.color_ramp.elements[1].position = 0.9
         L(ns.outputs['Fac'], ve.inputs['Fac'])
         mask = ve.outputs['Color']

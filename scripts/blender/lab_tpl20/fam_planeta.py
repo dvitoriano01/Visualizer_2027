@@ -19,7 +19,7 @@ PLANETA = dict(
     fundo_lago=-3.0, rolo=(2.2, 3.2), esc_rolo=0.02, esc_serra=0.0075, serra_ini=2.0, serra_fim=3.6,
     serra_alt=60.0, serra_pot=2.0, serra_dist=0.0018, piso_min=0.45,
     vao_central=70.0, n_picos_perto=12, n_picos_longe=12, n_rochas=46, pico_alt=(35.0, 90.0), pico_larg=(4.5, 10.0), lado=0,
-    cam_plano=(0.0, -6.0, 12.0), cam_z0=2.2,
+    cam_plano=(0.0, -6.0, 1.8), cam_z0=0.6, cam_na_agua=0.88,   # camera sobre um molhe minusculo DENTRO do lago (sem lingua de terreno no 9:16)
     # camera / planetas (angulos em graus a partir da camera: az 0 = para frente, + = direita; el acima do horizonte)
     cam=(0.0, -6.0), cam_h=2.4, cam_alvo=(0.0, 120.0, 18.0), dist_planetas=1400.0,
     planetas=[dict(az=24, el=15, r=13.5, tipo='veias'), dict(az=-17, el=27, r=3.4, tipo='cratera'),
@@ -33,11 +33,11 @@ PLANETA = dict(
     # neblina baixa
     nevoa_aniso=0.4, nevoa_esc=0.018, nevoa_alt=5.0, nevoa_alt_g=6.0, nevoa_dens=0.0010, nevoa_dens_g=0.004,
     # luzes (sol = luz de chave do lado dos planetas; contorno)
-    sol_chave=(5.5, 3.0), sol_contorno=0.9, sol_dir=(68.0, 16.0),
+    sol_chave=(5.5, 3.0), sol_contorno=2.4, sol_dir=(68.0, 16.0),
 )
 
 PRESETS = {
-    'planeta_rosa': dict(),
+    'planeta_rosa': dict(macico_larg=0.95, n_picos_perto=9, estrato_mix=0.4),
     'planeta_azul': dict(lado=0, lago=(0.0, 90.0, 95.0, 92.0), pico_larg=(5.0, 11.0), n_picos_perto=9, n_picos_longe=34, serra_alt=45.0,
                          planetas=[dict(az=-4, el=8, r=15.0, tipo='bandas'), dict(az=32, el=28, r=6.5, tipo='cratera'),
                                    dict(az=-30, el=24, r=2.2, tipo='veias'), dict(az=18, el=16, r=1.1, tipo='cratera')],
@@ -64,7 +64,7 @@ def _picos(P, rnd):
                 lst.append((x, y, rnd.uniform(*H) * esc, rnd.uniform(*W) * esc, pw * rnd.uniform(0.9, 1.25)))
                 break
     lado = P['lado']
-    livre = lambda x, y: (abs(x) < 24 and y < 150) or (lado and x * lado < -8)
+    livre = lambda x, y: (abs(x) < 38 and y < 170) or (lado and x * lado < -8)
     anel(P['n_picos_perto'], 1.12, 1.7, P['pico_alt'], P['pico_larg'], 1.9, livre)
     anel(P['n_picos_longe'], 1.8, 4.2, (P['pico_alt'][0] * 1.4, P['pico_alt'][1] * 2.2), (P['pico_larg'][0] * 2.2, P['pico_larg'][1] * 2.8), 1.7,
          lambda x, y: abs(x) < P['vao_central'] or (lado and x * lado < -40))
@@ -90,6 +90,8 @@ def build(spec, formato):
     sc.eevee.volumetric_end = 500.0
     sc.eevee.volumetric_tile_size = '4'
     sc.eevee.volumetric_samples = 96
+    lx_, ly_, ax_, ay_ = P['lago']                                 # a camera fica DENTRO da bacia (d = cam_na_agua)
+    P['lago'] = (lx_, ly_, ax_, max(ay_, (ly_ - P['cam'][1]) / P['cam_na_agua']))
     P['picos'] = _picos(P, rnd)
 
     # ---- ceu (mundo) ----
@@ -99,7 +101,7 @@ def build(spec, formato):
     mix = lambda a, b, t: tuple(x * (1 - t) + y * t for x, y in zip(a, b))
     cor_a = mix((0.012, 0.011, 0.015), pal['nevoa'], 0.05)
     cor_b = mix((0.03, 0.028, 0.04), pal['nevoa'], 0.10)
-    poeira = mix((0.12, 0.11, 0.13), pal['alt'], 0.25)
+    poeira = mix((0.10, 0.09, 0.105), pal['alt'], 0.10)
     mrocha = CP.rocha('rocha', cor_a, cor_b, poeira)
     me, altura, (xs, ys) = CP.terreno('terreno', P, rnd, mrocha)
     K.obj('terreno', me, 'cenario')

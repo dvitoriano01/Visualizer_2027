@@ -135,7 +135,7 @@ def build(spec, formato):
                          K.piso_molhado('piso', (0.008, 0.008, 0.01), poca=0.55, escala=0.35)), 'cenario')
 
     # ---- heroi
-    centro = (-0.8, 22.0, (10.0 if vert else 8.8) + (1.4 if var == 'fita' else 0.0))
+    centro = (-0.8, 22.0, (10.0 if vert else 8.8) + (1.8 if var == 'fita' else 0.0))
     if var == 'dna':
         rot = (math.radians(6), math.radians(4), 0) if vert else (0, math.radians(82), math.radians(-6))
         monta, nomes = _dna(G, rnd, pal)
@@ -149,12 +149,12 @@ def build(spec, formato):
                 H.espelho('espinha', (0.8, 0.85, 0.95), 0.07),
                 H.led_attr('traco', luz, alt, '0.10*base + 0.5*caixa*caixa + 0.4*drop', 1.6, onda_ganho=2.2, larg=0.06)]
     else:
-        mats = [H.led_attr('borda', luz, alt, REACAO['led_base'], 11.0, onda_ganho=2.0, larg=0.10, ncyc=2.0),
+        mats = [H.led_attr('borda', luz, alt, REACAO['led_base'] + ' + 1.0*caixa*caixa + 0.5*baixo*baixo', 11.0, onda_ganho=2.0, larg=0.10, ncyc=2.0),
                 H.espelho('cromo', (0.93, 0.94, 1.0), 0.045)]
     base = monta(0.0, 0.0)
     me = base.malha('helice', mats)
     pv = H.pivo('helice_pivo', centro, rot)
-    sx = 0.85 if (vert and var == 'fita') else (0.62 if vert else 0.95)
+    sx = 0.65 if (vert and var == 'fita') else (0.62 if vert else (0.95 if var == 'dna' else 0.8))
     pv.scale = (sx, sx, sx)
     o = K.obj('helice', me, 'heroi')
     o.parent = pv
@@ -185,7 +185,7 @@ def build(spec, formato):
                pal['alt'] if i % 2 else pal['luz'], expr, 220000.0, abertura=5.0)
     H.spot('feixe_cruz_e', (-18, 6, 0.4), (6, 24, 22), pal['luz'], REACAO['feixe_b'], 150000.0, abertura=4.0)
     H.spot('feixe_cruz_d', (18, 6, 0.4), (-6, 24, 22), pal['luz'], REACAO['feixe_a'], 150000.0, abertura=4.0)
-    K.neblina('nevoa', (0, 14, 11), (70, 64, 22), pal['nevoa'], dens=0.012, expr=REACAO['nevoa'], ganho=0.01, aniso=0.55)
+    K.neblina('nevoa', (0, 14, 11), (70, 64, 22), pal['nevoa'], dens=(0.012 if var == 'dna' else 0.006), expr=REACAO['nevoa'], ganho=0.01, aniso=0.55)
     K.luz('luz_fundo', 'AREA', (0.0, 52.0, 9.0), (0.0, -7.0, 5.0), pal['nevoa'], '0.5*base + 0.3*drop', 7000.0, tam=(46.0, 14.0), col='luzes', sombra=False)
     e, g = REACAO['fumaca_sobe']
     H.fumaca('fumaca', (0, 10), (60, 44, 2.2), (0.6, 0.62, 0.7), 'baixo + 0.5*drop', 0.05, 0.10, e, g)

@@ -5,13 +5,15 @@
 # monta o template TPL20, renderiza por kind e grava <saida.pasta>/result.json (3dv.render_result.v0.1).
 # stdout: ZPROGRESS / ZLOG / ZRESULT / ZERROR (uma linha por evento). Saida do processo: 0 ok, 1 inesperado, 2 spec, 3 midia, 4 render, 5 timeout.
 # SEGURANCA: o spec e tratado so como DADO (nada de eval/exec/subprocess com valores do spec; caminhos so lidos/gravados; flags por lista branca).
-import bpy, sys, os, json, time, shutil, subprocess, traceback, re, importlib
+import bpy, sys, os, json, time, shutil, subprocess, traceback, re, importlib, math
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import job_params as J
+import mp4_util
 
 T_INICIO = time.perf_counter()
+PARCIAL = {}            # estado parcial (timings, analise) para o result.json de erro
 
 
 # ---------------------------------------------------------------- protocolo de stdout
@@ -116,6 +118,8 @@ def validar(sp):
             so(w, ('t0_s', 'dur_s'), 'janela')
             if not ('t0_s' in w and 'dur_s' in w and _tipo(w['t0_s'], 'number') and _tipo(w['dur_s'], 'number')):
                 err('janela precisa de t0_s e dur_s numericos')
+            if not (math.isfinite(w['t0_s']) and math.isfinite(w['dur_s'])):
+                err('janela com valor nao finito')
             if w['t0_s'] < 0 or not (0 < w['dur_s'] <= 60):
                 err('janela fora dos limites (t0_s >= 0; 0 < dur_s <= 60)')
     m = sp['midia']
@@ -343,6 +347,8 @@ def montar(sp, nf_hint=0):
 
 
 def renderiza_quadro(caminho):
+    if os.environ.get('ZENTRAW_FALHA_SIMULADA') == 'render':        # so para testes (teste_job.py): simula falha do render
+        raise RuntimeError('falha simulada no render')
     sc = bpy.context.scene
     sc.render.image_settings.file_format = 'PNG'
     sc.render.image_settings.color_mode = 'RGB'
@@ -415,6 +421,8 @@ def rodar(sp_bruto, caminho_spec):
     limite = float(os.environ.get('ZENTRAW_TIMEOUT_S', J.TIMEOUT_S))
     relogio = Relogio(limite)
     sp = validar(sp_bruto)
+    if os.environ.get('ZENTRAW_FALHA_SIMULADA') == 'inesperado':      # so para testes: simula bug inesperado (saida 1)
+        raise RuntimeError('falha inesperada simulada')
     pasta = _barra(os.path.abspath(sp['saida']['pasta']))
     os.makedirs(pasta, exist_ok=True)
     audio = _barra(sp['midia']['audio'])
@@ -422,6 +430,7 @@ def rodar(sp_bruto, caminho_spec):
     tm = dict(analysis=0.0, build=0.0, render=0.0, encode=0.0, per_frame_avg=0.0)
     saidas = dict(video=None, frames_dir=None, sheet=None, thumbs=[], analysis=None)
     detalhe = dict(por_etapa={}, por_quadro_s=[])
+    PARCIAL['tm'] = tm
     nf = 0
     ico = achar_template(sp['template']['id']).get('familia') == 'ico_t1'       # T1/ANIM1: pipeline proprio (job_t1.py); a animacao nasce com a cena
     if ico and sp['motor'] != 'CYCLES':
@@ -438,7 +447,7 @@ def rodar(sp_bruto, caminho_spec):
     caminho_analise = None
     if precisa_analise:
         caminho_analise, tm['analysis'], reus = resolver_analise(sp, pasta)
-        saidas['analysis'] = caminho_analise
+        saidas['analysis'] = caminho_analise; PARCIAL['analise'] = caminho_analise
         zlog('analise %s (%.1fs)' % ('reutilizada' if reus else 'gerada', tm['analysis']))
         t0, dur, total_audio = escolher_janela(sp, caminho_analise, fps)
         nf = max(1, int(round(dur * fps)))
@@ -531,6 +540,17 @@ def rodar(sp_bruto, caminho_spec):
                 raise JobErro('E_ENCODE', 'falha ao codificar o video: %s' % str(e)[:160], J.SAIDA['render'])
             if not os.path.isfile(mp4) or os.path.getsize(mp4) < 1000:
                 raise JobErro('E_ENCODE', 'video nao gerado', J.SAIDA['render'])
+            try:
+                mp4_util.faststart(mp4)                          # moov no inicio: toca na web antes de baixar tudo
+            except Exception as e:
+                zlog('faststart falhou (video mantido): %s' % str(e)[:80], 'warn')
+            info = mp4_util.inspeciona(mp4)
+            detalhe['mp4'] = info
+            vf = next((f for f in info.get('faixas', []) if f.get('tipo') == 'vide'), {})
+            af = next((f for f in info.get('faixas', []) if f.get('tipo') == 'soun'), None)
+            if vf.get('codec') != 'avc1' or vf.get('pix_fmt') != 'yuv420p' or (sp['saida']['mux_audio'] and not (af and af.get('codec') == 'mp4a')):
+                raise JobErro('E_ENCODE', 'video fora do padrao web (H.264/yuv420p/AAC): %s' % json.dumps(info.get('faixas')), J.SAIDA['render'])
+            zlog('mp4: %s %s %dx%d, %s, faststart=%s, %d bytes' % (vf.get('codec'), vf.get('pix_fmt'), vf.get('largura', 0), vf.get('altura', 0), (af or {}).get('codec', 'sem audio'), info.get('faststart'), info.get('bytes', 0)))
             zprogress('encoding', 1, 1)
             saidas['video'] = mp4
             # folha de quadros e miniaturas a partir dos quadros ja renderizados
@@ -546,8 +566,12 @@ def rodar(sp_bruto, caminho_spec):
                 shutil.rmtree(fdir, ignore_errors=True)
                 saidas['frames_dir'] = None
     except JobErro:
+        if os.environ.get('ZENTRAW_KEEP_FRAMES', '0') != '1':
+            shutil.rmtree(os.path.join(pasta, 'frames'), ignore_errors=True)
         raise
     except Exception as e:
+        if os.environ.get('ZENTRAW_KEEP_FRAMES', '0') != '1':
+            shutil.rmtree(os.path.join(pasta, 'frames'), ignore_errors=True)
         zlog(traceback.format_exc()[-600:], 'warn')
         raise JobErro('E_RENDER', 'falha no render: %s' % str(e)[:160], J.SAIDA['render'])
 
@@ -568,7 +592,7 @@ def rodar(sp_bruto, caminho_spec):
 def main():
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     kv = dict(x.split('=', 1) for x in a if '=' in x)
-    pasta_erro, job_id = None, 'unknown'
+    pasta_erro, job_id, sp_bruto = None, 'unknown', None
     try:
         if 'spec' not in kv:
             raise JobErro('E_SPEC', 'uso: -- spec=<ABS>/spec.json', J.SAIDA['validacao'])
@@ -586,21 +610,31 @@ def main():
         _emit('ZRESULT', dict(status='ok', result=p))
         sys.stdout.flush(); os._exit(J.SAIDA['ok'])
     except JobErro as e:
-        corpo = dict(schema=J.SCHEMA_RESULT, job_id=job_id, status='error', error=dict(code=e.codigo, message=e.msg),
-                     outputs=dict(video=None, frames_dir=None, sheet=None, thumbs=[], analysis=None),
-                     timings_s=dict(analysis=0.0, build=0.0, render=0.0, encode=0.0, per_frame_avg=0.0),
-                     frames=dict(count=0, width=0, height=0, fps=0), engine=dict(blender=bpy.app.version_string, template=None, motor=None, git=git_sha()))
-        if pasta_erro:
-            try:
-                escreve_resultado(pasta_erro, corpo)
-            except Exception:
-                pass
-        _emit('ZERROR', dict(code=e.codigo, msg=e.msg))
-        sys.stdout.flush(); os._exit(e.saida)
+        _falha(e.codigo, e.msg, e.saida, job_id, pasta_erro, sp_bruto if isinstance(sp_bruto, dict) else None)
     except Exception as e:
         sys.stderr.write(traceback.format_exc())
-        _emit('ZERROR', dict(code='E_UNEXPECTED', msg=str(e)[:200]))
-        sys.stdout.flush(); os._exit(J.SAIDA['inesperado'])
+        _falha('E_UNEXPECTED', str(e)[:200], J.SAIDA['inesperado'], job_id, pasta_erro, sp_bruto if isinstance(sp_bruto, dict) else None)
 
 
-main()
+def _falha(codigo, msg, saida, job_id, pasta_erro, sp):
+    """Grava result.json de erro (conforme contracts/README.md secao 3), emite ZERROR e encerra com o codigo do contrato."""
+    sp = sp or {}
+    tpl = (sp.get('template') or {}).get('id') if isinstance(sp.get('template'), dict) else None
+    fps = sp.get('fps') if sp.get('fps') in (24, 25, 30) else 0
+    tm = PARCIAL.get('tm') or dict(analysis=0.0, build=0.0, render=0.0, encode=0.0, per_frame_avg=0.0)
+    corpo = dict(schema=J.SCHEMA_RESULT, job_id=job_id, status='error', error=dict(code=codigo, message=msg),
+                 outputs=dict(video=None, frames_dir=None, sheet=None, thumbs=[], analysis=PARCIAL.get('analise')),
+                 timings_s={k: round(float(v), 3) for k, v in tm.items()},
+                 frames=dict(count=0, width=0, height=0, fps=fps),
+                 engine=dict(blender=bpy.app.version_string, template=tpl, motor=sp.get('motor') if sp.get('motor') in ('EEVEE', 'CYCLES') else None, git=git_sha()))
+    if pasta_erro:
+        try:
+            escreve_resultado(pasta_erro, corpo)
+        except Exception:
+            pass
+    _emit('ZERROR', dict(code=codigo, msg=msg))
+    sys.stdout.flush(); os._exit(saida)
+
+
+if __name__ == '__main__':
+    main()

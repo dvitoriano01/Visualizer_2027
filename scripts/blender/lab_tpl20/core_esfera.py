@@ -82,6 +82,13 @@ def casca(nome, R, mats, n_led, semente=1, buraco=0.0, eixo=(0, -1, 0), n=22, ga
     for f in bm.faces:
         if f.material_index >= 2 and abs(f.normal.dot(f.calc_center_median().normalized())) < 0.5:
             f.material_index = 0
+    # laterais finas dos modulos LED = filetes 'costura' (material 1): cintilam com o hat (modulos finos)
+    for f, ck, d, h in mapa:
+        if mod_led[ck]:
+            for e in f.edges:
+                for fl in e.link_faces:
+                    if fl is not f and fl.material_index == 0 and abs(fl.normal.dot(fl.calc_center_median().normalized())) < 0.5:
+                        fl.material_index = 1
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(nome)
     bm.to_mesh(me)
@@ -115,125 +122,297 @@ def shape_abertura(obj, R, n, mod, chave_dir, dirs, semente=1, desloc=0.30, nome
     return sk
 
 
+
+
+# ---------- mundo de estudio: o que as superficies brilhantes REFLETEM ----------
+# Para a camera o fundo continua escuro (Is Camera Ray); para reflexo/refracao existem softboxes, tiras e uma janela.
+def _vmath(m, op, a=None, b=None, c=None):
+    n = nd(m, 'ShaderNodeVectorMath', operation=op)
+    if a is not None:
+        _set(n, 0, a)
+    if b is not None:
+        _set(n, 1, b)
+    if c is not None:
+        _set(n, 2, c)
+    return n
+
+
+def mundo_estudio(pal, caixas, ambiente=0.0, forca=0.35):
+    """caixas: lista de dict(n=(x,y,z) direcao, hw, hh (meia largura/altura em tangente), cor, inten, expr=None, janela=False, up=(0,0,1))."""
+    w = bpy.data.worlds.new('estudio'); w.use_nodes = True
+    nt = w.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out = nt.nodes.new('ShaderNodeOutputWorld'); bg = nt.nodes.new('ShaderNodeBackground')
+    tc = nd(w, 'ShaderNodeTexCoord'); D = (tc, 'Generated')
+    soma = None
+    for cx in caixas:
+        n = Vector(cx['n']).normalized()
+        up = Vector(cx.get('up', (0, 0, 1)))
+        if abs(n.dot(up.normalized())) > 0.95:
+            up = Vector((0, 1, 0))
+        t1 = n.cross(up).normalized(); t2 = n.cross(t1).normalized()
+        dn = _vmath(w, 'DOT_PRODUCT', D, tuple(n)); du = _vmath(w, 'DOT_PRODUCT', D, tuple(t1)); dv = _vmath(w, 'DOT_PRODUCT', D, tuple(t2))
+        u = mt(w, 'DIVIDE', (du, 1), (dn, 1)); v = mt(w, 'DIVIDE', (dv, 1), (dn, 1))
+        au, av = mt(w, 'ABSOLUTE', u), mt(w, 'ABSOLUTE', v)
+        sf = cx.get('soft', 0.05)
+        mu = mp_range(w, au, cx['hw'], cx['hw'] + sf, 1.0, 0.0)
+        mv = mp_range(w, av, cx['hh'], cx['hh'] + sf, 1.0, 0.0)
+        msk = mt(w, 'MULTIPLY', mu, mv)
+        msk = mt(w, 'MULTIPLY', msk, mp_range(w, (dn, 1), 0.15, 0.3, 0.0, 1.0))
+        if cx.get('janela'):                                     # 2x2 vidracas com caixilho
+            msk = mt(w, 'MULTIPLY', msk, mp_range(w, au, 0.010, 0.026, 0.0, 1.0))
+            msk = mt(w, 'MULTIPLY', msk, mp_range(w, av, 0.010, 0.026, 0.0, 1.0))
+        inten = vnode(w, cx['expr'], cx['inten'], cx.get('piso', cx['inten'] * 0.25)) if cx.get('expr') else cx['inten']
+        cor = nd(w, 'ShaderNodeRGB'); cor.outputs[0].default_value = (*cx['cor'], 1)
+        s = _vmath(w, 'SCALE', (cor, 0)); _set(s, 'Scale', mt(w, 'MULTIPLY', msk, inten))
+        soma = s if soma is None else _vmath(w, 'ADD', (soma, 0), (s, 0))
+    fd = pal['fundo']
+    amb = nd(w, 'ShaderNodeRGB'); amb.outputs[0].default_value = (fd[0] * (1 + ambiente), fd[1] * (1 + ambiente), fd[2] * (1 + ambiente), 1)
+    lpg = nd(w, 'ShaderNodeLightPath')
+    gl_or_tr = mt(w, 'MAXIMUM', (lpg, 'Is Glossy Ray'), (lpg, 'Is Transmission Ray'))
+    soma = _vmath(w, 'SCALE', (soma, 0)); _set(soma, 'Scale', gl_or_tr)
+    tot = _vmath(w, 'ADD', (soma, 0), (amb, 0))
+    lp = nd(w, 'ShaderNodeLightPath')
+    mx = nd(w, 'ShaderNodeMix', data_type='RGBA'); _set(mx, 'Factor', (lp, 'Is Camera Ray'))
+    nt.links.new(tot.outputs[0], mx.inputs['A'])
+    mx.inputs['B'].default_value = (fd[0], fd[1], fd[2], 1)
+    nt.links.new(mx.outputs['Result'], bg.inputs['Color']); bg.inputs['Strength'].default_value = forca
+    nt.links.new(bg.outputs[0], out.inputs[0])
+    bpy.context.scene.world = w
+    return w
+
+
 # ---------- olho ----------
-def material_olho(nome, pal, theta_buraco, R_sub=1.0):
-    """Globo interno: dentro do cone do buraco = olho (esclera emissiva com veias, iris radial por fibras, pupila que dilata no kick);
-    fora = nucleo (brilho que vaza pelas costuras)."""
-    m = K.pbr(nome, (0.03, 0.03, 0.035), 0.0, 0.18)
+def material_olho(nome, pal, th, ti):
+    """Globo interno realista: esclera branca-rosada com vasos ramificados, umidade (coat + rugosidade variavel), SSS leve;
+    iris com fibras radiais (sem emenda), criptas, colarete, limbo escuro e pupila que dilata no kick/drop.
+    th = angulo (rad) da abertura da casca; ti = angulo do raio da iris. Fora da abertura = nucleo que vaza pelas frestas."""
+    m = K.pbr(nome, (0.7, 0.62, 0.56), 0.0, 0.25)
     nt = m.node_tree
     b = nt.nodes['Principled BSDF']
-    tc = nd(m, 'ShaderNodeTexCoord')
-    sp = nd(m, 'ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sp.inputs[0])
+    tc = nd(m, 'ShaderNodeTexCoord'); P = tc.outputs['Object']
+    sp = nd(m, 'ShaderNodeSeparateXYZ'); nt.links.new(P, sp.inputs[0])
     X, Y, Z = (sp, 'X'), (sp, 'Y'), (sp, 'Z')
-    ln = nd(m, 'ShaderNodeVectorMath', operation='LENGTH'); nt.links.new(tc.outputs['Object'], ln.inputs[0])
-    # theta = angulo ate o eixo -Y
+    ln = nd(m, 'ShaderNodeVectorMath', operation='LENGTH'); nt.links.new(P, ln.inputs[0])
     cosr = mt(m, 'DIVIDE', mt(m, 'MULTIPLY', Y, -1.0), (ln, 'Value'))
     theta = mt(m, 'ARCCOSINE', mt(m, 'MAXIMUM', mt(m, 'MINIMUM', cosr, 1.0), -1.0))
-    r = mt(m, 'DIVIDE', theta, theta_buraco)               # 0 no centro, 1 na borda do buraco
-    phi = mt(m, 'ARCTAN2', X, Z)
-    # --- iris ---
-    ri = 0.76                                                # fracao do raio ocupada pela iris
-    fib_vec = nd(m, 'ShaderNodeCombineXYZ')
-    _set(fib_vec, 0, mt(m, 'MULTIPLY', phi, 6.0)); _set(fib_vec, 1, mt(m, 'MULTIPLY', r, 5.0)); fib_vec.inputs[2].default_value = 1.7
-    fib = nd(m, 'ShaderNodeTexNoise', {'Scale': 3.0, 'Detail': 7.0, 'Roughness': 0.7}); nt.links.new(fib_vec.outputs[0], fib.inputs[0])
-    fib2_vec = nd(m, 'ShaderNodeCombineXYZ')
-    _set(fib2_vec, 0, mt(m, 'MULTIPLY', phi, 14.0)); _set(fib2_vec, 1, mt(m, 'MULTIPLY', r, 9.0)); fib2_vec.inputs[2].default_value = 8.1
-    fib2 = nd(m, 'ShaderNodeTexNoise', {'Scale': 4.0, 'Detail': 4.0}); nt.links.new(fib2_vec.outputs[0], fib2.inputs[0])
-    fibras = mt(m, 'ADD', mt(m, 'MULTIPLY', (fib, 'Fac'), 1.0), mt(m, 'MULTIPLY', (fib2, 'Fac'), 0.6))
-    # pupila: raio dirigido pelo kick (dilata)
-    pr = vnode(m, 'min(1.0, kick*kick + 0.45*drop)', 0.20, 0.17)          # fracao de ri
-    pr_abs = mt(m, 'MULTIPLY', pr, ri)
-    r_iris = mt(m, 'DIVIDE', r, ri)
-    cor_i = ramp(m, mt(m, 'DIVIDE', mt(m, 'SUBTRACT', r, pr_abs), mt(m, 'SUBTRACT', ri, pr_abs), clamp=True),
-                 [(0.0, (pal['alt'][0] * 1.0, pal['alt'][1] * 0.85, pal['alt'][2] * 0.7, 1)),
-                  (0.25, (pal['luz'][0], pal['luz'][1] * 0.8, pal['luz'][2] * 0.6, 1)),
-                  (0.8, (pal['luz'][0] * 0.28, pal['luz'][1] * 0.2, pal['luz'][2] * 0.18, 1)),
-                  (1.0, (0.01, 0.006, 0.004, 1))])
-    cor_f = nd(m, 'ShaderNodeMix', data_type='RGBA')
-    _set(cor_f, 'Factor', mp_range(m, fibras, 0.6, 1.5, 0.15, 1.0))
-    cor_f.inputs['A'].default_value = (0.01, 0.006, 0.004, 1)
-    nt.links.new(cor_i.outputs[0], cor_f.inputs['B'])
-    # pupila escura (borda suave)
-    pup = mp_range(m, r, mt(m, 'SUBTRACT', pr_abs, 0.012), mt(m, 'ADD', pr_abs, 0.012), 0.0, 1.0)
-    # iris vs esclera
-    iris_msk = mp_range(m, r, ri, ri + 0.04, 1.0, 0.0)
-    veias_v = nd(m, 'ShaderNodeTexNoise', {'Scale': 9.0, 'Detail': 8.0, 'Roughness': 0.65, 'Distortion': 1.2}); nt.links.new(tc.outputs['Object'], veias_v.inputs[0])
-    veias = mp_range(m, mt(m, 'ABSOLUTE', mt(m, 'SUBTRACT', (veias_v, 'Fac'), 0.5)), 0.0, 0.07, 1.0, 0.0)
-    esc_c = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(esc_c, 'Factor', mt(m, 'MULTIPLY', veias, 0.55))
-    esc_c.inputs['A'].default_value = (0.42, 0.27, 0.2, 1)
-    esc_c.inputs['B'].default_value = (pal['luz'][0], pal['luz'][1] * 0.25, pal['luz'][2] * 0.1, 1)
-    # mistura iris/esclera/pupila
+    ri = mt(m, 'DIVIDE', theta, ti)                                           # 0 no centro, 1 no limbo
+    rho = mt(m, 'MAXIMUM', mt(m, 'SQRT', mt(m, 'ADD', mt(m, 'MULTIPLY', X, X), mt(m, 'MULTIPLY', Z, Z))), 1e-4)
+    cs, sn = mt(m, 'DIVIDE', Z, rho), mt(m, 'DIVIDE', X, rho)                 # direcao angular sem emenda
+    # pupila: dilata no kick (0.26 -> 0.46 do raio da iris)
+    pr = vnode(m, 'min(1.0, kick*kick + 0.5*drop)', 0.20, 0.26)
+    t = mp_range(m, ri, pr, 1.0, 0.0, 1.0)                                    # 0 na borda da pupila -> 1 no limbo
+    # fibras radiais: ruido esticado na direcao do raio (angulo rapido, raio lento) + fibras finas
+    def vec3(a, b, c):
+        v = nd(m, 'ShaderNodeCombineXYZ'); _set(v, 0, a); _set(v, 1, b); _set(v, 2, c); return v
+    f1 = nd(m, 'ShaderNodeTexNoise', {'Scale': 1.0, 'Detail': 7.0, 'Roughness': 0.62})
+    nt.links.new(vec3(mt(m, 'MULTIPLY', cs, 11.0), mt(m, 'MULTIPLY', sn, 11.0), mt(m, 'MULTIPLY', ri, 1.6)).outputs[0], f1.inputs[0])
+    f2 = nd(m, 'ShaderNodeTexNoise', {'Scale': 1.0, 'Detail': 3.0, 'Roughness': 0.5})
+    nt.links.new(vec3(mt(m, 'MULTIPLY', cs, 26.0), mt(m, 'MULTIPLY', sn, 26.0), mt(m, 'ADD', mt(m, 'MULTIPLY', ri, 2.2), 9.0)).outputs[0], f2.inputs[0])
+    fibras = mt(m, 'ADD', mt(m, 'MULTIPLY', (f1, 'Fac'), 0.7), mt(m, 'MULTIPLY', (f2, 'Fac'), 0.5))           # ~0.1..1.2
+    # criptas: manchas escuras mais perto da pupila (voronoi)
+    vo = nd(m, 'ShaderNodeTexVoronoi', {'Scale': 1.0, 'Randomness': 1.0})
+    nt.links.new(vec3(mt(m, 'MULTIPLY', cs, mt(m, 'ADD', mt(m, 'MULTIPLY', ri, 5.0), 1.0)), mt(m, 'MULTIPLY', sn, mt(m, 'ADD', mt(m, 'MULTIPLY', ri, 5.0), 1.0)), mt(m, 'MULTIPLY', ri, 3.0)).outputs[0], vo.inputs[0])
+    vo.inputs['Scale'].default_value = 3.0
+    cripta = mp_range(m, (vo, 'Distance'), 0.0, 0.35, 1.0, 0.0)
+    cripta = mt(m, 'MULTIPLY', cripta, mp_range(m, t, 0.08, 0.5, 1.0, 0.0))
+    # colarete (anel claro e irregular a ~30% da iris)
+    dist = nd(m, 'ShaderNodeTexNoise', {'Scale': 1.0, 'Detail': 2.0})
+    nt.links.new(vec3(mt(m, 'MULTIPLY', cs, 4.0), mt(m, 'MULTIPLY', sn, 4.0), 3.3).outputs[0], dist.inputs[0])
+    t_dist = mt(m, 'ADD', t, mt(m, 'MULTIPLY', mt(m, 'SUBTRACT', (dist, 'Fac'), 0.5), 0.16))
+    colar = mp_range(m, mt(m, 'ABSOLUTE', mt(m, 'SUBTRACT', t_dist, 0.30)), 0.0, 0.10, 1.0, 0.0)
+    L, A = pal['luz'], pal['alt']
+    cor_i = ramp(m, t, [(0.0, (A[0] * 0.80, A[1] * 0.62, A[2] * 0.25, 1)),
+                        (0.22, (L[0] * 0.55 + A[0] * 0.25, L[1] * 0.65 + A[1] * 0.20, L[2] * 0.5 + A[2] * 0.1, 1)),
+                        (0.55, (L[0] * 0.42, L[1] * 0.5, L[2] * 0.5, 1)),
+                        (0.86, (L[0] * 0.17, L[1] * 0.15, L[2] * 0.14, 1)),
+                        (1.0, (0.008, 0.005, 0.004, 1))])
+    ganho_f = mt(m, 'ADD', 0.30, mt(m, 'MULTIPLY', fibras, 1.05))                                           # 0.3..1.6
+    iris_rgb = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(iris_rgb, 'Factor', 1.0)
+    iris_rgb.blend_type = 'MULTIPLY'
+    nt.links.new(cor_i.outputs[0], iris_rgb.inputs['A'])
+    gf = nd(m, 'ShaderNodeCombineXYZ'); gfc = ganho_f
+    _set(gf, 0, gfc); _set(gf, 1, gfc); _set(gf, 2, gfc)
+    gcol = nd(m, 'ShaderNodeCombineColor'); _set(gcol, 0, gfc); _set(gcol, 1, gfc); _set(gcol, 2, gfc)
+    nt.links.new(gcol.outputs[0], iris_rgb.inputs['B'])
+    # criptas escurecem, colarete clareia
+    iris2 = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(iris2, 'Factor', mt(m, 'MULTIPLY', cripta, 0.75))
+    nt.links.new(iris_rgb.outputs['Result'], iris2.inputs['A']); iris2.inputs['B'].default_value = (0.01, 0.005, 0.003, 1)
+    iris3 = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(iris3, 'Factor', mt(m, 'MULTIPLY', colar, 0.35))
+    nt.links.new(iris2.outputs['Result'], iris3.inputs['A']); iris3.inputs['B'].default_value = (A[0], A[1] * 0.9, A[2] * 0.5, 1)
+    limbo = mp_range(m, ri, 0.80, 1.0, 1.0, 0.04)                                                        # limbo escuro (profundidade)
+    iris4 = nd(m, 'ShaderNodeMix', data_type='RGBA'); iris4.blend_type = 'MULTIPLY'; _set(iris4, 'Factor', 1.0)
+    nt.links.new(iris3.outputs['Result'], iris4.inputs['A'])
+    gl = nd(m, 'ShaderNodeCombineColor'); _set(gl, 0, limbo); _set(gl, 1, limbo); _set(gl, 2, limbo)
+    nt.links.new(gl.outputs[0], iris4.inputs['B'])
+    # ---- esclera: branco-rosado + vasos finos ramificados (ruido distorcido, linhas |x-0.5| em 2 escalas) ----
+    rosa = nd(m, 'ShaderNodeTexNoise', {'Scale': 1.6, 'Detail': 3.0, 'Roughness': 0.5}); nt.links.new(P, rosa.inputs[0])
+    esc_c = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(esc_c, 'Factor', mp_range(m, (rosa, 'Fac'), 0.35, 0.7, 0.0, 0.8))
+    esc_c.inputs['A'].default_value = (0.74, 0.69, 0.62, 1)
+    esc_c.inputs['B'].default_value = (0.78, 0.47, 0.42, 1)
+    v1 = nd(m, 'ShaderNodeTexNoise', {'Scale': 3.2, 'Detail': 8.0, 'Roughness': 0.62, 'Distortion': 1.6}); nt.links.new(P, v1.inputs[0])
+    v2 = nd(m, 'ShaderNodeTexNoise', {'Scale': 8.0, 'Detail': 6.0, 'Roughness': 0.6, 'Distortion': 1.1}); nt.links.new(P, v2.inputs[0])
+    l1 = mp_range(m, mt(m, 'ABSOLUTE', mt(m, 'SUBTRACT', (v1, 'Fac'), 0.5)), 0.0, 0.055, 1.0, 0.0)
+    l2 = mp_range(m, mt(m, 'ABSOLUTE', mt(m, 'SUBTRACT', (v2, 'Fac'), 0.5)), 0.0, 0.038, 1.0, 0.0)
+    dens = nd(m, 'ShaderNodeTexNoise', {'Scale': 2.2, 'Detail': 2.0}); nt.links.new(P, dens.inputs[0])
+    borda = mp_range(m, theta, ti * 1.05, th * 1.15, 0.25, 1.0)                                          # mais vasos na periferia
+    veias = mt(m, 'MULTIPLY', mt(m, 'MAXIMUM', mt(m, 'MULTIPLY', l1, 0.9), mt(m, 'MULTIPLY', l2, 0.65)),
+               mt(m, 'MULTIPLY', borda, mp_range(m, (dens, 'Fac'), 0.30, 0.65, 0.35, 1.0)))
+    esc_v = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(esc_v, 'Factor', mt(m, 'MULTIPLY', veias, 0.95))
+    nt.links.new(esc_c.outputs['Result'], esc_v.inputs['A']); esc_v.inputs['B'].default_value = (0.30, 0.025, 0.02, 1)
+    # sombra do limbo na esclera
+    sh = mp_range(m, theta, ti, ti * 1.14, 0.55, 1.0)
+    esc_s = nd(m, 'ShaderNodeMix', data_type='RGBA'); esc_s.blend_type = 'MULTIPLY'; _set(esc_s, 'Factor', 1.0)
+    nt.links.new(esc_v.outputs['Result'], esc_s.inputs['A'])
+    gs = nd(m, 'ShaderNodeCombineColor'); _set(gs, 0, sh); _set(gs, 1, sh); _set(gs, 2, sh)
+    nt.links.new(gs.outputs[0], esc_s.inputs['B'])
+    # ---- mistura iris/esclera/pupila/nucleo ----
+    iris_msk = mp_range(m, ri, 0.985, 1.015, 1.0, 0.0)
     m1 = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(m1, 'Factor', iris_msk)
-    nt.links.new(esc_c.outputs['Result'], m1.inputs['A']); nt.links.new(cor_f.outputs['Result'], m1.inputs['B'])
+    nt.links.new(esc_s.outputs['Result'], m1.inputs['A']); nt.links.new(iris4.outputs['Result'], m1.inputs['B'])
+    pup = mp_range(m, ri, mt(m, 'SUBTRACT', pr, 0.012), mt(m, 'ADD', pr, 0.012), 0.0, 1.0)                 # 0 dentro da pupila
     m2 = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(m2, 'Factor', pup)
     m2.inputs['A'].default_value = (0.0, 0.0, 0.0, 1)
     nt.links.new(m1.outputs['Result'], m2.inputs['B'])
-    # nucleo (fora do buraco): brilho quente
-    fora = mp_range(m, r, 0.98, 1.06, 0.0, 1.0)
-    core_c = nd(m, 'ShaderNodeRGB'); core_c.outputs[0].default_value = (*pal['luz'], 1)
-    m3 = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(m3, 'Factor', fora)
-    nt.links.new(m2.outputs['Result'], m3.inputs['A']); nt.links.new(core_c.outputs[0], m3.inputs['B'])
-    heroi = vnode(m, K.grupo('heroi'), 1.0, 0.0)
-    k = mt(m, 'MULTIPLY', mt(m, 'ADD', 0.14, mt(m, 'MULTIPLY', heroi, 0.40)), mt(m, 'ADD', mt(m, 'MULTIPLY', fora, 0.55), mt(m, 'MULTIPLY', mt(m, 'SUBTRACT', 1.0, fora), 1.0)))
+    fora = mp_range(m, theta, th * 0.98, th * 1.06, 0.0, 1.0)
+    core_c = nd(m, 'ShaderNodeRGB'); core_c.outputs[0].default_value = (*L, 1)
+    m3 = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(m3, 'Factor', mt(m, 'MULTIPLY', fora, 0.9))
+    nt.links.new(m2.outputs['Result'], m3.inputs['A']); m3.inputs['B'].default_value = (L[0] * 0.5, L[1] * 0.3, L[2] * 0.2, 1)
     nt.links.new(m3.outputs['Result'], b.inputs['Base Color'])
-    nt.links.new(m3.outputs['Result'], b.inputs['Emission Color'])
-    # a pupila nao emite
-    emis = mt(m, 'MULTIPLY', k, pup)
-    nt.links.new(emis[0].outputs[0], b.inputs['Emission Strength'])
+    # ---- umidade: rugosidade variavel + coat; SSS leve so na esclera ----
+    ru = nd(m, 'ShaderNodeTexNoise', {'Scale': 6.0, 'Detail': 4.0, 'Roughness': 0.55}); nt.links.new(P, ru.inputs[0])
+    rug_e = mp_range(m, (ru, 'Fac'), 0.3, 0.7, 0.10, 0.34)
+    rug = mt(m, 'ADD', mt(m, 'MULTIPLY', rug_e, iris_msk), mt(m, 'MULTIPLY', mt(m, 'ADD', 0.30, 0.0), mt(m, 'SUBTRACT', 1.0, iris_msk)))
+    # (iris: 0.30; esclera: 0.10..0.34 -> o coat cuida do brilho de umidade)
+    rug2 = mt(m, 'ADD', mt(m, 'MULTIPLY', rug_e, mt(m, 'SUBTRACT', 1.0, iris_msk)), mt(m, 'MULTIPLY', 0.32, iris_msk))
+    nt.links.new(rug2[0].outputs[0], b.inputs['Roughness'])
     b.inputs['Coat Weight'].default_value = 1.0
-    b.inputs['Coat Roughness'].default_value = 0.03
-    # relevo das fibras
-    bp = nd(m, 'ShaderNodeBump', {'Strength': 0.5, 'Distance': 0.01}); _set(bp, 'Height', mt(m, 'MULTIPLY', fibras, iris_msk))
+    b.inputs['Coat Roughness'].default_value = 0.02
+    b.inputs['Coat IOR'].default_value = 1.38
+    sss = mt(m, 'MULTIPLY', mt(m, 'SUBTRACT', 1.0, iris_msk), 0.16)
+    nt.links.new(sss[0].outputs[0], b.inputs['Subsurface Weight'])
+    b.inputs['Subsurface Radius'].default_value = (1.0, 0.3, 0.18)
+    b.inputs['Subsurface Scale'].default_value = 0.02
+    # emissao: so o nucleo fora da abertura (+ brilho discreto da iris no kick)
+    heroi = vnode(m, K.grupo('heroi'), 1.0, 0.0)
+    em = mt(m, 'ADD', mt(m, 'MULTIPLY', fora, mt(m, 'ADD', 0.35, mt(m, 'MULTIPLY', heroi, 1.2))),
+            mt(m, 'MULTIPLY', mt(m, 'MULTIPLY', iris_msk, pup), vnode(m, 'kick*kick + 0.4*drop', 0.10, 0.0)))
+    nt.links.new(m3.outputs['Result'], b.inputs['Emission Color'])
+    nt.links.new(em[0].outputs[0], b.inputs['Emission Strength'])
+    # relevo: fibras e criptas fundas na iris, vasos levemente salientes na esclera
+    alt = mt(m, 'ADD', mt(m, 'MULTIPLY', mt(m, 'SUBTRACT', fibras, 0.6), iris_msk),
+             mt(m, 'ADD', mt(m, 'MULTIPLY', cripta, mt(m, 'MULTIPLY', iris_msk, -0.9)), mt(m, 'MULTIPLY', veias, mt(m, 'MULTIPLY', mt(m, 'SUBTRACT', 1.0, iris_msk), 0.5))))
+    bp = nd(m, 'ShaderNodeBump', {'Strength': 0.7, 'Distance': 0.012}); _set(bp, 'Height', alt)
     nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
     return m
 
 
+def globo_olho(nome, r, ti, th, recuo=0.045):
+    """Esfera UV com o polo em -Y (resolucao radial na iris) e a iris recuada atras da cornea (profundidade real)."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=128, v_segments=96, radius=1.0)
+    bmesh.ops.rotate(bm, verts=bm.verts[:], cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2, 3, 'X'))
+    for v in bm.verts:
+        d = v.co.normalized()
+        th_ = math.acos(max(-1.0, min(1.0, -d.y)))
+        k = max(0.0, min(1.0, (ti * 1.0 - th_) / (ti * 0.10)))                 # parede do limbo
+        k = k * k * (3 - 2 * k)
+        bulge = 0.020 * max(0.0, 1.0 - (th_ / (ti * 1.15)) ** 2)               # cornea levemente abaulada em volta do limbo
+        v.co = d * (1.0 - recuo * k + bulge * (1.0 - k))
+    gme = bpy.data.meshes.new(nome); bm.to_mesh(gme); bm.free()
+    for p in gme.polygons:
+        p.use_smooth = True
+    return gme
+
+
 def material_nucleo(nome, pal, expr_g=None):
-    """Nucleo de cristal/energia: emissao radial pulsante (esfera interna, vaza pelas costuras da casca)."""
-    m = K.pbr(nome, (0.02, 0.02, 0.03), 0.0, 0.3)
+    """Nucleo facetado (gema): sombreado por faceta (normal chapada), emissao que reage; vaza pelas costuras."""
+    m = K.pbr(nome, (0.02, 0.02, 0.03), 0.0, 0.12)
     b = m.node_tree.nodes['Principled BSDF']
     nt = m.node_tree
-    lw = nd(m, 'ShaderNodeLayerWeight', {'Blend': 0.5})
-    ns = nd(m, 'ShaderNodeTexNoise', {'Scale': 3.0, 'Detail': 6.0})
-    tc = nd(m, 'ShaderNodeTexCoord'); nt.links.new(tc.outputs['Object'], ns.inputs[0])
-    heroi = vnode(m, expr_g or K.grupo('heroi'), 1.0, 0.0)
-    f = mt(m, 'MULTIPLY', mt(m, 'ADD', 0.1, (ns, 'Fac')), mt(m, 'ADD', 0.06, mt(m, 'MULTIPLY', heroi, 0.35)))
-    b.inputs['Emission Color'].default_value = (*pal['luz'], 1)
+    g = nd(m, 'ShaderNodeNewGeometry')
+    dl = _vmath(m, 'DOT_PRODUCT', (g, 'Normal'), (0.35, -0.8, 0.5))
+    dl2 = _vmath(m, 'DOT_PRODUCT', (g, 'Normal'), (-0.7, -0.4, -0.3))
+    fac = mt(m, 'ADD', mt(m, 'ADD', 0.25, mt(m, 'MULTIPLY', mt(m, 'ABSOLUTE', (dl, 1)), 1.1)), mt(m, 'MULTIPLY', mt(m, 'MAXIMUM', (dl2, 1), 0.0), 0.7))
+    heroi = vnode(m, expr_g or (K.grupo('heroi') + ' + 0.8*caixa*caixa'), 1.0, 0.0)
+    f = mt(m, 'MULTIPLY', fac, mt(m, 'ADD', 0.5, mt(m, 'MULTIPLY', heroi, 3.2)))
+    mix = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(mix, 'Factor', mt(m, 'MULTIPLY', fac, 0.5))
+    mix.inputs['A'].default_value = (*pal['luz'], 1); mix.inputs['B'].default_value = (*[min(1.0, c * 0.5 + 0.5) for c in pal['alt']], 1)
+    nt.links.new(mix.outputs['Result'], b.inputs['Emission Color'])
     nt.links.new(f[0].outputs[0], b.inputs['Emission Strength'])
     return m
 
 
-# ---------- cristal ----------
-def cristal_vidro(nome, cor, ior=1.5):
-    m = K.pbr(nome, cor, 0.0, 0.03)
-    b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['IOR'].default_value = ior
+def malha_gema(nome, r, rnd, mat):
+    """Gema facetada: icosfera de poucas faces com vertices perturbados e normais chapadas."""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r)
+    for v in bm.verts:
+        v.co *= 1.0 + rnd.uniform(-0.16, 0.12)
+    me = bpy.data.meshes.new(nome); bm.to_mesh(me); bm.free()
+    me.materials.append(mat)
+    return me
+
+
+# ---------- cristal / joia ----------
+def cristal_vidro(nome, pal, ior=1.9):
+    """Vidro de joia: transmissao, IOR por cristal (1.5-2.4 via Random), tinta pastel por cristal, dispersao falsa (arco-iris por
+    Layer Weight na emissao), brilho interno que reage (caixa/heroi) com limiar por cristal (nem todos acendem juntos)."""
+    m = K.pbr(nome, (1, 1, 1), 0.0, 0.015)
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    oi = nd(m, 'ShaderNodeObjectInfo')
+    L, A = pal['luz'], pal['alt']
+    tint = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(tint, 'Factor', (oi, 'Random'))
+    tint.inputs['A'].default_value = (0.30 + 0.6 * L[0], 0.30 + 0.6 * L[1], 0.30 + 0.6 * L[2], 1)
+    tint.inputs['B'].default_value = (0.30 + 0.6 * A[0], 0.30 + 0.6 * A[1], 0.30 + 0.6 * A[2], 1)
+    nt.links.new(tint.outputs['Result'], b.inputs['Base Color'])
+    _set(b, 'IOR', mt(m, 'ADD', ior - 0.35, mt(m, 'MULTIPLY', (oi, 'Random'), 0.9)))
     b.inputs['Transmission Weight'].default_value = 1.0
-    b.inputs['Emission Color'].default_value = (*cor, 1)
-    b.inputs['Emission Strength'].default_value = 0.0
-    K.driver(b.inputs['Emission Strength'], 'default_value', K.grupo('heroi') + ' + 0.8*caixa*caixa', 0.35, 0.04)
+    lw = nd(m, 'ShaderNodeLayerWeight', {'Blend': 0.55})
+    idx = mt(m, 'ADD', mt(m, 'MULTIPLY', (lw, 'Facing'), 0.8), mt(m, 'MULTIPLY', (oi, 'Random'), 0.45))
+    arco = ramp(m, idx, [(0.0, (1.0, 0.08, 0.25, 1)), (0.22, (1.0, 0.55, 0.05, 1)), (0.42, (0.2, 1.0, 0.25, 1)),
+                         (0.62, (0.05, 0.6, 1.0, 1)), (0.82, (0.45, 0.1, 1.0, 1)), (1.0, (1.0, 0.1, 0.6, 1))])
+    nt.links.new(arco.outputs[0], b.inputs['Emission Color'])
+    flash = mp_range(m, mt(m, 'SUBTRACT', vnode(m, 'caixa*caixa + 0.5*drop', 1.0, 0.0), mt(m, 'MULTIPLY', (oi, 'Random'), 0.75)), 0.0, 0.22, 0.0, 1.0)
+    heroi = vnode(m, '0.30*base + 0.55*kick + 0.40*drop', 1.0, 0.0)
+    forca = mt(m, 'ADD', mt(m, 'MULTIPLY', mt(m, 'ADD', 0.03, mt(m, 'MULTIPLY', heroi, 0.10)), mt(m, 'SUBTRACT', 1.0, (lw, 'Facing'))),
+               mt(m, 'MULTIPLY', flash, 0.55))
+    nt.links.new(forca[0].outputs[0], b.inputs['Emission Strength'])
     return m
 
 
 def malha_cristal(nome, mat, rnd, comp=1.0, larg=0.28, lados=6):
-    """Prisma facetado com ponta: bipiramide alongada (hard-surface)."""
+    """Cristal prismatico: base achatada, corpo hexagonal irregular que alarga, ombro e ponta em 'pavilhao' (facetas de comprimentos
+    alternados), ponta deslocada. Normais chapadas (facetas definidas); o bevel e aplicado no objeto."""
     bm = bmesh.new()
-    top = [(math.cos(a) * larg, math.sin(a) * larg) for a in [2 * math.pi * i / lados for i in range(lados)]]
-    v_base = [bm.verts.new((x, y, 0.0)) for x, y in top]
-    v_mid = [bm.verts.new((x * 1.0, y * 1.0, comp * 0.75)) for x, y in top]
-    ap = bm.verts.new((0, 0, comp))
-    bm.verts.ensure_lookup_table()
+    ang0 = rnd.uniform(0, 2 * math.pi)
+    j = lambda s: 1.0 + rnd.uniform(-s, s)
+    angs = [ang0 + 2 * math.pi * (i + rnd.uniform(-0.12, 0.12)) / lados for i in range(lados)]
+    rb = [larg * 0.80 * j(0.10) for _ in angs]
+    rm = [larg * 1.0 * j(0.08) for _ in angs]
+    rs = [r * 0.97 for r in rm]
+    z_m, z_s = comp * rnd.uniform(0.28, 0.40), comp * rnd.uniform(0.66, 0.74)
+    v_base = [bm.verts.new((math.cos(a) * r, math.sin(a) * r, 0.0)) for a, r in zip(angs, rb)]
+    v_mid = [bm.verts.new((math.cos(a) * r, math.sin(a) * r, z_m)) for a, r in zip(angs, rm)]
+    v_sh = [bm.verts.new((math.cos(a) * r, math.sin(a) * r, z_s)) for a, r in zip(angs, rs)]
+    # pavilhao: anel menor com facetas alternadas (longas/curtas)
+    v_top = [bm.verts.new((math.cos(a) * r * (0.50 if i % 2 else 0.30), math.sin(a) * r * (0.50 if i % 2 else 0.30),
+                           z_s + comp * (0.14 if i % 2 else 0.22))) for i, (a, r) in enumerate(zip(angs, rs))]
+    ap = bm.verts.new((rnd.uniform(-0.05, 0.05) * larg, rnd.uniform(-0.05, 0.05) * larg, comp))
     bm.faces.new(v_base[::-1])
     for i in range(lados):
-        j = (i + 1) % lados
-        bm.faces.new((v_base[i], v_base[j], v_mid[j], v_mid[i]))
-        bm.faces.new((v_mid[i], v_mid[j], ap))
+        k = (i + 1) % lados
+        bm.faces.new((v_base[i], v_base[k], v_mid[k], v_mid[i]))
+        bm.faces.new((v_mid[i], v_mid[k], v_sh[k], v_sh[i]))
+        bm.faces.new((v_sh[i], v_sh[k], v_top[k], v_top[i]))
+        bm.faces.new((v_top[i], v_top[k], ap))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(nome)
     bm.to_mesh(me); bm.free()
     me.materials.append(mat)
     return me
-
 
 # ---------- plateia ----------
 def malha_pessoa(nome, mat, rnd, variante=0):
@@ -250,6 +429,18 @@ def malha_pessoa(nome, mat, rnd, variante=0):
     elif variante == 2:                                         # bone
         r4 = bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=0.12, radius2=0.1, depth=0.07)
         bmesh.ops.transform(bm, matrix=Matrix.Translation((0, 0.0, 0.12)), verts=r4['verts'])
+    elif variante == 3:                                         # cabelo comprido caindo nas costas
+        r4 = bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=8, radius=1.0)
+        bmesh.ops.transform(bm, matrix=Matrix.Translation((0, 0.035, -0.06)) @ Matrix.Diagonal((0.105, 0.115, 0.20, 1.0)), verts=r4['verts'])
+    elif variante == 4:                                         # capuz / ombros largos
+        r4 = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=7, radius=1.0)
+        bmesh.ops.transform(bm, matrix=Matrix.Translation((0, 0.02, -0.17)) @ Matrix.Diagonal((0.25, 0.13, 0.12, 1.0)), verts=r4['verts'])
+        r5 = bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=7, radius=1.0)
+        bmesh.ops.transform(bm, matrix=Matrix.Translation((0, 0.03, 0.0)) @ Matrix.Diagonal((0.10, 0.12, 0.125, 1.0)), verts=r5['verts'])
+    elif variante == 5:                                         # cabeca grande + cabelo cacheado (volume)
+        for dx, dz in ((-0.06, 0.07), (0.06, 0.07), (0.0, 0.10), (-0.08, 0.0), (0.08, 0.0)):
+            r4 = bmesh.ops.create_uvsphere(bm, u_segments=7, v_segments=5, radius=1.0)
+            bmesh.ops.transform(bm, matrix=Matrix.Translation((dx, 0.04, dz)) @ Matrix.Diagonal((0.065, 0.065, 0.065, 1.0)), verts=r4['verts'])
     me = bpy.data.meshes.new(nome)
     bm.to_mesh(me); bm.free()
     for p in me.polygons:
@@ -304,7 +495,7 @@ def material_tela_celular(nome, pal):
     fr = vnode(m, 'frame', 1.0, 0.0)
     pisca = mt(m, 'ADD', 0.75, mt(m, 'MULTIPLY', mt(m, 'SINE', mt(m, 'ADD', mt(m, 'MULTIPLY', fr, 0.35), mt(m, 'MULTIPLY', (oi, 'Random'), 40.0))), 0.25))
     hat = vnode(m, K.grupo('hat'), 1.0, 0.0)
-    lig = mp_range(m, mt(m, 'SUBTRACT', mt(m, 'ADD', 0.40, mt(m, 'MULTIPLY', hat, 0.5)), (oi, 'Random')), 0.0, 0.08, 0.0, 1.0)
+    lig = mp_range(m, mt(m, 'SUBTRACT', mt(m, 'ADD', 0.30, mt(m, 'MULTIPLY', hat, 0.65)), (oi, 'Random')), 0.0, 0.08, 0.0, 1.0)
     cm = nd(m, 'ShaderNodeMix', data_type='RGBA'); _set(cm, 'Factor', (oi, 'Random'))
     cm.inputs['A'].default_value = (1.0, 0.93, 0.8, 1); cm.inputs['B'].default_value = (pal['alt'][0] * 0.7 + 0.3, pal['alt'][1] * 0.7 + 0.3, pal['alt'][2] * 0.7 + 0.3, 1)
     nt.links.new(cm.outputs['Result'], b.inputs['Emission Color'])
@@ -336,3 +527,44 @@ def material_fumaca(nome, pal, dens=0.05, expr='baixo*baixo + 0.3*drop', ganho=0
     nt.links.new(d[0].outputs[0], pv.inputs['Density'])
     nt.links.new(pv.outputs['Volume'], out.inputs['Volume'])
     return m
+
+
+# ---------- plateia: variacao ----------
+def material_plateia(nome, pal):
+    """Silhueta escura com tom por pessoa (Object Info Random): azul-noite, marrom, grafite, vinho; rugosidade variavel."""
+    m = K.pbr(nome, (0.004, 0.004, 0.005), 0.0, 0.7)
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    oi = nd(m, 'ShaderNodeObjectInfo')
+    cr = ramp(m, (oi, 'Random'), [(0.0, (0.003, 0.004, 0.009, 1)), (0.3, (0.007, 0.005, 0.004, 1)), (0.6, (0.005, 0.005, 0.006, 1)),
+                                  (0.85, (0.010, 0.004, 0.005, 1)), (1.0, (0.004, 0.006, 0.006, 1))])
+    nt.links.new(cr.outputs[0], b.inputs['Base Color'])
+    _set(b, 'Roughness', mp_range(m, (oi, 'Random'), 0.0, 1.0, 0.45, 0.85))
+    return m
+
+
+def malha_mao_erguida(nome, mat_pele, ang_deg, lado=1, dedos=True):
+    """Braco esticado para cima com a mao aberta (sem celular): antebraco + palma + 4 dedos abertos em leque."""
+    bm = bmesh.new()
+    a = math.radians(ang_deg)
+    ombro = Vector((0.24 * lado, 0.0, -0.22))
+    comp = 0.92
+    topo = ombro + Vector((math.sin(a) * lado * comp * 0.5, 0.05, math.cos(a) * comp))
+    d = topo - ombro
+    r = bmesh.ops.create_cone(bm, cap_ends=True, segments=7, radius1=0.065, radius2=0.045, depth=d.length)
+    q = Vector((0, 0, 1)).rotation_difference(d.normalized())
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((ombro + topo) / 2) @ q.to_matrix().to_4x4(), verts=r['verts'])
+    r2 = bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=1.0)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(topo + d.normalized() * 0.04) @ Matrix.Diagonal((0.055, 0.025, 0.065, 1.0)), verts=r2['verts'])
+    if dedos:
+        for i, fa in enumerate((-0.42, -0.14, 0.14, 0.42)):
+            lg = 0.085 + 0.02 * (1 - abs(fa))
+            dd = (q.to_matrix() @ Vector((math.sin(fa) * 0.7, 0.0, math.cos(fa)))).normalized()
+            c = bmesh.ops.create_cone(bm, cap_ends=True, segments=5, radius1=0.014, radius2=0.011, depth=lg)
+            qq = Vector((0, 0, 1)).rotation_difference(dd)
+            bmesh.ops.transform(bm, matrix=Matrix.Translation(topo + d.normalized() * 0.09 + dd * lg / 2) @ qq.to_matrix().to_4x4(), verts=c['verts'])
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me); bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    me.materials.append(mat_pele)
+    return me

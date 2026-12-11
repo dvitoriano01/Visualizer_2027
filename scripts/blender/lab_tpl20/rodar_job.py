@@ -1,0 +1,578 @@
+# PONTO DE ENTRADA UNICO do motor para a plataforma Zentraw (frente C, 2026-12-11). EXPERIMENT.
+# Contrato (somente leitura): F:/Projetos_2/Zentraw_2027/contracts/README.md + render_spec.v0.1.schema.json
+#   blender -b --factory-startup --python <ENGINE>/scripts/blender/lab_tpl20/rodar_job.py -- spec=<ABS>/spec.json
+# Le o spec (3dv.render_spec.v0.1), valida, usa a analise informada ou analisa o audio (scripts/audio/analisar_job.py),
+# monta o template TPL20, renderiza por kind e grava <saida.pasta>/result.json (3dv.render_result.v0.1).
+# stdout: ZPROGRESS / ZLOG / ZRESULT / ZERROR (uma linha por evento). Saida do processo: 0 ok, 1 inesperado, 2 spec, 3 midia, 4 render, 5 timeout.
+# SEGURANCA: o spec e tratado so como DADO (nada de eval/exec/subprocess com valores do spec; caminhos so lidos/gravados; flags por lista branca).
+import bpy, sys, os, json, time, shutil, subprocess, traceback, re, importlib
+import numpy as np
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
+import job_params as J
+
+T_INICIO = time.perf_counter()
+
+
+# ---------------------------------------------------------------- protocolo de stdout
+def _emit(prefixo, obj):
+    sys.stdout.write('%s %s\n' % (prefixo, json.dumps(obj, ensure_ascii=False, separators=(',', ':'))))
+    sys.stdout.flush()
+
+
+def zprogress(stage, done, total):
+    _emit('ZPROGRESS', dict(stage=stage, done=int(done), total=int(total)))
+
+
+def zlog(msg, level='info'):
+    _emit('ZLOG', dict(level=level, msg=str(msg)))
+
+
+class JobErro(Exception):
+    def __init__(self, codigo, msg, saida):
+        super().__init__(msg)
+        self.codigo, self.msg, self.saida = codigo, msg, saida
+
+
+def _barra(p):
+    return str(p).replace('\\', '/')
+
+
+# ---------------------------------------------------------------- validacao do spec (espelha contracts/render_spec.v0.1.schema.json)
+def _tipo(v, t):
+    if t == 'string':
+        return isinstance(v, str)
+    if t == 'integer':
+        return isinstance(v, int) and not isinstance(v, bool)
+    if t == 'number':
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+    if t == 'boolean':
+        return isinstance(v, bool)
+    if t == 'null':
+        return v is None
+    if t == 'object':
+        return isinstance(v, dict)
+    return False
+
+
+def validar(sp):
+    """Levanta JobErro(E_SPEC, ..., 2) no primeiro problema. Retorna o spec com padroes aplicados (copia)."""
+    def err(m):
+        raise JobErro('E_SPEC', m, J.SAIDA['validacao'])
+
+    def so(d, permitidos, onde):
+        for k in d:
+            if k not in permitidos:
+                err('%s: campo desconhecido "%s"' % (onde, k))
+
+    if not isinstance(sp, dict):
+        err('spec deve ser um objeto JSON')
+    so(sp, ('schema', 'job_id', 'kind', 'template', 'formato', 'fps', 'resolucao_pct', 'amostras', 'motor', 'estados', 'janela',
+            'midia', 'analise', 'saida'), 'spec')
+    for k in ('schema', 'job_id', 'kind', 'template', 'formato', 'fps', 'motor', 'midia', 'saida'):
+        if k not in sp:
+            err('campo obrigatorio ausente: %s' % k)
+    if sp['schema'] != J.SCHEMA_SPEC:
+        err('schema deve ser %s' % J.SCHEMA_SPEC)
+    if not (_tipo(sp['job_id'], 'string') and re.fullmatch(r'[A-Za-z0-9_-]{1,64}', sp['job_id'])):
+        err('job_id invalido')
+    if sp['kind'] not in ('preview_stills', 'preview_clip', 'final'):
+        err('kind invalido')
+    t = sp['template']
+    if not _tipo(t, 'object'):
+        err('template deve ser objeto')
+    so(t, ('id', 'paleta', 'semente', 'flags'), 'template')
+    if not (_tipo(t.get('id'), 'string') and re.fullmatch(r'[a-z0-9_]{1,48}', t['id'])):
+        err('template.id invalido')
+    if t.get('paleta') is not None and not _tipo(t['paleta'], 'string'):
+        err('template.paleta deve ser texto ou null')
+    if 'semente' in t and not (_tipo(t['semente'], 'integer') and 0 <= t['semente'] <= 999999):
+        err('template.semente fora de 0..999999')
+    if 'flags' in t:
+        if not _tipo(t['flags'], 'object'):
+            err('template.flags deve ser objeto')
+        for k, v in t['flags'].items():
+            if not (_tipo(v, 'boolean') or _tipo(v, 'number') or _tipo(v, 'string')):
+                err('template.flags.%s: tipo invalido' % k)
+    if sp['formato'] not in ('9x16', '16x9'):
+        err('formato invalido')
+    if sp['fps'] not in (24, 25, 30) or isinstance(sp['fps'], bool):
+        err('fps deve ser 24, 25 ou 30')
+    if 'resolucao_pct' in sp and not (_tipo(sp['resolucao_pct'], 'integer') and 10 <= sp['resolucao_pct'] <= 100):
+        err('resolucao_pct fora de 10..100')
+    if 'amostras' in sp and not (_tipo(sp['amostras'], 'integer') and 4 <= sp['amostras'] <= 256):
+        err('amostras fora de 4..256')
+    if sp['motor'] not in ('EEVEE', 'CYCLES'):
+        err('motor invalido')
+    if 'estados' in sp:
+        e = sp['estados']
+        if not (isinstance(e, list) and all(x in J.ESTADOS_PADRAO for x in e) and len(set(e)) == len(e)):
+            err('estados invalidos')
+    if 'janela' in sp:
+        w = sp['janela']
+        if w != 'auto_drop':
+            if not _tipo(w, 'object'):
+                err('janela deve ser "auto_drop" ou {t0_s, dur_s}')
+            so(w, ('t0_s', 'dur_s'), 'janela')
+            if not ('t0_s' in w and 'dur_s' in w and _tipo(w['t0_s'], 'number') and _tipo(w['dur_s'], 'number')):
+                err('janela precisa de t0_s e dur_s numericos')
+            if w['t0_s'] < 0 or not (0 < w['dur_s'] <= 60):
+                err('janela fora dos limites (t0_s >= 0; 0 < dur_s <= 60)')
+    m = sp['midia']
+    if not _tipo(m, 'object'):
+        err('midia deve ser objeto')
+    so(m, ('audio', 'capa', 'foto'), 'midia')
+    if not _tipo(m.get('audio'), 'string'):
+        err('midia.audio obrigatorio (texto)')
+    for k in ('capa', 'foto'):
+        if m.get(k) is not None and not _tipo(m[k], 'string'):
+            err('midia.%s deve ser texto ou null' % k)
+    if 'analise' in sp:
+        a = sp['analise']
+        if not _tipo(a, 'object'):
+            err('analise deve ser objeto')
+        so(a, ('schema', 'path'), 'analise')
+        if 'schema' in a and a['schema'] != J.SCHEMA_ANALISE:
+            err('analise.schema deve ser %s' % J.SCHEMA_ANALISE)
+        if a.get('path') is not None and not _tipo(a['path'], 'string'):
+            err('analise.path deve ser texto ou null')
+    s = sp['saida']
+    if not _tipo(s, 'object'):
+        err('saida deve ser objeto')
+    so(s, ('pasta', 'mux_audio', 'marca_dagua'), 'saida')
+    if not _tipo(s.get('pasta'), 'string'):
+        err('saida.pasta obrigatorio (texto)')
+    for k in ('mux_audio', 'marca_dagua'):
+        if k in s and not _tipo(s[k], 'boolean'):
+            err('saida.%s deve ser booleano' % k)
+    caminhos = [('midia.audio', m['audio']), ('saida.pasta', s['pasta'])] + [('midia.' + k, m[k]) for k in ('capa', 'foto') if m.get(k)]
+    if sp.get('analise', {}).get('path'):
+        caminhos.append(('analise.path', sp['analise']['path']))
+    for nome, c in caminhos:
+        if not os.path.isabs(c):
+            err('%s deve ser caminho ABSOLUTO' % nome)
+        if ' ' in c:
+            zlog('%s contem espaco: o contrato pede caminhos sem espacos' % nome, 'warn')
+    out = json.loads(json.dumps(sp))
+    out.setdefault('resolucao_pct', J.PADRAO['resolucao_pct'])
+    out.setdefault('amostras', J.PADRAO['amostras'])
+    out['saida'].setdefault('mux_audio', J.PADRAO['mux_audio'])
+    out['saida'].setdefault('marca_dagua', J.PADRAO['marca_dagua'])
+    return out
+
+
+# ---------------------------------------------------------------- analise
+def resolver_analise(sp, pasta):
+    """Devolve (caminho_usavel, segundos, reutilizada). O leitor de sinais exige <slug>.full.v02.json."""
+    t = time.perf_counter()
+    audio = sp['midia']['audio']
+    alvo = (sp.get('analise') or {}).get('path')
+    suf = J.ANALISE_SUFIXO
+    if alvo and os.path.isfile(alvo):
+        try:
+            j = json.load(open(alvo, encoding='utf-8'))
+        except Exception as e:
+            raise JobErro('E_ANALISE', 'analise ilegivel: %s' % str(e)[:120], J.SAIDA['midia'])
+        if j.get('schema') != J.SCHEMA_ANALISE:
+            raise JobErro('E_ANALISE', 'analise com schema diferente de %s' % J.SCHEMA_ANALISE, J.SAIDA['midia'])
+        if alvo.endswith(suf):
+            return _barra(alvo), time.perf_counter() - t, True
+        cp = _barra(os.path.join(pasta, 'analise' + suf))
+        shutil.copyfile(alvo, cp)
+        return cp, time.perf_counter() - t, True
+    destino = _barra(alvo) if (alvo and alvo.endswith(suf)) else _barra(os.path.join(pasta, 'analise' + suf))
+    zlog('analisando o audio (%s)' % os.path.basename(audio))
+    zprogress('analysing', 0, 1)
+    try:
+        sys.path.insert(0, J.ROOT + '/scripts/audio')
+        import analisar_job
+        importlib.reload(analisar_job)
+        dur, el = analisar_job.analisar(audio, destino, J.ANALISE_PARAMS)
+    except Exception as e:
+        raise JobErro('E_AUDIO', 'falha ao analisar o audio: %s' % str(e)[:160], J.SAIDA['midia'])
+    zprogress('analysing', 1, 1)
+    zlog('analise concluida: %.1fs de audio em %.1fs' % (dur, el))
+    return destino, time.perf_counter() - t, False
+
+
+def escolher_janela(sp, caminho_analise, fps):
+    """Retorna (t0_s, dur_s) ja ajustados ao audio e ao relogio de quadros."""
+    j = json.load(open(caminho_analise, encoding='utf-8'))
+    total = float((j.get('source') or {}).get('duration_s') or 0.0)
+    if total <= 0:
+        total = float(max([float(s.get('t1', 0)) for s in (j.get('music') or {}).get('sections', [])] or [0]))
+    if total <= 0:
+        raise JobErro('E_ANALISE', 'analise sem duracao do audio', J.SAIDA['midia'])
+    w = sp.get('janela', J.JANELA_PADRAO) if sp.get('janela') is not None else J.JANELA_PADRAO
+    if w == 'auto_drop':
+        dur = min(J.AUTO_DROP_DUR_S, total)
+        drops = [float(s['t0']) for s in (j.get('music') or {}).get('sections', []) if s.get('label') == 'drop']
+        if drops:
+            t0 = drops[0] - J.AUTO_DROP_FRAC * dur
+            zlog('auto_drop: drop em %.2fs; janela %.2fs..%.2fs' % (drops[0], max(0.0, t0), max(0.0, t0) + dur))
+        else:
+            t0 = 0.0
+            zlog('auto_drop: nenhum drop detectado; usando o inicio do audio', 'warn')
+    else:
+        t0, dur = float(w['t0_s']), float(w['dur_s'])
+        if t0 >= total:
+            raise JobErro('E_JANELA', 'janela comeca em %.1fs mas o audio tem %.1fs' % (t0, total), J.SAIDA['validacao'])
+    t0 = min(max(0.0, t0), max(0.0, total - dur))
+    if t0 + dur > total + 1e-6:
+        dur = total - t0
+        zlog('janela ajustada ao fim do audio (%.1fs)' % dur, 'warn')
+    t0 = round(t0 * fps) / fps                       # t0 na grade de quadros: audio e sinais ficam exatamente alinhados
+    return t0, dur, total
+
+
+# ---------------------------------------------------------------- utilidades de imagem (sem PIL: so bpy + numpy)
+def _carrega(caminho):
+    im = bpy.data.images.load(caminho, check_existing=False)
+    im.colorspace_settings.name = 'Non-Color'
+    w, h = im.size
+    a = np.empty(w * h * 4, dtype=np.float32)
+    im.pixels.foreach_get(a)
+    bpy.data.images.remove(im)
+    return a.reshape(h, w, 4)
+
+
+def _grava(arr, caminho, formato='PNG', qualidade=None):
+    h, w = arr.shape[:2]
+    im = bpy.data.images.new('tmp_out', w, h, alpha=False)
+    im.colorspace_settings.name = 'Non-Color'
+    a = np.ascontiguousarray(arr, dtype=np.float32)
+    a[..., 3] = 1.0
+    im.pixels.foreach_set(a.ravel())
+    im.file_format = formato
+    im.filepath_raw = caminho
+    if qualidade is not None and formato == 'JPEG':
+        bpy.context.scene.render.image_settings.quality = qualidade
+    im.save()
+    bpy.data.images.remove(im)
+
+
+def _redimensiona(arr, largura):
+    h, w = arr.shape[:2]
+    novo_h = max(1, int(round(h * largura / w)))
+    ys = (np.arange(novo_h) * h / novo_h).astype(int)
+    xs = (np.arange(largura) * w / largura).astype(int)
+    # media de blocos (antialias simples): reduz por caixa antes de amostrar
+    f = max(1, w // largura)
+    if f > 1:
+        arr = arr[:h - h % f, :w - w % f].reshape(h // f, f, w // f, f, 4).mean(axis=(1, 3))
+        h, w = arr.shape[:2]
+        ys = (np.arange(novo_h) * h / novo_h).astype(int)
+        xs = (np.arange(largura) * w / largura).astype(int)
+    return arr[ys][:, xs]
+
+
+def folha(pngs, saida, colunas=None):
+    colunas = colunas or J.FOLHA_COLUNAS
+    imgs = [_carrega(p) for p in pngs]
+    lin = (len(imgs) + colunas - 1) // colunas
+    cw = J.FOLHA_LARGURA_MAX // colunas
+    cel = [_redimensiona(a, cw) for a in imgs]
+    ch = max(c.shape[0] for c in cel)
+    G = np.zeros((lin * ch, colunas * cw, 4), np.float32); G[..., 3] = 1
+    for i, c in enumerate(cel):
+        r, k = divmod(i, colunas)
+        y0 = (lin - 1 - r) * ch                      # origem das imagens do Blender = canto inferior esquerdo
+        G[y0:y0 + c.shape[0], k * cw:k * cw + c.shape[1]] = c
+    _grava(G, saida, 'PNG')
+
+
+def miniaturas(pngs, pasta, prefixo):
+    saidas = []
+    for p in pngs:
+        a = _redimensiona(_carrega(p), J.MINIATURA_LARGURA)
+        s = _barra(os.path.join(pasta, '%s_%s.jpg' % (prefixo, os.path.splitext(os.path.basename(p))[0])))
+        _grava(a, s, 'JPEG', J.MINIATURA_QUALIDADE)
+        saidas.append(s)
+    return saidas
+
+
+# ---------------------------------------------------------------- montagem e render
+class Relogio:
+    def __init__(self, limite):
+        self.limite = limite
+
+    def checa(self, onde=''):
+        if time.perf_counter() - T_INICIO > self.limite:
+            raise JobErro('E_TIMEOUT', 'tempo interno excedido (%.0fs) em %s' % (self.limite, onde), J.SAIDA['timeout'])
+
+
+def montar(sp, nf_hint=0):
+    import tpl_params as C
+    import tpl_core as K
+    cat = [t for t in C.TEMPLATES if t['id'] == sp['template']['id']]
+    if not cat:
+        raise JobErro('E_TEMPLATE', 'template "%s" nao existe no catalogo' % sp['template']['id'], J.SAIDA['validacao'])
+    tpl = dict(cat[0])
+    t = sp['template']
+    if t.get('paleta'):
+        if t['paleta'] not in C.PALETAS:
+            raise JobErro('E_TEMPLATE', 'paleta "%s" desconhecida (validas: %s)' % (t['paleta'], ', '.join(C.PALETAS)), J.SAIDA['validacao'])
+        tpl['paleta'] = t['paleta']
+    if 'semente' in t:
+        tpl['semente'] = int(t['semente'])
+    for k, v in (t.get('flags') or {}).items():
+        if k in J.FLAGS_PERMITIDAS:
+            tpl[k] = v
+        else:
+            zlog('flag "%s" ignorada (nao esta na lista permitida)' % k, 'warn')
+    C.P['amostras'] = sp['amostras']
+    C.P['fps'] = sp['fps']
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    K.render_setup(sp['formato'], sp['motor'])
+    sc = bpy.context.scene
+    sc.render.resolution_percentage = sp['resolucao_pct']
+    cam = importlib.import_module('fam_' + tpl['familia']).build(tpl, sp['formato'])
+    try:
+        import core_realismo
+        core_realismo.aplicar(tpl, cam)
+    except ImportError:
+        pass
+    if C.P.get('cinema', True):
+        K.cinema(cam, spec=tpl)
+    return tpl, cam, C, K
+
+
+def renderiza_quadro(caminho):
+    sc = bpy.context.scene
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.color_mode = 'RGB'
+    sc.render.image_settings.compression = 15
+    sc.render.filepath = caminho
+    bpy.ops.render.render(write_still=True)
+
+
+def encode(pasta_frames, nf, fps, w, h, audio, t0, saida_mp4, com_audio, marca):
+    """PNGs + trecho do audio -> MP4 (H.264 + AAC) pelo sequenciador (sem ffmpeg externo)."""
+    mux = bpy.data.scenes.new('mux')
+    r = mux.render
+    r.resolution_x, r.resolution_y, r.resolution_percentage, r.fps = w, h, 100, fps
+    mux.frame_start, mux.frame_end = 1, nf
+    mux.view_settings.view_transform = 'Standard'
+    mux.view_settings.look = 'None'
+    mux.display_settings.display_device = 'sRGB'
+    se = mux.sequence_editor_create()
+    colecao = se.strips if hasattr(se, 'strips') else se.sequences
+    primeiro = 'f_%05d.png' % 1
+    st = colecao.new_image('quadros', _barra(os.path.join(pasta_frames, primeiro)), 1, 1)
+    for i in range(2, nf + 1):
+        st.elements.append('f_%05d.png' % i)
+    if hasattr(st, 'colorspace_settings'):
+        st.colorspace_settings.name = 'sRGB'
+    if marca:
+        try:
+            tx = colecao.new_effect('marca', 'TEXT', 3, 1, length=nf)
+            tx.text = J.MARCA_DAGUA_TEXTO
+            tx.font_size = max(16, int(h * 0.035)); tx.color = (1, 1, 1, 0.55)
+            tx.location = (0.88, 0.04); tx.use_shadow = True
+        except Exception as e:
+            zlog('marca dagua nao aplicada: %s' % str(e)[:80], 'warn')
+    if com_audio:
+        off = int(round(t0 * fps))
+        snd = colecao.new_sound('musica', audio, 2, 1 - off)
+        snd.frame_offset_start = off
+        snd.frame_final_end = nf + 1
+    try:
+        r.image_settings.media_type = 'VIDEO'
+    except Exception:
+        pass
+    r.image_settings.file_format = 'FFMPEG'
+    f = r.ffmpeg
+    f.format, f.codec, f.constant_rate_factor = 'MPEG4', 'H264', J.ENC['crf']
+    f.gopsize = J.ENC['gop']
+    if com_audio:
+        f.audio_codec, f.audio_bitrate, f.audio_channels = J.ENC['audio_codec'], J.ENC['audio_bitrate'], J.ENC['audio_canais']
+    r.filepath = saida_mp4
+    bpy.ops.render.render(animation=True, scene='mux')
+
+
+# ---------------------------------------------------------------- principal
+def git_sha():
+    try:
+        return subprocess.run(['git', '-C', J.ROOT, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, timeout=10).stdout.strip() or 'unknown'
+    except Exception:
+        return 'unknown'
+
+
+def escreve_resultado(pasta, corpo):
+    os.makedirs(pasta, exist_ok=True)
+    p = _barra(os.path.join(pasta, 'result.json'))
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(corpo, f, ensure_ascii=False, indent=2)
+    return p
+
+
+def rodar(sp_bruto, caminho_spec):
+    limite = float(os.environ.get('ZENTRAW_TIMEOUT_S', J.TIMEOUT_S))
+    relogio = Relogio(limite)
+    sp = validar(sp_bruto)
+    pasta = _barra(os.path.abspath(sp['saida']['pasta']))
+    os.makedirs(pasta, exist_ok=True)
+    audio = _barra(sp['midia']['audio'])
+    kind, fps = sp['kind'], sp['fps']
+    tm = dict(analysis=0.0, build=0.0, render=0.0, encode=0.0, per_frame_avg=0.0)
+    saidas = dict(video=None, frames_dir=None, sheet=None, thumbs=[], analysis=None)
+    detalhe = dict(por_etapa={}, por_quadro_s=[])
+    nf = 0
+
+    if kind != 'preview_stills' or (sp.get('analise') or {}).get('path'):
+        if not os.path.isfile(audio):
+            raise JobErro('E_AUDIO', 'audio nao encontrado: %s' % audio, J.SAIDA['midia'])
+        if not audio.lower().endswith(J.AUDIO_EXT):
+            raise JobErro('E_AUDIO', 'extensao de audio nao suportada', J.SAIDA['midia'])
+    # --- analise (so quando ha video; os estados de preview_stills usam canais fixos)
+    caminho_analise = None
+    if kind != 'preview_stills':
+        caminho_analise, tm['analysis'], reus = resolver_analise(sp, pasta)
+        saidas['analysis'] = caminho_analise
+        zlog('analise %s (%.1fs)' % ('reutilizada' if reus else 'gerada', tm['analysis']))
+        t0, dur, total_audio = escolher_janela(sp, caminho_analise, fps)
+        nf = max(1, int(round(dur * fps)))
+        zlog('janela: t0=%.3fs dur=%.2fs (%d quadros a %d fps; audio total %.1fs)' % (t0, dur, nf, fps, total_audio))
+    elif (sp.get('analise') or {}).get('path') and os.path.isfile(sp['analise']['path']):
+        saidas['analysis'] = _barra(sp['analise']['path'])
+    relogio.checa('analise')
+
+    # --- montagem
+    zprogress('building', 0, 1)
+    t = time.perf_counter()
+    tpl, cam, C, K = montar(sp)
+    sc = bpy.context.scene
+    tm['build'] = time.perf_counter() - t
+    sc.frame_set(1)
+    zprogress('building', 1, 1)
+    zlog('template %s montado em %.1fs (%s, %s, %d%% x %d amostras)' % (tpl['id'], tm['build'], sp['formato'], sp['motor'], sp['resolucao_pct'], sp['amostras']))
+    relogio.checa('montagem')
+    W = int(sc.render.resolution_x * sc.render.resolution_percentage / 100)
+    H = int(sc.render.resolution_y * sc.render.resolution_percentage / 100)
+
+    try:
+        if kind == 'preview_stills':
+            estados = sp.get('estados') or list(J.ESTADOS_PADRAO)
+            pdir = _barra(os.path.join(pasta, 'estados')); os.makedirs(pdir, exist_ok=True)
+            pngs = []
+            t = time.perf_counter()
+            for n, est in enumerate(estados):
+                relogio.checa('render')
+                zprogress('rendering', n, len(estados))
+                K.estado(est); sc.frame_set(1)
+                p = _barra(os.path.join(pdir, est + '.png'))
+                tq = time.perf_counter(); renderiza_quadro(p); detalhe['por_quadro_s'].append(round(time.perf_counter() - tq, 2))
+                pngs.append(p)
+            zprogress('rendering', len(estados), len(estados))
+            tm['render'] = time.perf_counter() - t
+            tm['per_frame_avg'] = tm['render'] / len(estados)
+            t = time.perf_counter()
+            zprogress('encoding', 0, 1)
+            saidas['sheet'] = _barra(os.path.join(pasta, 'folha_estados.png'))
+            folha(pngs, saidas['sheet'])
+            saidas['thumbs'] = miniaturas(pngs, pasta, 'thumb')
+            zprogress('encoding', 1, 1)
+            tm['encode'] = time.perf_counter() - t
+            saidas['frames_dir'] = pdir
+            nf = len(estados)
+        else:
+            import job_anim
+            ch, S = job_anim.sinais(os.path.dirname(caminho_analise), os.path.basename(caminho_analise)[:-len('.full.v02.json')], fps, t0, nf)
+            tt = time.perf_counter()
+            cortes = job_anim.animar(tpl, cam, ch, S, fps, t0, nf)
+            zlog('animacao pronta em %.1fs; cortes: %s' % (time.perf_counter() - tt, cortes))
+            tm['build'] += time.perf_counter() - tt
+            fdir = _barra(os.path.join(pasta, 'frames')); os.makedirs(fdir, exist_ok=True)
+            t = time.perf_counter()
+            for q in range(1, nf + 1):
+                relogio.checa('render')
+                sc.frame_set(q)
+                tq = time.perf_counter()
+                renderiza_quadro(_barra(os.path.join(fdir, 'f_%05d.png' % q)))
+                detalhe['por_quadro_s'].append(round(time.perf_counter() - tq, 2))
+                zprogress('rendering', q, nf)
+            tm['render'] = time.perf_counter() - t
+            tm['per_frame_avg'] = tm['render'] / nf
+            # --- encode
+            t = time.perf_counter()
+            zprogress('encoding', 0, 1)
+            mp4 = _barra(os.path.join(pasta, sp['job_id'] + '.mp4'))
+            try:
+                encode(fdir, nf, fps, W, H, audio, t0, mp4, sp['saida']['mux_audio'], sp['saida']['marca_dagua'])
+            except Exception as e:
+                raise JobErro('E_ENCODE', 'falha ao codificar o video: %s' % str(e)[:160], J.SAIDA['render'])
+            if not os.path.isfile(mp4) or os.path.getsize(mp4) < 1000:
+                raise JobErro('E_ENCODE', 'video nao gerado', J.SAIDA['render'])
+            zprogress('encoding', 1, 1)
+            saidas['video'] = mp4
+            # folha de quadros e miniaturas a partir dos quadros ja renderizados
+            idx = sorted(set(max(1, min(nf, int(round(nf * u)))) for u in (0.05, 0.25, 0.45, 0.6, 0.75, 0.95)))
+            pngs = [_barra(os.path.join(fdir, 'f_%05d.png' % i)) for i in idx]
+            saidas['sheet'] = _barra(os.path.join(pasta, 'folha_quadros.png'))
+            folha(pngs, saidas['sheet'])
+            saidas['thumbs'] = miniaturas(pngs[:3], pasta, 'thumb')
+            tm['encode'] = time.perf_counter() - t
+            if os.environ.get('ZENTRAW_KEEP_FRAMES', '0') == '1':
+                saidas['frames_dir'] = fdir
+            else:
+                shutil.rmtree(fdir, ignore_errors=True)
+                saidas['frames_dir'] = None
+    except JobErro:
+        raise
+    except Exception as e:
+        zlog(traceback.format_exc()[-600:], 'warn')
+        raise JobErro('E_RENDER', 'falha no render: %s' % str(e)[:160], J.SAIDA['render'])
+
+    res = dict(schema=J.SCHEMA_RESULT, job_id=sp['job_id'], status='ok', error=None, outputs=saidas,
+               timings_s={k: round(v, 3) for k, v in tm.items()},
+               frames=dict(count=nf, width=W, height=H, fps=fps),
+               engine=dict(blender=bpy.app.version_string, template=tpl['id'], motor=sp['motor'], git=git_sha()))
+    detalhe['total_s'] = round(time.perf_counter() - T_INICIO, 2)
+    detalhe['por_quadro_s_primeiro'] = detalhe['por_quadro_s'][:1]
+    if detalhe['por_quadro_s']:
+        a = np.array(detalhe['por_quadro_s']); detalhe['quadro_mediana_s'] = float(np.median(a)); detalhe['quadro_max_s'] = float(a.max())
+    detalhe['por_quadro_s'] = detalhe['por_quadro_s'][:5]
+    with open(os.path.join(pasta, 'timings.json'), 'w', encoding='utf-8') as f:
+        json.dump(dict(timings_s=res['timings_s'], detalhe=detalhe), f, indent=2)
+    return pasta, res
+
+
+def main():
+    a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    kv = dict(x.split('=', 1) for x in a if '=' in x)
+    pasta_erro, job_id = None, 'unknown'
+    try:
+        if 'spec' not in kv:
+            raise JobErro('E_SPEC', 'uso: -- spec=<ABS>/spec.json', J.SAIDA['validacao'])
+        try:
+            sp_bruto = json.load(open(kv['spec'], encoding='utf-8'))
+        except Exception as e:
+            raise JobErro('E_SPEC', 'spec ilegivel: %s' % str(e)[:120], J.SAIDA['validacao'])
+        if isinstance(sp_bruto, dict):
+            job_id = sp_bruto.get('job_id') if isinstance(sp_bruto.get('job_id'), str) else 'unknown'
+            s = sp_bruto.get('saida')
+            if isinstance(s, dict) and isinstance(s.get('pasta'), str) and os.path.isabs(s['pasta']):
+                pasta_erro = s['pasta']
+        pasta, res = rodar(sp_bruto, kv['spec'])
+        p = escreve_resultado(pasta, res)
+        _emit('ZRESULT', dict(status='ok', result=p))
+        sys.stdout.flush(); os._exit(J.SAIDA['ok'])
+    except JobErro as e:
+        corpo = dict(schema=J.SCHEMA_RESULT, job_id=job_id, status='error', error=dict(code=e.codigo, message=e.msg),
+                     outputs=dict(video=None, frames_dir=None, sheet=None, thumbs=[], analysis=None),
+                     timings_s=dict(analysis=0.0, build=0.0, render=0.0, encode=0.0, per_frame_avg=0.0),
+                     frames=dict(count=0, width=0, height=0, fps=0), engine=dict(blender=bpy.app.version_string, template=None, motor=None, git=git_sha()))
+        if pasta_erro:
+            try:
+                escreve_resultado(pasta_erro, corpo)
+            except Exception:
+                pass
+        _emit('ZERROR', dict(code=e.codigo, msg=e.msg))
+        sys.stdout.flush(); os._exit(e.saida)
+    except Exception as e:
+        sys.stderr.write(traceback.format_exc())
+        _emit('ZERROR', dict(code='E_UNEXPECTED', msg=str(e)[:200]))
+        sys.stdout.flush(); os._exit(J.SAIDA['inesperado'])
+
+
+main()

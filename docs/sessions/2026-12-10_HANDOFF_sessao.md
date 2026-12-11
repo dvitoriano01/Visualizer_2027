@@ -54,3 +54,15 @@ amostras) e renderizam sem erro, ~8–13 s por template** (montagem + animação
 Prova visual de que a animação muda no tempo: `renders/iterations/tpl20_iter09_lote_animado_prova.png` (lua_agua e helice_dna, quadro 8 x 116: notas, grade,
 hélice e câmera mudam). Só 2 dos 20 foram conferidos a olho; os outros 18 têm só "arquivo gerado" (conteúdo não verificado).
 Não testado: mais de 1 áudio, 9:16 em lote, vídeo com som, Cycles, duração de 30 s.
+
+## 7. Bibliotecas, addons e agentes (12-10 ~21h30; o usuário NÃO consegue interagir hoje: coordenação autônoma)
+- Addons: Tech Cables 1.5.2 e Texture Wrangler 1.1.0 instalados no Blender do usuário (extensions.blender.org, **GPL-3.0-or-later**, gratuitos; manifesto
+  verificado), mas **desligados** nas preferências; headless liga-se só na sessão (`addon_utils.enable(..., persistent=False)`, sem `--factory-startup`).
+  **Regra do usuário: usar SÓ SE NECESSÁRIO.** O SaaS não depende de addon: bake na autoria, ativo em `assets/tpl20/`.
+- Texturas (PRIORIDADE do usuário): em disco só há 1 conjunto PBR completo (`palm_bark_tiildgqu_4k`), 3 packs Megascans com texturas embutidas de glTF
+  (canais empacotados), 1 JPG de rocha, Freepik OVERLAYS (grunge/vidro/metal, máscaras) e os 121 pacotes Quixel Bridge em formato Unreal
+  (`.uasset`, 15 GB, ilegíveis fora do Unreal). Lacuna: faltam conjuntos PBR completos de rocha, concreto, metal sujo. Biblioteca `physicallybased`
+  = valores físicos, não texturas; "User Library" do Blender (`Documents\Blender\Assets`) não existe em disco.
+- Agentes ativos: cabos+texturas (Sonnet, `core_cabos/core_texturas`), evoluções T1–T4c (Opus, `fam_evolucao/core_evolucao`).
+- Entregues e commitados: planetas (refino), hélices (refino), esferas (refino). Folhas `tpl20_iter10/11/12_*.png`.
+- Avaliação minha das esferas: cristal agora tem facetas prismáticas legíveis; olho ainda lê como bola laranja brilhante (plástico) e a plateia é de bastões.

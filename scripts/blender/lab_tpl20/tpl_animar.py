@@ -60,13 +60,19 @@ for i in range(nf):
 # camera: avanca devagar (cinema), tremor de mao que cresce com o kick, empurrao no impacto do drop
 x0, y0, z0 = cam.location
 av, emp = float(kv.get('avanco', 4.0)), 0.0
+bpy.context.view_layer.update()
+_f = cam.matrix_world.to_quaternion() @ __import__('mathutils').Vector((0, 0, -1))   # avanco ao longo do eixo de VISAO (horizontal)
+_f.z = 0.0
+_f = _f.normalized() if _f.length > 1e-4 else __import__('mathutils').Vector((0, 1, 0))
+fx, fy = _f.x, _f.y
 rng = np.random.default_rng(spec['semente'])
 ruido = [np.convolve(rng.normal(0, 1, nf + 40), np.ones(20) / 20, 'same')[20:20 + nf] for _ in range(3)]
 for i in range(nf):
     u = i / max(nf - 1, 1); u = u * u * (3 - 2 * u)
     emp += (float(ch['drop'][i] > 0.05) - emp) * 0.05
     k = float(ch['kick'][i])
-    cam.location = (x0 + 0.05 * ruido[0][i], y0 + av * u + 1.2 * emp, z0 + 0.03 * ruido[1][i] + 0.010 * k)
+    d = av * u + 1.2 * emp
+    cam.location = (x0 + fx * d + 0.05 * ruido[0][i], y0 + fy * d, z0 + 0.03 * ruido[1][i] + 0.010 * k)
     cam.keyframe_insert('location', frame=i + 1)
 
 if kv.get('salvar'):

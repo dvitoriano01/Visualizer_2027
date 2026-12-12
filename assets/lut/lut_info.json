@@ -1,0 +1,14 @@
+{
+ "TealOrange": {
+  "arquivo": "teal_orange_33.cube",
+  "tamanho": 33,
+  "bytes": 970401,
+  "nos_com_clamp": 0.0845
+ },
+ "TresCores": {
+  "arquivo": "tres_cores_33.cube",
+  "tamanho": 33,
+  "bytes": 970408,
+  "nos_com_clamp": 0.0
+ }
+}

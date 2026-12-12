@@ -1,11 +1,11 @@
 {
  "motor": "EEVEE",
- "quadros": 45,
- "corte": 22,
+ "quadros": 30,
+ "corte": 15,
  "quadros_identicos": 0,
  "pior_dif_255": 1.0,
- "dif_media_255": 2e-05,
- "controle_quadros_vizinhos_255": 7.39,
+ "dif_media_255": 1e-05,
+ "controle_quadros_vizinhos_255": 5.05,
  "ruido_inteiro_x_inteiro_255": {
   "pior": 1.0,
   "media": 2e-05
@@ -29,7 +29,7 @@
   [
    4,
    1.0,
-   0.0001
+   0.0
   ],
   [
    5,
@@ -73,6 +73,49 @@
   ]
  ],
  "junta_exit": 0,
- "mp4_inteiro_bytes": 774649,
- "mp4_juntado_bytes": 774100
+ "retomada": {
+  "quebrou_no_quadro": 23,
+  "antes": {
+   "status": "erro",
+   "feitos": 7,
+   "total": 15
+  },
+  "depois": {
+   "status": "ok",
+   "reaproveitados": 7,
+   "tentativas": 2
+  }
+ },
+ "result_json": {
+  "status": "ok",
+  "frames": {
+   "count": 30,
+   "width": 540,
+   "height": 960,
+   "fps": 30
+  },
+  "timings_s": {
+   "analysis": 0.084,
+   "build": 2.134,
+   "render": 23.733,
+   "encode": 3.663,
+   "per_frame_avg": 0.791
+  },
+  "texto_glitch_quadros": 30,
+  "grade": null,
+  "chaves": [
+   "engine",
+   "error",
+   "frames",
+   "grade",
+   "job_id",
+   "outputs",
+   "schema",
+   "status",
+   "texto",
+   "timings_s"
+  ]
+ },
+ "mp4_inteiro_bytes": 510447,
+ "mp4_juntado_bytes": 511078
 }

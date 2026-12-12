@@ -2,6 +2,8 @@
 
 Sessão pedida pela principal (dono aprovou Líquido, Glow+Sombra e Scanlines). Continua `2026-12-12_HANDOFF_efeitos_fxlab_paridade.md`. Sem push.
 
+> **REPROVADOS pelo dono (2026-12-12, relatado pela sessão principal): Pixelate ("com baixa qualidade") e Raios ("caricato e amador").** Não oferecer em template, preset ou demo; não refazer agora. O código fica (o motor ainda aceita as duas chaves da receita: quem monta o preset é que não as usa). Grão não foi comentado: segue sem aprovação.
+
 ## 1. Os 3 efeitos
 | Efeito | Onde | Receita lida |
 |---|---|---|
@@ -28,6 +30,7 @@ Também: `reacao.glitch.rate` e `bandas` até 32 (o schema já tinha); semente p
 D grão 0,73 · E raios + glow no kick 0,84 · F pixelate 0,62 s/quadro. Folhas: `fx2_folha_4x3.png`, `fx2_fxlab_x_blender.png`, `fx2_closes_grao_pixelate.png` (closes feitos com pixelate 0,35, ilegível).
 
 ## 4. Regras para o editor
+- **Pixelate e Raios: reprovados, não oferecer** (as linhas abaixo ficam só como registro técnico).
 - **Pixelate:** `size ≤ 0,2` para texto de 2 linhas com `largura_rel` ~0,62. Com 0,35 as letras não se leem (igual no FX Lab).
 - **Raios:** não entram na folga automática de `largura_rel`; são cortados na borda do canvas (como no FX Lab).
 - **Grão:** em texto claro só escurece (igual no FX Lab). Sobre texto emissivo (intensidade 2,2) precisei partir de `min(cor, 1)`, senão o grão sumia (diferença entre passos 2,7 → 13/255).
@@ -48,7 +51,7 @@ No vídeo elas saem mais fracas que no FX Lab: multiplico em luz linear e o text
 | Cycles 8 q, pior / média (/255) | 2 / 0,0074 | 5 / 0,0073 | média 4,21 |
 
 Nenhum quadro é idêntico byte a byte, mas a diferença das faixas é do mesmo tamanho do ruído entre duas execuções iguais.
-- Falta para produção: repartir o `result.json`/progresso, retomar parte que falhou, e definir se a análise é calculada uma vez e compartilhada (`ZENTRAW_CACHE_ANALISE`).
+- O que faltava aqui (result.json, progresso por parte e retomada) foi feito depois: ver §9, que **substitui** o primeiro item desta seção (pasta das partes e comando da junção).
 
 ## 7. Ritmo contínuo 1080×1920 (60 quadros)
 Mesma configuração das medidas de 1 quadro (ico_tunel 9:16, 12 amostras, texto + grade), `medir_ritmo.py`, `renders/iterations/ritmo_1080x1920.json`. s/quadro contínuo inclui o preparo dos efeitos.
@@ -64,3 +67,25 @@ Mesma configuração das medidas de 1 quadro (ico_tunel 9:16, 12 amostras, texto
 
 ## 8. Testes
 `teste_job.py` completo depois de todas as mudanças: **189 ok, 0 falhas, 0 pulados** (inclui "schema errado" com v0.9 e o caso de efeito inválido, agora `duotone` porque `bolts` virou válido).
+
+## 9. Render por faixa completo: estado, progresso, retomada e `result.json` (segunda rodada)
+**Uso**
+1. Cada parte: `ZENTRAW_FAIXA="ini:fim"` + `rodar_job.py -- spec=…`. Grava tudo em `<saida.pasta>/partes/<ini>_<fim>/` (quadros, `faixa.json`, análise, `result.json` só se a parte falhar).
+2. Junção: `junta_faixas.py -- pasta=<saida.pasta> [partes=a,b] [saida=x.mp4]`. Grava o mp4, a folha, as miniaturas, `timings.json` e o `result.json` do job.
+3. Situação sem abrir o Blender: `<python do Blender> faixas_lib.py <saida.pasta>`.
+
+**Progresso:** `faixa.json` (`status` preparando/renderizando/ok/erro, `feitos`, `total`, `tentativas`, `atualizado_em`), regravado a cada quadro; no stdout, `ZPROGRESS` ganha o campo `faixa`.
+
+**Retomada:** repetir o mesmo comando. Renderiza só o que falta ou está cortado (PNG conferido por CRC; o quadro é gravado com nome `.parcial` e renomeado). Se o pedido mudou (spec, conteúdo de áudio/receita/fonte/LUT, análise, commit ou versão do Blender), os quadros da parte são descartados. A mesma assinatura impede juntar partes de pedidos diferentes.
+
+**Junção com problema:** saída 4, `result.json` de erro dizendo a faixa a rodar de novo. Depois do vídeo pronto os quadros das partes são apagados (`ZENTRAW_KEEP_FRAMES=1` os guarda em `<pasta>/frames`).
+
+**Regras para o worker (frente A)**
+- `timings_s` do job junto = soma das partes (tempo de máquina), não tempo de parede.
+- Em máquinas diferentes: mesmo commit e Blender (senão a junção recusa) e, de preferência, analisar uma vez e passar `analise.path`.
+- Uma parte = um processo por pasta: não rodar a mesma faixa duas vezes ao mesmo tempo.
+- O protocolo de stdout das partes (`ZFAIXA`, campo `faixa`) não está no contrato; precisa entrar em `contracts/` se o worker for usar.
+
+**Testes:** `teste_faixas.py` (29 casos, sem Blender: bpy falso, código real do motor e da junção), chamado também pelo `teste_job.py`.
+
+**Prova real (`prova_faixas.py`, EEVEE, 30 quadros 540×960; JSON em `renders/iterations/faixas_prova_eevee.json`, que substitui a tabela EEVEE da §6):** a 2ª parte falhou de propósito no quadro 23 (7 de 15 feitos, saída 4); o mesmo comando retomou (7 reaproveitados, 2ª tentativa); a junção gerou o mp4 e o `result.json` ok. Faixas × inteiro: pior diferença 1/255, média 0,00001; inteiro × inteiro (controle): 1/255, 0,00002; quadros vizinhos: 5,05. Não repetida em Cycles nesta rodada (o código de render da parte é o mesmo).

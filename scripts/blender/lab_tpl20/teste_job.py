@@ -412,5 +412,9 @@ def _faixa(v):
 
 regista('ZENTRAW_FAIXA: "1:75" e "76:150" aceitas; invertida, fora do total e texto recusadas', [_faixa(v) for v in ('1:75', '76:150', '80:70', '0:10', '1:151', 'abc', '')] == [(1, 75), (76, 150), 'erro', 'erro', 'erro', 'erro', None])
 
+# render por faixa (estado por parte, progresso, retomada, juncao, result.json): teste_faixas.py no Python do Blender, com bpy falso
+pf_ = subprocess.run([os.path.join(sys.prefix, 'bin', 'python.exe'), AQUI + '/teste_faixas.py'], capture_output=True, text=True, timeout=200)
+regista('teste_faixas.py: ' + (pf_.stdout.strip().splitlines() or [pf_.stderr[-200:]])[-1], pf_.returncode == 0, pf_.stdout[-600:] + pf_.stderr[-300:])
+
 print('RESUMO: %d ok, %d falhas %s' % (len(OK), len(FALHAS), FALHAS), flush=True)
 os._exit(0 if not FALHAS else 1)

@@ -11,9 +11,11 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import job_params as J
 import mp4_util
+import faixas_lib as FX
 
 T_INICIO = time.perf_counter()
 PARCIAL = {}            # estado parcial (timings, analise) para o result.json de erro
+PARTE = {}              # render por faixa (ZENTRAW_FAIXA): pasta e estado desta parte; vazio no render inteiro
 
 
 # ---------------------------------------------------------------- protocolo de stdout
@@ -22,8 +24,8 @@ def _emit(prefixo, obj):
     sys.stdout.flush()
 
 
-def zprogress(stage, done, total):
-    _emit('ZPROGRESS', dict(stage=stage, done=int(done), total=int(total)))
+def zprogress(stage, done, total, **extra):
+    _emit('ZPROGRESS', dict(stage=stage, done=int(done), total=int(total), **extra))
 
 
 def zlog(msg, level='info'):
@@ -446,8 +448,9 @@ def ler_faixa(nf):
     return int(m.group(1)), int(m.group(2))
 
 
-def renderiza_quadro(caminho):
-    if os.environ.get('ZENTRAW_FALHA_SIMULADA') == 'render':        # so para testes (teste_job.py): simula falha do render
+def renderiza_quadro(caminho, q=None):
+    falha = os.environ.get('ZENTRAW_FALHA_SIMULADA')                # so para testes: 'render' (todo quadro) ou 'quadro:N' (so o quadro N)
+    if falha == 'render' or (q is not None and falha == 'quadro:%d' % q):
         raise RuntimeError('falha simulada no render')
     sc = bpy.context.scene
     sc.render.image_settings.file_format = 'PNG'
@@ -499,6 +502,86 @@ def encode(pasta_frames, nf, fps, w, h, audio, t0, saida_mp4, com_audio, marca):
         f.audio_codec, f.audio_bitrate, f.audio_channels = J.ENC['audio_codec'], J.ENC['audio_bitrate'], J.ENC['audio_canais']
     r.filepath = saida_mp4
     bpy.ops.render.render(animation=True, scene='mux')
+
+
+# ---------------------------------------------------------------- render por faixa (uma parte do job)
+def iniciar_parte(sp, pasta_job):
+    """Parte pedida em ZENTRAW_FAIXA: passa a gravar tudo em <saida.pasta>/partes/<ini>_<fim> (faixa.json = estado e progresso). Guarda o estado anterior
+    para retomar. Devolve a pasta da parte, ou None (sem faixa ou forma invalida: ler_faixa acusa depois)."""
+    par = FX.faixa_texto(os.environ.get('ZENTRAW_FAIXA'))
+    if not par:
+        return None
+    pdir = FX.pasta_parte(pasta_job, *par)
+    ant = FX.le_estado(pdir)
+    est = dict(ant or {}, ini=par[0], fim=par[1], job_id=sp['job_id'], status=FX.PREPARANDO, erro=None,
+               total=par[1] - par[0] + 1, tentativas=(ant or {}).get('tentativas', 0) + 1)
+    est.setdefault('feitos', 0)
+    FX.grava_estado(pdir, est)
+    if os.path.isfile(os.path.join(pdir, 'result.json')):      # erro de uma tentativa anterior
+        os.remove(os.path.join(pdir, 'result.json'))
+    PARTE.update(pasta=pdir, estado=est, nova=ant is None)
+    return pdir
+
+
+def cancelar_parte():
+    """Faixa fora do total de quadros e erro do pedido, nao de uma parte: nao deixa parte falsa para a juncao cobrar."""
+    if PARTE.get('nova'):
+        try:
+            os.remove(os.path.join(PARTE['pasta'], FX.ARQ_ESTADO)); os.rmdir(PARTE['pasta'])
+        except OSError:
+            pass
+    PARTE.clear()
+
+
+def renderizar_parte(sp, sc, TX, tpl, tm, relogio, info_grade, caminho_analise, faixa, nf, fps, W, H, audio, t0, detalhe):
+    """Renderiza os quadros que ainda faltam da faixa e encerra o processo (sem encode nem result.json de video: junta_faixas.py)."""
+    ini, fim = faixa
+    pdir, est = PARTE['pasta'], PARTE['estado']
+    git = git_sha()
+    sig = FX.assinatura(sp, dict(nf=nf, fps=fps, w=W, h=H, t0=t0, analise=FX.sha_analise(caminho_analise), blender=bpy.app.version_string, git=git))
+    if est.get('assinatura') != sig:
+        n = FX.apaga_quadros(pdir)
+        if n:
+            zlog('parte %d:%d: o pedido mudou desde a ultima tentativa, %d quadros antigos descartados' % (ini, fim, n), 'warn')
+        est.update(render_s=0.0, glitch_quadros=[])
+    prontos = set(FX.quadros_prontos(pdir, ini, fim, W, H))
+    glitch = set(est.get('glitch_quadros') or [])
+    total, rotulo = fim - ini + 1, '%d:%d' % faixa
+    est.update(assinatura=sig, nf=nf, fps=fps, w=W, h=H, audio=audio, t0=t0, mux_audio=sp['saida']['mux_audio'], marca=sp['saida']['marca_dagua'],
+               status=FX.RENDERIZANDO, feitos=len(prontos), reaproveitados=len(prontos), render_s=est.get('render_s', 0.0))
+    FX.grava_estado(pdir, est)
+    if prontos:
+        zlog('parte %s: %d de %d quadros ja prontos, renderizando %d' % (rotulo, len(prontos), total, total - len(prontos)))
+    zprogress('rendering', len(prontos), total, faixa=rotulo)
+    for q in range(ini, fim + 1):
+        if q in prontos:
+            continue
+        relogio.checa('render')
+        sc.frame_set(q)
+        p = TX.quadro_i(q - 1) if TX else None
+        parcial = _barra(os.path.join(pdir, 'f_%05d.parcial.png' % q))
+        tq = time.perf_counter()
+        renderiza_quadro(parcial, q)
+        os.replace(parcial, os.path.join(pdir, FX.nome_quadro(q)))        # o nome final so existe com o quadro inteiro
+        dt = time.perf_counter() - tq
+        detalhe['por_quadro_s'].append(round(dt, 2))
+        glitch.discard(q)
+        if p and p.get('glitch_on'):
+            glitch.add(q)
+        est.update(feitos=est['feitos'] + 1, render_s=est['render_s'] + dt, glitch_quadros=sorted(glitch))
+        FX.grava_estado(pdir, est)
+        zprogress('rendering', est['feitos'], total, faixa=rotulo)
+    v02 = sp['schema'] == J.SCHEMA_SPEC_V02
+    est.update(status=FX.OK, meta=dict(
+        schema=J.SCHEMA_RESULT_V02 if v02 else J.SCHEMA_RESULT, v02=v02, template=tpl['id'], motor=sp['motor'], blender=bpy.app.version_string, git=git,
+        texto=TX.info() if TX else None, grade=info_grade, analise=caminho_analise,
+        timings=dict(analysis=tm['analysis'], build=tm['build'], render=est['render_s'], encode=0.0),
+        quadro_mediana_s=float(np.median(detalhe['por_quadro_s'])) if detalhe['por_quadro_s'] else None,
+        total_s=round(time.perf_counter() - T_INICIO, 2)))
+    FX.grava_estado(pdir, est)
+    info = {k: est[k] for k in ('ini', 'fim', 'nf', 'fps', 'w', 'h', 'audio', 't0', 'mux_audio', 'marca', 'job_id', 'reaproveitados', 'tentativas')}
+    print('ZFAIXA ' + json.dumps(dict(info, pasta=pdir, renderizados=total - est['reaproveitados'], render_s=round(est['render_s'], 2))), flush=True)
+    os._exit(0)
 
 
 # ---------------------------------------------------------------- principal
@@ -577,6 +660,8 @@ def rodar(sp_bruto, caminho_spec):
     cfg_texto, info_grade = None, None
     if sp.get('texto') is not None or sp.get('grade') is not None:
         cfg_texto, info_grade = preparar_texto_grade(sp)
+    if kind != 'preview_stills':
+        pasta = iniciar_parte(sp, pasta) or pasta          # render por faixa: tudo desta parte fica na pasta dela
     tm = dict(analysis=0.0, build=0.0, render=0.0, encode=0.0, per_frame_avg=0.0)
     saidas = dict(video=None, frames_dir=None, sheet=None, thumbs=[], analysis=None)
     detalhe = dict(por_etapa={}, por_quadro_s=[])
@@ -602,6 +687,13 @@ def rodar(sp_bruto, caminho_spec):
     elif (sp.get('analise') or {}).get('path') and os.path.isfile(sp['analise']['path']):
         saidas['analysis'] = _barra(sp['analise']['path'])
     relogio.checa('analise')
+    faixa = None
+    if kind != 'preview_stills':
+        try:
+            faixa = ler_faixa(nf)       # opcional (ZENTRAW_FAIXA="ini:fim"): renderiza so esses quadros; junta_faixas.py monta o mp4
+        except JobErro:
+            cancelar_parte()
+            raise
 
     # --- montagem
     zprogress('building', 0, 1)
@@ -675,26 +767,21 @@ def rodar(sp_bruto, caminho_spec):
                 cortes = job_anim.animar(tpl, cam, ch, S, fps, t0, nf)
                 zlog('animacao pronta em %.1fs; cortes: %s' % (time.perf_counter() - tt, cortes))
                 tm['build'] += time.perf_counter() - tt
+            if faixa:
+                renderizar_parte(sp, sc, TX, tpl, tm, relogio, info_grade, caminho_analise, faixa, nf, fps, W, H, audio, t0, detalhe)
             fdir = _barra(os.path.join(pasta, 'frames')); os.makedirs(fdir, exist_ok=True)
             t = time.perf_counter()
-            faixa = ler_faixa(nf)               # opcional (ZENTRAW_FAIXA="ini:fim"): renderiza so esses quadros; junta_faixas.py monta o mp4
-            ini, fim = faixa or (1, nf)
-            for q in range(ini, fim + 1):
+            for q in range(1, nf + 1):
                 relogio.checa('render')
                 sc.frame_set(q)
                 if TX:
                     TX.quadro_i(q - 1)
                 tq = time.perf_counter()
-                renderiza_quadro(_barra(os.path.join(fdir, 'f_%05d.png' % q)))
+                renderiza_quadro(_barra(os.path.join(fdir, 'f_%05d.png' % q)), q)
                 detalhe['por_quadro_s'].append(round(time.perf_counter() - tq, 2))
-                zprogress('rendering', q - ini + 1, fim - ini + 1)
+                zprogress('rendering', q, nf)
             tm['render'] = time.perf_counter() - t
-            tm['per_frame_avg'] = tm['render'] / (fim - ini + 1)
-            if faixa:                           # parte de um job: guarda os quadros e o que a juncao precisa; sem encode nem result.json de video
-                info_faixa = dict(ini=ini, fim=fim, nf=nf, fps=fps, w=W, h=H, audio=audio, t0=t0, mux_audio=sp['saida']['mux_audio'], marca=sp['saida']['marca_dagua'], job_id=sp['job_id'])
-                open(os.path.join(fdir, 'faixa.json'), 'w', encoding='utf-8').write(json.dumps(info_faixa))
-                print('ZFAIXA ' + json.dumps(dict(info_faixa, pasta=fdir, render_s=round(tm['render'], 2))), flush=True)
-                os._exit(0)
+            tm['per_frame_avg'] = tm['render'] / nf
             # --- encode
             t = time.perf_counter()
             zprogress('encoding', 0, 1)
@@ -815,6 +902,12 @@ def _falha(codigo, msg, saida, job_id, pasta_erro, sp):
                  timings_s={k: round(float(v), 3) for k, v in tm.items()},
                  frames=dict(count=0, width=0, height=0, fps=fps),
                  engine=dict(blender=bpy.app.version_string, template=tpl, motor=sp.get('motor') if sp.get('motor') in ('EEVEE', 'CYCLES') else None, git=git_sha()))
+    if PARTE:                                   # falha de UMA parte: o erro fica na pasta dela (o job segue retomavel)
+        pasta_erro = PARTE['pasta']
+        try:
+            FX.grava_estado(pasta_erro, dict(PARTE['estado'], status=FX.ERRO, erro=corpo['error']))
+        except OSError:
+            pass
     if pasta_erro:
         try:
             escreve_resultado(pasta_erro, corpo)

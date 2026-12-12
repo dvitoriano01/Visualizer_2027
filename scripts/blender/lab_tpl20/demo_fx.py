@@ -1,6 +1,6 @@
 # Demonstracao dos efeitos novos do texto (Liquido, Glow+Sombra, Scanlines) no ico_tunel + folhas. Roda 3 jobs v0.2 (EEVEE rascunho, 540x960, 50 quadros cada) e monta:
 #   - folha 4 instantes x 3 efeitos; - folha lado a lado FX Lab (Node) x Blender (+ diferenca x8) a partir da paridade (lab/fx_parity/out/cmp_*.npy).
-#   blender -b --factory-startup --python demo_fx.py [-- conjunto=2]      (2: Grao, Raios, Pixelate)
+#   blender -b --factory-startup --python demo_fx.py [-- conjunto=2]      (2: Grao. Raios e Pixelate REPROVADOS pelo dono em 2026-12-12: fora do demo)
 import bpy, sys, os, json, subprocess, time
 import numpy as np
 R = 'F:/Projetos_2/Visualizer_2027'
@@ -19,11 +19,9 @@ EFEITOS = [
 CASOS_PARIDADE = ['liquido_arch', 'glow_sombra', 'scanlines', 'combo']
 PREFIXO = 'fx_novos'
 if 'conjunto=2' in sys.argv:
-    PREFIXO = 'fx2'; CASOS_PARIDADE = ['grao', 'raios_warp_glow', 'pixelate', 'combo_novos']
+    PREFIXO = 'fx2'; CASOS_PARIDADE = ['grao']
     EFEITOS = [
         ('D_grao', dict(fx=dict(grain=dict(on=True, amount=0.6))), dict()),
-        ('E_raios', dict(bolts=dict(on=True, color='#00f2ff', count=3, intensity=0.6, rate=12), glow=dict(on=True, color='#00f2ff', size=30, gain=1.4, pulse=0.0, speed=1.0)), dict(glow=dict(sinal='kick', ganho=0.6))),
-        ('F_pixelate', dict(fx=dict(pixelate=dict(on=True, size=0.2))), dict()),
     ]
 
 

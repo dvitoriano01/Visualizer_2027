@@ -343,6 +343,14 @@ roda('v02_cube_invalido', sp2('cv', grade=dict(lut=dict(arquivo=cube('ruim', 'LU
 roda('v02_texto_so_ico', sp2('so', template=dict(id='lua_agua'), texto=txt()), 2, 'E_SPEC')
 o = roda('v02_texto_fora_do_quadro', sp2('ff', texto=txt(layout=dict(centro_x=0.9, centro_y=-0.3, largura_rel=0.9))), 2, 'E_SPEC')
 regista('folga: erro texto_fora_do_quadro com a largura minima', 'texto_fora_do_quadro' in open(pasta('v02_ff') + '/result.json').read())
+# v0.3: letra com janela de tempo (render real pequeno); a linha longa sem quebra exercita a medida que antes cortava o texto
+longa = 'UMA LINHA BEM COMPRIDA DE TESTE SEM NENHUMA QUEBRA'
+roda('v03_linhas', sp2('ln', schema=J.SCHEMA_SPEC_V03, texto=txt(), textos=[dict(valor=longa, de_s=42.7, ate_s=43.2), dict(valor='CURTA', de_s=43.2, ate_s=44.0), dict(valor='DEPOIS DA JANELA', de_s=60.0, ate_s=61.0)]), 0, None)
+try:
+    tl = json.load(open(pasta('v02_ln') + '/result.json'))['texto']
+    regista('v0.3: result traz as 2 linhas da janela (de 3), em quadros do clipe', tl['linhas_total'] == 3 and [(x['indice'], x['quadro_ini'], x['quadro_fim']) for x in tl['linhas']] == [(0, 1, 14), (1, 15, 30)], json.dumps(tl))
+except Exception as ex:
+    regista('v0.3: result das linhas', False, str(ex))
 # sem texto/grade = identico ao v0.1 (mesmo quadro)
 roda('v02_ident_v01', dict(sp2('i1'), schema=J.SCHEMA_SPEC), 0, None)
 roda('v02_ident_v02', sp2('i2'), 0, None)
@@ -411,6 +419,36 @@ def _faixa(v):
 
 
 regista('ZENTRAW_FAIXA: "1:75" e "76:150" aceitas; invertida, fora do total e texto recusadas', [_faixa(v) for v in ('1:75', '76:150', '80:70', '0:10', '1:151', 'abc', '')] == [(1, 75), (76, 150), 'erro', 'erro', 'erro', 'erro', None])
+
+# lyric video (v0.3 proposta): textos[] = linhas de letra com janela em segundos do audio
+import linhas_lib as LL
+def _linhas(t):
+    def err(m):
+        raise ValueError(m)
+    try:
+        return LL.normaliza_linhas(t, err)
+    except ValueError as e:
+        return str(e)
+def _l(v='A', de=1.0, ate=2.0, **kw):
+    return dict(valor=v, de_s=de, ate_s=ate, **kw)
+ok_ = _linhas([_l('B', 2.0, 3.0), _l('A', 1.0, 2.0, entrada_s=0)])
+regista('linhas: ordena por tempo, linhas coladas aceitas, padroes de fade', [x['valor'] for x in ok_] == ['A', 'B'] and ok_[0]['entrada_s'] == 0 and ok_[1]['saida_s'] == 0.1, str(ok_))
+ruins = [[], 'x', [_l('')], [_l('   ')], [_l(ate=1.0)], [_l(de=-1)], [_l(entrada_s=5)], [_l(cor='#fff')], [_l(), _l('B', 1.5, 3)], [_l()] * 201]
+regista('linhas: lista vazia, texto vazio, tempo invertido, fade fora, campo extra, sobreposicao e 201 linhas recusados', all(isinstance(_linhas(x), str) for x in ruins), str([_linhas(x) for x in ruins if not isinstance(_linhas(x), str)]))
+ag_ = LL.agenda(_linhas([_l('fora', 0.0, 0.5), _l('cortada', 9.0, 10.5), _l('dentro', 11.0, 12.0)]), 10.0, 30, 90)
+regista('agenda: fora da janela sai; a cortada no inicio nao refaz o fade; tempos em segundos do audio', [(a['linha'], a['q_ini'], a['q_fim']) for a in ag_] == [(1, -30, 15), (2, 30, 60)] and LL.no_quadro(ag_, 0) == (1, 1.0), str(ag_))
+ops = [round(LL.no_quadro(ag_, i)[1], 2) for i in (29, 30, 31, 32, 33, 45, 57, 58, 59, 60)]
+regista('agenda: ja visivel no quadro da batida, sobe em 0,1 s, desce no fim e some depois', ops == [0.0, 0.25, 0.5, 0.75, 1.0, 1.0, 0.75, 0.5, 0.25, 0.0], str(ops))
+
+TXT3 = lambda **kw: dict(receita=dict(v=1, text=dict(value='x'), warp=dict(type='arc', bend=0.2)), fonte=dict(arquivo='C:/Windows/Fonts/impact.ttf'), layout=dict(centro_x=0, centro_y=-0.3, largura_rel=0.6), **kw)
+def v3(**kw):
+    return base(schema=J.SCHEMA_SPEC_V03, texto=TXT3(), textos=[_l()], **kw)
+valido('v0.3 com textos', v3())
+valido('v0.3 sem textos (igual ao v0.2)', base(schema=J.SCHEMA_SPEC_V03))
+invalido('textos num spec v0.2', base(schema=J.SCHEMA_SPEC_V02, texto=TXT3(), textos=[_l()]), 'textos')
+invalido('textos sem o estilo (texto)', base(schema=J.SCHEMA_SPEC_V03, textos=[_l()]), 'textos exige texto')
+invalido('textos com texto.janela_s', dict(v3(), texto=TXT3(janela_s=dict(de=1))), 'janela_s')
+invalido('textos sobrepostos', dict(v3(), textos=[_l(), _l('B', 1.5, 3)]), 'sobrepoem')
 
 # render por faixa (estado por parte, progresso, retomada, juncao, result.json): teste_faixas.py no Python do Blender, com bpy falso
 pf_ = subprocess.run([os.path.join(sys.prefix, 'bin', 'python.exe'), AQUI + '/teste_faixas.py'], capture_output=True, text=True, timeout=200)

@@ -1,0 +1,36 @@
+{
+  "schema": "3dv.render_spec.v0.3",
+  "job_id": "lyric_teste",
+  "kind": "preview_clip",
+  "template": { "id": "ico_tunel" },
+  "formato": "9x16",
+  "fps": 30,
+  "resolucao_pct": 50,
+  "amostras": 8,
+  "motor": "EEVEE",
+  "janela": { "t0_s": 43.37, "dur_s": 9.3 },
+  "midia": { "audio": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/audio/sweet.wav" },
+  "analise": { "path": "F:/Projetos_2/Visualizer_2027/lab/export/SWEET_DISPOSITION__AUDIO_TEST__EDIT.full.v02.json" },
+  "saida": { "pasta": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/lyric/out", "mux_audio": true, "marca_dagua": false },
+  "texto": {
+    "receita": {
+      "v": 1,
+      "text": { "value": "(as linhas vem de textos[])", "color": "#ffebbf" },
+      "seed": 7,
+      "warp": { "type": "arc", "bend": 0.22, "liquid": { "amp": 0.45, "freq": 2.5, "speed": 0.6 } },
+      "glow": { "on": true, "color": "#00f2ff", "size": 40, "gain": 2.0, "pulse": 0, "speed": 1.5 },
+      "shadow": { "on": true, "color": "#000000", "x": 0, "y": 14, "blur": 22, "opacity": 0.7 },
+      "fx": { "scanlines": { "on": true, "amount": 0.55, "period": 6 } }
+    },
+    "fonte": { "arquivo": "C:/Windows/Fonts/impact.ttf" },
+    "layout": { "centro_x": 0, "centro_y": -0.42, "largura_rel": 0.66, "espaco_linha": 0.78, "intensidade": 2.2 },
+    "reacao": { "liquid": { "sinal": "kick", "ganho": 1.8 }, "glow": { "sinal": "kick", "ganho": 0.7 } }
+  },
+  "textos": [
+    { "valor": "LUZES NA\nAVENIDA", "de_s": 43.37, "ate_s": 45.23 },
+    { "valor": "O GRAVE\nME LEVA", "de_s": 45.23, "ate_s": 47.09 },
+    { "valor": "NÃO QUERO\nVOLTAR", "de_s": 47.09, "ate_s": 48.95 },
+    { "valor": "ATÉ O SOL\nNASCER", "de_s": 48.95, "ate_s": 52.2 }
+  ],
+  "grade": null
+}

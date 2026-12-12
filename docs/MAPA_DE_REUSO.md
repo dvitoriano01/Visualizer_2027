@@ -198,3 +198,5 @@ Não regride: o motor NÃO altera `tpl_*`/`core_*`/`fam_*`. Cortes de câmera po
 **Render por faixa retomável (12-12, C, EXPERIMENT):** `ZENTRAW_FAIXA="ini:fim"` no `rodar_job.py` (uma parte por pasta, `faixa.json` com progresso), `lab_tpl20/junta_faixas.py -- pasta=<saida.pasta>` (mp4 + `result.json`), `faixas_lib.py`, `teste_faixas.py`. Detalhe: `docs/sessions/2026-12-12_HANDOFF_efeitos_grao_raios_pixelate_faixas.md` §9.
 
 **Texto do FX Lab no vídeo, avaliação do dono (12-12):** Líquido, Glow+Sombra e Scanlines **aprovados**; **Pixelate e Raios REPROVADOS** (não oferecer em template, preset ou demo); Grão sem aprovação.
+
+**Lyric video no motor (12-12, C, EXPERIMENT):** `textos[]` com janela por linha (`render_spec.v0.3` proposto em `docs/contratos_propostos/`), `lab_tpl20/linhas_lib.py`, exemplo `exemplos_spec/lyric_video_teste.json`, folha `renders/iterations/lyric_iter01_4linhas.png`. Sem avaliação do dono ainda.

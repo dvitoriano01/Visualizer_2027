@@ -71,14 +71,15 @@ def validar(sp):
 
     if not isinstance(sp, dict):
         err('spec deve ser um objeto JSON')
-    v02 = isinstance(sp.get('schema'), str) and sp['schema'] == J.SCHEMA_SPEC_V02
+    v02 = isinstance(sp.get('schema'), str) and sp['schema'] in J.SCHEMAS_V02
+    v03 = v02 and sp['schema'] == J.SCHEMA_SPEC_V03
     so(sp, ('schema', 'job_id', 'kind', 'template', 'formato', 'fps', 'resolucao_pct', 'amostras', 'motor', 'estados', 'janela',
-            'midia', 'analise', 'saida') + (('texto', 'grade') if v02 else ()), 'spec')
+            'midia', 'analise', 'saida') + (('texto', 'grade') if v02 else ()) + (('textos',) if v03 else ()), 'spec')
     for k in ('schema', 'job_id', 'kind', 'template', 'formato', 'fps', 'motor', 'midia', 'saida'):
         if k not in sp:
             err('campo obrigatorio ausente: %s' % k)
-    if sp['schema'] not in (J.SCHEMA_SPEC, J.SCHEMA_SPEC_V02):
-        err('schema deve ser %s ou %s' % (J.SCHEMA_SPEC, J.SCHEMA_SPEC_V02))
+    if sp['schema'] not in (J.SCHEMA_SPEC,) + J.SCHEMAS_V02:
+        err('schema deve ser %s' % ' ou '.join((J.SCHEMA_SPEC,) + J.SCHEMAS_V02))
     if not (_tipo(sp['job_id'], 'string') and re.fullmatch(r'[A-Za-z0-9_-]{1,64}', sp['job_id'])):
         err('job_id invalido')
     if sp['kind'] not in ('preview_stills', 'preview_clip', 'final'):
@@ -173,6 +174,13 @@ def validar(sp):
         if sp.get('texto') is not None:
             import texto_fx_lib as TFL
             TFL.normaliza_texto(sp['texto'], err, None)
+        if sp.get('textos') is not None:
+            import linhas_lib
+            linhas_lib.normaliza_linhas(sp['textos'], err)
+            if not isinstance(sp.get('texto'), dict):
+                err('textos exige texto (o estilo das linhas: receita, fonte, layout)')
+            if sp['texto'].get('janela_s') is not None:
+                err('com textos o tempo vem de cada linha: texto.janela_s nao e permitido')
         import grade_ocio as GO
         try:
             GO.valida_forma(sp.get('grade'))
@@ -571,7 +579,7 @@ def renderizar_parte(sp, sc, TX, tpl, tm, relogio, info_grade, caminho_analise, 
         est.update(feitos=est['feitos'] + 1, render_s=est['render_s'] + dt, glitch_quadros=sorted(glitch))
         FX.grava_estado(pdir, est)
         zprogress('rendering', est['feitos'], total, faixa=rotulo)
-    v02 = sp['schema'] == J.SCHEMA_SPEC_V02
+    v02 = sp['schema'] in J.SCHEMAS_V02
     est.update(status=FX.OK, meta=dict(
         schema=J.SCHEMA_RESULT_V02 if v02 else J.SCHEMA_RESULT, v02=v02, template=tpl['id'], motor=sp['motor'], blender=bpy.app.version_string, git=git,
         texto=TX.info() if TX else None, grade=info_grade, analise=caminho_analise,
@@ -622,6 +630,11 @@ def preparar_texto_grade(sp):
             except Exception as e:
                 err('receita ilegivel: %s' % str(e)[:80])
         cfg = TFL.normaliza_texto(sp['texto'], err, ler)
+        if sp.get('textos') is not None:
+            import linhas_lib
+            cfg['linhas'] = linhas_lib.normaliza_linhas(sp['textos'], err)
+            if cfg.get('bolts'):
+                err('receita.bolts nao e suportado com textos[]')
         if not os.path.isfile(cfg['texto']['fonte']):
             raise JobErro('E_MIDIA', 'fonte nao encontrada: %s' % cfg['texto']['fonte'], J.SAIDA['midia'])
     if sp.get('grade') is not None:
@@ -723,6 +736,8 @@ def rodar(sp_bruto, caminho_spec):
     TX = None
     if cfg_texto is not None:
         import texto_fx_lib as TFL
+        if cfg_texto.get('linhas'):
+            cfg_texto.update(t0=t0, nf=nf)          # linhas em segundos do audio -> quadros do clipe
         TX = TFL.TextoVideo(cfg_texto, sc, W, H, fps, S_ico, pasta, lambda m: (_ for _ in ()).throw(JobErro('E_SPEC', m, J.SAIDA['validacao'])))
         zlog('texto: largura_rel pedida %.3f, efetiva %.3f (%d passos de folga); efeitos %s' % (TX.largura_pedida, TX.largura_efetiva, TX.passos, TX.info()['efeitos']))
 
@@ -831,7 +846,7 @@ def rodar(sp_bruto, caminho_spec):
                timings_s={k: round(v, 3) for k, v in tm.items()},
                frames=dict(count=nf, width=W, height=H, fps=fps),
                engine=dict(blender=bpy.app.version_string, template=tpl['id'], motor=sp['motor'], git=git_sha()))
-    if sp['schema'] == J.SCHEMA_SPEC_V02:                 # render_result.v0.2: campos novos (texto, grade), null quando nao usados
+    if sp['schema'] in J.SCHEMAS_V02:                     # render_result.v0.2: campos novos (texto, grade), null quando nao usados
         res['schema'] = J.SCHEMA_RESULT_V02
         res['texto'] = TX.info() if TX else None
         res['grade'] = info_grade
@@ -848,7 +863,7 @@ def rodar(sp_bruto, caminho_spec):
 def reexec_se_grade(sp_bruto):
     """Grade (OCIO): o OCIO so e lido na partida do Blender. Se o spec tem grade e OCIO nao aponta para a config do job, gera a config e relanca o MESMO comando
     com OCIO definido (stdout herdado: ZPROGRESS/ZLOG/ZRESULT seguem iguais) e encerra com o codigo do filho."""
-    if not (isinstance(sp_bruto, dict) and sp_bruto.get('schema') == J.SCHEMA_SPEC_V02 and sp_bruto.get('grade') is not None):
+    if not (isinstance(sp_bruto, dict) and sp_bruto.get('schema') in J.SCHEMAS_V02 and sp_bruto.get('grade') is not None):
         return
     sp = validar(sp_bruto)
     _cfg, ig = preparar_texto_grade(dict(sp, texto=None))

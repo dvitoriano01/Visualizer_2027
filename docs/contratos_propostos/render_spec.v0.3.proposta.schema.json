@@ -1,0 +1,669 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zentraw.local/contracts/render_spec.v0.3.schema.json",
+  "title": "3dv.render_spec.v0.3 (PROPOSTA)",
+  "description": "PROPOSTA (frente C, 2026-12-12): v0.2 + textos[] (letra sincronizada). Todo spec v0.2 continua valido como v0.2. Entrada do motor Visualizer_2027. Escrita pelo worker em <job_dir>/spec.json. Todos os caminhos são ABSOLUTOS, com barras normais e sem espaços. v0.2 (2026-12-12, PROPOSTA da frente C aceita pela sessão principal): aditivo ao v0.1; acrescenta os campos opcionais texto e grade. Sem eles o comportamento é idêntico ao v0.1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "job_id",
+    "kind",
+    "template",
+    "formato",
+    "fps",
+    "motor",
+    "midia",
+    "saida"
+  ],
+  "properties": {
+    "schema": {
+      "const": "3dv.render_spec.v0.3"
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "kind": {
+      "enum": [
+        "preview_stills",
+        "preview_clip",
+        "final"
+      ]
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,48}$",
+          "description": "id do catálogo tpl_params.TEMPLATES, ex.: lua_agua"
+        },
+        "paleta": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "semente": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999
+        },
+        "flags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "boolean",
+              "number",
+              "string"
+            ]
+          }
+        }
+      }
+    },
+    "formato": {
+      "enum": [
+        "9x16",
+        "16x9"
+      ]
+    },
+    "fps": {
+      "enum": [
+        24,
+        25,
+        30
+      ]
+    },
+    "resolucao_pct": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 100,
+      "default": 50
+    },
+    "amostras": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 256,
+      "default": 24
+    },
+    "motor": {
+      "enum": [
+        "EEVEE",
+        "CYCLES"
+      ]
+    },
+    "estados": {
+      "type": "array",
+      "description": "Só para preview_stills. Padrão: todos os 6.",
+      "items": {
+        "enum": [
+          "1_calma",
+          "2_kick",
+          "3_caixa",
+          "4_hat",
+          "5_baixo",
+          "6_drop"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "janela": {
+      "description": "Trecho a renderizar. \"auto_drop\" (texto): centra no drop com duração padrão do motor. {\"auto_drop\":true,\"dur_s\":N}: centra no drop com N segundos. {t0_s,dur_s}: trecho fixo.",
+      "oneOf": [
+        {
+          "const": "auto_drop"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "t0_s",
+            "dur_s"
+          ],
+          "properties": {
+            "t0_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dur_s": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 60
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "auto_drop",
+            "dur_s"
+          ],
+          "properties": {
+            "auto_drop": {
+              "const": true
+            },
+            "dur_s": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 60
+            }
+          }
+        }
+      ]
+    },
+    "midia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audio"
+      ],
+      "properties": {
+        "audio": {
+          "type": "string",
+          "description": "WAV/MP3/FLAC já validado pelo worker (ffprobe)."
+        },
+        "capa": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "foto": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "analise": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schema": {
+              "const": "3dv.audio_analysis.v0.2"
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Se existir, o motor reutiliza; se null, o motor analisa o áudio e grava aqui."
+            }
+          }
+        }
+      ]
+    },
+    "saida": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pasta"
+      ],
+      "properties": {
+        "pasta": {
+          "type": "string",
+          "description": "Pasta do job, ex.: F:/render_jobs/<job_id>/out"
+        },
+        "mux_audio": {
+          "type": "boolean",
+          "default": true
+        },
+        "marca_dagua": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "texto": {
+      "description": "Texto com a receita do FX Lab sobre o vídeo (null = sem texto). O motor lê text.value, warp.* e fx.chromatic/glitch da receita; text.x/y/size são ignorados no vídeo (usa layout).",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "receita",
+            "fonte",
+            "layout"
+          ],
+          "properties": {
+            "receita": {
+              "description": "Bloco fxlab.text_recipe.v1 inteiro OU {path} para um .json absoluto.",
+              "oneOf": [
+                {
+                  "$ref": "text_fx.recipe.v1.schema.json"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "path"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "pattern": "^([A-Za-z]:)?/[^\\\\]*$"
+                    }
+                  }
+                }
+              ]
+            },
+            "fonte": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "arquivo"
+              ],
+              "properties": {
+                "arquivo": {
+                  "type": "string",
+                  "pattern": "^([A-Za-z]:)?/.*\\.(ttf|otf|TTF|OTF)$",
+                  "description": "TTF/OTF absoluto, barras normais, sem espaços (regra 8)."
+                }
+              }
+            },
+            "layout": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "centro_x",
+                "centro_y",
+                "largura_rel"
+              ],
+              "properties": {
+                "centro_x": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "centro_y": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "largura_rel": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                },
+                "canvas_larg_rel": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1.5
+                },
+                "espaco_linha": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 2
+                },
+                "intensidade": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "cor": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            },
+            "janela_s": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "de": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "ate": {
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "trechos": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "de_s",
+                  "warp"
+                ],
+                "properties": {
+                  "de_s": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "warp": {
+                    "enum": [
+                      "arc",
+                      "arch",
+                      "arcLower",
+                      "arcUpper",
+                      "shellLower",
+                      "shellUpper"
+                    ]
+                  }
+                }
+              }
+            },
+            "reacao": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "warp": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "sinal",
+                    "ganho"
+                  ],
+                  "properties": {
+                    "sinal": {
+                      "enum": [
+                        "kick",
+                        "caixa",
+                        "hat",
+                        "baixo"
+                      ]
+                    },
+                    "ganho": {
+                      "type": "number",
+                      "minimum": -1.5,
+                      "maximum": 1.5
+                    }
+                  }
+                },
+                "chromatic": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "sinal",
+                    "ganho"
+                  ],
+                  "properties": {
+                    "sinal": {
+                      "enum": [
+                        "kick",
+                        "caixa",
+                        "hat",
+                        "baixo"
+                      ]
+                    },
+                    "ganho": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.2
+                    }
+                  }
+                },
+                "glitch": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "sinal"
+                  ],
+                  "properties": {
+                    "sinal": {
+                      "enum": [
+                        "kick",
+                        "caixa",
+                        "hat",
+                        "baixo"
+                      ]
+                    },
+                    "limiar": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "bandas": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 32
+                    },
+                    "max_rel": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.2
+                    },
+                    "prob_faixa": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "seed": {
+                      "type": "integer"
+                    },
+                    "rate": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 60
+                    }
+                  }
+                },
+                "glow": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "sinal",
+                    "ganho"
+                  ],
+                  "properties": {
+                    "sinal": {
+                      "enum": [
+                        "kick",
+                        "caixa",
+                        "hat",
+                        "baixo"
+                      ]
+                    },
+                    "ganho": {
+                      "type": "number",
+                      "minimum": -2,
+                      "maximum": 2
+                    }
+                  }
+                },
+                "liquid": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "sinal",
+                    "ganho"
+                  ],
+                  "properties": {
+                    "sinal": {
+                      "enum": [
+                        "kick",
+                        "caixa",
+                        "hat",
+                        "baixo"
+                      ]
+                    },
+                    "ganho": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "grade": {
+      "description": "Identidade de cor do vídeo (null = sem grade). Exatamente um entre lut e paleta. Escopo beta: tudo (texto também é graduado, ordem de zentraw.release.v1.identidade).",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "lut": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "arquivo"
+              ],
+              "properties": {
+                "arquivo": {
+                  "type": "string",
+                  "pattern": "^([A-Za-z]:)?/.*\\.cube$"
+                },
+                "forca": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "default": 1
+                }
+              }
+            },
+            "paleta": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "paradas"
+              ],
+              "properties": {
+                "paradas": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "pos",
+                      "cor"
+                    ],
+                    "properties": {
+                      "pos": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "cor": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "escopo": {
+              "enum": [
+                "tudo"
+              ]
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "lut"
+              ],
+              "not": {
+                "required": [
+                  "paleta"
+                ]
+              }
+            },
+            {
+              "required": [
+                "paleta"
+              ],
+              "not": {
+                "required": [
+                  "lut"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "textos": {
+      "description": "Linhas de letra com janela de tempo, em SEGUNDOS DO ÁUDIO. Exige texto (estilo): receita.text.value é ignorado e texto.janela_s não é permitido. Uma linha por vez (sem sobreposição); duas fileiras = \\n no valor.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "valor",
+              "de_s",
+              "ate_s"
+            ],
+            "properties": {
+              "valor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "de_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "ate_s": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "entrada_s": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2,
+                "default": 0.1
+              },
+              "saida_s": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2,
+                "default": 0.1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -89,3 +89,8 @@ Mesma configuração das medidas de 1 quadro (ico_tunel 9:16, 12 amostras, texto
 **Testes:** `teste_faixas.py` (29 casos, sem Blender: bpy falso, código real do motor e da junção), chamado também pelo `teste_job.py`.
 
 **Prova real (`prova_faixas.py`, EEVEE, 30 quadros 540×960; JSON em `renders/iterations/faixas_prova_eevee.json`, que substitui a tabela EEVEE da §6):** a 2ª parte falhou de propósito no quadro 23 (7 de 15 feitos, saída 4); o mesmo comando retomou (7 reaproveitados, 2ª tentativa); a junção gerou o mp4 e o `result.json` ok. Faixas × inteiro: pior diferença 1/255, média 0,00001; inteiro × inteiro (controle): 1/255, 0,00002; quadros vizinhos: 5,05. Não repetida em Cycles nesta rodada (o código de render da parte é o mesmo).
+
+## 10. Lyric video: letra com janela de tempo (terceira rodada)
+- `render_spec.v0.3` **proposto** (v0.2 + `textos[]`, tempos em segundos do áudio): `docs/contratos_propostos/`. Implementado no motor (`linhas_lib.py`, `texto_fx_lib.bitmaps_linhas`); o v0.2 não muda.
+- Teste: `lab_tpl20/exemplos_spec/lyric_video_teste.json` (4 linhas nos downbeats, 279 quadros 540×960 EEVEE, Arc + Líquido + Glow + Sombra + Scanlines). Trocas nos quadros 57, 113 e 169 = batidas 45,23 / 47,09 / 48,95 s. 0,67 s/quadro. Folha `renders/iterations/lyric_iter01_4linhas.png`; vídeo local `lyric_iter01.mp4`. **Aguarda o dono.**
+- Correção junto: a medida do texto cortava linhas longas (mais largas que o canvas na escala de medida); agora mede menor quando encosta na borda.

@@ -102,12 +102,21 @@ def renderiza_bitmap(tx, N, saida_png):
         a = np.array(im.pixels[:], np.float32).reshape(N, N, 4)[::-1, :, 3].copy()   # topo-origem
         bpy.data.images.remove(im)
         return a
-    a = passe(0.3)
-    cols = np.nonzero(a.max(0) > 0.5)[0]
-    if len(cols) == 0:
-        raise RuntimeError('texto nao apareceu no bitmap (fonte/escala)')
-    larg1 = (cols[-1] - cols[0] + 1) / N * 2.0
-    esc = 0.3 * (2.0 * float(tx['largura_rel'])) / larg1
+    if tx.get('escala'):                         # tamanho ja decidido (linhas de letra: todas com o mesmo corpo)
+        esc = float(tx['escala'])
+    else:
+        med = 0.3
+        while True:
+            a = passe(med)
+            cols = np.nonzero(a.max(0) > 0.5)[0]
+            if len(cols) == 0:
+                raise RuntimeError('texto nao apareceu no bitmap (fonte/escala)')
+            if med > 0.02 and (cols[0] == 0 or cols[-1] == N - 1 or a[0].max() > 0.5 or a[-1].max() > 0.5):
+                med /= 2                          # linha longa cortada na medida: mede menor
+                continue
+            break
+        larg1 = (cols[-1] - cols[0] + 1) / N * 2.0
+        esc = med * (2.0 * float(tx['largura_rel'])) / larg1
     a = passe(esc)
     # grava RGB=1 com alfa da forma (alfa reto)
     rgba = np.ones((N, N, 4), np.float32); rgba[..., 3] = a
@@ -731,6 +740,35 @@ def params_fx(cfg, canvas_px, W, t, niv):
     return p
 
 
+def bitmaps_linhas(tx, linhas, N, pasta):
+    """Um bitmap por texto distinto, todos com o mesmo corpo (a linha mais larga ocupa largura_rel). -> (alfa da uniao, info, imagem da 1a, {linha: imagem}).
+    A folga conferida na uniao vale para cada linha."""
+    valores = list(dict.fromkeys(ln['valor'] for ln in linhas))
+    png = lambda n: barra(os.path.join(pasta, 'texto_linha_%03d.png' % n))
+    escalas = []
+    for n, v in enumerate(valores):
+        _a, info, im = renderiza_bitmap(dict(tx, conteudo=v), N, png(n))
+        escalas.append(info['escala']); bpy.data.images.remove(im)
+    esc = min(escalas)
+    uniao, info0, por_valor = None, None, {}
+    for n, v in enumerate(valores):
+        a, info, im = renderiza_bitmap(dict(tx, conteudo=v, escala=esc), N, png(n))
+        uniao = a if uniao is None else np.maximum(uniao, a)
+        info0 = info0 or info; por_valor[v] = im
+    return uniao, info0, por_valor[valores[0]], {k: por_valor[ln['valor']] for k, ln in enumerate(linhas)}
+
+
+def prepara_linha_no_material(mat):
+    """Devolve o no de textura do material do warp e insere um fator de opacidade entre o alfa e a mistura (1.0 = identico)."""
+    nt = mat.node_tree
+    tex = next(n for n in nt.nodes if n.type == 'TEX_IMAGE')
+    mix = next(n for n in nt.nodes if n.type == 'MIX_SHADER')
+    fac = mix.inputs['Fac'].links[0].from_socket
+    op = nt.nodes.new('ShaderNodeMath'); op.operation = 'MULTIPLY'; op.inputs[1].default_value = 1.0
+    nt.links.new(fac, op.inputs[0]); nt.links.new(op.outputs[0], mix.inputs['Fac'])
+    return tex, op
+
+
 class TextoVideo:
     """Constroi a cena do texto (cena B), a folga automatica de largura_rel, o compositor (no fim do da cena A) e aplica os parametros por quadro."""
 
@@ -746,13 +784,18 @@ class TextoVideo:
         centro = (lay['centro_x'], lay['centro_y'] * (H / W)); cs = lay['canvas_larg_rel']
         png = barra(os.path.join(pasta, 'texto_bitmap.png'))
         lr, passos, ok = lr0, 0, False
+        self.linhas = cfg.get('linhas'); imgs_linhas = {}
         while True:
             tx['largura_rel'] = lr
-            alfa, info_bmp, img = renderiza_bitmap(tx, N, png)
+            if self.linhas:
+                alfa, info_bmp, img, imgs_linhas = bitmaps_linhas(tx, self.linhas, N, pasta)
+            else:
+                alfa, info_bmp, img = renderiza_bitmap(tx, N, png)
             folga, quadro, ok_c, ok_q = self._folga(alfa, warps, lay, E, N, centro, cs, H / W)
             if ok_c and ok_q:
                 ok = True; break
-            bpy.data.images.remove(img)
+            for im_ in ({i_.name: i_ for i_ in imgs_linhas.values()}.values() if self.linhas else (img,)):
+                bpy.data.images.remove(im_)
             lr *= 0.95; passos += 1
             if lr < LARGURA_MIN_REL * lr0 - 1e-9:
                 break
@@ -778,6 +821,13 @@ class TextoVideo:
         for wd in warps[1:]:
             m_, bn_ = material_warp_pm(img, wd) if bl_ else material_warp(img, wd, tx['cor'], tx['intensidade'])
             self.mats.append(m_); self.bends.append(bn_)
+        self.imgs_linhas, self.opacidade, self.tex_nos = imgs_linhas, [], []
+        if self.linhas:                             # um plano so: a cada quadro troca a imagem da linha e a opacidade do fade
+            from linhas_lib import agenda
+            self.agenda = agenda(self.linhas, float(cfg['t0']), fps, int(cfg['nf']))
+            for m_ in self.mats:
+                no_tex, no_op = prepara_linha_no_material(m_)
+                self.tex_nos.append(no_tex); self.opacidade.append(no_op)
         ch_px = cs * W; cy_px = H / 2 + lay['centro_y'] * H / 2
         from texto_fx_efeitos import CompFX
         top = int(round(H - cy_px - ch_px / 2))
@@ -822,6 +872,13 @@ class TextoVideo:
         sg = max(k for k, wd in enumerate(warps) if wd['de_s'] <= t + 1e-9)
         de, ate = self.cfg['janela']
         visivel = (t + 1e-9 >= de) and (ate is None or t < ate)
+        if self.linhas:
+            from linhas_lib import no_quadro
+            k_ln, op_ = no_quadro(self.agenda, i)
+            visivel = k_ln is not None
+            if visivel:
+                self.tex_nos[sg].image = self.imgs_linhas[k_ln]
+                self.opacidade[sg].inputs[1].default_value = op_
         self.plano.hide_render = not visivel
         self.plano.data.materials[0] = self.mats[sg]
         n_ = len(self.S_cache['kick']); ii = min(i, n_ - 1)
@@ -843,8 +900,15 @@ class TextoVideo:
         self.quadros += 1; self.glitch_ativos += 1 if p.get('glitch_on') else 0
         return p
 
+    def _info_linhas(self):
+        if not self.linhas:
+            return {}
+        nf = int(self.cfg['nf'])
+        return dict(linhas_total=len(self.linhas), linhas=[dict(indice=self.linhas[a['linha']]['indice'], valor=self.linhas[a['linha']]['valor'],
+                    quadro_ini=max(0, a['q_ini']) + 1, quadro_fim=min(nf, a['q_fim'])) for a in self.agenda])
+
     def info(self):
-        return dict(aplicado=True, fonte=os.path.basename(self.cfg['texto']['fonte']),
+        return dict(self._info_linhas(), aplicado=True, fonte=os.path.basename(self.cfg['texto']['fonte']),
                     efeitos=['warp:' + '>'.join(w['type'] for w in self.cfg['warps'])] + [k for k in ('bolts', 'liquid', 'glow', 'shadow', 'pixel', 'chromatic', 'glitch', 'scan', 'grain') if self.cfg.get(k)],
                     largura_rel_pedida=round(self.largura_pedida, 4), largura_rel_efetiva=round(self.largura_efetiva, 4), passos_folga=self.passos,
                     folga=dict(canvas_ok=True, quadro_ok=True), glitch_quadros_ativos=self.glitch_ativos, ignorado=self.cfg['ignorado'], recusado=[])

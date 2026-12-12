@@ -55,7 +55,7 @@ valido('fps 30 CYCLES final', base(fps=30, motor='CYCLES', kind='final'))
 for k in ('schema', 'job_id', 'kind', 'template', 'formato', 'fps', 'motor', 'midia', 'saida'):
     s = base(); del s[k]; invalido('falta %s' % k, s, 'obrigatorio')
 s = base(); s['extra'] = 1; invalido('campo extra no topo', s, 'desconhecido')
-invalido('schema errado', base(schema='3dv.render_spec.v0.2'))
+invalido('schema errado', base(schema='3dv.render_spec.v0.9'))
 invalido('job_id com espaco', base(job_id='a b'))
 invalido('job_id vazio', base(job_id=''))
 invalido('job_id 65 chars', base(job_id='a' * 65))
@@ -231,6 +231,118 @@ a1 = json.load(open(pasta('k1') + '/analise.full.v02.json')); a3 = json.load(ope
 regista('rapida e completa: mesmos kicks e secoes na faixa de teste', len(a1['events']['kick']) == len(a3['events']['kick']) and [s['label'] for s in a1['music']['sections']] == [s['label'] for s in a3['music']['sections']])
 o4 = roda('analise_null_sem_cache', sp_ico('k4'), 0, None, env=dict(ZENTRAW_ANALISE_RAPIDA='1', ZENTRAW_CACHE_ANALISE=''))
 regista('sem cache e janela omitida (stills): analisa e usa auto_drop', 'analise gerada' in o4 and 'auto_drop' in o4, o4[-300:])
+
+# ------------------------------------------------------------ render_spec v0.2: texto e grade (2026-12-12)
+import numpy as np
+import texto_fx_lib as TFL, grade_ocio as GO
+SW_AUDIO = J.ROOT + '/lab/jobs_teste/audio/sweet.wav'
+SW_AN = J.ROOT + '/lab/export/SWEET_DISPOSITION__AUDIO_TEST__EDIT.full.v02.json'
+RECEITA = dict(v=1, text=dict(value='TESTE'), warp=dict(type='arc', bend=0.2), fx=dict(chromatic=dict(on=True, amount=0.4), glitch=dict(on=True, amount=0.4)), seed=7)
+TXT = dict(receita=RECEITA, fonte=dict(arquivo='C:/Windows/Fonts/impact.ttf'), layout=dict(centro_x=0, centro_y=-0.3, largura_rel=0.68))
+
+
+def b2(**kw):
+    s = base(schema=J.SCHEMA_SPEC_V02); s.update(kw); return s
+
+
+def txt(**kw):
+    t = copy.deepcopy(TXT)
+    for k, v in kw.items():
+        t[k] = v
+    return t
+
+
+valido('v0.2 sem texto nem grade', b2())
+valido('v0.2 com texto e grade completos', b2(texto=txt(trechos=[dict(de_s=0, warp='arc'), dict(de_s=1, warp='shellUpper')], reacao=dict(warp=dict(sinal='kick', ganho=0.28), glitch=dict(sinal='caixa', limiar=0.3))),
+                                              grade=dict(lut=dict(arquivo=TMP + '/x.cube', forca=0.5))))
+valido('v0.2 texto null e grade null', b2(texto=None, grade=None))
+invalido('v0.1 nao aceita texto', base(texto=txt()), 'texto')
+invalido('v0.1 nao aceita grade', base(grade=None), 'grade')
+invalido('texto: receita com campo desconhecido', b2(texto=txt(receita=dict(RECEITA, bobagem=1))), 'bobagem')
+invalido('texto: efeito nao suportado (glow)', b2(texto=txt(receita=dict(RECEITA, glow=dict(on=True)))), 'glow')
+invalido('texto: efeito nao suportado (fx.grain)', b2(texto=txt(receita=dict(RECEITA, fx=dict(grain=dict(on=True))))), 'grain')
+invalido('texto: warp flag sem trechos', b2(texto=txt(receita=dict(RECEITA, warp=dict(type='flag')))), 'flag')
+invalido('texto: fonte nao ttf', b2(texto=txt(fonte=dict(arquivo='C:/Windows/Fonts/impact.txt'))), 'fonte')
+invalido('texto: fonte relativa', b2(texto=txt(fonte=dict(arquivo='impact.ttf'))), 'fonte')
+invalido('texto: layout sem largura_rel', b2(texto=txt(layout=dict(centro_x=0, centro_y=0))), 'largura_rel')
+invalido('texto: largura_rel > 1', b2(texto=txt(layout=dict(centro_x=0, centro_y=0, largura_rel=1.2))), 'largura_rel')
+invalido('texto: reacao com sinal invalido', b2(texto=txt(reacao=dict(warp=dict(sinal='vocal', ganho=0.1)))), 'sinal')
+invalido('texto: ganho de chromatic acima de 0,2', b2(texto=txt(reacao=dict(chromatic=dict(sinal='kick', ganho=0.5)))), 'chromatic')
+invalido('texto: 9 trechos', b2(texto=txt(trechos=[dict(de_s=i, warp='arc') for i in range(9)])), 'trechos')
+invalido('texto: janela_s com ate <= de', b2(texto=txt(janela_s=dict(de=2, ate=1))), 'janela_s')
+invalido('texto: value vazio', b2(texto=txt(receita=dict(RECEITA, text=dict(value='')))), 'value')
+invalido('grade: lut e paleta juntos', b2(grade=dict(lut=dict(arquivo=TMP + '/a.cube'), paleta=dict(paradas=[dict(pos=0, cor='#000000'), dict(pos=1, cor='#ffffff')]))), 'exatamente um')
+invalido('grade: nem lut nem paleta', b2(grade=dict(escopo='tudo')), 'exatamente um')
+invalido('grade: arquivo nao .cube', b2(grade=dict(lut=dict(arquivo=TMP + '/a.png'))), '.cube')
+invalido('grade: escopo sem_texto (fora do beta)', b2(grade=dict(lut=dict(arquivo=TMP + '/a.cube'), escopo='sem_texto')), 'escopo')
+invalido('grade: forca fora de 0..1', b2(grade=dict(lut=dict(arquivo=TMP + '/a.cube', forca=1.5))), 'forca')
+invalido('grade: paleta com 1 parada', b2(grade=dict(paleta=dict(paradas=[dict(pos=0, cor='#000000')]))), 'paradas')
+invalido('grade: cor da paleta invalida', b2(grade=dict(paleta=dict(paradas=[dict(pos=0, cor='preto'), dict(pos=1, cor='#ffffff')]))), 'cor')
+# normaliza_texto: conversoes do FX Lab -> motor
+cfg = TFL.normaliza_texto(txt(trechos=[dict(de_s=1.5, warp='arch')], reacao=dict(warp=dict(sinal='kick', ganho=0.28))), lambda m: (_ for _ in ()).throw(AssertionError(m)), None)
+regista('normaliza: amount 0,4 -> chromatic 0,004 e glitch 0,07', abs(cfg['chromatic']['dist_rel'] - 0.004) < 1e-9 and abs(cfg['glitch']['max_rel'] - 0.07) < 1e-9, str(cfg['chromatic']) + str(cfg['glitch']))
+regista('normaliza: trecho que comeca depois de 0 herda o warp da receita antes dele', [(w['de_s'], w['type']) for w in cfg['warps']] == [(0.0, 'arc'), (1.5, 'arch')] and cfg['warps'][0]['audio']['ganho'] == 0.28)
+regista('normaliza: ignora text.x/y/size da receita (registra)', 'ignorado' in cfg)
+# .cube: validacao
+def cube(nome, conteudo):
+    p = TMP + '/' + nome + '.cube'; open(p, 'w').write(conteudo); return p
+def gerr(f, cod):
+    try:
+        f(); return False
+    except GO.GradeErro as e:
+        return e.codigo == cod
+ident2 = 'LUT_3D_SIZE 2\n' + ''.join('%d %d %d\n' % (r, g, b) for b in (0, 1) for g in (0, 1) for r in (0, 1))
+regista('cube valido 2^3 le', GO.le_cube(cube('ok2', ident2)).shape == (2, 2, 2, 3))
+regista('cube 1D rejeitado', gerr(lambda: GO.le_cube(cube('d1', 'LUT_1D_SIZE 4\n0 0 0\n')), 'spec'))
+regista('cube com linhas faltando rejeitado', gerr(lambda: GO.le_cube(cube('falta', 'LUT_3D_SIZE 2\n0 0 0\n1 1 1\n')), 'spec'))
+regista('cube com DOMAIN fora de 0..1 rejeitado', gerr(lambda: GO.le_cube(cube('dom', 'LUT_3D_SIZE 2\nDOMAIN_MAX 2 2 2\n' + ident2.split('\n', 1)[1])), 'spec'))
+regista('cube com lixo rejeitado', gerr(lambda: GO.le_cube(cube('lixo', 'LUT_3D_SIZE 2\nabc def ghi\n')), 'spec'))
+regista('cube tamanho > 65 rejeitado', gerr(lambda: GO.le_cube(cube('gigante', 'LUT_3D_SIZE 99\n')), 'spec'))
+regista('cube inexistente = midia (3)', gerr(lambda: GO.le_cube(TMP + '/nao_existe.cube'), 'midia'))
+pl = GO.paleta_para_cube([dict(pos=0, cor='#000000'), dict(pos=1, cor='#ffffff')]); idn = GO.mistura_identidade(pl, 0.0)
+regista('paleta preto-branco = cinza na diagonal; forca 0 = identidade (canto vermelho puro fica vermelho)', abs(pl[32, 32, 32, 0] - 1) < 1e-9 and abs(pl[0, 0, 0, 0]) < 1e-9 and np.allclose(idn[0, 0, 32], [1, 0, 0]))
+# folga: bitmap sintetico (nao toca no Blender)
+cs = 1.0; Nn = 64
+cent = np.zeros((Nn, Nn)); cent[28:36, 8:56] = 1
+borda = np.zeros((Nn, Nn)); borda[28:36, 0:64] = 1
+w0 = [dict(type='arc', bend=0.2, h=0, v=0, orientation='horizontal', profile='pro', audio=None, de_s=0.0)]
+regista('folga: texto centrado cabe', TFL.TextoVideo._folga(cent, w0, dict(), {}, Nn, (0, 0), cs, 1.78)[2] and TFL.TextoVideo._folga(cent, w0, dict(), {}, Nn, (0, 0), cs, 1.78)[3])
+r_ = TFL.TextoVideo._folga(borda, w0, dict(), {}, Nn, (0, 0), cs, 1.78)
+regista('folga: texto encostando na borda do canvas nao cabe', not r_[2])
+r_ = TFL.TextoVideo._folga(cent, w0, dict(), dict(glitch=dict(max_rel=0.07, audio=dict(sinal='caixa', limiar=0.3))), Nn, (0.5, 0), cs, 1.78)
+regista('folga: deslocado para a direita + glitch nao cabe no quadro', r_[2] and not r_[3])
+# subprocessos v0.2
+ICO = dict(template=dict(id='ico_tunel'), midia=dict(audio=SW_AUDIO), analise=dict(path=SW_AN), kind='preview_stills', estados=['1_calma'], resolucao_pct=10, amostras=4, janela=dict(t0_s=42.733, dur_s=1), fps=30)
+def sp2(n, **kw):
+    s = base(schema=J.SCHEMA_SPEC_V02, job_id='v02_' + n, saida=dict(pasta=pasta('v02_' + n))); s.update(ICO); s.update(kw); return s
+roda('v02_texto_invalido', sp2('ti', texto=txt(receita=dict(RECEITA, glow=dict(on=True)))), 2, 'E_SPEC')
+roda('v02_fonte_inexistente', sp2('fi', texto=txt(fonte=dict(arquivo='C:/Windows/Fonts/nao_existe_xyz.ttf'))), 3, 'E_MIDIA')
+roda('v02_receita_inexistente', sp2('ri', texto=txt(receita=dict(path=TMP + '/nao_existe.json'))), 3, 'E_MIDIA')
+roda('v02_cube_inexistente', sp2('ci', grade=dict(lut=dict(arquivo=TMP + '/nao_existe.cube'))), 3, 'E_MIDIA')
+roda('v02_cube_invalido', sp2('cv', grade=dict(lut=dict(arquivo=cube('ruim', 'LUT_3D_SIZE 2\n0 0 0\n')))), 2, 'E_SPEC')
+roda('v02_texto_so_ico', sp2('so', template=dict(id='lua_agua'), texto=txt()), 2, 'E_SPEC')
+o = roda('v02_texto_fora_do_quadro', sp2('ff', texto=txt(layout=dict(centro_x=0.9, centro_y=-0.3, largura_rel=0.9))), 2, 'E_SPEC')
+regista('folga: erro texto_fora_do_quadro com a largura minima', 'texto_fora_do_quadro' in open(pasta('v02_ff') + '/result.json').read())
+# sem texto/grade = identico ao v0.1 (mesmo quadro)
+roda('v02_ident_v01', dict(sp2('i1'), schema=J.SCHEMA_SPEC), 0, None)
+roda('v02_ident_v02', sp2('i2'), 0, None)
+r1 = json.load(open(pasta('v02_i1') + '/result.json')); r2 = json.load(open(pasta('v02_i2') + '/result.json'))
+regista('v0.1 mantem result v0.1; v0.2 emite result v0.2 com texto/grade null', r1['schema'] == J.SCHEMA_RESULT and 'texto' not in r1 and r2['schema'] == J.SCHEMA_RESULT_V02 and r2['texto'] is None and r2['grade'] is None)
+a1 = RJ._carrega(pasta('v02_i1') + '/estados/1_calma.png'); a2 = RJ._carrega(pasta('v02_i2') + '/estados/1_calma.png')
+regista('v0.2 sem texto/grade rende o MESMO quadro do v0.1 (dif max <= 2/255)', a1.shape == a2.shape and float(np.abs(a1 - a2).max()) * 255 <= 2.01, 'max=%.1f' % (float(np.abs(a1 - a2).max()) * 255))
+# grade real (reexecucao com OCIO) + cache
+CUBO = J.ROOT + '/assets/lut/teal_orange_33.cube'
+roda('v02_grade1', sp2('g1', grade=dict(lut=dict(arquivo=CUBO))), 0, None)
+roda('v02_grade2', sp2('g2', grade=dict(lut=dict(arquivo=CUBO))), 0, None)
+g1 = json.load(open(pasta('v02_g1') + '/result.json'))['grade']; g2 = json.load(open(pasta('v02_g2') + '/result.json'))['grade']
+regista('grade: view do template + " + grade", sha1 igual nas duas, 2a vez com cache', g1['view'].endswith(' + grade') and g1['sha1'] == g2['sha1'] and g2['cache_hit'] is True, str(g1) + str(g2))
+ag = RJ._carrega(pasta('v02_g1') + '/estados/1_calma.png')
+regista('grade: o quadro realmente muda (dif media > 3/255)', float(np.abs(ag[..., :3] - a1[..., :3]).mean()) * 255 > 3, 'dif=%.2f' % (float(np.abs(ag[..., :3] - a1[..., :3]).mean()) * 255))
+# fixture do FX Lab como regressao do warp (shader x FX Lab: erro de ponto <= 3e-3 e IoU >= 0,99)
+pf = subprocess.run([BIN, '-b', '--factory-startup', '--python', AQUI + '/texto_fx.py', '--', 'spec=' + AQUI + '/exemplos_spec/texto_fx_midnight_city_warps.json', 'modo=fidelidade'], capture_output=True, text=True, timeout=400)
+mfid = [l for l in pf.stdout.splitlines() if l.startswith('TEXTOFX_FID_OK')]
+fo = json.loads(mfid[-1].split(' ', 1)[1]) if mfid else {}
+regista('fixture do FX Lab (18 casos): warp do shader dentro da tolerancia', bool(fo.get('ok')) and fo.get('max_erro_ponto', 1) <= 3e-3 and fo.get('pior_iou', 0) >= 0.99, pf.stdout[-300:])
 
 # result.json dos jobs reais ja gerados (sucesso) tambem seguem o contrato
 for n in ('vitrine_ico_9x16', 'vitrine_ico_16x9', 'vitrine_16x9', 'ico_stills916'):

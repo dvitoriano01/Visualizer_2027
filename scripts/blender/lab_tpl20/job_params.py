@@ -12,6 +12,10 @@ SCHEMAS_TEXTOS = (SCHEMA_SPEC_V03, SCHEMA_SPEC_V04)
 SCHEMAS_LONGOS = (SCHEMA_SPEC_V04,)
 SCHEMA_ANALISE = '3dv.audio_analysis.v0.2'
 
+# o que define a imagem de um quadro: o CONTEUDO destas pastas (assinatura das partes/segmentos; um commit de documentacao nao descarta render)
+MOTOR_PASTAS = tuple('scripts/blender/' + p for p in ('lab_tpl20', 'lab_t1_tunel', 'lab_t2_monolitos', 'lab_t3_galeria')) + ('assets/tpl20',)
+MOTOR_IGNORA = ('teste_', 'prova_', 'demo_', 'verifica_', 'junta_faixas', 'mp4_concat')   # testes e juncao nao mudam quadros
+
 # codigos de saida do processo (contrato, secao 2)
 SAIDA = dict(ok=0, inesperado=1, validacao=2, midia=3, render=4, timeout=5)
 

@@ -113,6 +113,25 @@ def _arquivo(v):
     return sha_arquivo(v) if isinstance(v, str) and os.path.isfile(v) else v
 
 
+def sha_motor(raiz, pastas, ignora=()):
+    """Identidade do motor pelo conteudo dos arquivos (CRLF = LF nos textos), nao pelo commit."""
+    h = hashlib.sha1()
+    for pasta in pastas:
+        base = os.path.join(raiz, pasta)
+        for d, subs, nomes in os.walk(base):
+            subs[:] = sorted(s for s in subs if s != '__pycache__')
+            for n in sorted(nomes):
+                if n.startswith(tuple(ignora)) or n.endswith(('.pyc', '.md')):
+                    continue
+                p = os.path.join(d, n)
+                with open(p, 'rb') as f:
+                    dado = f.read()
+                if n.endswith(('.py', '.json', '.sh', '.mjs', '.txt')):
+                    dado = dado.replace(b'\r\n', b'\n')
+                h.update(os.path.relpath(p, raiz).replace('\\', '/').encode('utf-8') + b'\0' + hashlib.sha1(dado).digest())
+    return h.hexdigest()
+
+
 def assinatura(spec, extra):
     """Identidade do que sera renderizado, SEM o que muda de maquina para maquina (pastas) e sem a faixa: todas as partes de um job tem a mesma.
     Arquivos citados no spec entram pelo CONTEUDO; `extra` traz o que o motor resolveu (nf, fps, w, h, t0, analise, versao...)."""

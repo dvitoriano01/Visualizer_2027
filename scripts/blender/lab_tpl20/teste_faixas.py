@@ -126,6 +126,19 @@ def quadros(pdir):
     return sorted(int(f[2:7]) for f in os.listdir(pdir) if f.startswith('f_') and f.endswith('.png'))
 
 
+# assinatura do motor: pelo conteudo, nao pelo commit
+mraiz = TMP + '/motor'; os.makedirs(mraiz + '/m/__pycache__')
+def _grava_m(nome, dado):
+    open(mraiz + '/m/' + nome, 'wb').write(dado)
+_grava_m('a.py', b'x = 1\ny = 2\n'); _grava_m('teste_a.py', b'1'); _grava_m('__pycache__/a.pyc', b'z')
+sm = lambda: FX.sha_motor(mraiz, ('m', 'nao_existe'), J.MOTOR_IGNORA)
+s0 = sm()
+_grava_m('a.py', b'x = 1\r\ny = 2\r\n'); _grava_m('teste_a.py', b'2'); _grava_m('LEIA.md', b'doc')
+regista('sha_motor: fim de linha, testes e documentacao nao mudam a assinatura', sm() == s0)
+_grava_m('a.py', b'x = 2\n')
+regista('sha_motor: mudar um arquivo do motor muda a assinatura', sm() != s0)
+regista('sha_motor: o motor real inclui o template do tunel', FX.sha_motor(J.ROOT, J.MOTOR_PASTAS, J.MOTOR_IGNORA) == RJ.SHA_MOTOR != FX.sha_motor(J.ROOT, ('scripts/blender/lab_tpl20',), J.MOTOR_IGNORA))
+
 job = TMP + '/j'
 p1, p2 = FX.pasta_parte(job, 1, 6), FX.pasta_parte(job, 7, 10)
 

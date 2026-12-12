@@ -82,7 +82,7 @@ Mesma configuração das medidas de 1 quadro (ico_tunel 9:16, 12 amostras, texto
 
 **Regras para o worker (frente A)**
 - `timings_s` do job junto = soma das partes (tempo de máquina), não tempo de parede.
-- Em máquinas diferentes: mesmo commit e Blender (senão a junção recusa) e, de preferência, analisar uma vez e passar `analise.path`.
+- Em máquinas diferentes: mesmo conteúdo do motor e mesmo Blender (senão a junção recusa; ver §12) e, de preferência, analisar uma vez e passar `analise.path`.
 - Uma parte = um processo por pasta: não rodar a mesma faixa duas vezes ao mesmo tempo.
 - O protocolo de stdout das partes (`ZFAIXA`, campo `faixa`) não está no contrato; precisa entrar em `contracts/` se o worker for usar.
 
@@ -115,3 +115,21 @@ Arquivos: `longo_lib.py`, `mp4_concat.py`, `teste_longo.py` (novos); `rodar_job.
 **NÃO testado (precisa do Blender):** `teste_job.py` completo; encode de segmento e do áudio 64×64 (faixa `COLOR` do sequenciador); se o mp4 juntado decodifica e sincroniza; tempo e memória de montar e animar 9000 quadros; render 1080p e Cycles; templates fora do `ico_tunel` em duração longa (`job_anim` usa `keyframe_insert` quadro a quadro).
 
 **Próximo passo, com a GPU livre:** `ZENTRAW_SEGMENTO_S=2` + `rodar_job.py -- spec=…/exemplos_spec/longo_teste.json` (4 s a partir de 65 s, 2 segmentos) e `teste_job.py`.
+
+## 12. Prova do vídeo longo no Blender e assinatura pelo conteúdo (quinta rodada)
+**Assinatura das partes e segmentos:** deixou de usar o commit; usa o conteúdo de `job_params.MOTOR_PASTAS` (`lab_tpl20`, `lab_t1_tunel`, `lab_t2_monolitos`, `lab_t3_galeria`, `assets/tpl20`), sem testes, documentação nem a junção, lido no início do processo. Commit de documentação não descarta mais render; mudar o motor durante um job continua descartando. Partes gravadas antes desta mudança não são reaproveitadas.
+
+**Prova (EEVEE, 960×540, 4 s a partir de 65 s de uma faixa de 367 s, 2 segmentos, `longo_teste.json`)**
+| Passo | Resultado |
+|---|---|
+| falha forçada no quadro 90 | saída 4, segmento 1 pronto, 29 quadros guardados |
+| repetir o job (refez a análise) | saída 0, reaproveitou o segmento 1 e os 29 quadros, renderizou 31 |
+| controle pelo caminho antigo (um encode só) | PNGs: pior diferença 1/255 |
+| vídeo juntado decodificado | 120 quadros; cada um casa com o próprio PNG (29–30 dB, igual ao controle), inclusive 60/61 |
+| áudio juntado | atraso 0,0 ms contra o original (cada metade também), correlação 0,995, idêntico ao controle |
+| player Chromium (painel do app) | abriu e tocou até 0:04 (som não ouvido) |
+
+Isso substitui, no §11, o "NÃO testado" sobre encode de segmento, áudio 64×64 e decodificação. **Continua não testado:** clipe realmente acima de 60 s no Blender (montar e animar milhares de quadros), 1080p, Cycles, templates fora do `ico_tunel`.
+Ritmo medido no render: ~0,45 s por quadro a 960×540; a análise (~135 s nesta faixa) se repete a cada tentativa sem `ZENTRAW_CACHE_ANALISE`.
+
+**Suíte completa (`teste_job.py`) após esta mudança: NÃO terminou** (interrompida por ordem do dono, poucos créditos): 88 casos passaram e nenhuma falha até a interrupção. Rodar inteira antes de confiar nesta rodada.

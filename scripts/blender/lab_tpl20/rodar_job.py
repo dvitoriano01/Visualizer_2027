@@ -15,6 +15,7 @@ import faixas_lib as FX
 import longo_lib as LG
 
 T_INICIO = time.perf_counter()
+SHA_MOTOR = FX.sha_motor(J.ROOT, J.MOTOR_PASTAS, J.MOTOR_IGNORA)     # lido no inicio: e o codigo que este processo carrega
 PARCIAL = {}            # estado parcial (timings, analise) para o result.json de erro
 PARTE = {}              # render por faixa (ZENTRAW_FAIXA): pasta e estado desta parte; vazio no render inteiro
 
@@ -521,7 +522,7 @@ def encode(pasta_frames, nf, fps, w, h, audio, t0, saida_mp4, com_audio, marca, 
 
 # ---------------------------------------------------------------- video longo (> 60 s): segmentos (longo_lib.py)
 def renderizar_longo(sp, sc, TX, caminho_analise, nf, fps, W, H, audio, t0, pasta, mp4, relogio, env_seg):
-    sig = FX.assinatura(sp, dict(nf=nf, fps=fps, w=W, h=H, t0=t0, analise=FX.sha_analise(caminho_analise), blender=bpy.app.version_string, git=git_sha()))
+    sig = FX.assinatura(sp, dict(nf=nf, fps=fps, w=W, h=H, t0=t0, analise=FX.sha_analise(caminho_analise), blender=bpy.app.version_string, motor=SHA_MOTOR))
     com_audio, marca = sp['saida']['mux_audio'], sp['saida']['marca_dagua']
 
     def quadro(q, caminho):
@@ -578,7 +579,7 @@ def renderizar_parte(sp, sc, TX, tpl, tm, relogio, info_grade, caminho_analise, 
     ini, fim = faixa
     pdir, est = PARTE['pasta'], PARTE['estado']
     git = git_sha()
-    sig = FX.assinatura(sp, dict(nf=nf, fps=fps, w=W, h=H, t0=t0, analise=FX.sha_analise(caminho_analise), blender=bpy.app.version_string, git=git))
+    sig = FX.assinatura(sp, dict(nf=nf, fps=fps, w=W, h=H, t0=t0, analise=FX.sha_analise(caminho_analise), blender=bpy.app.version_string, motor=SHA_MOTOR))
     if est.get('assinatura') != sig:
         n = FX.apaga_quadros(pdir)
         if n:

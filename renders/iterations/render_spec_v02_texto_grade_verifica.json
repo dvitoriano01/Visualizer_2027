@@ -1,0 +1,27 @@
+{
+ "arquivo": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/texto_grade_v02/out/texto_grade_v02.mp4",
+ "bytes": 1790227,
+ "video": {
+  "quadros": 150,
+  "fps": 30.0,
+  "largura": 540,
+  "altura": 960
+ },
+ "audio": {
+  "taxa": 48000.0,
+  "canais": 2,
+  "duracao_s": 5.013,
+  "rms": 0.25644856691360474
+ },
+ "sincronia": {
+  "atraso_video_quadros": -0.29,
+  "atraso_video_ms": -9.8,
+  "corr_pico": 0.581,
+  "corr_lag0": 0.581,
+  "convencao": "positivo = o video reage DEPOIS do grave do audio do MP4; meta do projeto: |erro| <= 33 ms"
+ },
+ "luminancia": {
+  "min": 0.1157900020480156,
+  "max": 0.2308593988418579
+ }
+}

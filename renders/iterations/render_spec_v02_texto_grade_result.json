@@ -1,0 +1,67 @@
+{
+  "schema": "3dv.render_result.v0.2",
+  "job_id": "texto_grade_v02",
+  "status": "ok",
+  "error": null,
+  "outputs": {
+    "video": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/texto_grade_v02/out/texto_grade_v02.mp4",
+    "frames_dir": null,
+    "sheet": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/texto_grade_v02/out/folha_quadros.png",
+    "thumbs": [
+      "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/texto_grade_v02/out/thumb_f_00008.jpg",
+      "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/texto_grade_v02/out/thumb_f_00038.jpg",
+      "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/texto_grade_v02/out/thumb_f_00068.jpg"
+    ],
+    "analysis": "F:/Projetos_2/Visualizer_2027/lab/export/SWEET_DISPOSITION__AUDIO_TEST__EDIT.full.v02.json"
+  },
+  "timings_s": {
+    "analysis": 0.042,
+    "build": 1.363,
+    "render": 265.45,
+    "encode": 9.979,
+    "per_frame_avg": 1.77
+  },
+  "frames": {
+    "count": 150,
+    "width": 540,
+    "height": 960,
+    "fps": 30
+  },
+  "engine": {
+    "blender": "5.2.1 LTS",
+    "template": "ico_tunel",
+    "motor": "CYCLES",
+    "git": "90d0770"
+  },
+  "texto": {
+    "aplicado": true,
+    "fonte": "impact.ttf",
+    "efeitos": [
+      "warp:arc>arch>shellLower",
+      "chromatic",
+      "glitch"
+    ],
+    "largura_rel_pedida": 0.68,
+    "largura_rel_efetiva": 0.68,
+    "passos_folga": 0,
+    "folga": {
+      "canvas_ok": true,
+      "quadro_ok": true
+    },
+    "glitch_quadros_ativos": 12,
+    "ignorado": {
+      "text_xy_size": []
+    },
+    "recusado": []
+  },
+  "grade": {
+    "config": "F:/Projetos_2/Visualizer_2027/lab/ocio_cache/c757aa9e699a34c03692/config.ocio",
+    "sha1": "c757aa9e699a34c03692d984ae1d2dad9bf2ab3d",
+    "tipo": "lut",
+    "forca": 1.0,
+    "cache_hit": true,
+    "cube_n": 33,
+    "escopo": "tudo",
+    "view": "Khronos PBR Neutral + grade"
+  }
+}

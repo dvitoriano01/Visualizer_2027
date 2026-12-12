@@ -259,7 +259,16 @@ valido('v0.2 texto null e grade null', b2(texto=None, grade=None))
 invalido('v0.1 nao aceita texto', base(texto=txt()), 'texto')
 invalido('v0.1 nao aceita grade', base(grade=None), 'grade')
 invalido('texto: receita com campo desconhecido', b2(texto=txt(receita=dict(RECEITA, bobagem=1))), 'bobagem')
-invalido('texto: efeito nao suportado (glow)', b2(texto=txt(receita=dict(RECEITA, glow=dict(on=True)))), 'glow')
+invalido('texto: efeito nao suportado (bolts)', b2(texto=txt(receita=dict(RECEITA, bolts=dict(on=True)))), 'bolts')
+invalido('texto: efeito nao suportado (duotone: redundante com a grade)', b2(texto=txt(receita=dict(RECEITA, fx=dict(duotone=dict(on=True))))), 'duotone')
+valido('texto: glow, sombra, liquido e scanlines aceitos', b2(texto=txt(receita=dict(RECEITA, glow=dict(on=True, size=40), shadow=dict(on=True), warp=dict(type='arc', liquid=dict(amp=0.5)), fx=dict(scanlines=dict(on=True, amount=0.4))),
+                                                                       reacao=dict(glow=dict(sinal='kick', ganho=0.8), liquid=dict(sinal='kick', ganho=2)))))
+invalido('texto: liquid.amp fora de 0..1', b2(texto=txt(receita=dict(RECEITA, warp=dict(type='arc', liquid=dict(amp=3))))), 'liquid')
+invalido('texto: glow.size fora de 2..200', b2(texto=txt(receita=dict(RECEITA, glow=dict(on=True, size=500)))), 'glow')
+invalido('texto: glow.color invalida', b2(texto=txt(receita=dict(RECEITA, glow=dict(on=True, color='ciano')))), 'color')
+invalido('texto: shadow.opacity fora de 0..1', b2(texto=txt(receita=dict(RECEITA, shadow=dict(on=True, opacity=2)))), 'opacity')
+invalido('texto: scanlines.period fora de 2..20', b2(texto=txt(receita=dict(RECEITA, fx=dict(scanlines=dict(on=True, period=1))))), 'period')
+invalido('texto: reacao.glow com ganho fora de -2..2', b2(texto=txt(reacao=dict(glow=dict(sinal='kick', ganho=5)))), 'glow')
 invalido('texto: efeito nao suportado (fx.grain)', b2(texto=txt(receita=dict(RECEITA, fx=dict(grain=dict(on=True))))), 'grain')
 invalido('texto: warp flag sem trechos', b2(texto=txt(receita=dict(RECEITA, warp=dict(type='flag')))), 'flag')
 invalido('texto: fonte nao ttf', b2(texto=txt(fonte=dict(arquivo='C:/Windows/Fonts/impact.txt'))), 'fonte')
@@ -280,7 +289,10 @@ invalido('grade: paleta com 1 parada', b2(grade=dict(paleta=dict(paradas=[dict(p
 invalido('grade: cor da paleta invalida', b2(grade=dict(paleta=dict(paradas=[dict(pos=0, cor='preto'), dict(pos=1, cor='#ffffff')]))), 'cor')
 # normaliza_texto: conversoes do FX Lab -> motor
 cfg = TFL.normaliza_texto(txt(trechos=[dict(de_s=1.5, warp='arch')], reacao=dict(warp=dict(sinal='kick', ganho=0.28))), lambda m: (_ for _ in ()).throw(AssertionError(m)), None)
-regista('normaliza: amount 0,4 -> chromatic 0,004 e glitch 0,07', abs(cfg['chromatic']['dist_rel'] - 0.004) < 1e-9 and abs(cfg['glitch']['max_rel'] - 0.07) < 1e-9, str(cfg['chromatic']) + str(cfg['glitch']))
+pfx = TFL.params_fx(cfg, 540.0, 540, 0.37, None)
+regista('FX Lab: chromatic c = round(amount*30*u) (0,4*30*0,54 = 6) e glitch com 28 faixas inteiras (hash32 bit a bit)', pfx['chroma_px'] == 6 and len(pfx['glitch_dx']) == 28 and all(isinstance(v, int) for v in pfx['glitch_dx']) and cfg['glitch']['rate'] == 10, str(pfx))
+import texto_fx_efeitos as FEF
+regista('hash32 do motor = recipe.mjs do FX Lab (valores de referencia calculados em Node)', [FEF.hash32(*t) for t in [(3, 3, 7, 1), (27, 11, 7, 2), (5, 29, 7, 1), (0, 0, 0, 0), (12, 123456, 7, 2)]] == [1377744660, 4086405880, 177318441, 0, 4118706929])
 regista('normaliza: trecho que comeca depois de 0 herda o warp da receita antes dele', [(w['de_s'], w['type']) for w in cfg['warps']] == [(0.0, 'arc'), (1.5, 'arch')] and cfg['warps'][0]['audio']['ganho'] == 0.28)
 regista('normaliza: ignora text.x/y/size da receita (registra)', 'ignorado' in cfg)
 # .cube: validacao
@@ -309,13 +321,13 @@ w0 = [dict(type='arc', bend=0.2, h=0, v=0, orientation='horizontal', profile='pr
 regista('folga: texto centrado cabe', TFL.TextoVideo._folga(cent, w0, dict(), {}, Nn, (0, 0), cs, 1.78)[2] and TFL.TextoVideo._folga(cent, w0, dict(), {}, Nn, (0, 0), cs, 1.78)[3])
 r_ = TFL.TextoVideo._folga(borda, w0, dict(), {}, Nn, (0, 0), cs, 1.78)
 regista('folga: texto encostando na borda do canvas nao cabe', not r_[2])
-r_ = TFL.TextoVideo._folga(cent, w0, dict(), dict(glitch=dict(max_rel=0.07, audio=dict(sinal='caixa', limiar=0.3))), Nn, (0.5, 0), cs, 1.78)
+r_ = TFL.TextoVideo._folga(cent, w0, dict(), dict(margem=0.07), Nn, (0.5, 0), cs, 1.78)
 regista('folga: deslocado para a direita + glitch nao cabe no quadro', r_[2] and not r_[3])
 # subprocessos v0.2
 ICO = dict(template=dict(id='ico_tunel'), midia=dict(audio=SW_AUDIO), analise=dict(path=SW_AN), kind='preview_stills', estados=['1_calma'], resolucao_pct=10, amostras=4, janela=dict(t0_s=42.733, dur_s=1), fps=30)
 def sp2(n, **kw):
     s = base(schema=J.SCHEMA_SPEC_V02, job_id='v02_' + n, saida=dict(pasta=pasta('v02_' + n))); s.update(ICO); s.update(kw); return s
-roda('v02_texto_invalido', sp2('ti', texto=txt(receita=dict(RECEITA, glow=dict(on=True)))), 2, 'E_SPEC')
+roda('v02_texto_invalido', sp2('ti', texto=txt(receita=dict(RECEITA, bolts=dict(on=True)))), 2, 'E_SPEC')
 roda('v02_fonte_inexistente', sp2('fi', texto=txt(fonte=dict(arquivo='C:/Windows/Fonts/nao_existe_xyz.ttf'))), 3, 'E_MIDIA')
 roda('v02_receita_inexistente', sp2('ri', texto=txt(receita=dict(path=TMP + '/nao_existe.json'))), 3, 'E_MIDIA')
 roda('v02_cube_inexistente', sp2('ci', grade=dict(lut=dict(arquivo=TMP + '/nao_existe.cube'))), 3, 'E_MIDIA')
@@ -338,6 +350,15 @@ g1 = json.load(open(pasta('v02_g1') + '/result.json'))['grade']; g2 = json.load(
 regista('grade: view do template + " + grade", sha1 igual nas duas, 2a vez com cache', g1['view'].endswith(' + grade') and g1['sha1'] == g2['sha1'] and g2['cache_hit'] is True, str(g1) + str(g2))
 ag = RJ._carrega(pasta('v02_g1') + '/estados/1_calma.png')
 regista('grade: o quadro realmente muda (dif media > 3/255)', float(np.abs(ag[..., :3] - a1[..., :3]).mean()) * 255 > 3, 'dif=%.2f' % (float(np.abs(ag[..., :3] - a1[..., :3]).mean()) * 255))
+# paridade FX Lab (Node renderCPU) x Blender dos efeitos: liquido, chromatic, glitch, glow+sombra, scanlines (erro medio <= 3/255 no alfa e cor, IoU >= 0,98)
+pp = subprocess.run([BIN, '-b', '--factory-startup', '--python', AQUI + '/paridade_fx.py', '--', 'saida=' + TMP + '/paridade'], capture_output=True, text=True, timeout=400)
+try:
+    pj = json.load(open(TMP + '/paridade/paridade_fx.json'))
+    for cn, lst in pj['casos'].items():
+        pior = max(max(e['erro_medio_ativo']) for e in lst); iou = min(e['iou_alfa'] for e in lst)
+        regista('paridade FX Lab x Blender: %s (erro medio max %.2f/255, IoU min %.4f)' % (cn, pior, iou), pior <= 3.0 and iou >= 0.98)
+except Exception as ex:
+    regista('paridade FX Lab x Blender executou', False, str(ex) + pp.stdout[-300:])
 # fixture do FX Lab como regressao do warp (shader x FX Lab: erro de ponto <= 3e-3 e IoU >= 0,99)
 pf = subprocess.run([BIN, '-b', '--factory-startup', '--python', AQUI + '/texto_fx.py', '--', 'spec=' + AQUI + '/exemplos_spec/texto_fx_midnight_city_warps.json', 'modo=fidelidade'], capture_output=True, text=True, timeout=400)
 mfid = [l for l in pf.stdout.splitlines() if l.startswith('TEXTOFX_FID_OK')]

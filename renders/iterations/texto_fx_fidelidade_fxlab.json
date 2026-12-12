@@ -4,9 +4,9 @@
  "casos": [
   {
    "caso": "arc_b+0.45_pro",
-   "erro_max_ponto_grade": 4.876654635666e-13,
-   "erro_max_ponto_centros": 4.991562718714704e-13,
-   "erro_max_ponto_shader": 0.0019525723700000164,
+   "erro_max_ponto_grade": 4.828962230085665e-10,
+   "erro_max_ponto_centros": 4.993566671274152e-10,
+   "erro_max_ponto_shader": 0.0019525719999999858,
    "shader_vs_numpy": {
     "mae_alfa": 0.00243,
     "iou": 0.9973
@@ -26,9 +26,9 @@
   },
   {
    "caso": "arc_b-0.30_pro",
-   "erro_max_ponto_grade": 4.941602682606572e-13,
-   "erro_max_ponto_centros": 4.992117830227016e-13,
-   "erro_max_ponto_shader": 0.001947461109000015,
+   "erro_max_ponto_grade": 4.959281874050703e-10,
+   "erro_max_ponto_centros": 4.993860880375678e-10,
+   "erro_max_ponto_shader": 0.0019474609999999837,
    "shader_vs_numpy": {
     "mae_alfa": 0.00247,
     "iou": 0.9974
@@ -48,9 +48,9 @@
   },
   {
    "caso": "arc_b+0.30_h+0.4_v-0.3",
-   "erro_max_ponto_grade": 4.978240042419202e-13,
-   "erro_max_ponto_centros": 4.992100482992257e-13,
-   "erro_max_ponto_shader": 0.0019529223769999549,
+   "erro_max_ponto_grade": 4.966442812559535e-10,
+   "erro_max_ponto_centros": 4.985230006582242e-10,
+   "erro_max_ponto_shader": 0.001952921999999968,
    "shader_vs_numpy": {
     "mae_alfa": 0.00285,
     "iou": 0.9953
@@ -70,9 +70,9 @@
   },
   {
    "caso": "arc_b+0.35_vertical",
-   "erro_max_ponto_grade": 4.89164264649844e-13,
-   "erro_max_ponto_centros": 4.969913369734513e-13,
-   "erro_max_ponto_shader": 0.0019383035390000414,
+   "erro_max_ponto_grade": 4.930189589913425e-10,
+   "erro_max_ponto_centros": 4.994367142074907e-10,
+   "erro_max_ponto_shader": 0.0019383039999999463,
    "shader_vs_numpy": {
     "mae_alfa": 0.00308,
     "iou": 0.9962
@@ -92,9 +92,9 @@
   },
   {
    "caso": "arc_b+0.40_vertical_h-0.5_v+0.5",
-   "erro_max_ponto_grade": 4.980460488468452e-13,
-   "erro_max_ponto_centros": 4.993783164763954e-13,
-   "erro_max_ponto_shader": 0.0019525590659998926,
+   "erro_max_ponto_grade": 4.932403374624528e-10,
+   "erro_max_ponto_centros": 5.000000413701855e-10,
+   "erro_max_ponto_shader": 0.0019525590000000204,
    "shader_vs_numpy": {
     "mae_alfa": 0.00301,
     "iou": 0.9947
@@ -114,9 +114,9 @@
   },
   {
    "caso": "arc_b+0.45_v4_h+0.2",
-   "erro_max_ponto_grade": 4.885536419863001e-13,
-   "erro_max_ponto_centros": 4.993783164763954e-13,
-   "erro_max_ponto_shader": 0.0019495479970000062,
+   "erro_max_ponto_grade": 4.960629684802598e-10,
+   "erro_max_ponto_centros": 4.988180424270183e-10,
+   "erro_max_ponto_shader": 0.0019495479999999954,
    "shader_vs_numpy": {
     "mae_alfa": 0.00291,
     "iou": 0.995
@@ -133,8 +133,279 @@
     "mae_alfa": 0.00114,
     "iou": 0.9955
    }
+  },
+  {
+   "caso": "arch_b+0.45_pro",
+   "erro_max_ponto_grade": 4.927557251122039e-10,
+   "erro_max_ponto_centros": 4.993566671274152e-10,
+   "erro_max_ponto_shader": 0.0019525719999999858,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00272,
+    "iou": 0.9949
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00181,
+    "iou": 0.9942,
+    "dcm_px": [
+     0.032,
+     -0.016
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.0011,
+    "iou": 0.9952
+   }
+  },
+  {
+   "caso": "arch_b-0.35_pro_h+0.4_v-0.3",
+   "erro_max_ponto_grade": 4.975369005677521e-10,
+   "erro_max_ponto_centros": 4.993133684294548e-10,
+   "erro_max_ponto_shader": 0.001950803000000001,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00287,
+    "iou": 0.9957
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00181,
+    "iou": 0.9957,
+    "dcm_px": [
+     0.003,
+     0.03
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.0012,
+    "iou": 0.9956
+   }
+  },
+  {
+   "caso": "arch_b+0.40_vertical",
+   "erro_max_ponto_grade": 4.906939021775969e-10,
+   "erro_max_ponto_centros": 4.998885749785131e-10,
+   "erro_max_ponto_shader": 0.0019504740000000353,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.0031,
+    "iou": 0.9946
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00203,
+    "iou": 0.9945,
+    "dcm_px": [
+     -0.038,
+     0.022
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00128,
+    "iou": 0.9929
+   }
+  },
+  {
+   "caso": "arch_b+0.45_v4_h+0.2",
+   "erro_max_ponto_grade": 4.938258690856401e-10,
+   "erro_max_ponto_centros": 4.989281210399099e-10,
+   "erro_max_ponto_shader": 0.00195298599999999,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.003,
+    "iou": 0.9946
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00193,
+    "iou": 0.9958,
+    "dcm_px": [
+     -0.002,
+     0.012
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00124,
+    "iou": 0.9943
+   }
+  },
+  {
+   "caso": "arcLower_b+0.45_pro",
+   "erro_max_ponto_grade": 4.990645119384851e-10,
+   "erro_max_ponto_centros": 4.991020929878687e-10,
+   "erro_max_ponto_shader": 0.001951564999999933,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00238,
+    "iou": 0.9965
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00203,
+    "iou": 0.9972,
+    "dcm_px": [
+     0.017,
+     -0.034
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00043,
+    "iou": 0.9963
+   }
+  },
+  {
+   "caso": "arcUpper_b-0.40_pro_h+0.3",
+   "erro_max_ponto_grade": 4.830089661567172e-10,
+   "erro_max_ponto_centros": 4.983739254615926e-10,
+   "erro_max_ponto_shader": 0.0019527579999999989,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00287,
+    "iou": 0.9937
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00188,
+    "iou": 0.995,
+    "dcm_px": [
+     0.029,
+     -0.022
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00108,
+    "iou": 0.9941
+   }
+  },
+  {
+   "caso": "shellLower_b+0.45_pro",
+   "erro_max_ponto_grade": 4.990645119384851e-10,
+   "erro_max_ponto_centros": 4.991020929878687e-10,
+   "erro_max_ponto_shader": 0.001951564999999933,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00262,
+    "iou": 0.9948
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00167,
+    "iou": 0.9949,
+    "dcm_px": [
+     0.054,
+     -0.038
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00109,
+    "iou": 0.9944
+   }
+  },
+  {
+   "caso": "shellLower_b+0.40_pro_h+0.4_v-0.3",
+   "erro_max_ponto_grade": 4.997964542230449e-10,
+   "erro_max_ponto_centros": 4.996726921113748e-10,
+   "erro_max_ponto_shader": 0.001950803000000001,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.0026,
+    "iou": 0.9954
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00173,
+    "iou": 0.9936,
+    "dcm_px": [
+     0.058,
+     -0.035
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00106,
+    "iou": 0.9946
+   }
+  },
+  {
+   "caso": "shellLower_b+0.35_vertical",
+   "erro_max_ponto_grade": 4.975293510511847e-10,
+   "erro_max_ponto_centros": 4.980141715682507e-10,
+   "erro_max_ponto_shader": 0.0019497560000000004,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00313,
+    "iou": 0.9936
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00195,
+    "iou": 0.9959,
+    "dcm_px": [
+     -0.025,
+     0.038
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00136,
+    "iou": 0.9928
+   }
+  },
+  {
+   "caso": "shellUpper_b+0.45_pro",
+   "erro_max_ponto_grade": 4.990645119384851e-10,
+   "erro_max_ponto_centros": 4.99552732513564e-10,
+   "erro_max_ponto_shader": 0.0019522410000000212,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00279,
+    "iou": 0.9959
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00185,
+    "iou": 0.9933,
+    "dcm_px": [
+     0.027,
+     0.033
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00135,
+    "iou": 0.9952
+   }
+  },
+  {
+   "caso": "shellUpper_b-0.35_pro_h-0.4_v+0.3",
+   "erro_max_ponto_grade": 4.973825795673292e-10,
+   "erro_max_ponto_centros": 4.99766117378897e-10,
+   "erro_max_ponto_shader": 0.001950702999999998,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00303,
+    "iou": 0.9954
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00199,
+    "iou": 0.9958,
+    "dcm_px": [
+     -0.008,
+     -0.02
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00115,
+    "iou": 0.9947
+   }
+  },
+  {
+   "caso": "shellUpper_b+0.40_vertical_h-0.5_v+0.5",
+   "erro_max_ponto_grade": 4.99810526299882e-10,
+   "erro_max_ponto_centros": 5.000000413701855e-10,
+   "erro_max_ponto_shader": 0.0019523289999999749,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00276,
+    "iou": 0.9953
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00183,
+    "iou": 0.9939,
+    "dcm_px": [
+     0.02,
+     0.022
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00124,
+    "iou": 0.9953
+   }
   }
  ],
  "sentido_bend_positivo": "centro SOBE (arco convexo, tipo arch)",
- "max_erro_ponto": 0.0019529223769999549
+ "pior_iou_shader_vs_fxlab": 0.9933,
+ "pior_dcm_px": 0.058,
+ "tolerancias": {
+  "erro_ponto": 0.003,
+  "iou": 0.99
+ },
+ "max_erro_ponto": 0.00195298599999999,
+ "ok": true
 }

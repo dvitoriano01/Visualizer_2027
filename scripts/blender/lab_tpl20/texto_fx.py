@@ -4,6 +4,7 @@
 #                b = bend*0.85; sy = ny + b*cos(clamp(nx,-1,1)*pi/2)*(1+ny*0.3); sx = nx. Perfil 'v4': forma 1-cx^2 e sem o fator (1+ny*0.3).
 #                Coordenadas normalizadas [-1,1], eixos de tela (y para baixo), mapeamento INVERSO (destino -> origem): com bend>0 o centro do texto SOBE.
 #                (v1 usava sy = ny - bend*(1 - nx^2) do doc 01 antigo: sinal oposto e 15% mais curva; substituida.) `bend` ligado ao kick
+#                v3: tambem Arch PRO (arch), Arc Lower/Upper e Shell Lower/Upper (codigos 1 e 3-6 do warpFast); o efeito 'warp' alterna o tipo por trechos.
 #   chromatic -> separacao de canais no compositor (R +d, B -d), distancia ligada ao kick
 #   glitch    -> faixas horizontais deslocadas por quadro no compositor (semente fixa), disparadas pela caixa
 # Nao altera CANON: reusa rodar_job.py (analise, janela, encode, faststart) e job_t1.py (cena T1) como biblioteca.
@@ -21,11 +22,20 @@ SINAIS = {'kick': 'kick', 'caixa': 'snare', 'snare': 'snare', 'hat': 'hat', 'bai
 
 
 # ------------------------------------------------------------------ funcao pura do warp (a mesma da capa) + referencia numpy
+TIPOS_WARP = {'arch': 1, 'arc': 2, 'arcLower': 3, 'arcUpper': 4, 'shellLower': 5, 'shellUpper': 6}      # codigos do warp.mjs (WARP_CODES)
+
+
+def _suave(ny):
+    s_ = np.clip((ny + 1) / 2, 0, 1)
+    return s_ * s_ * (3 - 2 * s_)
+
+
 def warp_ponto(nx, ny, e, bend):
     """(nx,ny) do pixel de SAIDA -> (sx,sy) da FONTE, em [-1,1], y para baixo (aceita escalares ou arrays numpy).
-    Receita (bloco warp do fxlab.text_recipe.v1): {type:'arc', bend, h, v, orientation, profile}. Leitura literal de warp.mjs/warpFast (so o Arc)."""
-    if e['type'] != 'arc':
-        raise ValueError('warp nao suportado neste experimento (so arc): %s' % e['type'])
+    Receita (bloco warp do fxlab.text_recipe.v1): {type, bend, h, v, orientation, profile}. Leitura literal de warp.mjs/warpFast, familia de arcos (codigos 1-6)."""
+    if e['type'] not in TIPOS_WARP:
+        raise ValueError('warp nao suportado neste experimento (arch, arc, arcLower, arcUpper, shellLower, shellUpper): %s' % e['type'])
+    code = TIPOS_WARP[e['type']]
     vert = e.get('orientation', 'horizontal') == 'vertical'
     pro = e.get('profile', 'pro') != 'v4'
     if vert:
@@ -37,7 +47,16 @@ def warp_ponto(nx, ny, e, bend):
     cx = np.clip(nx, -1, 1)
     shape = np.cos(cx * (np.pi / 2)) if pro else 1 - cx * cx
     ci = 1 + ny * 0.3 if pro else 1.0
-    sx, sy = nx, ny + b * shape * ci
+    w = 1.0
+    if code in (3, 5):
+        w = _suave(ny)
+    elif code in (4, 6):
+        w = 1 - _suave(ny)
+    sx, sy = nx, ny + b * shape * ci * w
+    if code == 1:
+        sx = nx * (1 + (sy - b * 0.4) * b * 0.35) if pro else nx / np.maximum(0.2, 1 + (sy - b * 0.5) * b * 0.5)
+    elif code >= 5:
+        sx = nx / np.maximum(0.2, 1 + 0.5 * b * w)
     if vert:
         sx, sy = sy, sx
     return sx, sy
@@ -134,12 +153,28 @@ def cadeia_warp(nt, e):
     ny = M('DIVIDE', ny, M('MAXIMUM', 0.2, M('SUBTRACT', 1.0, M('MULTIPLY', nx, vD * 0.4))))     # usa o nx ja corrigido (warp.mjs)
     bend = nt.nodes.new('ShaderNodeValue'); bend.label = 'bend'; bend.name = 'bend'; bend.outputs[0].default_value = float(e['bend'])
     b = M('MULTIPLY', bend.outputs[0], 0.85)
+    pro = e.get('profile', 'pro') != 'v4'
+    code = TIPOS_WARP[e['type']]
     cx = M('MINIMUM', M('MAXIMUM', nx, -1.0), 1.0)
-    if e.get('profile', 'pro') != 'v4':
-        termo = M('MULTIPLY', M('MULTIPLY', b, M('COSINE', M('MULTIPLY', cx, math.pi / 2))), M('ADD', 1.0, M('MULTIPLY', ny, 0.3)))    # pro: b*cos(cx*pi/2)*(1+ny*0.3)
-    else:
-        termo = M('MULTIPLY', b, M('SUBTRACT', 1.0, M('MULTIPLY', cx, cx)))                                                              # v4: b*(1-cx^2)
-    sx, sy = nx, M('ADD', ny, termo)                                                                                                      # arc: sy = ny + termo
+    shape = M('COSINE', M('MULTIPLY', cx, math.pi / 2)) if pro else M('SUBTRACT', 1.0, M('MULTIPLY', cx, cx))
+    termo = M('MULTIPLY', b, shape)
+    if pro:
+        termo = M('MULTIPLY', termo, M('ADD', 1.0, M('MULTIPLY', ny, 0.3)))                 # ci = 1 + ny*0.3
+    w = None
+    if code in (3, 4, 5, 6):                                                                  # peso suave em y (Lower: sobe com ny; Upper: 1 - suave)
+        s_ = M('MINIMUM', M('MAXIMUM', M('MULTIPLY', M('ADD', ny, 1.0), 0.5), 0.0), 1.0)
+        w = M('MULTIPLY', M('MULTIPLY', s_, s_), M('SUBTRACT', 3.0, M('MULTIPLY', s_, 2.0)))
+        if code in (4, 6):
+            w = M('SUBTRACT', 1.0, w)
+        termo = M('MULTIPLY', termo, w)
+    sx, sy = nx, M('ADD', ny, termo)
+    if code == 1:        # arch: sx depende de sy
+        if pro:
+            sx = M('MULTIPLY', nx, M('ADD', 1.0, M('MULTIPLY', M('MULTIPLY', M('SUBTRACT', sy, M('MULTIPLY', b, 0.4)), b), 0.35)))
+        else:
+            sx = M('DIVIDE', nx, M('MAXIMUM', 0.2, M('ADD', 1.0, M('MULTIPLY', M('MULTIPLY', M('SUBTRACT', sy, M('MULTIPLY', b, 0.5)), b), 0.5))))
+    elif code >= 5:      # shell: abertura em leque
+        sx = M('DIVIDE', nx, M('MAXIMUM', 0.2, M('ADD', 1.0, M('MULTIPLY', M('MULTIPLY', b, w), 0.5))))
     if vert:
         sx, sy = sy, sx
     su = M('MULTIPLY', M('ADD', sx, 1.0), 0.5)
@@ -342,34 +377,40 @@ def main():
     # ---- texto
     N = int(spec['texto'].get('bitmap_px', 1024))
     alfa, info_bmp, img = renderiza_bitmap(spec['texto'], N, out_dir + '/texto_bitmap.png')
-    arc = E['arc']
-    # folga (bounding box): pior caso de bend = base + ganho; o texto deformado nao pode encostar na borda do canvas
-    au = arc.get('audio') or {}
-    bend_max = float(arc['bend']) + abs(float(au.get('ganho', 0)))
-    folga = {}
-    for b in (-bend_max, bend_max):
-        o = warp_ref_imagem(alfa, arc, b)
-        folga[('bend_%+.2f' % b)] = dict(area_relativa=round(float(o.sum() / max(alfa.sum(), 1e-9)), 4), alfa_na_borda=round(float(max(o[:2].max(), o[-2:].max(), o[:, :2].max(), o[:, -2:].max())), 3))
-    folga_ok = all(f['alfa_na_borda'] < 0.01 for f in folga.values())    # area_relativa e informativa: o fator (1+ny*0.3) do perfil pro estica/comprime o texto (Jacobiano), nao e recorte
-    print('TEXTOFX folga', json.dumps(folga), 'ok=%s' % folga_ok, flush=True)
+    # warps: efeito 'arc' (um tipo, compat.) ou 'warp' com 'trechos' [{de_s, warp:{type,bend,h,v,orientation,profile}}] e 'audio' comum (alterna o tipo por trecho)
+    if 'warp' in E:
+        wsp = E['warp']; warps = sorted([dict(t_['warp'], audio=wsp.get('audio'), de_s=float(t_['de_s'])) for t_ in wsp['trechos']], key=lambda d: d['de_s'])
+    else:
+        warps = [dict(E['arc'], de_s=0.0)]
     lay = spec['layout']
     centro = (lay['centro_x'] * 1.0, lay['centro_y'] * (H / W) * 1.0)           # y em unidades de largura (ortho horizontal = 2 -> x in [-1,1])
-    scB, bendnode = cena_texto('texto', (W, H), img, arc, spec['texto'], centro, float(lay['canvas_larg_rel']), 2.0)
-    # folga no QUADRO: o texto deformado (pior bend, chromatic e glitch maximos) precisa caber no enquadramento, nao so no canvas
     gl = E.get('glitch'); cr_ = E.get('chromatic')
     folga_x = (float(gl['max_rel']) if gl else 0.0) + ((float(cr_['dist_rel']) + abs(float((cr_.get('audio') or {}).get('ganho', 0)))) if cr_ else 0.0)   # em fracao da largura (quadro x in [-1,1] = 2 larguras de meia)
-    quadro = {}
-    bend_min = min(float(arc['bend']), float(arc['bend']) + float((arc.get('audio') or {}).get('ganho', 0)))   # faixa realmente percorrida pelo bend
-    for b in (bend_min, bend_max):
-        o = warp_ref_imagem(alfa, arc, b)
-        ys_, xs_ = np.nonzero(o > 0.05)
-        cs = float(spec['layout']['canvas_larg_rel'])
-        x0f = centro[0] + (xs_.min() / N * 2 - 1) * cs - folga_x * 2; x1f = centro[0] + ((xs_.max() + 1) / N * 2 - 1) * cs + folga_x * 2
-        y1f = centro[1] - (ys_.min() / N * 2 - 1) * cs; y0f = centro[1] - ((ys_.max() + 1) / N * 2 - 1) * cs      # y mundo (cima positivo)
-        quadro['bend_%+.2f' % b] = dict(x=[round(x0f, 3), round(x1f, 3)], y=[round(y0f, 3), round(y1f, 3)])
-    lim_y = H / W
+    folga = {}; quadro = {}
+    lim_y = H / W; cs = float(lay['canvas_larg_rel'])
+    for k_, wd in enumerate(warps):
+        # folga (bounding box): faixa percorrida pelo bend = base .. base+ganho (e simetrico no canvas); o texto deformado nao pode encostar na borda do canvas nem do quadro
+        au = wd.get('audio') or {}
+        g_ = float(au.get('ganho', 0)); b_lo = min(wd['bend'], wd['bend'] + g_); b_hi = max(wd['bend'], wd['bend'] + g_)
+        for b in (-max(abs(b_lo), abs(b_hi)), max(abs(b_lo), abs(b_hi))):
+            o = warp_ref_imagem(alfa, wd, b)
+            folga['%d_%s_bend_%+.2f' % (k_, wd['type'], b)] = dict(area_relativa=round(float(o.sum() / max(alfa.sum(), 1e-9)), 4), alfa_na_borda=round(float(max(o[:2].max(), o[-2:].max(), o[:, :2].max(), o[:, -2:].max())), 3))
+        for b in (b_lo, b_hi):
+            o = warp_ref_imagem(alfa, wd, b)
+            ys_, xs_ = np.nonzero(o > 0.05)
+            x0f = centro[0] + (xs_.min() / N * 2 - 1) * cs - folga_x * 2; x1f = centro[0] + ((xs_.max() + 1) / N * 2 - 1) * cs + folga_x * 2
+            y1f = centro[1] - (ys_.min() / N * 2 - 1) * cs; y0f = centro[1] - ((ys_.max() + 1) / N * 2 - 1) * cs      # y mundo (cima positivo)
+            quadro['%d_%s_bend_%+.2f' % (k_, wd['type'], b)] = dict(x=[round(x0f, 3), round(x1f, 3)], y=[round(y0f, 3), round(y1f, 3)])
+    folga_ok = all(f['alfa_na_borda'] < 0.01 for f in folga.values())    # area_relativa e informativa: fatores do perfil pro estica/comprimem o texto (Jacobiano), nao e recorte
+    print('TEXTOFX folga', json.dumps(folga), 'ok=%s' % folga_ok, flush=True)
     folga_quadro_ok = all(q['x'][0] >= -0.97 and q['x'][1] <= 0.97 and q['y'][0] >= -lim_y * 0.97 and q['y'][1] <= lim_y * 0.97 for q in quadro.values())
     print('TEXTOFX folga_quadro', json.dumps(quadro), 'ok=%s' % folga_quadro_ok, flush=True)
+    scB, bn0 = cena_texto('texto', (W, H), img, warps[0], spec['texto'], centro, cs, 2.0)
+    plano = bpy.data.objects['texto_plano']; mats = [plano.data.materials[0]]; bendnodes = [bn0]
+    for wd in warps[1:]:
+        m_, bn_ = material_warp(img, wd, spec['texto'].get('cor', [1, 1, 1]), float(spec['texto'].get('intensidade', 1.0))); mats.append(m_); bendnodes.append(bn_)
+    seg_de = lambda i: max(k_ for k_, wd in enumerate(warps) if wd['de_s'] <= i / fps + 1e-9)
+    arc = warps[0]; bendnode = bendnodes[0]
     S_cache = {k: sinal(S, k) for k in ('kick', 'caixa', 'hat', 'baixo')}
     # regiao (px, origem embaixo) ocupada pelo canvas, para as faixas do glitch
     ch_px = lay['canvas_larg_rel'] * W; cy_px = H / 2 + lay['centro_y'] * H / 2
@@ -394,13 +435,18 @@ def main():
     fdir = out_dir + '/frames'; shutil.rmtree(fdir, ignore_errors=True); os.makedirs(fdir)
     t = time.perf_counter(); por_quadro = []; vals = []
     for i in range(nf):
-        v = valores_quadro(i, E, S_cache, W, 0); vals.append(v); aplica(v, bendnode, comp)
+        sg = seg_de(i); plano.data.materials[0] = mats[sg]
+        v = valores_quadro(i, dict(E, arc=warps[sg]), S_cache, W, 0); v['trecho'] = sg; v['tipo'] = warps[sg]['type']; vals.append(v); aplica(v, bendnodes[sg], comp)
         tq = time.perf_counter(); render_quadro(i + 1, barra('%s/f_%05d.png' % (fdir, i + 1))); por_quadro.append(time.perf_counter() - tq)
         print('TEXTOFX q %d/%d %.2fs' % (i + 1, nf, por_quadro[-1]), flush=True)
     tm['render'] = time.perf_counter() - t; tm['per_frame_avg'] = tm['render'] / nf
     # ---- "antes": mesmos quadros sem texto (compositor so com o fundo)
     k = np.asarray(S_cache['kick']); c = np.asarray(S_cache['caixa'])
-    idx = sorted(set([int(np.argmin(k + c)) + 1, int(np.argmax(k)) + 1, int(np.argmax(c)) + 1, nf // 2, int(nf * 0.8), nf]))
+    segs = np.array([v['trecho'] for v in vals])
+    if len(warps) > 1:      # um quadro de pico de kick por trecho + pico da caixa + fim
+        idx = sorted(set([int(np.where(segs == q_)[0][np.argmax(k[segs == q_])]) + 1 for q_ in range(len(warps)) if (segs == q_).any()] + [int(np.argmax(c)) + 1, nf]))
+    else:
+        idx = sorted(set([int(np.argmin(k + c)) + 1, int(np.argmax(k)) + 1, int(np.argmax(c)) + 1, nf // 2, int(nf * 0.8), nf]))
     comp0 = monta(dict(texto=False))
     antes = []
     for q in idx:
@@ -420,7 +466,7 @@ def main():
     res = dict(schema='visualizer.texto_fx.result.v0', mp4=mp4, nf=nf, fps=fps, t0=t0, dur=dur, resolucao=[W, H], motor=sp['motor'], amostras=sp['amostras'],
                timings_s={k: round(v, 3) for k, v in tm.items()}, por_quadro_s=[round(x, 3) for x in por_quadro], quadros_antes_depois=idx,
                texto=info_bmp, folga=dict(ok=folga_ok and folga_quadro_ok, canvas=folga, quadro=quadro), efeitos=spec['efeitos'], mp4_info=dict(faststart=info.get('faststart'), bytes=info.get('bytes')),
-               glitch_quadros_ativos=sum(1 for v in vals if v.get('glitch_on')))
+               glitch_quadros_ativos=sum(1 for v in vals if v.get('glitch_on')), trechos=[dict(de_s=wd['de_s'], warp={k_: wd[k_] for k_ in wd if k_ not in ('audio', 'de_s')}) for wd in warps])
     json.dump(res, open(out_dir + '/texto_fx_result.json', 'w'), indent=1)
     print('TEXTOFX_OK', json.dumps(dict(mp4=mp4, per_frame_avg=round(tm['per_frame_avg'], 3), render=round(tm['render'], 1))), flush=True)
 
@@ -520,9 +566,14 @@ def fidelidade(spec, arc, img, alfa, out_dir):
     ref = warp_ref_imagem(alfa, dict(arc, bend=0.4, h=0, v=0, orientation='horizontal'), 0.4, n_out=n)
     topo = lambda cols: int(np.nonzero(ref[:, cols].max(1) > 0.5)[0].min())
     res['sentido_bend_positivo'] = 'centro SOBE (arco convexo, tipo arch)' if topo(slice(n // 2 - 8, n // 2 + 8)) < topo(slice(int(n * 0.17), int(n * 0.23))) else 'centro DESCE'
+    ious = [c['shader_vs_fxlab']['iou'] for c in res['casos'] if 'shader_vs_fxlab' in c]
+    res['pior_iou_shader_vs_fxlab'] = min(ious) if ious else None
+    res['pior_dcm_px'] = max(max(abs(d) for d in c['shader_vs_fxlab']['dcm_px']) for c in res['casos'] if 'shader_vs_fxlab' in c) if ious else None
+    res['tolerancias'] = dict(erro_ponto=3e-3, iou=0.99)
     res['max_erro_ponto'] = max(max(c['erro_max_ponto_grade'], c['erro_max_ponto_centros'], c['erro_max_ponto_shader']) for c in res['casos'])
+    res['ok'] = bool(res['max_erro_ponto'] <= 3e-3 and (res['pior_iou_shader_vs_fxlab'] or 1) >= 0.99)
     json.dump(res, open(out_dir + '/fidelidade_fxlab.json', 'w'), indent=1)
-    print('TEXTOFX_FID_OK', json.dumps(dict(max_erro_ponto=res['max_erro_ponto'], sentido=res['sentido_bend_positivo'])), flush=True)
+    print('TEXTOFX_FID_OK', json.dumps(dict(ok=res['ok'], max_erro_ponto=res['max_erro_ponto'], pior_iou=res['pior_iou_shader_vs_fxlab'], pior_dcm_px=res['pior_dcm_px'], sentido=res['sentido_bend_positivo'])), flush=True)
 
 
 if __name__ == '__main__':

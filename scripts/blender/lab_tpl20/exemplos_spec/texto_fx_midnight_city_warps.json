@@ -1,0 +1,99 @@
+{
+  "schema": "visualizer.texto_fx.v0",
+  "base_spec": "vitrine_ico_sweet_9x16.spec.json",
+  "sobrescreve_base": {
+    "job_id": "texto_fx_warps",
+    "motor": "EEVEE",
+    "amostras": 8,
+    "resolucao_pct": 50
+  },
+  "janela": {
+    "auto_drop": true,
+    "dur_s": 5
+  },
+  "texto": {
+    "conteudo": "MIDNIGHT\nCITY",
+    "fonte": "C:/Windows/Fonts/impact.ttf",
+    "cor": [
+      1,
+      0.92,
+      0.75
+    ],
+    "intensidade": 2.2,
+    "largura_rel": 0.68,
+    "espaco_linha": 0.85,
+    "bitmap_px": 1024
+  },
+  "layout": {
+    "centro_x": 0,
+    "centro_y": -0.3,
+    "canvas_larg_rel": 1
+  },
+  "efeitos": [
+    {
+      "type": "warp",
+      "trechos": [
+        {
+          "de_s": 0,
+          "warp": {
+            "type": "arc",
+            "bend": 0.22,
+            "h": 0,
+            "v": 0,
+            "orientation": "horizontal",
+            "profile": "pro"
+          }
+        },
+        {
+          "de_s": 1.67,
+          "warp": {
+            "type": "arch",
+            "bend": 0.22,
+            "h": 0,
+            "v": 0,
+            "orientation": "horizontal",
+            "profile": "pro"
+          }
+        },
+        {
+          "de_s": 3.33,
+          "warp": {
+            "type": "shellLower",
+            "bend": 0.22,
+            "h": 0,
+            "v": 0,
+            "orientation": "horizontal",
+            "profile": "pro"
+          }
+        }
+      ],
+      "audio": {
+        "sinal": "kick",
+        "ganho": 0.28
+      }
+    },
+    {
+      "type": "chromatic",
+      "dist_rel": 0.004,
+      "audio": {
+        "sinal": "kick",
+        "ganho": 0.022
+      }
+    },
+    {
+      "type": "glitch",
+      "bandas": 6,
+      "max_rel": 0.07,
+      "prob_faixa": 0.6,
+      "seed": 7,
+      "audio": {
+        "sinal": "caixa",
+        "limiar": 0.35
+      }
+    }
+  ],
+  "saida": {
+    "pasta": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/texto_fx/out_warps",
+    "nome_mp4": "texto_fx_warps_9x16.mp4"
+  }
+}

@@ -14,7 +14,7 @@ const AQUI = import.meta.dirname;
 const WARP = resolve(opt('--warp', 'F:/Projetos_2/Zentraw_2027/labs/fx-lab/core/warp.mjs'));
 const { warpFast } = await import(pathToFileURL(WARP).href);
 
-// Casos: so Arc (type 'arc'), formato do bloco `warp` da receita fxlab.text_recipe.v1.
+// Casos: familia de arcos (arc, arch, arcLower/Upper, shellLower/Upper), formato do bloco `warp` da receita fxlab.text_recipe.v1.
 export const CASOS = [
   { nome: 'arc_b+0.45_pro', warp: { type: 'arc', bend: 0.45, h: 0, v: 0, orientation: 'horizontal', profile: 'pro' } },
   { nome: 'arc_b-0.30_pro', warp: { type: 'arc', bend: -0.30, h: 0, v: 0, orientation: 'horizontal', profile: 'pro' } },
@@ -22,6 +22,18 @@ export const CASOS = [
   { nome: 'arc_b+0.35_vertical', warp: { type: 'arc', bend: 0.35, h: 0, v: 0, orientation: 'vertical', profile: 'pro' } },
   { nome: 'arc_b+0.40_vertical_h-0.5_v+0.5', warp: { type: 'arc', bend: 0.40, h: -0.5, v: 0.5, orientation: 'vertical', profile: 'pro' } },
   { nome: 'arc_b+0.45_v4_h+0.2', warp: { type: 'arc', bend: 0.45, h: 0.2, v: 0, orientation: 'horizontal', profile: 'v4' } },
+  { nome: 'arch_b+0.45_pro', warp: { type: 'arch', bend: 0.45, h: 0, v: 0, orientation: 'horizontal', profile: 'pro' } },
+  { nome: 'arch_b-0.35_pro_h+0.4_v-0.3', warp: { type: 'arch', bend: -0.35, h: 0.4, v: -0.3, orientation: 'horizontal', profile: 'pro' } },
+  { nome: 'arch_b+0.40_vertical', warp: { type: 'arch', bend: 0.4, h: 0, v: 0, orientation: 'vertical', profile: 'pro' } },
+  { nome: 'arch_b+0.45_v4_h+0.2', warp: { type: 'arch', bend: 0.45, h: 0.2, v: 0, orientation: 'horizontal', profile: 'v4' } },
+  { nome: 'arcLower_b+0.45_pro', warp: { type: 'arcLower', bend: 0.45, h: 0, v: 0, orientation: 'horizontal', profile: 'pro' } },
+  { nome: 'arcUpper_b-0.40_pro_h+0.3', warp: { type: 'arcUpper', bend: -0.4, h: 0.3, v: 0, orientation: 'horizontal', profile: 'pro' } },
+  { nome: 'shellLower_b+0.45_pro', warp: { type: 'shellLower', bend: 0.45, h: 0, v: 0, orientation: 'horizontal', profile: 'pro' } },
+  { nome: 'shellLower_b+0.40_pro_h+0.4_v-0.3', warp: { type: 'shellLower', bend: 0.4, h: 0.4, v: -0.3, orientation: 'horizontal', profile: 'pro' } },
+  { nome: 'shellLower_b+0.35_vertical', warp: { type: 'shellLower', bend: 0.35, h: 0, v: 0, orientation: 'vertical', profile: 'pro' } },
+  { nome: 'shellUpper_b+0.45_pro', warp: { type: 'shellUpper', bend: 0.45, h: 0, v: 0, orientation: 'horizontal', profile: 'pro' } },
+  { nome: 'shellUpper_b-0.35_pro_h-0.4_v+0.3', warp: { type: 'shellUpper', bend: -0.35, h: -0.4, v: 0.3, orientation: 'horizontal', profile: 'pro' } },
+  { nome: 'shellUpper_b+0.40_vertical_h-0.5_v+0.5', warp: { type: 'shellUpper', bend: 0.4, h: -0.5, v: 0.5, orientation: 'vertical', profile: 'pro' } },
 ];
 
 const N_GRADE = 13, LIM_GRADE = 1.2;   // grade 13x13 em [-1.2,1.2] (inclui fora do envelope para exercitar o clamp)
@@ -50,7 +62,7 @@ if (argv.includes('--imagem')) {
   }
   console.log('imagens:', CASOS.length, 'N=' + n, '->', pasta);
 } else {
-  const arredonda = (x) => Math.round(x * 1e12) / 1e12;
+  const arredonda = (x) => Math.round(x * 1e9) / 1e9;
   const casos = CASOS.map((c) => {
     const fn = warpFast(c.warp), o = [0, 0];
     const grade = [];

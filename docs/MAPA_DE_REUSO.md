@@ -188,3 +188,5 @@ Não regride: o motor NÃO altera `tpl_*`/`core_*`/`fam_*`. Cortes de câmera po
 **Contrato 6c57a6d no motor (12-11, C):** `rodar_job.py` aceita `janela {auto_drop:true, dur_s}` e `analise: null`; com vários drops escolhe o de maior salto de energia (`escolher_drop`); `teste_job.py` com 104 casos. O que é produto vs lab: `docs/sessions/2026-12-11_HANDOFF_motor_produto_vs_lab.md`.
 
 **TextFX nativo (12-11, C, experimento):** `lab_tpl20/texto_fx.py` + `exemplos_spec/texto_fx_midnight_city.json` — warp Arc por inverse mapping em shader (nós Math), chromatic e glitch no compositor, ligados ao kick/caixa; texto sobre o `ico_tunel`. Fidelidade e tempos: `docs/sessions/2026-12-11_HANDOFF_texto_fx.md`.
+
+**Texto FX alinhado ao FX Lab (Arc, 2026-12-11):** `texto_fx.py` v2 usa a formula do `warp.mjs` (perfil pro), testada por fixture Node (`gerar_fixture_warp.mjs` + `exemplos_spec/warp_fixture_fxlab.json`, `modo=fidelidade`). Ver `docs/sessions/2026-12-11_HANDOFF_texto_fx_fxlab.md`.

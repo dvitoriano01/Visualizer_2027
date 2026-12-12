@@ -14,7 +14,7 @@
   },
   "layout": { "centro_x": 0.0, "centro_y": -0.30, "canvas_larg_rel": 1.0 },
   "efeitos": [
-    { "type": "arc", "bend": 0.22, "h": 0, "v": 0, "orientation": "horizontal", "audio": { "sinal": "kick", "ganho": 0.28 } },
+    { "type": "arc", "bend": 0.22, "h": 0, "v": 0, "orientation": "horizontal", "profile": "pro", "audio": { "sinal": "kick", "ganho": 0.28 } },
     { "type": "chromatic", "dist_rel": 0.004, "audio": { "sinal": "kick", "ganho": 0.022 } },
     { "type": "glitch", "bandas": 6, "max_rel": 0.07, "prob_faixa": 0.6, "seed": 7, "audio": { "sinal": "caixa", "limiar": 0.35 } }
   ],

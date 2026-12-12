@@ -1,0 +1,140 @@
+{
+ "schema": "visualizer.texto_fx.fidelidade_fxlab.v0",
+ "fixture_warp_sha1": "09582849a17809bfec427a2c7a23acd8b13f0bb9",
+ "casos": [
+  {
+   "caso": "arc_b+0.45_pro",
+   "erro_max_ponto_grade": 4.876654635666e-13,
+   "erro_max_ponto_centros": 4.991562718714704e-13,
+   "erro_max_ponto_shader": 0.0019525723700000164,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00243,
+    "iou": 0.9973
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00213,
+    "iou": 0.9971,
+    "dcm_px": [
+     0.004,
+     -0.014
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00041,
+    "iou": 0.9973
+   }
+  },
+  {
+   "caso": "arc_b-0.30_pro",
+   "erro_max_ponto_grade": 4.941602682606572e-13,
+   "erro_max_ponto_centros": 4.992117830227016e-13,
+   "erro_max_ponto_shader": 0.001947461109000015,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00247,
+    "iou": 0.9974
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.0022,
+    "iou": 0.9966,
+    "dcm_px": [
+     -0.004,
+     0.028
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00038,
+    "iou": 0.9983
+   }
+  },
+  {
+   "caso": "arc_b+0.30_h+0.4_v-0.3",
+   "erro_max_ponto_grade": 4.978240042419202e-13,
+   "erro_max_ponto_centros": 4.992100482992257e-13,
+   "erro_max_ponto_shader": 0.0019529223769999549,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00285,
+    "iou": 0.9953
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00191,
+    "iou": 0.9948,
+    "dcm_px": [
+     0.019,
+     -0.007
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00109,
+    "iou": 0.9955
+   }
+  },
+  {
+   "caso": "arc_b+0.35_vertical",
+   "erro_max_ponto_grade": 4.89164264649844e-13,
+   "erro_max_ponto_centros": 4.969913369734513e-13,
+   "erro_max_ponto_shader": 0.0019383035390000414,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00308,
+    "iou": 0.9962
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00227,
+    "iou": 0.9962,
+    "dcm_px": [
+     -0.019,
+     0.007
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00097,
+    "iou": 0.9947
+   }
+  },
+  {
+   "caso": "arc_b+0.40_vertical_h-0.5_v+0.5",
+   "erro_max_ponto_grade": 4.980460488468452e-13,
+   "erro_max_ponto_centros": 4.993783164763954e-13,
+   "erro_max_ponto_shader": 0.0019525590659998926,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00301,
+    "iou": 0.9947
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00195,
+    "iou": 0.9957,
+    "dcm_px": [
+     -0.025,
+     -0.004
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00119,
+    "iou": 0.9943
+   }
+  },
+  {
+   "caso": "arc_b+0.45_v4_h+0.2",
+   "erro_max_ponto_grade": 4.885536419863001e-13,
+   "erro_max_ponto_centros": 4.993783164763954e-13,
+   "erro_max_ponto_shader": 0.0019495479970000062,
+   "shader_vs_numpy": {
+    "mae_alfa": 0.00291,
+    "iou": 0.995
+   },
+   "shader_vs_fxlab": {
+    "mae_alfa": 0.00193,
+    "iou": 0.9947,
+    "dcm_px": [
+     0.018,
+     0.007
+    ]
+   },
+   "numpy_vs_fxlab": {
+    "mae_alfa": 0.00114,
+    "iou": 0.9955
+   }
+  }
+ ],
+ "sentido_bend_positivo": "centro SOBE (arco convexo, tipo arch)",
+ "max_erro_ponto": 0.0019529223769999549
+}

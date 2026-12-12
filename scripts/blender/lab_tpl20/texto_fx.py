@@ -1,6 +1,9 @@
 # TEXTO FX nativo no Blender (experimento, frente C, 2026-12-11): texto "MIDNIGHT CITY" sobre o clipe do ico_tunel, com 3 efeitos lidos de um JSON:
-#   arc       -> warp por INVERSE MAPPING no shader (nos Math sobre o UV do texto renderizado), formula da capa: sy = ny - bend*(1 - nx^2),
-#                coordenadas normalizadas [-1,1], y para baixo, orientacao/H/V como no warp-pro-editor (doc 05); `bend` ligado ao kick
+#   arc       -> warp por INVERSE MAPPING no shader (nos Math sobre o UV do texto renderizado). FORMULA DO FX LAB (perfil 'pro', 2026-12-11, v2 deste arquivo;
+#                Zentraw_2027/labs/fx-lab/core/warp.mjs, warpFast): orientacao (troca de eixos), H/V (nx /= max(0.2, 1-ny*h*0.4); ny /= max(0.2, 1-nx*v*0.4)),
+#                b = bend*0.85; sy = ny + b*cos(clamp(nx,-1,1)*pi/2)*(1+ny*0.3); sx = nx. Perfil 'v4': forma 1-cx^2 e sem o fator (1+ny*0.3).
+#                Coordenadas normalizadas [-1,1], eixos de tela (y para baixo), mapeamento INVERSO (destino -> origem): com bend>0 o centro do texto SOBE.
+#                (v1 usava sy = ny - bend*(1 - nx^2) do doc 01 antigo: sinal oposto e 15% mais curva; substituida.) `bend` ligado ao kick
 #   chromatic -> separacao de canais no compositor (R +d, B -d), distancia ligada ao kick
 #   glitch    -> faixas horizontais deslocadas por quadro no compositor (semente fixa), disparadas pela caixa
 # Nao altera CANON: reusa rodar_job.py (analise, janela, encode, faststart) e job_t1.py (cena T1) como biblioteca.
@@ -19,18 +22,22 @@ SINAIS = {'kick': 'kick', 'caixa': 'snare', 'snare': 'snare', 'hat': 'hat', 'bai
 
 # ------------------------------------------------------------------ funcao pura do warp (a mesma da capa) + referencia numpy
 def warp_ponto(nx, ny, e, bend):
-    """(nx,ny) do pixel de SAIDA -> (sx,sy) da FONTE, em [-1,1], y para baixo. Receita: {type, bend, h, v, orientation}."""
+    """(nx,ny) do pixel de SAIDA -> (sx,sy) da FONTE, em [-1,1], y para baixo (aceita escalares ou arrays numpy).
+    Receita (bloco warp do fxlab.text_recipe.v1): {type:'arc', bend, h, v, orientation, profile}. Leitura literal de warp.mjs/warpFast (so o Arc)."""
+    if e['type'] != 'arc':
+        raise ValueError('warp nao suportado neste experimento (so arc): %s' % e['type'])
     vert = e.get('orientation', 'horizontal') == 'vertical'
+    pro = e.get('profile', 'pro') != 'v4'
     if vert:
         nx, ny = ny, nx
-    hD, vD = float(e.get('h', 0)), float(e.get('v', 0))
-    nx = nx / (1 - ny * hD * 0.5)
-    ny = ny / (1 - nx * vD * 0.5)
-    sx, sy = nx, ny
-    if e['type'] == 'arc':
-        sy = ny - bend * (1 - nx * nx)
-    else:
-        raise ValueError('efeito de warp nao suportado neste experimento: %s' % e['type'])
+    hD = min(1.0, max(-1.0, float(e.get('h', 0)))); vD = min(1.0, max(-1.0, float(e.get('v', 0))))
+    nx = nx / np.maximum(0.2, 1 - ny * hD * 0.4)
+    ny = ny / np.maximum(0.2, 1 - nx * vD * 0.4)        # usa o nx ja corrigido (como no warp.mjs)
+    b = bend * 0.85
+    cx = np.clip(nx, -1, 1)
+    shape = np.cos(cx * (np.pi / 2)) if pro else 1 - cx * cx
+    ci = 1 + ny * 0.3 if pro else 1.0
+    sx, sy = nx, ny + b * shape * ci
     if vert:
         sx, sy = sy, sx
     return sx, sy
@@ -99,16 +106,9 @@ def renderiza_bitmap(tx, N, saida_png):
 
 
 # ------------------------------------------------------------------ material do warp (nos Math sobre o UV = inverse mapping)
-def material_warp(img, e, cor, intensidade):
-    mat = bpy.data.materials.new('warp_texto')
-    mat.use_nodes = True
-    try:
-        mat.surface_render_method = 'BLENDED'
-    except Exception:
-        pass
-    nt = mat.node_tree
-    for n in list(nt.nodes):
-        nt.nodes.remove(n)
+def cadeia_warp(nt, e):
+    """Nos Math do warp (mesma formula de warp_ponto) sobre o UV. Retorna (su, sv, sx, sy, bend_node): su/sv = UV de amostragem da fonte; sx/sy = coordenadas
+    normalizadas da fonte (y para baixo), usadas tambem pela sonda de fidelidade."""
     L = nt.links
 
     def M(op, a, b=None):
@@ -129,14 +129,62 @@ def material_warp(img, e, cor, intensidade):
     if vert:
         nx, ny = ny, nx
     hD, vD = float(e.get('h', 0)), float(e.get('v', 0))
-    nx = M('DIVIDE', nx, M('SUBTRACT', 1.0, M('MULTIPLY', ny, hD * 0.5)))
-    ny = M('DIVIDE', ny, M('SUBTRACT', 1.0, M('MULTIPLY', nx, vD * 0.5)))
+    hD = min(1.0, max(-1.0, hD)); vD = min(1.0, max(-1.0, vD))
+    nx = M('DIVIDE', nx, M('MAXIMUM', 0.2, M('SUBTRACT', 1.0, M('MULTIPLY', ny, hD * 0.4))))
+    ny = M('DIVIDE', ny, M('MAXIMUM', 0.2, M('SUBTRACT', 1.0, M('MULTIPLY', nx, vD * 0.4))))     # usa o nx ja corrigido (warp.mjs)
     bend = nt.nodes.new('ShaderNodeValue'); bend.label = 'bend'; bend.name = 'bend'; bend.outputs[0].default_value = float(e['bend'])
-    sx, sy = nx, M('SUBTRACT', ny, M('MULTIPLY', bend.outputs[0], M('SUBTRACT', 1.0, M('MULTIPLY', nx, nx))))   # arc
+    b = M('MULTIPLY', bend.outputs[0], 0.85)
+    cx = M('MINIMUM', M('MAXIMUM', nx, -1.0), 1.0)
+    if e.get('profile', 'pro') != 'v4':
+        termo = M('MULTIPLY', M('MULTIPLY', b, M('COSINE', M('MULTIPLY', cx, math.pi / 2))), M('ADD', 1.0, M('MULTIPLY', ny, 0.3)))    # pro: b*cos(cx*pi/2)*(1+ny*0.3)
+    else:
+        termo = M('MULTIPLY', b, M('SUBTRACT', 1.0, M('MULTIPLY', cx, cx)))                                                              # v4: b*(1-cx^2)
+    sx, sy = nx, M('ADD', ny, termo)                                                                                                      # arc: sy = ny + termo
     if vert:
         sx, sy = sy, sx
     su = M('MULTIPLY', M('ADD', sx, 1.0), 0.5)
     sv = M('MULTIPLY', M('SUBTRACT', 1.0, sy), 0.5)
+    return su, sv, sx, sy, bend
+
+
+def material_probe(e):
+    """Sonda: mesmo shader, mas emite (sx,sy) como cor (RGB = sx*0.25+0.5, sy*0.25+0.5, 0) para renderizar em EXR 32 bits e comparar com a fixture."""
+    mat = bpy.data.materials.new('warp_sonda')
+    mat.use_nodes = True
+    nt = mat.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    _su, _sv, sx, sy, bend = cadeia_warp(nt, e)
+    L = nt.links
+    def M(op, a, b=None):
+        n = nt.nodes.new('ShaderNodeMath'); n.operation = op
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = float(v)
+            else:
+                L.new(v, n.inputs[i])
+        return n.outputs[0]
+    comb = nt.nodes.new('ShaderNodeCombineXYZ')
+    L.new(M('ADD', M('MULTIPLY', sx, 0.25), 0.5), comb.inputs['X']); L.new(M('ADD', M('MULTIPLY', sy, 0.25), 0.5), comb.inputs['Y'])
+    em = nt.nodes.new('ShaderNodeEmission'); L.new(comb.outputs[0], em.inputs['Color'])
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); L.new(em.outputs[0], out.inputs['Surface'])
+    return mat, bend
+
+
+def material_warp(img, e, cor, intensidade):
+    mat = bpy.data.materials.new('warp_texto')
+    mat.use_nodes = True
+    try:
+        mat.surface_render_method = 'BLENDED'
+    except Exception:
+        pass
+    nt = mat.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    L = nt.links
+    su, sv, _sx, _sy, bend = cadeia_warp(nt, e)
     comb = nt.nodes.new('ShaderNodeCombineXYZ'); L.new(su, comb.inputs['X']); L.new(sv, comb.inputs['Y'])
     tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = img; tex.interpolation = 'Linear'; tex.extension = 'CLIP'
     L.new(comb.outputs[0], tex.inputs['Vector'])
@@ -150,7 +198,7 @@ def material_warp(img, e, cor, intensidade):
     return mat, bend
 
 
-def cena_texto(nome, res, img, e, tx, centro_xy, larg_rel, ortho_h):
+def cena_texto(nome, res, img, e, tx, centro_xy, larg_rel, ortho_h, sonda=False):
     """Cena do texto: camera ortografica + plano com o material do warp. ortho_h: escala horizontal (=2 -> x em [-1,1])."""
     sc = bpy.data.scenes.new(nome)
     sc.render.engine = 'BLENDER_EEVEE'
@@ -172,7 +220,7 @@ def cena_texto(nome, res, img, e, tx, centro_xy, larg_rel, ortho_h):
     po = bpy.data.objects.new(nome + '_plano', me)
     po.scale = (larg_rel * ortho_h / 2, larg_rel * ortho_h / 2, 1); po.location = (centro_xy[0], centro_xy[1], 0)
     sc.collection.objects.link(po)
-    mat, bend = material_warp(img, e, tx.get('cor', [1, 1, 1]), float(tx.get('intensidade', 1.0)))
+    mat, bend = material_probe(e) if sonda else material_warp(img, e, tx.get('cor', [1, 1, 1]), float(tx.get('intensidade', 1.0)))
     po.data.materials.append(mat)
     return sc, bend
 
@@ -242,7 +290,7 @@ def valores_quadro(i, E, S_cache, W, seed_base):
     a = E.get('arc')
     if a:
         au = a.get('audio') or {}
-        v['bend'] = float(a['bend']) + (float(au.get('ganho', 0)) * S_cache[au['sinal']][i] if au else 0.0)
+        v['bend'] = min(1.5, max(-1.5, float(a['bend']) + (float(au.get('ganho', 0)) * S_cache[au['sinal']][i] if au else 0.0)))   # limite do bendAt do FX Lab (+-1,5)
     c = E.get('chromatic')
     if c:
         au = c.get('audio') or {}
@@ -301,8 +349,8 @@ def main():
     folga = {}
     for b in (-bend_max, bend_max):
         o = warp_ref_imagem(alfa, arc, b)
-        folga[('bend_%+.2f' % b)] = dict(area_mantida=round(float(o.sum() / max(alfa.sum(), 1e-9)), 4), alfa_na_borda=round(float(max(o[:2].max(), o[-2:].max(), o[:, :2].max(), o[:, -2:].max())), 3))
-    folga_ok = all(f['area_mantida'] > 0.995 and f['alfa_na_borda'] < 0.01 for f in folga.values())
+        folga[('bend_%+.2f' % b)] = dict(area_relativa=round(float(o.sum() / max(alfa.sum(), 1e-9)), 4), alfa_na_borda=round(float(max(o[:2].max(), o[-2:].max(), o[:, :2].max(), o[:, -2:].max())), 3))
+    folga_ok = all(f['alfa_na_borda'] < 0.01 for f in folga.values())    # area_relativa e informativa: o fator (1+ny*0.3) do perfil pro estica/comprime o texto (Jacobiano), nao e recorte
     print('TEXTOFX folga', json.dumps(folga), 'ok=%s' % folga_ok, flush=True)
     lay = spec['layout']
     centro = (lay['centro_x'] * 1.0, lay['centro_y'] * (H / W) * 1.0)           # y em unidades de largura (ortho horizontal = 2 -> x in [-1,1])
@@ -405,27 +453,76 @@ def bench(spec, E, S_cache, W, canvas_px, scA, scB, bendnode, nf, out_dir, monta
     json.dump(res, open(out_dir + '/bench.json', 'w'), indent=1)
 
 
+def _render_fid(sc, n, caminho, exr=False):
+    sc.render.image_settings.file_format = 'OPEN_EXR' if exr else 'PNG'
+    sc.render.image_settings.color_mode = 'RGB' if exr else 'RGBA'
+    if exr:
+        sc.render.image_settings.color_depth = '32'
+    sc.render.filepath = barra(caminho)
+    bpy.ops.render.render(write_still=True, scene=sc.name)
+    im = bpy.data.images.load(caminho, check_existing=False)
+    a = np.array(im.pixels[:], np.float32).reshape(n, n, 4)[::-1].copy(); bpy.data.images.remove(im)     # origem no topo
+    return a
+
+
 def fidelidade(spec, arc, img, alfa, out_dir):
-    """Compara o shader do Blender com a referencia numpy (mesma formula da capa) em varios bends/orientacoes. Canvas 512x512, plano cobrindo o quadro."""
-    n = 512; rel = []
-    casos = [('arc b=0.45', dict(arc, bend=0.45)), ('arc b=-0.30', dict(arc, bend=-0.30)), ('arc b=0.30 h=0.4 v=-0.3', dict(arc, bend=0.3, h=0.4, v=-0.3)),
-             ('arc b=0.35 vertical', dict(arc, bend=0.35, orientation='vertical'))]
-    for nome, e in casos:
-        sc, bn = cena_texto('fid', (n, n), img, e, spec['texto'], (0, 0), 1.0, 2.0)
-        sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = barra(out_dir + '/fid.png')
-        bpy.ops.render.render(write_still=True, scene='fid')
-        im = bpy.data.images.load(out_dir + '/fid.png', check_existing=False)
-        a = np.array(im.pixels[:], np.float32).reshape(n, n, 4)[::-1, :, 3].copy(); bpy.data.images.remove(im)
-        ref = warp_ref_imagem(alfa, e, float(e['bend']), n_out=n)
-        mae = float(np.abs(a - ref).mean()); iou = float(((a > 0.5) & (ref > 0.5)).sum() / max(1, ((a > 0.5) | (ref > 0.5)).sum()))
-        # desloca? centro de massa
-        yy, xx = np.mgrid[0:n, 0:n]
-        cm = lambda m: (float((m * xx).sum() / max(m.sum(), 1e-9)), float((m * yy).sum() / max(m.sum(), 1e-9)))
-        (cxa, cya), (cxr, cyr) = cm(a), cm(ref)
-        rel.append(dict(caso=nome, mae_alfa=round(mae, 5), iou=round(iou, 4), dcm_px=[round(cxa - cxr, 2), round(cya - cyr, 2)]))
-        print('TEXTOFX fid', json.dumps(rel[-1]), flush=True)
+    """Fidelidade contra o FX Lab (fixture gerada por gerar_fixture_warp.mjs a partir de warp.mjs): (1) warp_ponto vs fixture (grade 13x13 e centros 32x32);
+    (2) shader (sonda EXR 32 bits, 32x32) vs fixture; (3) alfa do texto: shader vs replica Node do warpPass vs referencia numpy (MAE, IoU, centro de massa);
+    (4) sentido do bend>0. Escreve fidelidade_fxlab.json."""
+    import subprocess
+    fx = json.load(open(os.path.join(AQUI, 'exemplos_spec', 'warp_fixture_fxlab.json')))
+    res = dict(schema='visualizer.texto_fx.fidelidade_fxlab.v0', fixture_warp_sha1=fx['warp_sha1'], casos=[])
+    N = alfa.shape[0]; n = 512
+    # alfa em float32 para o Node (mesmo bitmap que o shader usa)
+    f32 = out_dir + '/alfa_bitmap.f32'; np.ascontiguousarray(alfa, np.float32).tofile(f32)
+    node = shutil.which('node')
+    if node:
+        subprocess.run([node, os.path.join(AQUI, 'gerar_fixture_warp.mjs'), '--imagem', f32, str(N), out_dir + '/fxlab_img'], check=True, capture_output=True)
+    yy, xx = np.mgrid[0:n, 0:n]
+    cm = lambda m: (float((m * xx).sum() / max(m.sum(), 1e-9)), float((m * yy).sum() / max(m.sum(), 1e-9)))
+    iou_ = lambda a, b: float(((a > 0.5) & (b > 0.5)).sum() / max(1, ((a > 0.5) | (b > 0.5)).sum()))
+    for c in fx['casos']:
+        e = dict(arc, **c['warp']); b = float(e['bend'])
+        # (1) funcao pura vs fixture
+        g = np.array(c['grade']); sx, sy = warp_ponto(g[:, 0], g[:, 1], e, b)
+        err_grade = float(max(np.abs(sx - g[:, 2]).max(), np.abs(sy - g[:, 3]).max()))
+        k = c['centros']['n']; ii = (np.arange(k) + 0.5) / k * 2 - 1; px, py = np.meshgrid(ii, ii)
+        sx2, sy2 = warp_ponto(px.ravel(), py.ravel(), e, b)
+        err_cent = float(max(np.abs(sx2 - np.array(c['centros']['sx'])).max(), np.abs(sy2 - np.array(c['centros']['sy'])).max()))
+        # (2) shader (sonda) vs fixture
+        sc, _bn = cena_texto('sonda', (k, k), None, e, spec['texto'], (0, 0), 1.0, 2.0, sonda=True)
+        sc.render.engine = 'BLENDER_EEVEE'; sc.render.filter_size = 0.0; sc.render.dither_intensity = 0.0
+        try:
+            sc.eevee.taa_render_samples = 1
+        except Exception:
+            pass
+        sc.view_settings.view_transform = 'Standard'; sc.render.film_transparent = False
+        a = _render_fid(sc, k, out_dir + '/sonda.exr', exr=True)
+        shx = (a[..., 0] - 0.5) * 4; shy = (a[..., 1] - 0.5) * 4
+        err_shader = float(max(np.abs(shx.ravel() - np.array(c['centros']['sx'])).max(), np.abs(shy.ravel() - np.array(c['centros']['sy'])).max()))
         bpy.data.scenes.remove(sc)
-    json.dump(rel, open(out_dir + '/fidelidade.json', 'w'), indent=1)
+        # (3) alfa do texto
+        sc, _bn = cena_texto('fid', (n, n), img, e, spec['texto'], (0, 0), 1.0, 2.0)
+        al = _render_fid(sc, n, out_dir + '/fid.png')[..., 3]
+        bpy.data.scenes.remove(sc)
+        ref = warp_ref_imagem(alfa, e, b, n_out=n)
+        r = dict(caso=c['nome'], erro_max_ponto_grade=err_grade, erro_max_ponto_centros=err_cent, erro_max_ponto_shader=err_shader,
+                 shader_vs_numpy=dict(mae_alfa=round(float(np.abs(al - ref).mean()), 5), iou=round(iou_(al, ref), 4)))
+        if node:
+            fl = np.fromfile(out_dir + '/fxlab_img/' + c['nome'] + '.f32', np.float32).reshape(N, N)
+            fl = fl.reshape(n, N // n, n, N // n).mean(axis=(1, 3))
+            r['shader_vs_fxlab'] = dict(mae_alfa=round(float(np.abs(al - fl).mean()), 5), iou=round(iou_(al, fl), 4),
+                                         dcm_px=[round(cm(al)[0] - cm(fl)[0], 3), round(cm(al)[1] - cm(fl)[1], 3)])
+            r['numpy_vs_fxlab'] = dict(mae_alfa=round(float(np.abs(ref - fl).mean()), 5), iou=round(iou_(ref, fl), 4))
+        res['casos'].append(r)
+        print('TEXTOFX fid', json.dumps(r), flush=True)
+    # (4) sentido: bend>0 -> centro sobe? linha do topo do texto na coluna central vs colunas laterais (topo-origem: menor indice = mais alto)
+    ref = warp_ref_imagem(alfa, dict(arc, bend=0.4, h=0, v=0, orientation='horizontal'), 0.4, n_out=n)
+    topo = lambda cols: int(np.nonzero(ref[:, cols].max(1) > 0.5)[0].min())
+    res['sentido_bend_positivo'] = 'centro SOBE (arco convexo, tipo arch)' if topo(slice(n // 2 - 8, n // 2 + 8)) < topo(slice(int(n * 0.17), int(n * 0.23))) else 'centro DESCE'
+    res['max_erro_ponto'] = max(max(c['erro_max_ponto_grade'], c['erro_max_ponto_centros'], c['erro_max_ponto_shader']) for c in res['casos'])
+    json.dump(res, open(out_dir + '/fidelidade_fxlab.json', 'w'), indent=1)
+    print('TEXTOFX_FID_OK', json.dumps(dict(max_erro_ponto=res['max_erro_ponto'], sentido=res['sentido_bend_positivo'])), flush=True)
 
 
 if __name__ == '__main__':

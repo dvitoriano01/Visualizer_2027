@@ -69,13 +69,14 @@ def validar(sp):
 
     if not isinstance(sp, dict):
         err('spec deve ser um objeto JSON')
+    v02 = isinstance(sp.get('schema'), str) and sp['schema'] == J.SCHEMA_SPEC_V02
     so(sp, ('schema', 'job_id', 'kind', 'template', 'formato', 'fps', 'resolucao_pct', 'amostras', 'motor', 'estados', 'janela',
-            'midia', 'analise', 'saida'), 'spec')
+            'midia', 'analise', 'saida') + (('texto', 'grade') if v02 else ()), 'spec')
     for k in ('schema', 'job_id', 'kind', 'template', 'formato', 'fps', 'motor', 'midia', 'saida'):
         if k not in sp:
             err('campo obrigatorio ausente: %s' % k)
-    if sp['schema'] != J.SCHEMA_SPEC:
-        err('schema deve ser %s' % J.SCHEMA_SPEC)
+    if sp['schema'] not in (J.SCHEMA_SPEC, J.SCHEMA_SPEC_V02):
+        err('schema deve ser %s ou %s' % (J.SCHEMA_SPEC, J.SCHEMA_SPEC_V02))
     if not (_tipo(sp['job_id'], 'string') and re.fullmatch(r'[A-Za-z0-9_-]{1,64}', sp['job_id'])):
         err('job_id invalido')
     if sp['kind'] not in ('preview_stills', 'preview_clip', 'final'):
@@ -166,6 +167,15 @@ def validar(sp):
             err('%s deve ser caminho ABSOLUTO' % nome)
         if ' ' in c:
             zlog('%s contem espaco: o contrato pede caminhos sem espacos' % nome, 'warn')
+    if v02:                                       # campos novos do v0.2: so a FORMA aqui (arquivos no disco sao conferidos em rodar(): saida 3)
+        if sp.get('texto') is not None:
+            import texto_fx_lib as TFL
+            TFL.normaliza_texto(sp['texto'], err, None)
+        import grade_ocio as GO
+        try:
+            GO.valida_forma(sp.get('grade'))
+        except GO.GradeErro as e:
+            err(e.msg)
     out = json.loads(json.dumps(sp))
     out.setdefault('resolucao_pct', J.PADRAO['resolucao_pct'])
     out.setdefault('amostras', J.PADRAO['amostras'])
@@ -496,6 +506,53 @@ def escreve_resultado(pasta, corpo):
     return p
 
 
+def _blender_cm():
+    return _barra(os.path.join(bpy.utils.system_resource('DATAFILES'), 'colormanagement'))
+
+
+def preparar_texto_grade(sp):
+    """v0.2: confere arquivos (saida 3), normaliza o texto e prepara a config OCIO da grade (saida 2/3). Retorna (cfg_texto|None, info_grade|None)."""
+    import grade_ocio as GO
+    def err(m):
+        raise JobErro('E_SPEC', m, J.SAIDA['validacao'])
+    cfg, ig = None, None
+    if sp.get('texto') is not None:
+        import texto_fx_lib as TFL
+        if achar_template(sp['template']['id']).get('familia') != 'ico_t1':
+            err('texto: por enquanto so no ico_tunel (T1); os demais templates ainda nao tem integracao do texto')
+        def ler(p):
+            if not os.path.isfile(p):
+                raise JobErro('E_MIDIA', 'receita do FX Lab nao encontrada: %s' % p, J.SAIDA['midia'])
+            try:
+                return json.load(open(p, encoding='utf-8'))
+            except Exception as e:
+                err('receita ilegivel: %s' % str(e)[:80])
+        cfg = TFL.normaliza_texto(sp['texto'], err, ler)
+        if not os.path.isfile(cfg['texto']['fonte']):
+            raise JobErro('E_MIDIA', 'fonte nao encontrada: %s' % cfg['texto']['fonte'], J.SAIDA['midia'])
+    if sp.get('grade') is not None:
+        try:
+            ig = GO.preparar(sp['grade'], _blender_cm())
+        except GO.GradeErro as e:
+            raise JobErro('E_SPEC' if e.codigo == 'spec' else 'E_MIDIA', e.msg, J.SAIDA['validacao'] if e.codigo == 'spec' else J.SAIDA['midia'])
+        ig['escopo'] = 'tudo'
+    return cfg, ig
+
+
+def aplica_grade(sc, ig):
+    import grade_ocio as GO
+    ativo = _barra(os.environ.get('OCIO', '')).lower()
+    if ativo != ig['config'].lower():
+        raise JobErro('E_RENDER', 'grade: OCIO ativo (%s) nao e a config do job (%s); use a auto-reexecucao (main) ou exporte OCIO antes de iniciar o Blender' % (os.environ.get('OCIO'), ig['config']), J.SAIDA['render'])
+    vt = sc.view_settings.view_transform
+    try:
+        sc.view_settings.view_transform = vt + GO.SUFIXO_VIEW
+    except Exception:
+        raise JobErro('E_RENDER', 'grade: a view "%s" do template nao tem versao com LUT' % vt, J.SAIDA['render'])
+    ig['view'] = sc.view_settings.view_transform
+    zlog('grade %s (sha1 %s, forca %.2f): view "%s"' % (ig['tipo'], ig['sha1'][:10], ig['forca'], ig['view']))
+
+
 def rodar(sp_bruto, caminho_spec):
     limite = float(os.environ.get('ZENTRAW_TIMEOUT_S', J.TIMEOUT_S))
     relogio = Relogio(limite)
@@ -506,6 +563,9 @@ def rodar(sp_bruto, caminho_spec):
     os.makedirs(pasta, exist_ok=True)
     audio = _barra(sp['midia']['audio'])
     kind, fps = sp['kind'], sp['fps']
+    cfg_texto, info_grade = None, None
+    if sp.get('texto') is not None or sp.get('grade') is not None:
+        cfg_texto, info_grade = preparar_texto_grade(sp)
     tm = dict(analysis=0.0, build=0.0, render=0.0, encode=0.0, per_frame_avg=0.0)
     saidas = dict(video=None, frames_dir=None, sheet=None, thumbs=[], analysis=None)
     detalhe = dict(por_etapa={}, por_quadro_s=[])
@@ -550,11 +610,18 @@ def rodar(sp_bruto, caminho_spec):
     sc = bpy.context.scene
     tm['build'] = time.perf_counter() - t
     sc.frame_set(1)
+    if info_grade:
+        aplica_grade(sc, info_grade)
     zprogress('building', 1, 1)
     zlog('template %s montado em %.1fs (%s, %s, %d%% x %d amostras)' % (tpl['id'], tm['build'], sp['formato'], sp['motor'], sp['resolucao_pct'], sp['amostras']))
     relogio.checa('montagem')
     W = int(sc.render.resolution_x * sc.render.resolution_percentage / 100)
     H = int(sc.render.resolution_y * sc.render.resolution_percentage / 100)
+    TX = None
+    if cfg_texto is not None:
+        import texto_fx_lib as TFL
+        TX = TFL.TextoVideo(cfg_texto, sc, W, H, fps, S_ico, pasta, lambda m: (_ for _ in ()).throw(JobErro('E_SPEC', m, J.SAIDA['validacao'])))
+        zlog('texto: largura_rel pedida %.3f, efetiva %.3f (%d passos de folga); efeitos %s' % (TX.largura_pedida, TX.largura_efetiva, TX.passos, TX.info()['efeitos']))
 
     try:
         if kind == 'preview_stills':
@@ -573,6 +640,8 @@ def rodar(sp_bruto, caminho_spec):
                 else:
                     K.estado(est); sc.frame_set(1)
                 p = _barra(os.path.join(pdir, est + '.png'))
+                if TX:
+                    TX.quadro_i(q_est[est] - 1)
                 tq = time.perf_counter(); renderiza_quadro(p); detalhe['por_quadro_s'].append(round(time.perf_counter() - tq, 2))
                 pngs.append(p)
             zprogress('rendering', len(estados), len(estados))
@@ -600,6 +669,8 @@ def rodar(sp_bruto, caminho_spec):
             for q in range(1, nf + 1):
                 relogio.checa('render')
                 sc.frame_set(q)
+                if TX:
+                    TX.quadro_i(q - 1)
                 tq = time.perf_counter()
                 renderiza_quadro(_barra(os.path.join(fdir, 'f_%05d.png' % q)))
                 detalhe['por_quadro_s'].append(round(time.perf_counter() - tq, 2))
@@ -655,6 +726,10 @@ def rodar(sp_bruto, caminho_spec):
                timings_s={k: round(v, 3) for k, v in tm.items()},
                frames=dict(count=nf, width=W, height=H, fps=fps),
                engine=dict(blender=bpy.app.version_string, template=tpl['id'], motor=sp['motor'], git=git_sha()))
+    if sp['schema'] == J.SCHEMA_SPEC_V02:                 # render_result.v0.2: campos novos (texto, grade), null quando nao usados
+        res['schema'] = J.SCHEMA_RESULT_V02
+        res['texto'] = TX.info() if TX else None
+        res['grade'] = info_grade
     detalhe['total_s'] = round(time.perf_counter() - T_INICIO, 2)
     detalhe['por_quadro_s_primeiro'] = detalhe['por_quadro_s'][:1]
     if detalhe['por_quadro_s']:
@@ -663,6 +738,24 @@ def rodar(sp_bruto, caminho_spec):
     with open(os.path.join(pasta, 'timings.json'), 'w', encoding='utf-8') as f:
         json.dump(dict(timings_s=res['timings_s'], detalhe=detalhe), f, indent=2)
     return pasta, res
+
+
+def reexec_se_grade(sp_bruto):
+    """Grade (OCIO): o OCIO so e lido na partida do Blender. Se o spec tem grade e OCIO nao aponta para a config do job, gera a config e relanca o MESMO comando
+    com OCIO definido (stdout herdado: ZPROGRESS/ZLOG/ZRESULT seguem iguais) e encerra com o codigo do filho."""
+    if not (isinstance(sp_bruto, dict) and sp_bruto.get('schema') == J.SCHEMA_SPEC_V02 and sp_bruto.get('grade') is not None):
+        return
+    sp = validar(sp_bruto)
+    _cfg, ig = preparar_texto_grade(dict(sp, texto=None))
+    if _barra(os.environ.get('OCIO', '')).lower() == ig['config'].lower():
+        return
+    if os.environ.get('ZENTRAW_REEXEC') == '1':
+        raise JobErro('E_RENDER', 'grade: OCIO nao pegou apos a reexecucao', J.SAIDA['render'])
+    import subprocess
+    zlog('grade: relancando o Blender com OCIO=%s (cache %s)' % (ig['config'], 'hit' if ig['cache_hit'] else 'miss'))
+    sys.stdout.flush()
+    rc = subprocess.run([bpy.app.binary_path] + sys.argv[1:], env=dict(os.environ, OCIO=ig['config'], ZENTRAW_REEXEC='1')).returncode
+    sys.stdout.flush(); os._exit(rc)
 
 
 def main():
@@ -681,6 +774,7 @@ def main():
             s = sp_bruto.get('saida')
             if isinstance(s, dict) and isinstance(s.get('pasta'), str) and os.path.isabs(s['pasta']):
                 pasta_erro = s['pasta']
+        reexec_se_grade(sp_bruto)
         pasta, res = rodar(sp_bruto, kv['spec'])
         p = escreve_resultado(pasta, res)
         _emit('ZRESULT', dict(status='ok', result=p))

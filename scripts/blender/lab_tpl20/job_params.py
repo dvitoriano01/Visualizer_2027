@@ -3,6 +3,8 @@
 ROOT = 'F:/Projetos_2/Visualizer_2027'
 SCHEMA_SPEC = '3dv.render_spec.v0.1'
 SCHEMA_RESULT = '3dv.render_result.v0.1'
+SCHEMA_SPEC_V02 = '3dv.render_spec.v0.2'          # v0.2 (2026-12-12): aditivo ao v0.1, campos opcionais texto e grade
+SCHEMA_RESULT_V02 = '3dv.render_result.v0.2'
 SCHEMA_ANALISE = '3dv.audio_analysis.v0.2'
 
 # codigos de saida do processo (contrato, secao 2)

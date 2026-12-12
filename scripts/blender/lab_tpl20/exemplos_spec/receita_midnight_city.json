@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "name": "MIDNIGHT CITY",
+  "text": {
+    "value": "MIDNIGHT\nCITY",
+    "font": "impact",
+    "color": "#ffebbf"
+  },
+  "warp": {
+    "type": "arc",
+    "bend": 0.22,
+    "h": 0,
+    "v": 0,
+    "orientation": "horizontal",
+    "profile": "pro"
+  },
+  "fx": {
+    "chromatic": {
+      "on": true,
+      "amount": 0.4
+    },
+    "glitch": {
+      "on": true,
+      "amount": 0.4
+    }
+  },
+  "seed": 7
+}

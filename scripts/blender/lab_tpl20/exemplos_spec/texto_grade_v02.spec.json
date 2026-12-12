@@ -1,0 +1,93 @@
+{
+  "schema": "3dv.render_spec.v0.2",
+  "job_id": "texto_grade_v02",
+  "kind": "preview_clip",
+  "template": {
+    "id": "ico_tunel"
+  },
+  "formato": "9x16",
+  "fps": 30,
+  "resolucao_pct": 50,
+  "amostras": 12,
+  "motor": "CYCLES",
+  "janela": {
+    "t0_s": 42.733,
+    "dur_s": 5
+  },
+  "midia": {
+    "audio": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/audio/sweet.wav"
+  },
+  "analise": {
+    "schema": "3dv.audio_analysis.v0.2",
+    "path": "F:/Projetos_2/Visualizer_2027/lab/export/SWEET_DISPOSITION__AUDIO_TEST__EDIT.full.v02.json"
+  },
+  "saida": {
+    "pasta": "F:/Projetos_2/Visualizer_2027/lab/jobs_teste/texto_grade_v02/out",
+    "mux_audio": true,
+    "marca_dagua": false
+  },
+  "texto": {
+    "receita": {
+      "path": "F:/Projetos_2/Visualizer_2027/scripts/blender/lab_tpl20/exemplos_spec/receita_midnight_city.json"
+    },
+    "fonte": {
+      "arquivo": "C:/Windows/Fonts/impact.ttf"
+    },
+    "layout": {
+      "centro_x": 0,
+      "centro_y": -0.3,
+      "largura_rel": 0.68,
+      "canvas_larg_rel": 1,
+      "espaco_linha": 0.85,
+      "intensidade": 2.2,
+      "cor": [
+        1,
+        0.92,
+        0.75
+      ]
+    },
+    "janela_s": {
+      "de": 0,
+      "ate": null
+    },
+    "trechos": [
+      {
+        "de_s": 0,
+        "warp": "arc"
+      },
+      {
+        "de_s": 1.67,
+        "warp": "arch"
+      },
+      {
+        "de_s": 3.33,
+        "warp": "shellLower"
+      }
+    ],
+    "reacao": {
+      "warp": {
+        "sinal": "kick",
+        "ganho": 0.28
+      },
+      "chromatic": {
+        "sinal": "kick",
+        "ganho": 0.022
+      },
+      "glitch": {
+        "sinal": "caixa",
+        "limiar": 0.35,
+        "bandas": 6,
+        "max_rel": 0.07,
+        "prob_faixa": 0.6,
+        "seed": 7
+      }
+    }
+  },
+  "grade": {
+    "lut": {
+      "arquivo": "F:/Projetos_2/Visualizer_2027/assets/lut/teal_orange_33.cube",
+      "forca": 1
+    },
+    "escopo": "tudo"
+  }
+}

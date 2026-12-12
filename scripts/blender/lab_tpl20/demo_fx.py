@@ -1,6 +1,6 @@
 # Demonstracao dos efeitos novos do texto (Liquido, Glow+Sombra, Scanlines) no ico_tunel + folhas. Roda 3 jobs v0.2 (EEVEE rascunho, 540x960, 50 quadros cada) e monta:
 #   - folha 4 instantes x 3 efeitos; - folha lado a lado FX Lab (Node) x Blender (+ diferenca x8) a partir da paridade (lab/fx_parity/out/cmp_*.npy).
-#   blender -b --factory-startup --python demo_fx.py
+#   blender -b --factory-startup --python demo_fx.py [-- conjunto=2]      (2: Grao, Raios, Pixelate)
 import bpy, sys, os, json, subprocess, time
 import numpy as np
 R = 'F:/Projetos_2/Visualizer_2027'
@@ -15,6 +15,16 @@ EFEITOS = [
     ('B_glow_sombra', dict(glow=dict(on=True, color='#00f2ff', size=46, gain=2.4, pulse=0.0, speed=1.5), shadow=dict(on=True, color='#000000', x=0, y=14, blur=22, opacity=0.7)), dict(glow=dict(sinal='kick', ganho=0.9))),
     ('C_scanlines', dict(fx=dict(scanlines=dict(on=True, amount=0.55, period=6))), dict()),
 ]
+
+CASOS_PARIDADE = ['liquido_arch', 'glow_sombra', 'scanlines', 'combo']
+PREFIXO = 'fx_novos'
+if 'conjunto=2' in sys.argv:
+    PREFIXO = 'fx2'; CASOS_PARIDADE = ['grao', 'raios_warp_glow', 'pixelate', 'combo_novos']
+    EFEITOS = [
+        ('D_grao', dict(fx=dict(grain=dict(on=True, amount=0.6))), dict()),
+        ('E_raios', dict(bolts=dict(on=True, color='#00f2ff', count=3, intensity=0.6, rate=12), glow=dict(on=True, color='#00f2ff', size=30, gain=1.4, pulse=0.0, speed=1.0)), dict(glow=dict(sinal='kick', ganho=0.6))),
+        ('F_pixelate', dict(fx=dict(pixelate=dict(on=True, size=0.2))), dict()),
+    ]
 
 
 def mescla(a, b):
@@ -39,7 +49,7 @@ for i, (nome, rec, rea) in enumerate(EFEITOS):
     rs = json.load(open(OUT + '/%s/result.json' % nome)) if os.path.isfile(OUT + '/%s/result.json' % nome) else None
     resumo[nome] = dict(exit=p.returncode, wall_s=round(time.time() - t, 1), status=rs and rs['status'], erro=rs and rs.get('error'), timings=rs and rs['timings_s'], texto=rs and rs['texto'])
     print('DEMO', nome, json.dumps({k: v for k, v in resumo[nome].items() if k != 'texto'}), flush=True)
-json.dump(resumo, open(OUT + '/demo_resumo.json', 'w'), indent=1)
+json.dump(resumo, open(OUT + '/demo_resumo_%s.json' % PREFIXO, 'w'), indent=1)
 
 
 def carrega(p):
@@ -65,9 +75,9 @@ for nome, _r, _e in EFEITOS:
     idx = [int(len(fs) * q) for q in (0.08, 0.35, 0.6, 0.9)]
     linhas.append(np.concatenate([carrega(fdir + '/' + fs[i])[::2, ::2] for i in idx], 1))
 if linhas:
-    salva(np.concatenate(linhas, 0), R + '/renders/iterations/fx_novos_folha_4x3.png')
+    salva(np.concatenate(linhas, 0), R + '/renders/iterations/%s_folha_4x3.png' % PREFIXO)
 # FX Lab x Blender (t = 1,13): colunas FX Lab | Blender | diferenca x8, sobre fundo cinza escuro (composicao premultiplicada)
-casos = ['liquido_arch', 'glow_sombra', 'scanlines', 'combo']
+casos = CASOS_PARIDADE
 bg = np.array([0.13, 0.13, 0.15], np.float32)
 rows = []
 for c in casos:
@@ -79,6 +89,6 @@ for c in casos:
     d = np.clip(np.abs(ref - bl)[..., :3] / 255.0 * 8, 0, 1)
     rows.append(np.concatenate([comp(ref), comp(bl), d], 1)[::2, ::2])
 if rows:
-    salva(np.concatenate(rows, 0), R + '/renders/iterations/fx_novos_fxlab_x_blender.png')
+    salva(np.concatenate(rows, 0), R + '/renders/iterations/%s_fxlab_x_blender.png' % PREFIXO)
 print('DEMO_FIM')
 os._exit(0)

@@ -1,0 +1,74 @@
+{
+ "eevee": {
+  "motor": "EEVEE",
+  "quadros": 60,
+  "w": 1080,
+  "h": 1920,
+  "amostras": 12,
+  "timings_s": {
+   "analysis": 0.043,
+   "build": 1.15,
+   "render": 71.997,
+   "encode": 8.893,
+   "per_frame_avg": 1.2
+  },
+  "render_continuo_s_por_quadro": 1.2,
+  "so_render_blender": {
+   "primeiro": [
+    2.33
+   ],
+   "mediana": 1.14,
+   "max": 2.33
+  },
+  "wall_total_s": 94.2,
+  "video_bytes": 1631362
+ },
+ "cycles": {
+  "motor": "CYCLES",
+  "quadros": 60,
+  "w": 1080,
+  "h": 1920,
+  "amostras": 12,
+  "timings_s": {
+   "analysis": 0.042,
+   "build": 1.109,
+   "render": 245.705,
+   "encode": 8.911,
+   "per_frame_avg": 4.095
+  },
+  "render_continuo_s_por_quadro": 4.095,
+  "so_render_blender": {
+   "primeiro": [
+    5.01
+   ],
+   "mediana": 4.06,
+   "max": 5.01
+  },
+  "wall_total_s": 270.1,
+  "video_bytes": 1683178
+ },
+ "eevee_todos": {
+  "motor": "EEVEE",
+  "quadros": 60,
+  "w": 1080,
+  "h": 1920,
+  "amostras": 12,
+  "timings_s": {
+   "analysis": 0.044,
+   "build": 1.16,
+   "render": 92.588,
+   "encode": 9.091,
+   "per_frame_avg": 1.543
+  },
+  "render_continuo_s_por_quadro": 1.543,
+  "so_render_blender": {
+   "primeiro": [
+    2.48
+   ],
+   "mediana": 1.25,
+   "max": 2.48
+  },
+  "wall_total_s": 124.6,
+  "video_bytes": 2751706
+ }
+}

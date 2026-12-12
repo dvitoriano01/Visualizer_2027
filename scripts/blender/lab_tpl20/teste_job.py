@@ -259,7 +259,6 @@ valido('v0.2 texto null e grade null', b2(texto=None, grade=None))
 invalido('v0.1 nao aceita texto', base(texto=txt()), 'texto')
 invalido('v0.1 nao aceita grade', base(grade=None), 'grade')
 invalido('texto: receita com campo desconhecido', b2(texto=txt(receita=dict(RECEITA, bobagem=1))), 'bobagem')
-invalido('texto: efeito nao suportado (bolts)', b2(texto=txt(receita=dict(RECEITA, bolts=dict(on=True)))), 'bolts')
 invalido('texto: efeito nao suportado (duotone: redundante com a grade)', b2(texto=txt(receita=dict(RECEITA, fx=dict(duotone=dict(on=True))))), 'duotone')
 valido('texto: glow, sombra, liquido e scanlines aceitos', b2(texto=txt(receita=dict(RECEITA, glow=dict(on=True, size=40), shadow=dict(on=True), warp=dict(type='arc', liquid=dict(amp=0.5)), fx=dict(scanlines=dict(on=True, amount=0.4))),
                                                                        reacao=dict(glow=dict(sinal='kick', ganho=0.8), liquid=dict(sinal='kick', ganho=2)))))
@@ -269,7 +268,13 @@ invalido('texto: glow.color invalida', b2(texto=txt(receita=dict(RECEITA, glow=d
 invalido('texto: shadow.opacity fora de 0..1', b2(texto=txt(receita=dict(RECEITA, shadow=dict(on=True, opacity=2)))), 'opacity')
 invalido('texto: scanlines.period fora de 2..20', b2(texto=txt(receita=dict(RECEITA, fx=dict(scanlines=dict(on=True, period=1))))), 'period')
 invalido('texto: reacao.glow com ganho fora de -2..2', b2(texto=txt(reacao=dict(glow=dict(sinal='kick', ganho=5)))), 'glow')
-invalido('texto: efeito nao suportado (fx.grain)', b2(texto=txt(receita=dict(RECEITA, fx=dict(grain=dict(on=True))))), 'grain')
+valido('texto: raios, pixelate, grao e reacao.glitch com rate e 32 bandas aceitos', b2(texto=txt(receita=dict(RECEITA, bolts=dict(on=True, color='#00f2ff', count=3, intensity=0.6, rate=12), fx=dict(pixelate=dict(on=True, size=0.3), grain=dict(on=True, amount=0.4))), reacao=dict(glitch=dict(sinal='kick', bandas=32, rate=12.5)))))
+invalido('texto: bolts.count fora de 1..8', b2(texto=txt(receita=dict(RECEITA, bolts=dict(on=True, count=20)))), 'count')
+invalido('texto: bolts.color invalida', b2(texto=txt(receita=dict(RECEITA, bolts=dict(on=True, color='azul')))), 'color')
+invalido('texto: pixelate.size fora de 0,05..1', b2(texto=txt(receita=dict(RECEITA, fx=dict(pixelate=dict(on=True, size=2))))), 'size')
+invalido('texto: grain.amount fora de 0..1', b2(texto=txt(receita=dict(RECEITA, fx=dict(grain=dict(on=True, amount=3))))), 'grain')
+invalido('texto: reacao.glitch.bandas fora de 1..32', b2(texto=txt(reacao=dict(glitch=dict(sinal='kick', bandas=40)))), 'bandas')
+invalido('texto: reacao.glitch.rate fora de (0, 60]', b2(texto=txt(reacao=dict(glitch=dict(sinal='kick', rate=0)))), 'rate')
 invalido('texto: warp flag sem trechos', b2(texto=txt(receita=dict(RECEITA, warp=dict(type='flag')))), 'flag')
 invalido('texto: fonte nao ttf', b2(texto=txt(fonte=dict(arquivo='C:/Windows/Fonts/impact.txt'))), 'fonte')
 invalido('texto: fonte relativa', b2(texto=txt(fonte=dict(arquivo='impact.ttf'))), 'fonte')
@@ -293,6 +298,9 @@ pfx = TFL.params_fx(cfg, 540.0, 540, 0.37, None)
 regista('FX Lab: chromatic c = round(amount*30*u) (0,4*30*0,54 = 6) e glitch com 28 faixas inteiras (hash32 bit a bit)', pfx['chroma_px'] == 6 and len(pfx['glitch_dx']) == 28 and all(isinstance(v, int) for v in pfx['glitch_dx']) and cfg['glitch']['rate'] == 10, str(pfx))
 import texto_fx_efeitos as FEF
 regista('hash32 do motor = recipe.mjs do FX Lab (valores de referencia calculados em Node)', [FEF.hash32(*t) for t in [(3, 3, 7, 1), (27, 11, 7, 2), (5, 29, 7, 1), (0, 0, 0, 0), (12, 123456, 7, 2)]] == [1377744660, 4086405880, 177318441, 0, 4118706929])
+regista('hash32 vetorizado (grao) = hash32 escalar, inclusive com x/y negativos', all(int(FEF.hash32_np(a, b, c, d)) == FEF.hash32(a, b, c, d) for a, b, c, d in [(0, 0, 0, 0), (-3, 7, 11, 1414), (1919, -1, 240, 84), (12, 123456, 7, 2)]))
+_bp = FEF.bolt_path(7, 4, 0, 256, 256, 400, 90, 0.6, 0.512)
+regista('bolt_path = boltPath do FX Lab (15 pontos; 3 conferidos contra o Node)', len(_bp) == 15 and all(abs(_bp[k][0] - x) < 0.01 and abs(_bp[k][1] - y) < 0.01 for k, x, y in [(0, 155.32, 258.82), (1, 177.6, 257.86), (14, 265.66, 242.83)]))
 regista('normaliza: trecho que comeca depois de 0 herda o warp da receita antes dele', [(w['de_s'], w['type']) for w in cfg['warps']] == [(0.0, 'arc'), (1.5, 'arch')] and cfg['warps'][0]['audio']['ganho'] == 0.28)
 regista('normaliza: ignora text.x/y/size da receita (registra)', 'ignorado' in cfg)
 # .cube: validacao
@@ -327,7 +335,7 @@ regista('folga: deslocado para a direita + glitch nao cabe no quadro', r_[2] and
 ICO = dict(template=dict(id='ico_tunel'), midia=dict(audio=SW_AUDIO), analise=dict(path=SW_AN), kind='preview_stills', estados=['1_calma'], resolucao_pct=10, amostras=4, janela=dict(t0_s=42.733, dur_s=1), fps=30)
 def sp2(n, **kw):
     s = base(schema=J.SCHEMA_SPEC_V02, job_id='v02_' + n, saida=dict(pasta=pasta('v02_' + n))); s.update(ICO); s.update(kw); return s
-roda('v02_texto_invalido', sp2('ti', texto=txt(receita=dict(RECEITA, bolts=dict(on=True)))), 2, 'E_SPEC')
+roda('v02_texto_invalido', sp2('ti', texto=txt(receita=dict(RECEITA, fx=dict(duotone=dict(on=True))))), 2, 'E_SPEC')
 roda('v02_fonte_inexistente', sp2('fi', texto=txt(fonte=dict(arquivo='C:/Windows/Fonts/nao_existe_xyz.ttf'))), 3, 'E_MIDIA')
 roda('v02_receita_inexistente', sp2('ri', texto=txt(receita=dict(path=TMP + '/nao_existe.json'))), 3, 'E_MIDIA')
 roda('v02_cube_inexistente', sp2('ci', grade=dict(lut=dict(arquivo=TMP + '/nao_existe.cube'))), 3, 'E_MIDIA')
@@ -350,7 +358,7 @@ g1 = json.load(open(pasta('v02_g1') + '/result.json'))['grade']; g2 = json.load(
 regista('grade: view do template + " + grade", sha1 igual nas duas, 2a vez com cache', g1['view'].endswith(' + grade') and g1['sha1'] == g2['sha1'] and g2['cache_hit'] is True, str(g1) + str(g2))
 ag = RJ._carrega(pasta('v02_g1') + '/estados/1_calma.png')
 regista('grade: o quadro realmente muda (dif media > 3/255)', float(np.abs(ag[..., :3] - a1[..., :3]).mean()) * 255 > 3, 'dif=%.2f' % (float(np.abs(ag[..., :3] - a1[..., :3]).mean()) * 255))
-# paridade FX Lab (Node renderCPU) x Blender dos efeitos: liquido, chromatic, glitch, glow+sombra, scanlines (erro medio <= 3/255 no alfa e cor, IoU >= 0,98)
+# paridade FX Lab (Node renderCPU) x Blender dos efeitos: liquido, chromatic, glitch, glow+sombra, scanlines, pixelate, grao, raios (erro medio <= 3/255 no alfa e cor, IoU >= 0,98)
 pp = subprocess.run([BIN, '-b', '--factory-startup', '--python', AQUI + '/paridade_fx.py', '--', 'saida=' + TMP + '/paridade'], capture_output=True, text=True, timeout=400)
 try:
     pj = json.load(open(TMP + '/paridade/paridade_fx.json'))
@@ -374,6 +382,11 @@ for n in ('vitrine_ico_9x16', 'vitrine_ico_16x9', 'vitrine_16x9', 'ico_stills916
 # ------------------------------------------------------------ encode CPU: quadros PNG + audio -> MP4 web (H.264 yuv420p + AAC, faststart)
 import mp4_util
 fr = J.ROOT + '/lab/jobs_teste/j_clip/out/frames'
+if not os.path.isfile(fr + '/f_00001.png'):            # quadros sinteticos quando os do job de exemplo foram limpos (o teste e do encode, nao da imagem)
+    fr = TMP + '/enc_frames'; os.makedirs(fr, exist_ok=True)
+    for i_ in range(1, 49):
+        im_ = bpy.data.images.new('e%d' % i_, 270, 480, alpha=False); im_.generated_color = (i_ / 48.0, 0.3, 0.5, 1)
+        im_.filepath_raw = fr + '/f_%05d.png' % i_; im_.file_format = 'PNG'; im_.save(); bpy.data.images.remove(im_)
 if os.path.isfile(fr + '/f_00001.png'):
     n = len([f for f in os.listdir(fr) if f.startswith('f_')])
     saida = TMP + '/enc_teste.mp4'
@@ -385,6 +398,19 @@ if os.path.isfile(fr + '/f_00001.png'):
     regista('mp4 duracoes: video=%.2fs audio=%.2fs (%d quadros a 24 fps)' % (vf['duracao_s'], af['duracao_s'], n), abs(vf['duracao_s'] - n / 24.0) < 0.05 and abs(af['duracao_s'] - n / 24.0) < 0.1)
 else:
     print('SKIP encode CPU: quadros de teste ausentes')
+
+# render por faixa: validacao da ZENTRAW_FAIXA
+def _faixa(v):
+    os.environ['ZENTRAW_FAIXA'] = v
+    try:
+        return RJ.ler_faixa(150)
+    except RJ.JobErro:
+        return 'erro'
+    finally:
+        os.environ.pop('ZENTRAW_FAIXA', None)
+
+
+regista('ZENTRAW_FAIXA: "1:75" e "76:150" aceitas; invertida, fora do total e texto recusadas', [_faixa(v) for v in ('1:75', '76:150', '80:70', '0:10', '1:151', 'abc', '')] == [(1, 75), (76, 150), 'erro', 'erro', 'erro', 'erro', None])
 
 print('RESUMO: %d ok, %d falhas %s' % (len(OK), len(FALHAS), FALHAS), flush=True)
 os._exit(0 if not FALHAS else 1)

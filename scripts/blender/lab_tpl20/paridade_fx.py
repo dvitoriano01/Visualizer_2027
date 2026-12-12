@@ -21,6 +21,11 @@ CASOS = {
     'glitch': (dict(fx=dict(glitch=dict(on=True, amount=0.5, rate=10))), TS),
     'glow_sombra': (dict(glow=dict(on=True, color='#00f2ff', size=46, gain=2.4, pulse=0.6, speed=1.2), shadow=dict(on=True, color='#000000', x=0, y=14, blur=22, opacity=0.6)), TS),
     'scanlines': (dict(fx=dict(scanlines=dict(on=True, amount=0.45, period=6))), TS),
+    'pixelate': (dict(fx=dict(pixelate=dict(on=True, size=0.4))), TS),
+    'grao': (dict(fx=dict(grain=dict(on=True, amount=0.6))), TS),
+    'raios': (dict(bolts=dict(on=True, color='#00f2ff', count=3, intensity=0.6, rate=12)), TS),
+    'raios_warp_glow': (dict(warp=dict(type='arch', bend=0.5), bolts=dict(on=True, color='#ff2bd6', count=4, intensity=0.5, rate=12), glow=dict(on=True, color='#ff2bd6', size=24, gain=1.4)), TS),
+    'combo_novos': (dict(bolts=dict(on=True, color='#00f2ff', count=3, intensity=0.6, rate=12), fx=dict(pixelate=dict(on=True, size=0.2), glitch=dict(on=True, amount=0.4, rate=10), chromatic=dict(on=True, amount=0.3), grain=dict(on=True, amount=0.4))), TS),
     'combo': (dict(glow=dict(on=True, color='#ff2bd6', size=30, gain=2.0, pulse=0.5, speed=2), fx=dict(glitch=dict(on=True, amount=0.4, rate=10), chromatic=dict(on=True, amount=0.4), scanlines=dict(on=True, amount=0.3, period=5))), TS),
 }
 
@@ -41,7 +46,9 @@ rgba = np.zeros((N, N, 4), np.uint8); rgba[..., :3] = cor8; rgba[..., 3] = a8
 open(SAIDA + '/bitmap.rgba', 'wb').write(rgba.tobytes())
 alfa8 = a8.astype(np.float32) / 255.0
 nomes = [n for n in CASOS if (FILTRO is None or n in FILTRO)]
-casos_json = dict(N=N, bitmap=SAIDA + '/bitmap.rgba', casos=[dict(nome=n, receita=merge(BASE, CASOS[n][0]), ts=CASOS[n][1]) for n in nomes])
+bx = info['bbox_norm']['x']
+GEO = dict(cx=N / 2, cy=N / 2, tw=(bx[1] - bx[0]) / 2 * N, th=info['escala'] * N / 2)
+casos_json = dict(N=N, geo=GEO, bitmap=SAIDA + '/bitmap.rgba', casos=[dict(nome=n, receita=merge(BASE, CASOS[n][0]), ts=CASOS[n][1]) for n in nomes])
 open(SAIDA + '/casos.json', 'w').write(json.dumps(casos_json))
 p = subprocess.run(['node', AQUI + '/gerar_referencia_fx.mjs', SAIDA + '/casos.json', SAIDA + '/ref'], capture_output=True, text=True)
 print(p.stdout.strip()[:400], p.stderr.strip()[:400], flush=True)
@@ -75,7 +82,9 @@ for nome in nomes:
     wd = cfg['warps'][0]
     if kv.get('conv', '1') == '1':
         wd['conv'] = dict(dest=N, src=N)
-    scB, bend = T.cena_texto('pf_' + nome, (N, N), im, wd, dict(cor=cor, intensidade=1.0), (0.0, 0.0), 1.0, 2.0)
+    blt = cfg.get('bolts')
+    imr = T.imagem_pm('pm_' + nome, N) if blt else im
+    scB, bend = T.cena_texto('pf_' + nome, (N, N), imr, wd, dict(cor=cor, intensidade=1.0), (0.0, 0.0), 1.0, 2.0, empacotado=blt is not None)
     scB.view_settings.view_transform = 'Raw'
     try:
         scB.eevee.taa_render_samples = 1
@@ -90,7 +99,9 @@ for nome in nomes:
         if cfg.get('liquid'):
             mat.node_tree.nodes['liq_fase'].outputs[0].default_value = 2 * np.pi * cfg['liquid']['speed'] * t
         pr = T.params_fx(cfg, N, N, t, None)
-        comp.quadro(pr.get('glow_sigma'), pr.get('glow_gain'), pr.get('glitch_dx'), pr.get('chroma_px'))
+        if blt:
+            T.grava_pm(imr, FE.camada_raios(alfa8, cor, dict(blt, branco=[1.0] * 3), pr['raio_passo'], (GEO['cx'], GEO['cy'], GEO['tw'], GEO['th']), N / 1000.0))
+        comp.quadro(pr.get('glow_sigma'), pr.get('glow_gain'), pr.get('glitch_dx'), pr.get('chroma_px'), pr.get('grao_passo'))
         scB.render.filepath = SAIDA + '/bl_%s_%d.exr' % (nome, k)
         scB.render.image_settings.file_format = 'OPEN_EXR'; scB.render.image_settings.color_mode = 'RGBA'; scB.render.image_settings.color_depth = '32'
         bpy.ops.render.render(write_still=True, scene=scB.name)

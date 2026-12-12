@@ -241,7 +241,45 @@ def material_warp(img, e, cor, intensidade):
     return mat, bend
 
 
-def cena_texto(nome, res, img, e, tx, centro_xy, larg_rel, ortho_h, sonda=False):
+def imagem_pm(nome, N):
+    """Imagem float N x N com RGB PRE-MULTIPLICADO e alfa independentes (CHANNEL_PACKED: a filtragem bilinear fica pre-multiplicada, como no FX Lab)."""
+    im = bpy.data.images.new(nome, N, N, alpha=True, float_buffer=True)
+    im.alpha_mode = 'CHANNEL_PACKED'
+    return im
+
+
+def grava_pm(im, a):
+    """a: (N,N,4) origem no topo."""
+    im.pixels.foreach_set(np.ascontiguousarray(a[::-1], np.float32).ravel()); im.update()
+
+
+def material_warp_pm(img, e):
+    """Como material_warp, mas a textura ja traz cor (texto + raios) pre-multiplicada."""
+    mat = bpy.data.materials.new('warp_texto_pm')
+    mat.use_nodes = True
+    try:
+        mat.surface_render_method = 'BLENDED'
+    except Exception:
+        pass
+    nt = mat.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    L = nt.links
+    su, sv, _sx, _sy, bend = cadeia_warp(nt, e)
+    comb = nt.nodes.new('ShaderNodeCombineXYZ'); L.new(su, comb.inputs['X']); L.new(sv, comb.inputs['Y'])
+    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = img; tex.interpolation = 'Linear'; tex.extension = 'CLIP'
+    L.new(comb.outputs[0], tex.inputs['Vector'])
+    mx = nt.nodes.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'; L.new(tex.outputs['Alpha'], mx.inputs[0]); mx.inputs[1].default_value = 1e-6
+    inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'DIVIDE'; inv.inputs[0].default_value = 1.0; L.new(mx.outputs[0], inv.inputs[1])
+    esc = nt.nodes.new('ShaderNodeVectorMath'); esc.operation = 'SCALE'; L.new(tex.outputs['Color'], esc.inputs[0]); L.new(inv.outputs[0], esc.inputs['Scale'])
+    em = nt.nodes.new('ShaderNodeEmission'); L.new(esc.outputs[0], em.inputs['Color'])
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent'); ms = nt.nodes.new('ShaderNodeMixShader')
+    L.new(tex.outputs['Alpha'], ms.inputs['Fac']); L.new(tr.outputs[0], ms.inputs[1]); L.new(em.outputs[0], ms.inputs[2])
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); L.new(ms.outputs[0], out.inputs['Surface'])
+    return mat, bend
+
+
+def cena_texto(nome, res, img, e, tx, centro_xy, larg_rel, ortho_h, sonda=False, empacotado=False):
     """Cena do texto: camera ortografica + plano com o material do warp. ortho_h: escala horizontal (=2 -> x em [-1,1])."""
     sc = bpy.data.scenes.new(nome)
     sc.render.engine = 'BLENDER_EEVEE'
@@ -263,7 +301,12 @@ def cena_texto(nome, res, img, e, tx, centro_xy, larg_rel, ortho_h, sonda=False)
     po = bpy.data.objects.new(nome + '_plano', me)
     po.scale = (larg_rel * ortho_h / 2, larg_rel * ortho_h / 2, 1); po.location = (centro_xy[0], centro_xy[1], 0)
     sc.collection.objects.link(po)
-    mat, bend = material_probe(e) if sonda else material_warp(img, e, tx.get('cor', [1, 1, 1]), float(tx.get('intensidade', 1.0)))
+    if sonda:
+        mat, bend = material_probe(e)
+    elif empacotado:
+        mat, bend = material_warp_pm(img, e)
+    else:
+        mat, bend = material_warp(img, e, tx.get('cor', [1, 1, 1]), float(tx.get('intensidade', 1.0)))
     po.data.materials.append(mat)
     return sc, bend
 
@@ -437,11 +480,8 @@ def normaliza_texto(tx, falha, ler_receita=None):
         falha('receita.warp.orientation invalida')
     if rw.get('profile', 'pro') not in ('pro', 'v4'):
         falha('receita.warp.profile invalido')
-    if (rc.get('bolts') or {}).get('on'):
-        falha('efeito nao suportado no video: bolts')
-    for nome in ('pixelate', 'duotone', 'grain'):
-        if (rfx.get(nome) or {}).get('on'):
-            falha('efeito nao suportado no video: fx.%s' % nome)
+    if (rfx.get('duotone') or {}).get('on'):
+        falha('efeito nao suportado no video: fx.duotone')
 
     def faixa(d, k, lo, hi, onde):
         if k in d and not (_num(d[k]) and lo <= d[k] <= hi):
@@ -460,8 +500,13 @@ def normaliza_texto(tx, falha, ler_receita=None):
         faixa(sha, k, lo, hi, 'receita.shadow')
     hexcor(sha, 'color', 'receita.shadow')
     faixa(scn, 'amount', 0, 1, 'receita.fx.scanlines'); faixa(scn, 'period', 2, 20, 'receita.fx.scanlines')
-    for k in ('chromatic', 'glitch'):
+    for k in ('chromatic', 'glitch', 'grain'):
         faixa(rfx.get(k) or {}, 'amount', 0, 1, 'receita.fx.' + k)
+    faixa(rfx.get('pixelate') or {}, 'size', 0.05, 1, 'receita.fx.pixelate')
+    blt = rc.get('bolts') or {}
+    for k, lo, hi in (('count', 1, 8), ('intensity', 0, 1), ('rate', 1, 30)):
+        faixa(blt, k, lo, hi, 'receita.bolts')
+    hexcor(blt, 'color', 'receita.bolts')
     faixa(rfx.get('glitch') or {}, 'rate', 1, 30, 'receita.fx.glitch')
     # fonte
     f = tx['fonte']
@@ -529,14 +574,16 @@ def normaliza_texto(tx, falha, ler_receita=None):
         r = rea['glitch']
         if not isinstance(r, dict):
             falha('texto.reacao.glitch deve ser objeto')
-        so(r, ('sinal', 'limiar', 'bandas', 'max_rel', 'prob_faixa', 'seed'), 'texto.reacao.glitch')
+        so(r, ('sinal', 'limiar', 'bandas', 'max_rel', 'prob_faixa', 'seed', 'rate'), 'texto.reacao.glitch')
         if r.get('sinal') not in SINAIS_ENUM:
             falha('texto.reacao.glitch.sinal invalido')
         for k, lo, hi in (('limiar', 0, 1), ('max_rel', 0, 0.2), ('prob_faixa', 0, 1)):
             if k in r and not (_num(r[k]) and lo <= r[k] <= hi):
                 falha('texto.reacao.glitch.%s fora de %g..%g' % (k, lo, hi))
-        if 'bandas' in r and not (isinstance(r['bandas'], int) and not isinstance(r['bandas'], bool) and 1 <= r['bandas'] <= 16):
-            falha('texto.reacao.glitch.bandas fora de 1..16')
+        if 'bandas' in r and not (isinstance(r['bandas'], int) and not isinstance(r['bandas'], bool) and 1 <= r['bandas'] <= 32):
+            falha('texto.reacao.glitch.bandas fora de 1..32')
+        if 'rate' in r and not (_num(r['rate']) and 0 < r['rate'] <= 60):
+            falha('texto.reacao.glitch.rate fora de (0, 60]')
         if 'seed' in r and not (isinstance(r['seed'], int) and not isinstance(r['seed'], bool)):
             falha('texto.reacao.glitch.seed deve ser inteiro')
     # ---- configuracao interna
@@ -567,7 +614,7 @@ def normaliza_texto(tx, falha, ler_receita=None):
         chromatic = dict(amount=float(cr.get('amount', 0.4)) if cr.get('on') else 0.0, audio=rd('chromatic'))
     if gl.get('on') or 'glitch' in rea:
         ag = rea.get('glitch')
-        glitch = dict(amount=float(gl.get('amount', 0.4)), rate=int(gl.get('rate', 10)), bandas=int((ag or {}).get('bandas', 28)), seed=int((ag or {}).get('seed', rc.get('seed', 7))),
+        glitch = dict(amount=float(gl.get('amount', 0.4)), rate=float((ag or {}).get('rate', gl.get('rate', 10))), bandas=int((ag or {}).get('bandas', 28)), seed=int((ag or {}).get('seed', rc.get('seed', 1337))),
                       prob=(float(ag['prob_faixa']) if ag and 'prob_faixa' in ag else None), max_rel=(float(ag['max_rel']) if ag and 'max_rel' in ag else None),
                       audio=(dict(sinal=ag['sinal'], limiar=float(ag.get('limiar', 0.35))) if ag else None))
     if glo.get('on') or 'glow' in rea:
@@ -577,7 +624,15 @@ def normaliza_texto(tx, falha, ler_receita=None):
         shadow = dict(rgb=hex_rgb(sha.get('color', '#000000')), x=float(sha.get('x', 0)), y=float(sha.get('y', 14)), blur=float(sha.get('blur', 22)), opacity=float(sha.get('opacity', 0.6)))
     if scn.get('on'):
         scan = dict(amount=float(scn.get('amount', 0.5)), period=float(scn.get('period', 6)))
-    audio_w_unused = None
+    pixel = grain = bolts = None
+    px_, gn_ = rfx.get('pixelate') or {}, rfx.get('grain') or {}
+    semente = int(rc.get('seed', 1337))                        # padrao do FX Lab (DEFAULT_RECIPE.seed)
+    if px_.get('on'):
+        pixel = dict(size=float(px_.get('size', 0.3)))
+    if gn_.get('on'):
+        grain = dict(amount=float(gn_.get('amount', 0.4)), seed=semente)
+    if blt.get('on'):
+        bolts = dict(rgb=hex_rgb(blt.get('color', '#00f2ff')), count=int(blt.get('count', 3)), intensity=float(blt.get('intensity', 0.6)), rate=float(blt.get('rate', 12)), seed=semente)
     cor = ly.get('cor')
     if cor is None:
         hx = rt.get('color', '#ffffff').lstrip('#')
@@ -586,7 +641,7 @@ def normaliza_texto(tx, falha, ler_receita=None):
         texto=dict(conteudo=valor, fonte=f['arquivo'], cor=cor, intensidade=float(ly.get('intensidade', 1.0)), largura_rel=float(ly['largura_rel']),
                    espaco_linha=float(ly.get('espaco_linha', 1.0)), bitmap_px=BITMAP_PX),
         layout=dict(centro_x=float(ly['centro_x']), centro_y=float(ly['centro_y']), canvas_larg_rel=float(ly.get('canvas_larg_rel', 1.0))),
-        warps=warps, chromatic=chromatic, glitch=glitch, glow=glow, shadow=shadow, scan=scan, liquid=liq, janela=(float(de), None if ate is None else float(ate)),
+        warps=warps, chromatic=chromatic, glitch=glitch, glow=glow, shadow=shadow, scan=scan, liquid=liq, pixel=pixel, grain=grain, bolts=bolts, janela=(float(de), None if ate is None else float(ate)),
         ignorado=dict(text_xy_size=[rt.get(k) for k in ('x', 'y', 'size') if k in rt]))
 
 
@@ -614,6 +669,8 @@ def margem_fx(cfg, canvas_px, W):
     lq = cfg.get('liquid')
     if lq:
         px += lq['amp'] * 0.05 * canvas_px / 2          # o liquido desloca a amostragem ate amp*0,05 (x) em coordenadas normalizadas do canvas
+    if cfg.get('pixel'):
+        px += _jsround(cfg['pixel']['size'] * 40 * u)
     return px / W
 
 
@@ -633,6 +690,10 @@ def cfg_compfx(cfg, canvas_px, linear=True):
         o['chroma'] = True
     if cfg.get('scan'):
         o['scan'] = dict(amount=cfg['scan']['amount'], period=max(2.0, cfg['scan']['period'] * u))
+    if cfg.get('pixel'):
+        o['pixel'] = dict(p=max(1, _jsround(cfg['pixel']['size'] * 40 * u)))
+    if cfg.get('grain'):
+        o['grain'] = dict(amount=cfg['grain']['amount'], seed=cfg['grain']['seed'], linear=linear)
     return o
 
 
@@ -663,6 +724,10 @@ def params_fx(cfg, canvas_px, W, t, niv):
         mx = g['max_rel'] * W if g['max_rel'] is not None else g['amount'] * 120 * u
         p['glitch_dx'] = glitch_deslocamentos(g['bandas'], int(math.floor(t * g['rate'])), g['seed'], prob, mx) if on else [0] * g['bandas']
         p['glitch_on'] = on and any(p['glitch_dx'])
+    if cfg.get('grain'):
+        p['grao_passo'] = int(math.floor(t * 24))
+    if cfg.get('bolts'):
+        p['raio_passo'] = int(math.floor(t * cfg['bolts']['rate']))
     return p
 
 
@@ -696,11 +761,23 @@ class TextoVideo:
         if not ok:
             falha(self.erro_folga)
         self.info_bmp, self.folga, self.quadro, self.passos = info_bmp, folga, quadro, passos
-        self.scB, bn0 = cena_texto('texto', (W, H), img, warps[0], tx, centro, cs, 2.0)
+        self.raios = None
+        bl_ = cfg.get('bolts')
+        if bl_:                                 # texto + raios num bitmap pre-multiplicado, redesenhado a cada passo (rate por segundo)
+            k_ = float(tx.get('intensidade', 1.0))
+            bx = info_bmp['bbox_norm']['x']
+            geo = (N / 2.0, N / 2.0, (bx[1] - bx[0]) / 2.0 * N, info_bmp['escala'] * N / 2.0)
+            lin = lambda rgb: [(c ** 2.2) * k_ for c in rgb]
+            bpy.data.images.remove(img)
+            img = imagem_pm('texto_raios', N)
+            self.raios = dict(img=img, alfa=alfa, cor=[c * k_ for c in tx['cor']], geo=geo, u=N / 1000.0, passo=None,
+                              cfg=dict(bl_, rgb=lin(bl_['rgb']), branco=[k_] * 3))
+        self.scB, bn0 = cena_texto('texto', (W, H), img, warps[0], tx, centro, cs, 2.0, empacotado=bl_ is not None)
         self.plano = bpy.data.objects['texto_plano']
         self.mats = [self.plano.data.materials[0]]; self.bends = [bn0]
         for wd in warps[1:]:
-            m_, bn_ = material_warp(img, wd, tx['cor'], tx['intensidade']); self.mats.append(m_); self.bends.append(bn_)
+            m_, bn_ = material_warp_pm(img, wd) if bl_ else material_warp(img, wd, tx['cor'], tx['intensidade'])
+            self.mats.append(m_); self.bends.append(bn_)
         ch_px = cs * W; cy_px = H / 2 + lay['centro_y'] * H / 2
         from texto_fx_efeitos import CompFX
         top = int(round(H - cy_px - ch_px / 2))
@@ -709,11 +786,11 @@ class TextoVideo:
         self.glitch_ativos = 0; self.quadros = 0
         n_ = len(self.S_cache['kick']); self.fase = None
         lq = cfg.get('liquid')
-        if lq:                                  # fase = 2*pi*integral(speed + ganho*nivel) dt (continua mesmo quando a velocidade reage ao kick)
-            sp = np.full(n_, lq['speed'], np.float64)
+        if lq:                                  # fase(i) = 2*pi*(speed*i/fps + ganho * soma_{k<i} nivel_k / fps): funcao so do quadro e da analise (render por faixa bate)
+            soma = np.zeros(n_, np.float64)
             if lq.get('audio'):
-                sp = sp + lq['audio']['ganho'] * self.S_cache[lq['audio']['sinal']].astype(np.float64)
-            self.fase = np.concatenate([[0.0], np.cumsum(2 * np.pi * sp[:-1] / fps)])
+                soma[1:] = lq['audio']['ganho'] * np.cumsum(self.S_cache[lq['audio']['sinal']].astype(np.float64))[:-1]
+            self.fase = 2 * np.pi * (lq['speed'] * np.arange(n_) + soma) / fps
 
     @staticmethod
     def _folga(alfa, warps, lay, E, N, centro, cs, lim_y):
@@ -758,12 +835,16 @@ class TextoVideo:
         p = params_fx(self.cfg, self.canvas_px, self.W, t, niv)
         if not visivel and 'glitch_dx' in p:
             p['glitch_dx'] = [0] * len(p['glitch_dx']); p['glitch_on'] = False
-        self.comp.quadro(p.get('glow_sigma'), p.get('glow_gain'), p.get('glitch_dx'), p.get('chroma_px'))
+        r_ = self.raios
+        if r_ is not None and visivel and p['raio_passo'] != r_['passo']:
+            from texto_fx_efeitos import camada_raios
+            grava_pm(r_['img'], camada_raios(r_['alfa'], r_['cor'], r_['cfg'], p['raio_passo'], r_['geo'], r_['u'])); r_['passo'] = p['raio_passo']
+        self.comp.quadro(p.get('glow_sigma'), p.get('glow_gain'), p.get('glitch_dx'), p.get('chroma_px'), p.get('grao_passo'))
         self.quadros += 1; self.glitch_ativos += 1 if p.get('glitch_on') else 0
         return p
 
     def info(self):
         return dict(aplicado=True, fonte=os.path.basename(self.cfg['texto']['fonte']),
-                    efeitos=['warp:' + '>'.join(w['type'] for w in self.cfg['warps'])] + [k for k in ('liquid', 'glow', 'shadow', 'chromatic', 'glitch', 'scan') if self.cfg.get(k)],
+                    efeitos=['warp:' + '>'.join(w['type'] for w in self.cfg['warps'])] + [k for k in ('bolts', 'liquid', 'glow', 'shadow', 'pixel', 'chromatic', 'glitch', 'scan', 'grain') if self.cfg.get(k)],
                     largura_rel_pedida=round(self.largura_pedida, 4), largura_rel_efetiva=round(self.largura_efetiva, 4), passos_folga=self.passos,
                     folga=dict(canvas_ok=True, quadro_ok=True), glitch_quadros_ativos=self.glitch_ativos, ignorado=self.cfg['ignorado'], recusado=[])

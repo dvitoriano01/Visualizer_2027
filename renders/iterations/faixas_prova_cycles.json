@@ -1,0 +1,58 @@
+{
+ "motor": "CYCLES",
+ "quadros": 8,
+ "corte": 4,
+ "quadros_identicos": 0,
+ "pior_dif_255": 2.0,
+ "dif_media_255": 0.00738,
+ "controle_quadros_vizinhos_255": 4.21,
+ "ruido_inteiro_x_inteiro_255": {
+  "pior": 5.0,
+  "media": 0.00732
+ },
+ "diferentes": [
+  [
+   1,
+   1.0,
+   0.0073
+  ],
+  [
+   2,
+   2.0,
+   0.0077
+  ],
+  [
+   3,
+   2.0,
+   0.007
+  ],
+  [
+   4,
+   2.0,
+   0.0059
+  ],
+  [
+   5,
+   2.0,
+   0.007
+  ],
+  [
+   6,
+   2.0,
+   0.0072
+  ],
+  [
+   7,
+   2.0,
+   0.0085
+  ],
+  [
+   8,
+   2.0,
+   0.0085
+  ]
+ ],
+ "junta_exit": 0,
+ "mp4_inteiro_bytes": 138685,
+ "mp4_juntado_bytes": 138164
+}

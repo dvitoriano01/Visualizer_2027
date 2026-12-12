@@ -435,6 +435,17 @@ def montar(sp, nf_hint=0):
     return tpl, cam, C, K
 
 
+def ler_faixa(nf):
+    """ZENTRAW_FAIXA="ini:fim" (quadros 1-based, inclusivos) -> (ini, fim) ou None. Fora de 1..nf e erro de validacao."""
+    v = os.environ.get('ZENTRAW_FAIXA')
+    if not v:
+        return None
+    m = re.fullmatch(r'(\d+):(\d+)', v.strip())
+    if not m or not (1 <= int(m.group(1)) <= int(m.group(2)) <= nf):
+        raise JobErro('E_SPEC', 'ZENTRAW_FAIXA invalida (use "ini:fim" dentro de 1..%d): %s' % (nf, v), J.SAIDA['validacao'])
+    return int(m.group(1)), int(m.group(2))
+
+
 def renderiza_quadro(caminho):
     if os.environ.get('ZENTRAW_FALHA_SIMULADA') == 'render':        # so para testes (teste_job.py): simula falha do render
         raise RuntimeError('falha simulada no render')
@@ -666,7 +677,9 @@ def rodar(sp_bruto, caminho_spec):
                 tm['build'] += time.perf_counter() - tt
             fdir = _barra(os.path.join(pasta, 'frames')); os.makedirs(fdir, exist_ok=True)
             t = time.perf_counter()
-            for q in range(1, nf + 1):
+            faixa = ler_faixa(nf)               # opcional (ZENTRAW_FAIXA="ini:fim"): renderiza so esses quadros; junta_faixas.py monta o mp4
+            ini, fim = faixa or (1, nf)
+            for q in range(ini, fim + 1):
                 relogio.checa('render')
                 sc.frame_set(q)
                 if TX:
@@ -674,9 +687,14 @@ def rodar(sp_bruto, caminho_spec):
                 tq = time.perf_counter()
                 renderiza_quadro(_barra(os.path.join(fdir, 'f_%05d.png' % q)))
                 detalhe['por_quadro_s'].append(round(time.perf_counter() - tq, 2))
-                zprogress('rendering', q, nf)
+                zprogress('rendering', q - ini + 1, fim - ini + 1)
             tm['render'] = time.perf_counter() - t
-            tm['per_frame_avg'] = tm['render'] / nf
+            tm['per_frame_avg'] = tm['render'] / (fim - ini + 1)
+            if faixa:                           # parte de um job: guarda os quadros e o que a juncao precisa; sem encode nem result.json de video
+                info_faixa = dict(ini=ini, fim=fim, nf=nf, fps=fps, w=W, h=H, audio=audio, t0=t0, mux_audio=sp['saida']['mux_audio'], marca=sp['saida']['marca_dagua'], job_id=sp['job_id'])
+                open(os.path.join(fdir, 'faixa.json'), 'w', encoding='utf-8').write(json.dumps(info_faixa))
+                print('ZFAIXA ' + json.dumps(dict(info_faixa, pasta=fdir, render_s=round(tm['render'], 2))), flush=True)
+                os._exit(0)
             # --- encode
             t = time.perf_counter()
             zprogress('encoding', 0, 1)

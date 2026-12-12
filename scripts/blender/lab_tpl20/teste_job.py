@@ -454,5 +454,9 @@ invalido('textos sobrepostos', dict(v3(), textos=[_l(), _l('B', 1.5, 3)]), 'sobr
 pf_ = subprocess.run([os.path.join(sys.prefix, 'bin', 'python.exe'), AQUI + '/teste_faixas.py'], capture_output=True, text=True, timeout=200)
 regista('teste_faixas.py: ' + (pf_.stdout.strip().splitlines() or [pf_.stderr[-200:]])[-1], pf_.returncode == 0, pf_.stdout[-600:] + pf_.stderr[-300:])
 
+# video longo (> 60 s: segmentos, retomada, disco, juncao sem reencodar, v0.4): teste_longo.py, tambem com bpy falso
+pl_ = subprocess.run([os.path.join(sys.prefix, 'bin', 'python.exe'), AQUI + '/teste_longo.py'], capture_output=True, text=True, timeout=400)
+regista('teste_longo.py: ' + (pl_.stdout.strip().splitlines() or [pl_.stderr[-200:]])[-1], pl_.returncode == 0, pl_.stdout[-600:] + pl_.stderr[-300:])
+
 print('RESUMO: %d ok, %d falhas %s' % (len(OK), len(FALHAS), FALHAS), flush=True)
 os._exit(0 if not FALHAS else 1)

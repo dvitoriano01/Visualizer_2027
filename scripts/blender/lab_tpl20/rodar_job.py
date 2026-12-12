@@ -12,6 +12,7 @@ sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import job_params as J
 import mp4_util
 import faixas_lib as FX
+import longo_lib as LG
 
 T_INICIO = time.perf_counter()
 PARCIAL = {}            # estado parcial (timings, analise) para o result.json de erro
@@ -72,7 +73,8 @@ def validar(sp):
     if not isinstance(sp, dict):
         err('spec deve ser um objeto JSON')
     v02 = isinstance(sp.get('schema'), str) and sp['schema'] in J.SCHEMAS_V02
-    v03 = v02 and sp['schema'] == J.SCHEMA_SPEC_V03
+    v03 = v02 and sp['schema'] in J.SCHEMAS_TEXTOS
+    dmax = LG.DUR_MAX_S if sp.get('schema') in J.SCHEMAS_LONGOS else LG.DUR_CURTA_S      # > 60 s so no v0.4
     so(sp, ('schema', 'job_id', 'kind', 'template', 'formato', 'fps', 'resolucao_pct', 'amostras', 'motor', 'estados', 'janela',
             'midia', 'analise', 'saida') + (('texto', 'grade') if v02 else ()) + (('textos',) if v03 else ()), 'spec')
     for k in ('schema', 'job_id', 'kind', 'template', 'formato', 'fps', 'motor', 'midia', 'saida'):
@@ -125,16 +127,16 @@ def validar(sp):
                     err('janela.auto_drop deve ser true')
                 if not ('dur_s' in w and _tipo(w['dur_s'], 'number')):
                     err('janela {auto_drop} precisa de dur_s numerico')
-                if not math.isfinite(w['dur_s']) or not (0 < w['dur_s'] <= 60):
-                    err('janela.dur_s fora dos limites (0 < dur_s <= 60)')
+                if not math.isfinite(w['dur_s']) or not (0 < w['dur_s'] <= dmax):
+                    err('janela.dur_s fora dos limites (0 < dur_s <= %g)' % dmax)
             else:
                 so(w, ('t0_s', 'dur_s'), 'janela')
                 if not ('t0_s' in w and 'dur_s' in w and _tipo(w['t0_s'], 'number') and _tipo(w['dur_s'], 'number')):
                     err('janela precisa de t0_s e dur_s numericos')
                 if not (math.isfinite(w['t0_s']) and math.isfinite(w['dur_s'])):
                     err('janela com valor nao finito')
-                if w['t0_s'] < 0 or not (0 < w['dur_s'] <= 60):
-                    err('janela fora dos limites (t0_s >= 0; 0 < dur_s <= 60)')
+                if w['t0_s'] < 0 or not (0 < w['dur_s'] <= dmax):
+                    err('janela fora dos limites (t0_s >= 0; 0 < dur_s <= %g)' % dmax)
     m = sp['midia']
     if not _tipo(m, 'object'):
         err('midia deve ser objeto')
@@ -468,8 +470,9 @@ def renderiza_quadro(caminho, q=None):
     bpy.ops.render.render(write_still=True)
 
 
-def encode(pasta_frames, nf, fps, w, h, audio, t0, saida_mp4, com_audio, marca):
-    """PNGs + trecho do audio -> MP4 (H.264 + AAC) pelo sequenciador (sem ffmpeg externo)."""
+def encode(pasta_frames, nf, fps, w, h, audio, t0, saida_mp4, com_audio, marca, primeiro_q=1):
+    """PNGs + trecho do audio -> MP4 (H.264 + AAC) pelo sequenciador (sem ffmpeg externo). Video longo: primeiro_q = 1o PNG do segmento;
+    pasta_frames None = quadros pretos (so para codificar o audio do clipe inteiro). Devolve a cena usada."""
     mux = bpy.data.scenes.new('mux')
     r = mux.render
     r.resolution_x, r.resolution_y, r.resolution_percentage, r.fps = w, h, 100, fps
@@ -479,12 +482,15 @@ def encode(pasta_frames, nf, fps, w, h, audio, t0, saida_mp4, com_audio, marca):
     mux.display_settings.display_device = 'sRGB'
     se = mux.sequence_editor_create()
     colecao = se.strips if hasattr(se, 'strips') else se.sequences
-    primeiro = 'f_%05d.png' % 1
-    st = colecao.new_image('quadros', _barra(os.path.join(pasta_frames, primeiro)), 1, 1)
-    for i in range(2, nf + 1):
-        st.elements.append('f_%05d.png' % i)
-    if hasattr(st, 'colorspace_settings'):
-        st.colorspace_settings.name = 'sRGB'
+    if pasta_frames is None:
+        colecao.new_effect('preto', 'COLOR', 1, 1, length=nf).color = (0, 0, 0)
+    else:
+        primeiro = 'f_%05d.png' % primeiro_q
+        st = colecao.new_image('quadros', _barra(os.path.join(pasta_frames, primeiro)), 1, 1)
+        for i in range(primeiro_q + 1, primeiro_q + nf):
+            st.elements.append('f_%05d.png' % i)
+        if hasattr(st, 'colorspace_settings'):
+            st.colorspace_settings.name = 'sRGB'
     if marca:
         try:
             tx = colecao.new_effect('marca', 'TEXT', 3, 1, length=nf)
@@ -509,7 +515,33 @@ def encode(pasta_frames, nf, fps, w, h, audio, t0, saida_mp4, com_audio, marca):
     if com_audio:
         f.audio_codec, f.audio_bitrate, f.audio_channels = J.ENC['audio_codec'], J.ENC['audio_bitrate'], J.ENC['audio_canais']
     r.filepath = saida_mp4
-    bpy.ops.render.render(animation=True, scene='mux')
+    bpy.ops.render.render(animation=True, scene=mux.name)
+    return mux
+
+
+# ---------------------------------------------------------------- video longo (> 60 s): segmentos (longo_lib.py)
+def renderizar_longo(sp, sc, TX, caminho_analise, nf, fps, W, H, audio, t0, pasta, mp4, relogio, env_seg):
+    sig = FX.assinatura(sp, dict(nf=nf, fps=fps, w=W, h=H, t0=t0, analise=FX.sha_analise(caminho_analise), blender=bpy.app.version_string, git=git_sha()))
+    com_audio, marca = sp['saida']['mux_audio'], sp['saida']['marca_dagua']
+
+    def quadro(q, caminho):
+        sc.frame_set(q)
+        p = TX.quadro_i(q - 1) if TX else None
+        renderiza_quadro(caminho, q)
+        return bool(p and p.get('glitch_on'))
+
+    def codifica_video(pasta_quadros, ini, n, saida):
+        bpy.data.scenes.remove(encode(pasta_quadros, n, fps, W, H, audio, t0, saida, False, marca, ini))
+
+    def codifica_audio(saida):
+        bpy.data.scenes.remove(encode(None, nf, fps, 64, 64, audio, t0, saida, True, False))
+
+    r = LG.renderizar(pasta, mp4, nf, fps, W, H, LG.seg_quadros(fps, env_seg), sig, com_audio, quadro, codifica_video, codifica_audio,
+                      progresso=lambda f, t: zprogress('rendering', f, t), log=zlog, checa=relogio.checa,
+                      manter=os.environ.get('ZENTRAW_KEEP_FRAMES', '0') == '1')
+    if TX:                                       # inclui os segmentos retomados de uma tentativa anterior
+        TX.glitch_ativos = r['glitch_quadros']
+    return r
 
 
 # ---------------------------------------------------------------- render por faixa (uma parte do job)
@@ -708,6 +740,10 @@ def rodar(sp_bruto, caminho_spec):
             cancelar_parte()
             raise
 
+    env_seg = os.environ.get('ZENTRAW_SEGMENTO_S')           # so teste/ajuste: forca o caminho em segmentos com esse tamanho
+    longo = kind != 'preview_stills' and not faixa and LG.eh_longo(nf, fps, env_seg)
+    if longo and not os.environ.get('ZENTRAW_TIMEOUT_S'):
+        relogio.limite = LG.limite_tempo(relogio.limite, nf)
     # --- montagem
     zprogress('building', 0, 1)
     t = time.perf_counter()
@@ -784,27 +820,40 @@ def rodar(sp_bruto, caminho_spec):
                 tm['build'] += time.perf_counter() - tt
             if faixa:
                 renderizar_parte(sp, sc, TX, tpl, tm, relogio, info_grade, caminho_analise, faixa, nf, fps, W, H, audio, t0, detalhe)
-            fdir = _barra(os.path.join(pasta, 'frames')); os.makedirs(fdir, exist_ok=True)
-            t = time.perf_counter()
-            for q in range(1, nf + 1):
-                relogio.checa('render')
-                sc.frame_set(q)
-                if TX:
-                    TX.quadro_i(q - 1)
-                tq = time.perf_counter()
-                renderiza_quadro(_barra(os.path.join(fdir, 'f_%05d.png' % q)), q)
-                detalhe['por_quadro_s'].append(round(time.perf_counter() - tq, 2))
-                zprogress('rendering', q, nf)
-            tm['render'] = time.perf_counter() - t
+            mp4 = _barra(os.path.join(pasta, sp['job_id'] + '.mp4'))
+            fdir = _barra(os.path.join(pasta, 'frames'))
+            if longo:           # render e encode por segmento; os PNGs de um segmento sao apagados antes do proximo
+                t = time.perf_counter()
+                rl = renderizar_longo(sp, sc, TX, caminho_analise, nf, fps, W, H, audio, t0, pasta, mp4, relogio, env_seg)
+                tm['render'], enc_seg = rl['render_s'], rl['encode_s']
+                detalhe['por_quadro_s'] = [round(x, 2) for x in rl['por_quadro_s']]
+                detalhe['segmentos'] = dict(n=len(rl['segmentos']), reaproveitados=rl['reaproveitados_seg'], itens=rl['segmentos'])
+                fdir = rl['dir'] + '/frames'
+                zprogress('encoding', 0, 1)
+                t = time.perf_counter()
+            else:
+                os.makedirs(fdir, exist_ok=True)
+                t = time.perf_counter()
+                for q in range(1, nf + 1):
+                    relogio.checa('render')
+                    sc.frame_set(q)
+                    if TX:
+                        TX.quadro_i(q - 1)
+                    tq = time.perf_counter()
+                    renderiza_quadro(_barra(os.path.join(fdir, 'f_%05d.png' % q)), q)
+                    detalhe['por_quadro_s'].append(round(time.perf_counter() - tq, 2))
+                    zprogress('rendering', q, nf)
+                tm['render'] = time.perf_counter() - t
+                enc_seg = 0.0
             tm['per_frame_avg'] = tm['render'] / nf
             # --- encode
-            t = time.perf_counter()
-            zprogress('encoding', 0, 1)
-            mp4 = _barra(os.path.join(pasta, sp['job_id'] + '.mp4'))
-            try:
-                encode(fdir, nf, fps, W, H, audio, t0, mp4, sp['saida']['mux_audio'], sp['saida']['marca_dagua'])
-            except Exception as e:
-                raise JobErro('E_ENCODE', 'falha ao codificar o video: %s' % str(e)[:160], J.SAIDA['render'])
+            if not longo:
+                t = time.perf_counter()
+                zprogress('encoding', 0, 1)
+                try:
+                    encode(fdir, nf, fps, W, H, audio, t0, mp4, sp['saida']['mux_audio'], sp['saida']['marca_dagua'])
+                except Exception as e:
+                    raise JobErro('E_ENCODE', 'falha ao codificar o video: %s' % str(e)[:160], J.SAIDA['render'])
             if not os.path.isfile(mp4) or os.path.getsize(mp4) < 1000:
                 raise JobErro('E_ENCODE', 'video nao gerado', J.SAIDA['render'])
             try:
@@ -821,16 +870,15 @@ def rodar(sp_bruto, caminho_spec):
             zprogress('encoding', 1, 1)
             saidas['video'] = mp4
             # folha de quadros e miniaturas a partir dos quadros ja renderizados
-            idx = sorted(set(max(1, min(nf, int(round(nf * u)))) for u in (0.05, 0.25, 0.45, 0.6, 0.75, 0.95)))
-            pngs = [_barra(os.path.join(fdir, 'f_%05d.png' % i)) for i in idx]
+            pngs = rl['amostras'] if longo else [_barra(os.path.join(fdir, 'f_%05d.png' % i)) for i in LG.amostras_folha(nf)]
             saidas['sheet'] = _barra(os.path.join(pasta, 'folha_quadros.png'))
             folha(pngs, saidas['sheet'])
             saidas['thumbs'] = miniaturas(pngs[:3], pasta, 'thumb')
-            tm['encode'] = time.perf_counter() - t
+            tm['encode'] = time.perf_counter() - t + enc_seg
             if os.environ.get('ZENTRAW_KEEP_FRAMES', '0') == '1':
                 saidas['frames_dir'] = fdir
             else:
-                shutil.rmtree(fdir, ignore_errors=True)
+                shutil.rmtree(rl['dir'] if longo else fdir, ignore_errors=True)     # video pronto: os intermediarios nao sao mais necessarios
                 saidas['frames_dir'] = None
     except JobErro:
         if os.environ.get('ZENTRAW_KEEP_FRAMES', '0') != '1':

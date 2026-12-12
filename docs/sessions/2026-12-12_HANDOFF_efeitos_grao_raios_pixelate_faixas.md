@@ -94,3 +94,24 @@ Mesma configuração das medidas de 1 quadro (ico_tunel 9:16, 12 amostras, texto
 - `render_spec.v0.3` **proposto** (v0.2 + `textos[]`, tempos em segundos do áudio): `docs/contratos_propostos/`. Implementado no motor (`linhas_lib.py`, `texto_fx_lib.bitmaps_linhas`); o v0.2 não muda.
 - Teste: `lab_tpl20/exemplos_spec/lyric_video_teste.json` (4 linhas nos downbeats, 279 quadros 540×960 EEVEE, Arc + Líquido + Glow + Sombra + Scanlines). Trocas nos quadros 57, 113 e 169 = batidas 45,23 / 47,09 / 48,95 s. 0,67 s/quadro. Folha `renders/iterations/lyric_iter01_4linhas.png`; vídeo local `lyric_iter01.mp4`. **Aguarda o dono.**
 - Correção junto: a medida do texto cortava linhas longas (mais largas que o canvas na escala de medida); agora mede menor quando encosta na borda.
+
+## 11. Vídeos de 2 a 5 minutos (quarta rodada, sem GPU)
+**O que impedia**
+| Item | Situação |
+|---|---|
+| Validação `dur_s <= 60` | limite por versão do spec: 360 s só no `v0.4` (proposto) |
+| Disco: um PNG por quadro até o fim (5 min 1080p passa de 20 GB; livres ~4 GB) | render em **segmentos** de 15 s; PNGs apagados a cada segmento |
+| Encode único no fim | um mp4 por segmento + áudio inteiro codificado uma vez + junção **sem reencodar** (`mp4_concat.py`) |
+| Teto interno de 4 h | `max(4 h, 60 s × quadros)` |
+| Falha no meio perdia tudo | retoma pelos segmentos e quadros prontos (assinatura do pedido) |
+| Câmera do `ico_tunel` anda desde o último corte | acima de 60 s, nenhum plano passa de 20 s (`job_t1.py`) |
+| Análise de áudio | não impede: 300 s em 132 s, pico 2,45 GB (60 s: 32 s, 0,6 GB) |
+| Nomes de quadros (`f_%05d`) | não impede: vai até 99 999 |
+
+Arquivos: `longo_lib.py`, `mp4_concat.py`, `teste_longo.py` (novos); `rodar_job.py`, `job_params.py`, `job_t1.py`, `teste_job.py` (acréscimos). Até 60 s o caminho é o de antes.
+
+**Testado sem Blender:** `teste_longo.py` 41/0 (bpy falso; MP4 falsos e o vídeo real da letra ×3 na junção), `teste_faixas.py` 29/0; sinais do `ico_tunel` em 300 s (maior plano 10,8 s na faixa medida).
+
+**NÃO testado (precisa do Blender):** `teste_job.py` completo; encode de segmento e do áudio 64×64 (faixa `COLOR` do sequenciador); se o mp4 juntado decodifica e sincroniza; tempo e memória de montar e animar 9000 quadros; render 1080p e Cycles; templates fora do `ico_tunel` em duração longa (`job_anim` usa `keyframe_insert` quadro a quadro).
+
+**Próximo passo, com a GPU livre:** `ZENTRAW_SEGMENTO_S=2` + `rodar_job.py -- spec=…/exemplos_spec/longo_teste.json` (4 s a partir de 65 s, 2 segmentos) e `teste_job.py`.

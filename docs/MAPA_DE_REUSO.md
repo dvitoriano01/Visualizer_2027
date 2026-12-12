@@ -200,3 +200,5 @@ Não regride: o motor NÃO altera `tpl_*`/`core_*`/`fam_*`. Cortes de câmera po
 **Texto do FX Lab no vídeo, avaliação do dono (12-12):** Líquido, Glow+Sombra e Scanlines **aprovados**; **Pixelate e Raios REPROVADOS** (não oferecer em template, preset ou demo); Grão sem aprovação.
 
 **Lyric video no motor (12-12, C, EXPERIMENT):** `textos[]` com janela por linha (`render_spec.v0.3` proposto em `docs/contratos_propostos/`), `lab_tpl20/linhas_lib.py`, exemplo `exemplos_spec/lyric_video_teste.json`, folha `renders/iterations/lyric_iter01_4linhas.png`. Sem avaliação do dono ainda.
+
+**Vídeo longo, 2 a 5 min (12-12, C, EXPERIMENT, sem prova no Blender):** acima de 60 s o `rodar_job.py` renderiza em segmentos retomáveis (`lab_tpl20/longo_lib.py`) e junta MP4 sem reencodar em Python puro (`mp4_concat.py`); contrato `render_spec.v0.4` proposto. Testes sem GPU: `teste_longo.py`. Exemplo: `exemplos_spec/longo_teste.json`.

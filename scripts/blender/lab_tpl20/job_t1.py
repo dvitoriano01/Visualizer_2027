@@ -5,6 +5,7 @@ import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import job_params as J
+import longo_lib as LG
 
 
 def _carrega(nome):
@@ -41,6 +42,8 @@ def montar(sp, export_dir, slug, audio, t0, nf, fps):
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
     S = t1_signals.Signals(export_dir, slug, P, fps=fps, t0=float(t0), nf=int(nf))
+    if nf / fps > LG.DUR_CURTA_S:          # video longo: nenhum plano pode passar de CORTE_MAX_S (a camera sairia do tunel); <= 60 s fica igual
+        S.cuts = LG.preencher_cortes(S.cuts, S.downbeats, S.drop_starts, S.t0, S.t0 + nf / fps)
     ctx = dict(P=P, TH=TP.THEME, S=S, audio=audio, song='job')
     rel = {}
     for nome in J.T1_MODULOS:

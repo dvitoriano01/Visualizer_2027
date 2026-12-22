@@ -13,6 +13,7 @@ import job_params as J
 import mp4_util
 import faixas_lib as FX
 import longo_lib as LG
+import capa_motor as CM
 
 T_INICIO = time.perf_counter()
 SHA_MOTOR = FX.sha_motor(J.ROOT, J.MOTOR_PASTAS, J.MOTOR_IGNORA)     # lido no inicio: e o codigo que este processo carrega
@@ -141,10 +142,11 @@ def validar(sp):
     m = sp['midia']
     if not _tipo(m, 'object'):
         err('midia deve ser objeto')
-    so(m, ('audio', 'capa', 'foto'), 'midia')
+    dados = ('capa', 'foto') + (('kit',) if CM.acha(t['id']) else ())            # kit: pasta do kit visual, so nos templates de capa
+    so(m, ('audio',) + dados, 'midia')
     if not _tipo(m.get('audio'), 'string'):
         err('midia.audio obrigatorio (texto)')
-    for k in ('capa', 'foto'):
+    for k in dados:
         if m.get(k) is not None and not _tipo(m[k], 'string'):
             err('midia.%s deve ser texto ou null' % k)
     if sp.get('analise') is not None:            # null = analisar o audio (contrato 6c57a6d)
@@ -165,7 +167,7 @@ def validar(sp):
     for k in ('mux_audio', 'marca_dagua'):
         if k in s and not _tipo(s[k], 'boolean'):
             err('saida.%s deve ser booleano' % k)
-    caminhos = [('midia.audio', m['audio']), ('saida.pasta', s['pasta'])] + [('midia.' + k, m[k]) for k in ('capa', 'foto') if m.get(k)]
+    caminhos = [('midia.audio', m['audio']), ('saida.pasta', s['pasta'])] + [('midia.' + k, m[k]) for k in dados if m.get(k)]
     if (sp.get('analise') or {}).get('path'):
         caminhos.append(('analise.path', sp['analise']['path']))
     for nome, c in caminhos:
@@ -409,7 +411,7 @@ class Relogio:
 
 def achar_template(tid):
     import tpl_params as C
-    cat = [t for t in list(C.TEMPLATES) + list(J.CATALOGO_EXTRA) if t['id'] == tid]
+    cat = [t for t in list(C.TEMPLATES) + list(J.CATALOGO_EXTRA) + CM.CATALOGO if t['id'] == tid]      # CM: familias capa_* (templates de capa da Zentraw)
     if not cat:
         raise JobErro('E_TEMPLATE', 'template "%s" nao existe no catalogo' % tid, J.SAIDA['validacao'])
     return dict(cat[0])
@@ -459,6 +461,9 @@ def ler_faixa(nf):
     return int(m.group(1)), int(m.group(2))
 
 
+POR_CIMA = None
+
+
 def renderiza_quadro(caminho, q=None):
     falha = os.environ.get('ZENTRAW_FALHA_SIMULADA')                # so para testes: 'render' (todo quadro) ou 'quadro:N' (so o quadro N)
     if falha == 'render' or (q is not None and falha == 'quadro:%d' % q):
@@ -469,6 +474,8 @@ def renderiza_quadro(caminho, q=None):
     sc.render.image_settings.compression = 15
     sc.render.filepath = caminho
     bpy.ops.render.render(write_still=True)
+    if POR_CIMA:                      # so familias capa_*: acabamento da capa sobre o quadro pronto
+        POR_CIMA(caminho, q or sc.frame_current)
 
 
 def encode(pasta_frames, nf, fps, w, h, audio, t0, saida_mp4, com_audio, marca, primeiro_q=1):
@@ -496,8 +503,8 @@ def encode(pasta_frames, nf, fps, w, h, audio, t0, saida_mp4, com_audio, marca, 
         try:
             tx = colecao.new_effect('marca', 'TEXT', 3, 1, length=nf)
             tx.text = J.MARCA_DAGUA_TEXTO
-            tx.font_size = max(16, int(h * 0.035)); tx.color = (1, 1, 1, 0.55)
-            tx.location = (0.88, 0.04); tx.use_shadow = True
+            tx.font_size = max(16, int(min(h * 0.035, w * 0.032))); tx.color = (1, 1, 1, 0.55)
+            tx.location = (0.97, 0.04); tx.anchor_x = 'RIGHT'; tx.use_shadow = True        # presa pela direita: o texto nunca sai do quadro
         except Exception as e:
             zlog('marca dagua nao aplicada: %s' % str(e)[:80], 'warn')
     if com_audio:
@@ -714,7 +721,13 @@ def rodar(sp_bruto, caminho_spec):
     PARCIAL['tm'] = tm
     nf = 0
     ico = achar_template(sp['template']['id']).get('familia') == 'ico_t1'       # T1/ANIM1: pipeline proprio (job_t1.py); a animacao nasce com a cena
-    precisa_analise = kind != 'preview_stills' or ico
+    capa = CM.eh_capa(achar_template(sp['template']['id']))                     # familias capa_*: a animacao tambem nasce com a cena
+    if capa:
+        try:
+            CM.dados(sp)                                                         # foto e kit conferidos antes da analise
+        except CM.CapaErro as e:
+            raise JobErro(e.codigo, e.msg, J.SAIDA['midia' if e.codigo == 'E_MIDIA' else 'validacao'])
+    precisa_analise = kind != 'preview_stills' or ico or capa
 
     if precisa_analise or (sp.get('analise') or {}).get('path'):
         if not os.path.isfile(audio):
@@ -758,6 +771,17 @@ def rodar(sp_bruto, caminho_spec):
             zlog('flag "%s" ignorada (ico_tunel nao tem flags)' % k, 'warn')
         if sp['template'].get('paleta') or 'semente' in sp['template']:
             zlog('ico_tunel: paleta/semente fixas no T1 (ignoradas)', 'warn')
+    elif capa:
+        global POR_CIMA
+        tpl = achar_template(sp['template']['id']); cam = C = K = None
+        try:
+            filme = CM.montar(sp, tpl, audio, caminho_analise, t0, nf, fps, pasta)
+        except CM.CapaErro as e:
+            raise JobErro(e.codigo, e.msg, J.SAIDA['midia' if e.codigo == 'E_MIDIA' else 'validacao'])
+        POR_CIMA = filme.pos
+        zlog('capa: %s; ouvido %s' % (filme.resumo(), filme.S.ouvido))
+        if kind == 'final' and not faixa:                                        # dono, 21/12: todo filme salva o projeto
+            bpy.ops.wm.save_as_mainfile(filepath=_barra(os.path.join(pasta, sp['job_id'] + '.blend')), compress=True, copy=True)
     else:
         tpl, cam, C, K = montar(sp)
     sc = bpy.context.scene
@@ -784,14 +808,16 @@ def rodar(sp_bruto, caminho_spec):
             pdir = _barra(os.path.join(pasta, 'estados')); os.makedirs(pdir, exist_ok=True)
             pngs = []
             t = time.perf_counter()
-            q_est = job_t1.quadros_por_estado(S_ico, estados) if ico else {}
-            if ico:
-                zlog('estados do ico_tunel (quadro da animacao): %s' % q_est)
+            q_est = job_t1.quadros_por_estado(S_ico, estados) if ico else filme.estados() if capa else {}
+            if q_est:
+                zlog('estados do %s (quadro da animacao): %s' % (tpl['id'], q_est))
             for n, est in enumerate(estados):
                 relogio.checa('render')
                 zprogress('rendering', n, len(estados))
-                if ico:
+                if q_est:
                     sc.frame_set(q_est[est])
+                    if capa:
+                        sc.camera = [m for m in sorted(sc.timeline_markers, key=lambda m: m.frame) if m.frame <= q_est[est]][-1].camera
                 else:
                     K.estado(est); sc.frame_set(1)
                 p = _barra(os.path.join(pdir, est + '.png'))
@@ -812,7 +838,7 @@ def rodar(sp_bruto, caminho_spec):
             saidas['frames_dir'] = pdir
             nf = len(estados)
         else:
-            if not ico:
+            if not ico and not capa:
                 import job_anim
                 ch, S = job_anim.sinais(os.path.dirname(caminho_analise), os.path.basename(caminho_analise)[:-len(J.ANALISE_SUFIXO)], fps, t0, nf)
                 tt = time.perf_counter()

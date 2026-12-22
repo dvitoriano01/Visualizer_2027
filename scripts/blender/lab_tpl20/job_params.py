@@ -44,7 +44,7 @@ MINIATURA_QUALIDADE = 85
 
 # encode do video (H.264 + AAC) feito pela montagem de sequenciador (VSE)
 ENC = dict(crf='MEDIUM', audio_codec='AAC', audio_bitrate=192, audio_canais='STEREO', gop=48)
-MARCA_DAGUA_TEXTO = 'ZENTRAW'
+MARCA_DAGUA_TEXTO = 'feito com Zentraw'      # dono, 12/12 e 22/12
 
 # camera/cinema (copiado de tpl_animar.py, parametrizado)
 CAM = dict(avanco=4.0, emp_drop=1.2, emp_suav=0.05, tremor_x=0.05, tremor_z=0.03, kick_z=0.010,

@@ -1,10 +1,11 @@
 # Testes sem Blender e sem render de capa_lib/capa_cortes nas analises prontas de lab/export.
-#   "<Blender>/5.2/python/bin/python.exe" teste_capa.py
+#   "<Blender>/5.2/python/bin/python.exe" teste_capa.py [parte=1/4]   (as partes podem rodar juntas; sem parte = tudo)
 import glob, os, sys, tempfile
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import capa_cortes as CC, capa_lib as CL
 ok = falhas = 0
+PARTE, DE = (int(x) for x in next((a[6:] for a in sys.argv if a.startswith('parte=')), '1/1').split('/'))
 
 
 def confere(cond, msg):
@@ -13,10 +14,11 @@ def confere(cond, msg):
     else: falhas += 1; print('FALHA', msg)
 
 
-CANAIS = {'kick', 'caixa', 'hat', 'baixo', 'drop', 'base', 'onda'}
+CANAIS = {'kick', 'caixa', 'hat', 'baixo', 'drop', 'base', 'onda'} | set(CL.EXTRAS)
+mortos = {}
 tmp = tempfile.mkdtemp()
 corrigidas = []
-for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFIXO))):
+for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFIXO)))[PARTE - 1::DE]:
     nome = os.path.basename(arq)[:-len(CL.SUFIXO)]
     import json
     j = json.load(open(arq, encoding='utf-8'))
@@ -27,7 +29,9 @@ for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFI
         ch, S, tr = CL.sinais(arq, tmp, fps, t0, nf)
         if tr and nome not in corrigidas: corrigidas.append(nome)
         confere(set(ch) == CANAIS and all(len(v) == nf and np.isfinite(v).all() and v.min() >= 0 and v.max() <= 1 for v in ch.values()), nome + ': canais')
+        if t0 == 0.0 and dur == total: mortos[nome] = [k for k, v in ch.items() if float(v.max() - v.min()) < 0.05]
         m = CC.musica(S, t0, fps, nf); td = CC.revelacoes(m)
+        confere(all(ch['drop'][min(nf - 1, int(x * fps) + 1)] > 0.8 for x in td), nome + ': revelacao sem clarao')
         for f in ('9x16', '16x9'):
             cs, P, onde = CC.plano(m, f), CC.POLITICA[f], '%s %s t0=%.1f dur=%.1f' % (nome, f, t0, dur)
             ts = [c[0] for c in cs]
@@ -44,5 +48,7 @@ for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFI
             confere(all(min(abs(c[0] - g) for g in grade) < 1e-6 for c in cs if c[2] == 'frase'), onde + ': troca fora da frase')
             if t0 == 0.0 and dur == total:
                 print('%-44s %s  %5.1f s  %2d planos  drops %s' % (nome[:44], f, dur, len(cs), [round(x, 1) for x in td]))
-confere(corrigidas == ['Freaky_1__Sample'], 'so a Freaky 1 deveria ter a grade corrigida: %s' % corrigidas)
+confere(set(corrigidas) <= {'Freaky_1__Sample'} and (DE > 1 or corrigidas), 'so a Freaky 1 deveria ter a grade corrigida: %s' % corrigidas)
+for n, k in mortos.items():
+    if k: print('sem variacao na faixa inteira: %-44s %s' % (n[:44], ' '.join(k)))
 print('teste_capa: %d ok, %d falhas' % (ok, falhas)); sys.exit(1 if falhas else 0)

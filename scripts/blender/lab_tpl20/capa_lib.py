@@ -4,9 +4,13 @@
 #   (Zentraw plano 18 par. 16.3). O ico_tunel aprovado ja usa a grade, com os detectores em ganho 0 (t1_params 'react').
 import importlib.util, json, math, os
 import numpy as np
+import capa_cortes as CC
 AQUI = os.path.dirname(os.path.abspath(__file__))
 T1 = os.path.join(os.path.dirname(AQUI), 'lab_t1_tunel')
 SUFIXO = '.full.v02.json'
+# TUDO o que o Audio Analyser (scripts/audio/analyser) entrega e a cena pode usar, alem dos 7 canais basicos. Dono da Zentraw, 22/12: "Ele e o nosso
+# motor de audio". Voz, melodia e baixo como curvas de atividade sao CANON (12-07). Mesmas fontes das 14 reacoes do ANIM1 (t1_params 'react').
+EXTRAS = ('tempo1', 'frase', 'secao', 'energia', 'sub', 'grave', 'medio_baixo', 'medio', 'medio_alto', 'agudo', 'voz', 'melodia', 'melodia_cor', 'acorde', 'baixo_nota')
 
 
 def _mod(nome):
@@ -77,8 +81,16 @@ def sinais(analise, pasta_job, fps, t0, nf, preroll=3.0):
     S = TS.Signals(pasta, nome[:-len(SUFIXO)], P, fps=fps, t0=t0, nf=nf, preroll=preroll)
     T = S.clip(S.times)
     imp = np.zeros_like(T)
-    for t in S.drop_starts:
+    # sem secao 'drop' (5 das 12 analises de lab/export), o clarao cai na revelacao que os cortes escolheram: a cena nunca fica sem o momento
+    for t in sorted(set(S.drop_starts) | {t0 + x for x in CC.revelacoes(CC.musica(S, t0, fps, nf))}):
         m = T >= t; imp[m] = np.maximum(imp[m], np.exp(-(T[m] - t) / 0.7))
     c = lambda x: np.clip(S.clip(x), 0, 1).astype(np.float32)
-    return dict(kick=c(S.beat), caixa=c(S.backbeat), hat=c(S.band['high']), baixo=c(S.bass), drop=imp.astype(np.float32),
+    TT, env = S.times, TP.PARAMS['env']
+    colcheia = TS.env_from_events([(t, 1.0) for t in S.grid8], TT, 0.010, 0.11, 0.0)        # como no ANIM1: colcheia da grade x energia aguda
+    acorde = TS.env_from_events(S.chord_ev, TT, *env['phrase'])
+    cor = np.where(S.chroma.max(axis=1) > 1e-6, S.chroma.argmax(axis=1), 0) / 11.0          # classe de altura dominante da melodia
+    extras = dict(tempo1=c(S.down), frase=c(S.phrase), secao=c(S.gain), energia=c(S.band['energy']), sub=c(S.band['sub']), grave=c(S.band['bass']),
+                  medio_baixo=c(S.band['low_mid']), medio=c(S.band['mid']), medio_alto=c(S.band['high_mid']), agudo=c(S.band['high']),
+                  voz=c(S.vocal), melodia=c(S.lead), melodia_cor=c(cor), acorde=c(acorde), baixo_nota=c(S.bass_pc))
+    return dict(extras, kick=c(S.beat), caixa=c(S.backbeat), hat=c(colcheia * S.band['high']), baixo=c(S.bass), drop=imp.astype(np.float32),
                 base=(0.55 + 0.45 * S.clip(S.in_drop)).astype(np.float32), onda=np.clip(S.clip(S.bar_phase), 0, 0.999).astype(np.float32)), S, trechos

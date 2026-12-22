@@ -32,3 +32,6 @@ Marcar sempre os tempos 2 e 4, como a biblioteca fazia, dava 0,55 / 0,64.
 ## Limites
 - Trap e bateria tocada: snare fraco. Viradas, rufos e contratempos (camada 2) não foram tocados.
 - Tempo 1 ainda erra em 18 de 50 (quase sempre por 2 tempos, o que não troca o lado do snare).
+
+## Escuta do dono (22/12)
+Respostas: 1A e 2B, a batida nova nas duas; snares 3 a 7 ok. No 5 (Blue Monday), "entrou só depois, mas está certa": fica a tarefa de fazer o snare entrar desde o começo.

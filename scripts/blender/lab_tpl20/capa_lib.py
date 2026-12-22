@@ -69,15 +69,40 @@ def confere_grade(j):
     return n, trechos
 
 
-def sinais(analise, pasta_job, fps, t0, nf, preroll=3.0):
+MIN_CAIXA = 8         # menos batidas de snare que isso na musica inteira: nao ha camada 1 confiavel, fica a grade (tempos 2 e 4)
+
+
+def ouve(audio, analise, pasta_job):
+    """Dono, 05/12 e 22/12: o bumbo acerta a grade e o snare/clap e achado pela frequencia E pela posicao. Devolve (analise a usar, [(t, forca)] da caixa, relato).
+    Guarda o resultado em pasta_job/analise_grade: previa e final do mesmo job nao ouvem a musica de novo."""
+    import capa_batida as CB, capa_caixa as CX
+    pasta = os.path.join(pasta_job, 'analise_grade'); os.makedirs(pasta, exist_ok=True)
+    nome = os.path.basename(analise); guarda = os.path.join(pasta, nome[:-len(SUFIXO)] + '.ouvido.json')
+    marca = [os.path.getsize(audio), int(os.path.getmtime(audio)), os.path.getsize(analise), int(os.path.getmtime(analise))]
+    if os.path.exists(guarda):
+        g = json.load(open(guarda, encoding='utf-8'))
+        if g['marca'] == marca and os.path.exists(g['usar']): return g['usar'], g['caixa'], g['relato']
+    ks = CB.bumbos(audio); usar, relato = CB.prepara(audio, analise, os.path.join(pasta, nome), ks)
+    import librosa
+    x, sr = librosa.load(audio, sr=44100, mono=True)
+    c = CX.caixa(x, sr, json.load(open(usar, encoding='utf-8'))['tempo']['beats_s'], ks); cx = [[float(a), float(b)] for a, b in zip(c['t'], c['forca'])]
+    json.dump(dict(marca=marca, usar=usar, caixa=cx, bumbos=ks, relato=relato), open(guarda, 'w', encoding='utf-8'))
+    return usar, cx, relato
+
+
+def sinais(analise, pasta_job, fps, t0, nf, preroll=3.0, audio=None):
     """analise = caminho do <slug>.full.v02.json. Devolve (canais do AUDIO_BANDS, Signals, trechos corrigidos).
+    audio = a musica: com ela a grade e o canal 'caixa' saem do que foi ouvido (ver ouve); sem ela, como antes.
     Se a grade foi corrigida, a analise corrigida vai para pasta_job; o arquivo original nunca muda."""
-    pasta, nome = os.path.split(os.path.abspath(analise))
-    j, trechos = confere_grade(json.load(open(analise, encoding='utf-8')))
+    orig, cx, relato = analise, [], dict(modo='nada', mudou=0)
+    if audio: analise, cx, relato = ouve(audio, analise, pasta_job)
+    pasta, nome = os.path.split(os.path.abspath(analise)); j, trechos = json.load(open(analise, encoding='utf-8')), []
+    # a conferencia pelo volume so vale sem bumbo claro: em montagens com gabarito ela estraga grade certa (14 -> 12 de 36 e 7 -> 5 de 14)
+    if relato['modo'] == 'nada': j, trechos = confere_grade(j)
     if trechos:
         pasta = os.path.join(pasta_job, 'analise_grade'); os.makedirs(pasta, exist_ok=True)
         json.dump(j, open(os.path.join(pasta, nome), 'w', encoding='utf-8'))
-    P = dict(TP.PARAMS, tempo_overlay_dir=None) if trechos else TP.PARAMS
+    P = dict(TP.PARAMS, tempo_overlay_dir=None) if trechos or analise != orig else TP.PARAMS
     S = TS.Signals(pasta, nome[:-len(SUFIXO)], P, fps=fps, t0=t0, nf=nf, preroll=preroll)
     T = S.clip(S.times)
     imp = np.zeros_like(T)
@@ -86,11 +111,13 @@ def sinais(analise, pasta_job, fps, t0, nf, preroll=3.0):
         m = T >= t; imp[m] = np.maximum(imp[m], np.exp(-(T[m] - t) / 0.7))
     c = lambda x: np.clip(S.clip(x), 0, 1).astype(np.float32)
     TT, env = S.times, TP.PARAMS['env']
+    caixa = TS.env_from_events([(t, f) for t, f in cx], TT, *env['backbeat']) if len(cx) >= MIN_CAIXA else S.backbeat
+    S.ouvido = dict(relato, caixa=len(cx))
     colcheia = TS.env_from_events([(t, 1.0) for t in S.grid8], TT, 0.010, 0.11, 0.0)        # como no ANIM1: colcheia da grade x energia aguda
     acorde = TS.env_from_events(S.chord_ev, TT, *env['phrase'])
     cor = np.where(S.chroma.max(axis=1) > 1e-6, S.chroma.argmax(axis=1), 0) / 11.0          # classe de altura dominante da melodia
     extras = dict(tempo1=c(S.down), frase=c(S.phrase), secao=c(S.gain), energia=c(S.band['energy']), sub=c(S.band['sub']), grave=c(S.band['bass']),
                   medio_baixo=c(S.band['low_mid']), medio=c(S.band['mid']), medio_alto=c(S.band['high_mid']), agudo=c(S.band['high']),
                   voz=c(S.vocal), melodia=c(S.lead), melodia_cor=c(cor), acorde=c(acorde), baixo_nota=c(S.bass_pc))
-    return dict(extras, kick=c(S.beat), caixa=c(S.backbeat), hat=c(colcheia * S.band['high']), baixo=c(S.bass), drop=imp.astype(np.float32),
+    return dict(extras, kick=c(S.beat), caixa=c(caixa), hat=c(colcheia * S.band['high']), baixo=c(S.bass), drop=imp.astype(np.float32),
                 base=(0.55 + 0.45 * S.clip(S.in_drop)).astype(np.float32), onda=np.clip(S.clip(S.bar_phase), 0, 0.999).astype(np.float32)), S, trechos

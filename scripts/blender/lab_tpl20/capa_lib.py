@@ -1,0 +1,84 @@
+# Sinais das familias capa_* : a classe Signals do motor, com a batida pela GRADE e a grade conferida. EXPERIMENT, 2026-12-22 (Zentraw E114/E118).
+# Reaproveita lab_t1_tunel/t1_signals.py e t1_params.py sem copiar. Nao importa bpy. Nao altera nenhum template existente.
+# Por que nao job_anim.sinais: la kick/caixa/hat sao os detectores individuais; no trecho medido da Too Sweet 27 de 50 bumbos caem fora da batida
+#   (Zentraw plano 18 par. 16.3). O ico_tunel aprovado ja usa a grade, com os detectores em ganho 0 (t1_params 'react').
+import importlib.util, json, math, os
+import numpy as np
+AQUI = os.path.dirname(os.path.abspath(__file__))
+T1 = os.path.join(os.path.dirname(AQUI), 'lab_t1_tunel')
+SUFIXO = '.full.v02.json'
+
+
+def _mod(nome):
+    sp = importlib.util.spec_from_file_location('capa_' + nome, os.path.join(T1, nome + '.py'))
+    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    return m
+
+
+TS, TP = _mod('t1_signals'), _mod('t1_params')
+
+
+def _ataque(j, nome, ts):
+    """Quanto a curva sobe em volta de cada tempo."""
+    f, v = TS._curve(j, nome)
+    if v is None or not len(ts):
+        return np.zeros(len(ts))
+    v = np.asarray(v, float); o = np.maximum(0, v[2:] - v[:-2])
+    return np.array([o[max(0, int((x - 0.05) * f) - 1):max(1, int((x + 0.05) * f) + 1)].max(initial=0) for x in ts])
+
+
+def confere_grade(j):
+    """O rastreador pode travar no contratempo (Freaky 1, do drop em diante: meia batida). Por secao: se subgrave, grave e medios batem JUNTOS mais
+    forte no meio da batida, a grade anda meia batida, para o lado em que o volume salta. Devolve (analise corrigida, trechos corrigidos).
+    ORIGEM: Zentraw_2027/labs/artstudio-spike/scripts/ponte/procedural/sinais.py (21/12; plano 18 par. 20.5b)."""
+    tp = j.get('tempo') or {}
+    b, secs = np.array([float(x) for x in tp.get('beats_s') or []]), (j.get('music') or {}).get('sections') or []
+    if len(b) < 16 or not secs:
+        return j, []
+    meio, passo, trechos, ligado, anda = (b[:-1] + b[1:]) / 2, 60.0 / float(tp['bpm']), [], False, 0.0
+    fe, en = TS._curve(j, 'energy')
+    for s in secs:
+        a, z = float(s['t0']), float(s['t1'])
+        m = (b[:-1] >= a - 0.06) & (b[:-1] < z - 0.06)
+        if m.sum() >= 12:
+            r = {n: float((_ataque(j, n, meio[m]).mean() + 0.01) / (_ataque(j, n, b[:-1][m]).mean() + 0.01)) for n in ('sub', 'bass', 'mid')}
+            pontos = math.log(r['sub']) + math.log(r['bass']) + 2 * math.log(r['mid'])
+            novo = pontos > (-1.2 if ligado else 1.4) and (ligado or min(r.values()) > 1.1)
+            if novo and not ligado:
+                vol = lambda x: float(en[int(max(0, x) * fe):int((x + 0.15) * fe) + 1].mean() - en[int(max(0, x - 0.17) * fe):int(max(0.02, x - 0.02) * fe) + 1].mean())
+                anda = -passo / 2 if vol(a - passo / 2) >= vol(a + passo / 2) else passo / 2
+            ligado = novo
+        if ligado:
+            trechos.append((a - 0.06, z - 0.06, anda))
+    if not trechos:
+        return j, []
+    if trechos[-1][1] > b[-1] - passo:
+        trechos[-1] = (trechos[-1][0], 1e9, trechos[-1][2])
+    vai = lambda x: float(x) + next((d for a, z, d in trechos if a <= float(x) < z), 0.0)
+    n = dict(j, tempo=dict(tp), events=dict(j.get('events') or {}), music=dict(j['music']))
+    for k in ('beats_s', 'downbeats_s'):
+        n['tempo'][k] = sorted(vai(x) for x in tp.get(k) or [])
+    for k in ('downbeat', 'phrase_4', 'phrase_8', 'phrase_16'):
+        if n['events'].get(k):
+            n['events'][k] = [dict(e, t=vai(e['t'])) if isinstance(e, dict) else vai(e) for e in n['events'][k]]
+    n['music']['sections'] = [dict(s, t0=vai(s['t0']), t1=vai(s['t1'])) for s in secs]
+    return n, trechos
+
+
+def sinais(analise, pasta_job, fps, t0, nf, preroll=3.0):
+    """analise = caminho do <slug>.full.v02.json. Devolve (canais do AUDIO_BANDS, Signals, trechos corrigidos).
+    Se a grade foi corrigida, a analise corrigida vai para pasta_job; o arquivo original nunca muda."""
+    pasta, nome = os.path.split(os.path.abspath(analise))
+    j, trechos = confere_grade(json.load(open(analise, encoding='utf-8')))
+    if trechos:
+        pasta = os.path.join(pasta_job, 'analise_grade'); os.makedirs(pasta, exist_ok=True)
+        json.dump(j, open(os.path.join(pasta, nome), 'w', encoding='utf-8'))
+    P = dict(TP.PARAMS, tempo_overlay_dir=None) if trechos else TP.PARAMS
+    S = TS.Signals(pasta, nome[:-len(SUFIXO)], P, fps=fps, t0=t0, nf=nf, preroll=preroll)
+    T = S.clip(S.times)
+    imp = np.zeros_like(T)
+    for t in S.drop_starts:
+        m = T >= t; imp[m] = np.maximum(imp[m], np.exp(-(T[m] - t) / 0.7))
+    c = lambda x: np.clip(S.clip(x), 0, 1).astype(np.float32)
+    return dict(kick=c(S.beat), caixa=c(S.backbeat), hat=c(S.band['high']), baixo=c(S.bass), drop=imp.astype(np.float32),
+                base=(0.55 + 0.45 * S.clip(S.in_drop)).astype(np.float32), onda=np.clip(S.clip(S.bar_phase), 0, 0.999).astype(np.float32)), S, trechos

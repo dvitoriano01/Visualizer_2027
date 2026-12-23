@@ -13,7 +13,7 @@ import capa_cortes as CC, capa_lib as CL, capa_pecas as E, tpl_core as K
 # plantas de labs/artstudio-spike/src/capa/templates/espiral.ts, em lados menores: disco (x, y, raio), topo da foto, altura maxima e largura da cabeca.
 # E A UNICA coisa que o formato muda (dono, 23/12, E122): enquadramento. `lente` = abertura das cameras de perto no quadro deitado. Corte, plano, canal e movimento
 # nunca olham o formato: teste_um_filme.py falha se olharem.
-PLANTAS = {'9x16': dict(disco=(0.5, 0.795, 0.36), topo=0.525, alto=0.75, cabeca=0.328, lente=1.0), '16x9': dict(disco=(0.6, 0.5, 0.4), topo=0.2, alto=0.84, cabeca=0.365, lente=0.7)}
+PLANTAS = {'9x16': dict(disco=(0.5, 0.795, 0.36), topo=0.525, alto=0.75, cabeca=0.328, lente=1.0), '16x9': dict(disco=(1.09, 0.5, 0.4), topo=0.2, alto=0.84, cabeca=0.365, lente=0.7)}
 CLOSE_AGULHA = ('toque',)     # momento obrigatorio: a agulha pousa em close (dono, 23/12)
 PASSO, AGULHA = 0.0192, 0.78
 NFI, LAD, ANTES_FIO = 300, 6, 0.7

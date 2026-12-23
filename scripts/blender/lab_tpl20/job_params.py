@@ -48,10 +48,10 @@ MARCA_DAGUA_TEXTO = 'feito com Zentraw'      # dono, 12/12 e 22/12
 
 # camera/cinema (copiado de tpl_animar.py, parametrizado)
 CAM = dict(avanco=4.0, emp_drop=1.2, emp_suav=0.05, tremor_x=0.05, tremor_z=0.03, kick_z=0.010,
-           soco_kick=0.068, soco_drop=0.045, corte_min_s=3.5, preroll_s=3.0,
-           ordem_cortes=(0, 1, 0, 2, 0, 1, 0, 2), drop_cam=2,      # indices: 0 principal, 1 baixa, 2 macro (teleobjetiva)
+           soco_kick=0.068, soco_drop=0.045, preroll_s=3.0,
+           # QUANDO e QUAL camera aparece: capa_cortes.py, politica unica do motor (dono da Zentraw, 23/12)
            # familias onde o heroi e grande: a macro enche o quadro com textura (lua, medido 12-11); usa principal/baixa
-           por_familia={'lua': dict(ordem_cortes=(0, 1, 0, 1), drop_cam=1)})
+           sem_macro=('lua',))
 
 # ---- templates fora de tpl_params.TEMPLATES (nao altera o catalogo CANON do lote) ----
 # ico_tunel = T1/ANIM1 "Tunel runico fraturado" (Artifact_Ico aprovado; ANIM1 aprovado pelo dono em 12-05): pipeline proprio em lab_t1_tunel/.

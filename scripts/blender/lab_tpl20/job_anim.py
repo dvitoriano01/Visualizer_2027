@@ -1,7 +1,7 @@
 # Animacao de um template TPL20 a partir da ANALISE de um audio, como FUNCAO (para rodar_job.py).
 # ORIGEM: copia parametrizada do bloco de animacao de tpl_animar.py (nao altera o original, que segue CANON/EXPERIMENT do lote).
 # Trocar o audio nao muda cena nem material: so canais do AUDIO_BANDS por quadro + camera cinema (dolly, tremor, soco de lente, cortes).
-import bpy, sys, os, math, importlib.util
+import bpy, sys, os, math, tempfile
 import numpy as np
 import mathutils as _mu
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -9,35 +9,16 @@ sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import tpl_params as C
 import tpl_core as K
 import job_params as J
-
-T1 = C.ROOT + '/scripts/blender/lab_t1_tunel'
-
-
-def _mod(path, nome):
-    sp = importlib.util.spec_from_file_location(nome, path)
-    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
-    return m
+import capa_cortes as CC
+import capa_lib as CL
 
 
-def sinais(export_dir, slug, fps, t0, nf):
-    """Canais 0..1 por quadro (indice 0 = quadro 1) + 'onda' = fase dentro do compasso. Retorna (canais, Signals)."""
-    S_, TP = _mod(T1 + '/t1_signals.py', 'job_t1_signals'), _mod(T1 + '/t1_params.py', 'job_t1_params')
-    S = S_.Signals(export_dir, slug, TP.PARAMS, fps=fps, t0=t0, nf=nf, preroll=J.CAM['preroll_s'])
-    c = {k: S.clip(getattr(S, k)).astype(np.float32) for k in ('kick', 'snare', 'hat', 'bass', 'in_drop')}
-    T = S.clip(S.times)
-    imp = np.zeros_like(T)
-    for t in list(S.drop_starts) or [t for t, l in S.sec_changes if l == 'drop' and T[0] <= t <= T[-1]]:
-        m = T >= t; imp[m] = np.maximum(imp[m], np.exp(-(T[m] - t) / 0.7))
-    dbs = np.array(S.downbeats or [T[0]])
-    onda = np.zeros_like(T)
-    for i, t in enumerate(T):
-        k = np.searchsorted(dbs, t, 'right') - 1
-        if k < 0 or k + 1 >= len(dbs):
-            onda[i] = ((t - T[0]) / 2.0) % 1.0
-        else:
-            onda[i] = (t - dbs[k]) / max(dbs[k + 1] - dbs[k], 1e-3)
-    return dict(kick=c['kick'], caixa=c['snare'], hat=c['hat'], baixo=c['bass'], drop=imp.astype(np.float32),
-                base=0.55 + 0.45 * c['in_drop'], onda=np.clip(onda, 0, 0.999).astype(np.float32)), S
+
+def sinais(export_dir, slug, fps, t0, nf, audio=None, pasta=None):
+    """Canais 0..1 por quadro (indice 0 = quadro 1) e o Signals. Desde 23/12 a mesma leitura dos templates de capa (capa_lib): batida pela grade
+    presa ao bumbo e snare/clap por frequencia e posicao, aprovados na escuta pelo dono (22/12). Antes: detectores individuais, fora da batida em 27 de 50 bumbos."""
+    ch, S, _ = CL.sinais(os.path.join(export_dir, slug + CL.SUFIXO), pasta or tempfile.mkdtemp(prefix='sinais_'), fps, t0, nf, J.CAM['preroll_s'], audio)
+    return {c: ch[c] for c in C.CANAIS}, S
 
 
 def animar(spec, cam, ch, S, fps, t0, nf, cortes=True):
@@ -59,13 +40,14 @@ def animar(spec, cam, ch, S, fps, t0, nf, cortes=True):
     fx, fy = _f.x, _f.y
     rng = np.random.default_rng(spec['semente'])
     ruido = [np.convolve(rng.normal(0, 1, nf + 40), np.ones(20) / 20, 'same')[20:20 + nf] for _ in range(3)]
+    onde = []                                   # posicao da principal por quadro: as outras cameras leem daqui, sem recalcular a cena a cada quadro
     for i in range(nf):
         u = i / max(nf - 1, 1); u = u * u * (3 - 2 * u)
         emp += (float(ch['drop'][i] > 0.05) - emp) * CM['emp_suav']
         k = float(ch['kick'][i])
         d = av * u + CM['emp_drop'] * emp
         cam.location = (x0 + fx * d + CM['tremor_x'] * ruido[0][i], y0 + fy * d, z0 + CM['tremor_z'] * ruido[1][i] + CM['kick_z'] * k)
-        cam.keyframe_insert('location', frame=i + 1)
+        cam.keyframe_insert('location', frame=i + 1); onde.append(cam.location.copy())
 
     fe = bpy.data.objects.get('foco_heroi')
     foco = fe.location.copy() if fe else (_mu.Vector((x0, y0, z0)) + _mu.Vector((fx, fy, 0)) * 9.0)
@@ -90,8 +72,7 @@ def animar(spec, cam, ch, S, fps, t0, nf, cortes=True):
             c_mac.constraints.remove(_t)
         t = c_mac.constraints.new('COPY_ROTATION'); t.target = cam
         for i in range(nf):
-            sc.frame_set(i + 1)
-            p = cam.location.copy()
+            p = onde[i].copy()
             v = foco - p
             c_low.location = p + _mu.Vector((0.9 * (1 if spec['semente'] % 2 else -1), 0, 0)) + v.normalized() * min(v.length * 0.35, 3.0)
             c_low.location.z = max(0.18, z0 * 0.18) + 0.02 * float(ch['baixo'][i])
@@ -99,19 +80,8 @@ def animar(spec, cam, ch, S, fps, t0, nf, cortes=True):
             c_mac.location.z = z0 + 0.25 * math.cos(i / 90.0)
             c_low.keyframe_insert('location', frame=i + 1); c_mac.keyframe_insert('location', frame=i + 1)
         cams += [c_low, c_mac]
-        dbs = np.array(S.downbeats or [0.0])
-        fr_db = [int(round((t_ - t0) * fps)) + 1 for t_ in dbs if 0 <= (t_ - t0) * fps < nf]
-        drop_f = next((i + 1 for i in range(nf) if ch['drop'][i] > 0.5), None)
-        PF = CM.get('por_familia', {}).get(spec.get('familia'), {})
-        ordem = PF.get('ordem_cortes', CM['ordem_cortes'])
-        cam_drop = PF.get('drop_cam', CM['drop_cam'])
-        cs, k, ult = [], 0, 1
-        for f in fr_db:
-            if f - ult >= int(fps * CM['corte_min_s']):
-                cs.append((f, ordem[k % len(ordem)])); k += 1; ult = f
-        if drop_f:
-            cs = [c for c in cs if abs(c[0] - drop_f) > fps * 2] + [(drop_f, cam_drop)]
-        for f, idx in [(1, 0)] + sorted(cs):
+        cs = CC.plano(CC.musica(S, t0, fps, nf), macro=spec.get('familia') not in CM['sem_macro'])
+        for f, idx in CC.quadros(cs, fps):
             m = sc.timeline_markers.new('corte_%04d' % f, frame=f); m.camera = cams[idx]
             resultado.append((f, cams[idx].name))
         sc.camera = cam

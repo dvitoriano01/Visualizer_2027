@@ -1,4 +1,4 @@
-# Politica UNICA de cortes das familias capa_* (templates de capa da Zentraw no motor). EXPERIMENT, 2026-12-23 (Zentraw E114/E118/E122).
+# Politica UNICA de cortes do motor: templates de capa (capa_*) e, desde 23/12, os TPL20 (job_anim.animar). EXPERIMENT, 2026-12-23 (Zentraw E114/E118/E122).
 # So decide QUANDO e QUAL das 3 cameras do motor (0 principal, 1 baixa, 2 macro; as de job_anim.animar) aparece. Nao cria camera, nao importa bpy.
 # Regras do dono (CANON da Zentraw, 0c-2 e 7):
 #   19/12  2 ou 3 cortes rapidos na subida; depois a principal fica mais tempo
@@ -7,7 +7,7 @@
 #   23/12  Reels e YouTube sao UM filme so: aqui nada sabe o formato do video. Conferido por teste_um_filme.py
 # Tudo em tempos da musica, nunca em segundos fixos.
 # ORIGEM: portado de Zentraw_2027/labs/artstudio-spike/scripts/ponte/procedural/roteiro.py (Espiral procedural, 21/12).
-# Por que nao usar os cortes de job_anim: la o drop abre na macro (CAM['drop_cam']) e a troca seguinte vem 3,5 s depois.
+# Ate 23/12 os TPL20 tinham cortes proprios em job_anim (troca a partir de 3,5 s, drop na macro); agora usam estes.
 import math
 PRINCIPAL, BAIXA, MACRO = 0, 1, 2
 TROCA = 16                          # tempos por plano (dono, 23/12)
@@ -71,9 +71,10 @@ def contagem(m, ancora):
     return em
 
 
-def plano(m, abre=None):
+def plano(m, abre=None, macro=True):
     """m = musica(...). Devolve [(tempo_s, camera, motivo)] em ordem, a partir de 0. Motivos: abertura, momento, troca, subida, drop.
-    abre = (camera, instante): o filme abre com essa camera num momento do template (a agulha que pousa) e fica nela ate 4 tempos depois dele, no compasso."""
+    abre = (camera, instante): o filme abre com essa camera num momento do template (a agulha que pousa) e fica nela ate 4 tempos depois dele, no compasso.
+    macro = False: familia em que a macro nao serve (lua: enche o quadro de textura); a baixa faz o papel dela."""
     td, u = revelacoes(m), tempo(m); k = 0
     cs = [(0.0, abre[0], 'momento') if abre else (0.0, PRINCIPAL, 'abertura')]
 
@@ -82,7 +83,7 @@ def plano(m, abre=None):
         nonlocal k
         for x in pontos:
             if x - cs[-1][0] < SOBRA * u - 1e-3 or fim - x < SOBRA * u - 1e-3: continue
-            if cs[-1][1] == PRINCIPAL: cs.append((x, ALTERNA[k % 2], 'troca')); k += 1
+            if cs[-1][1] == PRINCIPAL: cs.append((x, ALTERNA[k % 2] if macro else BAIXA, 'troca')); k += 1
             else: cs.append((x, PRINCIPAL, 'troca'))
 
     def subida(em, livre):
@@ -100,7 +101,11 @@ def plano(m, abre=None):
         else:
             rap = subida(em, td[n - 1] + ENTRE_DROPS * u); fim = rap[0][0] if rap else t
             trocas(_adiante(m, td[n - 1], fim), fim)
-        if rap and rap[0][1] == cs[-1][1]:                        # nunca a mesma camera dos dois lados de um corte
+        if rap and not macro:                                     # so duas cameras: alterna, e a ultima antes do drop e a baixa sempre que ha 3 cortes
+            if cs[-1][1] == BAIXA and len(rap) == 3: rap = rap[1:]
+            i0 = 0 if cs[-1][1] == PRINCIPAL else 1
+            rap = [(x, PRINCIPAL if (i + i0) % 2 else BAIXA) for i, (x, _) in enumerate(rap)]
+        elif rap and rap[0][1] == cs[-1][1]:                      # nunca a mesma camera dos dois lados de um corte
             rap = [(x, MACRO if c == BAIXA else BAIXA) for x, c in rap]
         cs += [(x, c, 'subida') for x, c in rap]
         if cs[-1][1] != PRINCIPAL: cs.append((t, PRINCIPAL, 'drop'))

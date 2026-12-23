@@ -176,9 +176,9 @@ def build(spec, formato):
         lz.parent = pv
 
     # ---- plateia, feixes, atmosfera
-    larg = 9.0 if vert else 17.0
-    H.plateia(rnd, (-larg, larg), (3.5, 15.0), 150 if vert else 260, (0.75, 0.85, 1.0))
-    xs = [-14, -9, -4.5, 4.5, 9, 14] if not vert else [-8, -4, 4, 8]
+    # mesma plateia e mesmos feixes nos dois formatos: so o enquadramento muda (dono da Zentraw, 23/12)
+    H.plateia(rnd, (-17.0, 17.0), (3.5, 15.0), 260, (0.75, 0.85, 1.0))
+    xs = [-14, -9, -4.5, 4.5, 9, 14]
     for i, x in enumerate(xs):
         expr = REACAO['feixe_a'] if i % 2 else REACAO['feixe_b']
         H.spot('feixe_%d' % i, (x, 30.0, 0.4), (x * 0.4 + rnd.uniform(-3, 3), 18.0, 26.0),

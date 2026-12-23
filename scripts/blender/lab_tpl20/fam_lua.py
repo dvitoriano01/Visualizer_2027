@@ -101,19 +101,20 @@ def build(spec, formato):
         y = rnd.uniform(18, 48) if near else rnd.uniform(50, 105)
         x = rnd.uniform(-1, 1) * (8 + y * 0.45)
         z = rnd.uniform(3.5, 8.5) + y * 0.12 if near else rnd.uniform(6, 20) + y * 0.07
-        if retrato:
-            x *= 0.5
-        ang = math.hypot(x / y, (z - 2.4) / y - (lua_p.z - 2.4) / lua_p.y)
-        if ang < 1.2 * R / lua_p.y:
-            continue
-        feitas += 1
         gname = rnd.choices(['caixa', 'hat', 'kick'], weights=[0.45, 0.40, 0.15])[0]
         t = rnd.choice(tipos[:2] if gname == 'hat' else tipos)
         esc = (0.55 + y * 0.025) * rnd.uniform(0.7, 1.3) * (0.5 if gname == 'hat' else 1.0)
-        o = K.obj('nota_%02d' % i, malhas[(gname, t)], 'notas', loc=(x, y, z), rot=(0, rnd.uniform(-0.3, 0.3), rnd.uniform(-0.35, 0.35)),
+        giro, vai = (0, rnd.uniform(-0.3, 0.3), rnd.uniform(-0.35, 0.35)), (rnd.uniform(0.04, 0.08), rnd.uniform(0, 6.3))
+        # sorteio inteiro ANTES do descarte, e descarte igual nos dois formatos: a mesma nota segue o mesmo instrumento em 9x16 e 16x9 (dono, 23/12)
+        if any(math.hypot(q * x / y, (z - 2.4) / y - (lua_p.z - 2.4) / lua_p.y) < 1.2 * R / lua_p.y for q in (0.5, 1.0)):
+            continue
+        feitas += 1
+        if retrato:
+            x *= 0.5
+        o = K.obj('nota_%02d' % i, malhas[(gname, t)], 'notas', loc=(x, y, z), rot=giro,
                   esc=(esc,) * 3)
         d = o.driver_add('location', 2).driver
-        d.expression = '%f + %f*sin(frame*%f + %f)' % (z, 0.35 * esc + 0.1, rnd.uniform(0.04, 0.08), rnd.uniform(0, 6.3))
+        d.expression = '%f + %f*sin(frame*%f + %f)' % (z, 0.35 * esc + 0.1, *vai)
 
     # --- luzes: a lua e a luz principal. key (crateras/relevo), preenchimento da pista ---
     L_key = K.luz('lz_lua_key', 'POINT', tuple(lua_p + Vector((-R * 2.4, -R * 0.9, R * 0.6))), None, (0.85, 0.92, 1.0),

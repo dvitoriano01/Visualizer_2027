@@ -1,6 +1,6 @@
-# Sinais das familias capa_* : a classe Signals do motor, com a batida pela GRADE e a grade conferida. EXPERIMENT, 2026-12-22 (Zentraw E114/E118).
-# Reaproveita lab_t1_tunel/t1_signals.py e t1_params.py sem copiar. Nao importa bpy. Nao altera nenhum template existente.
-# Por que nao job_anim.sinais: la kick/caixa/hat sao os detectores individuais; no trecho medido da Too Sweet 27 de 50 bumbos caem fora da batida
+# Sinais de TODOS os filmes (capa_*, TPL20 por job_anim e ico_tunel por job_t1, desde 23/12): a classe Signals do motor, com a batida pela GRADE e a grade conferida. EXPERIMENT, 2026-12-22 (Zentraw E114/E118).
+# Reaproveita lab_t1_tunel/t1_signals.py e t1_params.py sem copiar. Nao importa bpy.
+# Por que a grade: kick/caixa/hat vinham dos detectores individuais; no trecho medido da Too Sweet 27 de 50 bumbos caem fora da batida
 #   (Zentraw plano 18 par. 16.3). O ico_tunel aprovado ja usa a grade, com os detectores em ganho 0 (t1_params 'react').
 import importlib.util, json, math, os
 import numpy as np
@@ -112,7 +112,7 @@ def sinais(analise, pasta_job, fps, t0, nf, preroll=3.0, audio=None):
     c = lambda x: np.clip(S.clip(x), 0, 1).astype(np.float32)
     TT, env = S.times, TP.PARAMS['env']
     caixa = TS.env_from_events([(t, f) for t, f in cx], TT, *env['backbeat']) if len(cx) >= MIN_CAIXA else S.backbeat
-    S.ouvido = dict(relato, caixa=len(cx))
+    S.ouvido, S.caixa_env = dict(relato, caixa=len(cx)), caixa
     colcheia = TS.env_from_events([(t, 1.0) for t in S.grid8], TT, 0.010, 0.11, 0.0)        # como no ANIM1: colcheia da grade x energia aguda
     acorde = TS.env_from_events(S.chord_ev, TT, *env['phrase'])
     cor = np.where(S.chroma.max(axis=1) > 1e-6, S.chroma.argmax(axis=1), 0) / 11.0          # classe de altura dominante da melodia

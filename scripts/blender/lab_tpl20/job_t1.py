@@ -29,7 +29,7 @@ def setup_eevee(sc, amostras):
     sc.render.use_motion_blur = Q['motion_blur']
 
 
-def montar(sp, export_dir, slug, audio, t0, nf, fps):
+def montar(sp, export_dir, slug, audio, t0, nf, fps, pasta=None):
     """Constroi a cena T1 + animacao para nf quadros. Retorna (S, cam, resumo)."""
     if J.T1_DIR not in sys.path:
         sys.path.insert(0, J.T1_DIR)
@@ -41,7 +41,12 @@ def montar(sp, export_dir, slug, audio, t0, nf, fps):
     P['samples_preview'] = int(sp['amostras'])
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
-    S = t1_signals.Signals(export_dir, slug, P, fps=fps, t0=float(t0), nf=int(nf))
+    if pasta:                              # servico: a mesma batida e o mesmo snare dos outros templates (capa_lib, aprovados na escuta em 22/12)
+        import capa_lib as CL
+        _, S, _ = CL.sinais(os.path.join(export_dir, slug + CL.SUFIXO), pasta, fps, float(t0), int(nf), 3.0, audio)
+        S.P, S.backbeat = P, S.caixa_env
+    else:                                  # ferramentas de estudo (texto_fx.py, lut_medicao.py): como estava
+        S = t1_signals.Signals(export_dir, slug, P, fps=fps, t0=float(t0), nf=int(nf))
     if nf / fps > LG.DUR_CURTA_S:          # video longo: nenhum plano pode passar de CORTE_MAX_S (a camera sairia do tunel); <= 60 s fica igual
         S.cuts = LG.preencher_cortes(S.cuts, S.downbeats, S.drop_starts, S.t0, S.t0 + nf / fps)
     ctx = dict(P=P, TH=TP.THEME, S=S, audio=audio, song='job')

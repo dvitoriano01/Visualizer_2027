@@ -67,6 +67,10 @@ invalido('motor invalido', base(motor='OCTANE'))
 invalido('resolucao_pct 5', base(resolucao_pct=5))
 invalido('resolucao_pct 101', base(resolucao_pct=101))
 invalido('resolucao_pct float', base(resolucao_pct=50.5))
+for k_ in ('preview_clip', 'final'):
+    for f_ in ('9x16', '16x9'):
+        invalido('resolucao_pct 33 em %s %s (tamanho impar)' % (k_, f_), base(kind=k_, formato=f_, resolucao_pct=33))
+valido('resolucao_pct 33 so em quadros', base(kind='preview_stills', resolucao_pct=33))
 invalido('amostras 3', base(amostras=3))
 invalido('amostras 257', base(amostras=257))
 invalido('template sem id', base(template={}))

@@ -13,6 +13,18 @@ Raízes: `VB/` = `F:\Projetos_2\Visualizer_2027\scripts\blender\` · `ST/` = `C:
 ## 2. Inventário por capacidade
 Status: C = CANON, P = PRODUCTION, E = EXPERIMENT.
 
+### 2.0 Comum a TODO filme (22 e 23/12, E): usar sempre, nunca refazer
+Regra do dono: Reels e YouTube são um filme só; nada decide corte, plano ou efeito olhando o formato (Zentraw E122).
+| Preciso de | Arquivo em `VB/lab_tpl20/` | Uso | Avaliação do dono |
+|---|---|---|---|
+| Batida, snare, clap e canais | `capa_lib.py` (`sinais`), com `capa_batida.py` e `capa_caixa.py` | Os 21 templates, o `ico_tunel` e os de capa | Batida e snares aprovados na escuta (22/12) |
+| Quando cortar e para qual câmera | `capa_cortes.py` (`musica`, `plano`, `quadros`) | Todos, menos o `ico_tunel` (planos próprios em `07_reacoes.py`) | "16 tempos"; música rápida também (23/12) |
+| Template de capa novo no motor | `capa_motor.py` (catálogo), `capa_pecas.py` (`Palco`, materiais, foto), `fam_capa_<id>.py` | Espiral | Em avaliação |
+| O `.blend` do projeto | `projeto_lib.py` | Todo vídeo do `rodar_job.py`; um arquivo, uma cena por formato | Pedido dele (21 e 23/12) |
+| Provar que os dois formatos são um filme só | `teste_um_filme.py` (capas), `teste_formatos_tpl.py` (21 templates) | Rodar em partes | |
+
+Como funciona e o que os testes não provam: `docs/sessions/2026-12-23_UM_FILME_SO.md`.
+
 ### 2.1 Profundidade de foto
 | Arquivo | O que faz | Status | Avaliação do usuário |
 |---|---|---|---|
@@ -176,7 +188,7 @@ planeta, lua, esfera, helice, evolucao em execução). Detalhe e limites: `docs/
 `blender -b --factory-startup --python rodar_job.py -- spec=<ABS>/spec.json`. Reusa `tpl_params/tpl_core/fam_*` (templates), `job_anim.py` (cópia parametrizada da animação de `tpl_animar.py`; canais via `lab_t1_tunel/t1_signals.py`),
 `scripts/audio/analisar_job.py` (envoltório de `run_export`/`analyser.export`) e o sequenciador do Blender para H.264+AAC (substitui `e6_sphere_ring/render_video_audio.py` no fluxo de jobs; mesmo método de trilha). Parâmetros em `job_params.py`.
 `verifica_video.py` mede quadros, áudio e atraso A/V de qualquer MP4. Vitrine: `renders/iterations/vitrine_lua_agua_{9x16,16x9}.mp4` (+ `_folha.png`); exemplos em `lab_tpl20/exemplos_spec/`. Detalhe, medições e pendências: `docs/sessions/2026-12-11_HANDOFF_rodar_job.md`.
-Não regride: o motor NÃO altera `tpl_*`/`core_*`/`fam_*`. Cortes de câmera por família ficam em `job_params.CAM['por_familia']` (só `lua`; a macro enchia o quadro com a lua).
+Não regride: o motor NÃO altera `tpl_*`/`core_*`. **Superado em 23/12:** cortes por família (`CAM['por_familia']`) não existem mais; a política é uma só, abaixo.
 **Vitrine (12-11, prioridade do dono):** template `ico_tunel` do `rodar_job.py` = T1/ANIM1 via `lab_tpl20/job_t1.py` (módulos de `lab_t1_tunel`; Cycles ou EEVEE rascunho — ver handoff `2026-12-11_HANDOFF_motor_robustez.md`; 9:16 por `sensor_fit` horizontal). MP4: `renders/iterations/vitrine_ico_sweet_{9x16,16x9}.mp4` (15 s, 30 fps, com som; atraso A/V ≈ −4,5 ms). `lua_agua` segue como 2º template. Ver handoff `2026-12-11_HANDOFF_rodar_job.md` §9.
 
 **Motor: robustez, EEVEE e catálogo (12-11, C):** `rodar_job.py` agora faz faststart + checagem H.264/yuv420p/AAC (`mp4_util.py`), grava `result.json` completo também nas falhas (`_falha()`), e tem `teste_job.py` (70 casos, códigos 1–5). `ico_tunel` aceita `motor:"EEVEE"` (rascunho 0,37 s/quadro a 540×960, 8 spp; `job_params.EEVEE_T1`). Miniaturas de catálogo dos 20 templates + `ico_tunel` em 9:16: `lab_tpl20/rodar_catalogo.sh` + `catalogo_folha.py`; folhas `renders/iterations/catalogo_9x16_{kick,drop}.png`, tempos em `catalogo_9x16_tempos.tsv`. Detalhe: `docs/sessions/2026-12-11_HANDOFF_motor_robustez.md`.

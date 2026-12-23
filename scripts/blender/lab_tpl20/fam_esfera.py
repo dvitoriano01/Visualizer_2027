@@ -175,7 +175,7 @@ def build(spec, formato):
     while y < 24.0:
         esp = 0.40 + 0.010 * y
         zc = 0.045 * y + rnd.uniform(-0.03, 0.05)
-        half = y * (0.85 if not retrato else 0.55) + 2.5
+        half = y * 0.85 + 2.5                                             # mesma plateia nos dois formatos: so a camera muda (dono da Zentraw, 23/12)
         maos_fila = (fila % 7 == 3)                                      # uma fileira de maos erguidas
         onda_f = rnd.uniform(0, 6.3)
         x = -half + rnd.uniform(0, esp)

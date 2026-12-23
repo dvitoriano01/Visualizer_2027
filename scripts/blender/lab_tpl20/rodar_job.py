@@ -111,6 +111,9 @@ def validar(sp):
         err('fps deve ser 24, 25 ou 30')
     if 'resolucao_pct' in sp and not (_tipo(sp['resolucao_pct'], 'integer') and 10 <= sp['resolucao_pct'] <= 100):
         err('resolucao_pct fora de 10..100')
+    elif sp.get('kind') in ('preview_clip', 'final') and any(int(v * sp.get('resolucao_pct', 100) / 100) % 2 for v in J.T1_RES['9x16']):
+        # o MP4 (H.264, yuv420p) so aceita largura e altura pares; antes o pedido renderizava tudo e so falhava ao gravar
+        err('resolucao_pct %d da largura ou altura impar no video: use multiplo de 5' % sp['resolucao_pct'])
     if 'amostras' in sp and not (_tipo(sp['amostras'], 'integer') and 4 <= sp['amostras'] <= 256):
         err('amostras fora de 4..256')
     if sp['motor'] not in ('EEVEE', 'CYCLES'):
@@ -780,7 +783,8 @@ def rodar(sp_bruto, caminho_spec):
         import job_t1
         tpl = achar_template(sp['template']['id']); cam = C = K = None
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        S_ico, _ctx, _rel = job_t1.montar(sp, os.path.dirname(caminho_analise), os.path.basename(caminho_analise)[:-len(J.ANALISE_SUFIXO)], audio, t0, nf, fps)
+        S_ico, _ctx, _rel = job_t1.montar(sp, os.path.dirname(caminho_analise), os.path.basename(caminho_analise)[:-len(J.ANALISE_SUFIXO)], audio, t0, nf, fps, pasta)
+        zlog('ico_tunel: ouvido %s' % S_ico.ouvido)
         for k in (sp['template'].get('flags') or {}):
             zlog('flag "%s" ignorada (ico_tunel nao tem flags)' % k, 'warn')
         if sp['template'].get('paleta') or 'semente' in sp['template']:
@@ -854,7 +858,7 @@ def rodar(sp_bruto, caminho_spec):
         else:
             if not ico and not capa:
                 import job_anim
-                ch, S = job_anim.sinais(os.path.dirname(caminho_analise), os.path.basename(caminho_analise)[:-len(J.ANALISE_SUFIXO)], fps, t0, nf)
+                ch, S = job_anim.sinais(os.path.dirname(caminho_analise), os.path.basename(caminho_analise)[:-len(J.ANALISE_SUFIXO)], fps, t0, nf, audio, pasta)
                 tt = time.perf_counter()
                 cortes = job_anim.animar(tpl, cam, ch, S, fps, t0, nf)
                 zlog('animacao pronta em %.1fs; cortes: %s' % (time.perf_counter() - tt, cortes))

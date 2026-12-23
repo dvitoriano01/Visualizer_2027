@@ -14,6 +14,7 @@ import mp4_util
 import faixas_lib as FX
 import longo_lib as LG
 import capa_motor as CM
+import projeto_lib as PJ
 
 T_INICIO = time.perf_counter()
 SHA_MOTOR = FX.sha_motor(J.ROOT, J.MOTOR_PASTAS, J.MOTOR_IGNORA)     # lido no inicio: e o codigo que este processo carrega
@@ -700,6 +701,19 @@ def aplica_grade(sc, ig):
     zlog('grade %s (sha1 %s, forca %.2f): view "%s"' % (ig['tipo'], ig['sha1'][:10], ig['forca'], ig['view']))
 
 
+def salva_projeto(sp, audio, t0, nf, faixa):
+    """Dono, 21/12 e 23/12: todo video montado deixa UM .blend por projeto para conferir ou editar (projeto_lib). Render em partes: so a parte do quadro 1 salva
+    (a cena e a mesma em todas). Falha aqui nao perde o render, mas aparece no registro como erro."""
+    t = time.perf_counter()
+    try:
+        arq = PJ.destino(_barra(os.path.abspath(sp['saida']['pasta'])), sp['template']['id'], sp['kind'] != 'preview_stills')
+        if not arq or (faixa and faixa[0] != 1): return
+        arq = PJ.salva(arq, sp['formato'], audio, t0, nf)
+        zlog('projeto do Blender: %s (%.0f MB, %.1fs)' % (arq, os.path.getsize(arq) / 1e6, time.perf_counter() - t))
+    except Exception as e:
+        zlog(traceback.format_exc()[-600:], 'warn'); zlog('PROJETO NAO SALVO: %s' % str(e)[:160], 'error')
+
+
 def rodar(sp_bruto, caminho_spec):
     limite = float(os.environ.get('ZENTRAW_TIMEOUT_S', J.TIMEOUT_S))
     relogio = Relogio(limite)
@@ -780,8 +794,6 @@ def rodar(sp_bruto, caminho_spec):
             raise JobErro(e.codigo, e.msg, J.SAIDA['midia' if e.codigo == 'E_MIDIA' else 'validacao'])
         POR_CIMA = filme.pos
         zlog('capa: %s; ouvido %s' % (filme.resumo(), filme.S.ouvido))
-        if kind == 'final' and not faixa:                                        # dono, 21/12: todo filme salva o projeto
-            bpy.ops.wm.save_as_mainfile(filepath=_barra(os.path.join(pasta, sp['job_id'] + '.blend')), compress=True, copy=True)
     else:
         tpl, cam, C, K = montar(sp)
     sc = bpy.context.scene
@@ -802,6 +814,8 @@ def rodar(sp_bruto, caminho_spec):
         TX = TFL.TextoVideo(cfg_texto, sc, W, H, fps, S_ico, pasta, lambda m: (_ for _ in ()).throw(JobErro('E_SPEC', m, J.SAIDA['validacao'])))
         zlog('texto: largura_rel pedida %.3f, efetiva %.3f (%d passos de folga); efeitos %s' % (TX.largura_pedida, TX.largura_efetiva, TX.passos, TX.info()['efeitos']))
 
+    if ico or capa:
+        salva_projeto(sp, audio, t0, nf, faixa)
     try:
         if kind == 'preview_stills':
             estados = sp.get('estados') or list(J.ESTADOS_PADRAO)
@@ -845,6 +859,7 @@ def rodar(sp_bruto, caminho_spec):
                 cortes = job_anim.animar(tpl, cam, ch, S, fps, t0, nf)
                 zlog('animacao pronta em %.1fs; cortes: %s' % (time.perf_counter() - tt, cortes))
                 tm['build'] += time.perf_counter() - tt
+                salva_projeto(sp, audio, t0, nf, faixa)
             if faixa:
                 renderizar_parte(sp, sc, TX, tpl, tm, relogio, info_grade, caminho_analise, faixa, nf, fps, W, H, audio, t0, detalhe)
             mp4 = _barra(os.path.join(pasta, sp['job_id'] + '.mp4'))

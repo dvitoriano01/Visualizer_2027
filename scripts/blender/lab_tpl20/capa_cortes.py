@@ -1,20 +1,23 @@
-# Politica UNICA de cortes das familias capa_* (templates de capa da Zentraw no motor). EXPERIMENT, 2026-12-22 (Zentraw E114/E118).
+# Politica UNICA de cortes das familias capa_* (templates de capa da Zentraw no motor). EXPERIMENT, 2026-12-23 (Zentraw E114/E118/E122).
 # So decide QUANDO e QUAL das 3 cameras do motor (0 principal, 1 baixa, 2 macro; as de job_anim.animar) aparece. Nao cria camera, nao importa bpy.
-# Regras do dono (CANON da Zentraw, secao D):
+# Regras do dono (CANON da Zentraw, 0c-2 e 7):
 #   19/12  2 ou 3 cortes rapidos na subida; depois a principal fica mais tempo
-#   20/12  depois do drop, principal por uns 8 s ou mais; a troca cai no fim de uma frase de 4 compassos (em teste)
-#   21/12  video longo do YouTube (16x9): poucas trocas e mais suaves (direcao, nao regra fechada)
+#   20/12  depois do drop, principal por uns 8 s
+#   23/12  a camera troca a cada 16 TEMPOS (7,7 s a 124 BPM), contados do drop para tras e para a frente
+#   23/12  Reels e YouTube sao UM filme so: aqui nada sabe o formato do video. Conferido por teste_um_filme.py
+# Tudo em tempos da musica, nunca em segundos fixos.
 # ORIGEM: portado de Zentraw_2027/labs/artstudio-spike/scripts/ponte/procedural/roteiro.py (Espiral procedural, 21/12).
 # Por que nao usar os cortes de job_anim: la o drop abre na macro (CAM['drop_cam']) e a troca seguinte vem 3,5 s depois.
+import math
 PRINCIPAL, BAIXA, MACRO = 0, 1, 2
-POLITICA = {
-    # principal_s 7.5: a frase da Too Sweet fecha 7,74 s depois do drop ("uns 8 segundos")
-    '9x16': dict(rapidos=(7, 5, 3), cams_rapidas=(BAIXA, MACRO, BAIXA), abertura_s=9.0, principal_s=7.5, outra_s=7.0),
-    # 16x9: numeros de PARTIDA da sessao, a ajustar com o dono
-    '16x9': dict(rapidos=(), cams_rapidas=(), abertura_s=16.0, principal_s=15.0, outra_s=7.0),
-}
+TROCA = 16                          # tempos por plano (dono, 23/12)
+SOBRA = 8                           # um pedaco com menos tempos que isto se junta ao plano vizinho (escolha da sessao)
+RAPIDOS = ((7, BAIXA), (5, MACRO), (3, BAIXA))      # tempos antes do drop
+ANTES_RAPIDO = 4                    # tempos do pouso (ou momento de abertura) ate o 1o corte rapido, no minimo; sem momento, metade
+ENTRE_DROPS = 11                    # com outro drop logo adiante, a principal fica ao menos isto antes da nova subida (uns 8 s: drops ficam a 12 s ou mais)
 ALTERNA = (BAIXA, MACRO)
-FIM_S = 1.5             # nenhum plano novo a menos disto do fim
+LENTA = 80.0                        # abaixo deste BPM conta em dobro: 16 tempos a 70 BPM dariam 13,7 s, a demora que o dono reprovou (escolha da sessao)
+                                    # musica rapida NAO conta pela metade (dono, 23/12, sobre 167 BPM: "trocas a 11s vao deixar a musica sem dinamica")
 
 
 def _mediana(v):
@@ -38,46 +41,77 @@ def revelacoes(m):
     return [min(minimo, m['dur'] * 0.6)]
 
 
-def _fim_de_frase(m, de, ate):
-    """1o fim de frase em [de, ate]; sem frase ate 12 s depois de `de`, o 1o tempo 1. None se nao couber."""
-    f = [x for x in m['frases'] if de <= x <= min(ate, de + 12.0)] or [x for x in m['tempos1'] if de <= x <= ate]
-    return f[0] if f else None
+def _oitava(m):
+    """Quantas batidas da analise valem 1 tempo da contagem: 1 no normal, 0.5 em musica lenta (ou lida pela metade)."""
+    bpm, k = 60.0 / m['passo'], 1.0
+    while bpm < LENTA: bpm *= 2; k /= 2
+    return k
 
 
-def plano(m, formato):
-    """m = musica(...). Devolve [(tempo_s, camera, motivo)] em ordem; o primeiro e sempre (0, principal)."""
-    P, td = POLITICA[formato], revelacoes(m)
-    cs, k = [(0.0, PRINCIPAL, 'abertura')], 0
+def tempo(m):
+    """Duracao (s) de 1 tempo da contagem."""
+    return m['passo'] * _oitava(m)
 
-    def alterna(de, ate, primeira):
-        """Entre `de` e `ate`: principal <-> outra, sempre em fim de frase."""
+
+def contagem(m, ancora):
+    """Funcao n -> instante (s do clipe) do tempo n contado a partir da ancora (o drop). Segue as batidas da musica; onde nao ha batida, segue o passo."""
+    p, k = m['passo'], _oitava(m)
+    b = sorted(m['batidas']) or [ancora]; g = [b[0]]
+    for x in b[1:]:                                              # buraco na lista (trecho sem bumbo): completa por igual
+        v = max(1, int(round((x - g[-1]) / p))); a = g[-1]
+        g += [a + (x - a) * i / v for i in range(1, v + 1)]
+    i0 = min(range(len(g)), key=lambda i: abs(g[i] - ancora))
+    if abs(g[i0] - ancora) > p: g, i0 = [ancora], 0               # drop fora da parte com batida
+
+    def em(n):
+        i = i0 + n * k
+        if i <= 0: return g[0] + i * p
+        if i >= len(g) - 1: return g[-1] + (i - len(g) + 1) * p
+        j = int(math.floor(i)); return g[j] + (g[j + 1] - g[j]) * (i - j)
+    return em
+
+
+def plano(m, abre=None):
+    """m = musica(...). Devolve [(tempo_s, camera, motivo)] em ordem, a partir de 0. Motivos: abertura, momento, troca, subida, drop.
+    abre = (camera, instante): o filme abre com essa camera num momento do template (a agulha que pousa) e fica nela ate 4 tempos depois dele, no compasso."""
+    td, u = revelacoes(m), tempo(m); k = 0
+    cs = [(0.0, abre[0], 'momento') if abre else (0.0, PRINCIPAL, 'abertura')]
+
+    def trocas(pontos, fim):
+        """Principal <-> outra nos pontos dados, sem deixar pedaco com menos de SOBRA tempos."""
         nonlocal k
-        ult, espera = de, primeira
-        while True:
-            x = _fim_de_frase(m, ult + espera, ate)
-            if x is None:
-                return
-            if cs[-1][1] == PRINCIPAL:
-                cs.append((x, ALTERNA[k % 2], 'frase')); k += 1; espera = P['outra_s']
-            else:
-                cs.append((x, PRINCIPAL, 'frase')); espera = P['principal_s']
-            ult = x
+        for x in pontos:
+            if x - cs[-1][0] < SOBRA * u - 1e-3 or fim - x < SOBRA * u - 1e-3: continue
+            if cs[-1][1] == PRINCIPAL: cs.append((x, ALTERNA[k % 2], 'troca')); k += 1
+            else: cs.append((x, PRINCIPAL, 'troca'))
 
-    de, espera = 0.0, P['abertura_s'] * 0.6
+    def subida(em, livre):
+        r = [(em(-n), c) for n, c in RAPIDOS if em(-n) >= livre - 1e-3]
+        return r if len(r) >= 2 else []
+
     for n, t in enumerate(td):
-        antes = [b for b in m['batidas'] if b < t - 0.08]
-        rap = [antes[-i] for i in P['rapidos'] if len(antes) >= i]
-        livre = cs[-1][0] + (P['principal_s'] if n else 1.0)      # a principal do drop anterior nao e encurtada pela subida seguinte
-        rap = [(x, c) for x, c in zip(rap, P['cams_rapidas'][-len(rap):] if rap else ()) if x >= max(livre, 0.6)]
-        alterna(de, (rap[0][0] if rap else t) - 2.5, espera)
+        em = contagem(m, t)
+        if n == 0:
+            rap = subida(em, abre[1] + ANTES_RAPIDO * u if abre else ANTES_RAPIDO * u / 2); fim = rap[0][0] if rap else t
+            if abre:
+                x = next(em(-4 * i) for i in range(int(t / u / 4) + 2, -200, -1) if em(-4 * i) >= abre[1] + 4 * u - 1e-3)
+                if fim - x >= SOBRA * u - 1e-3: cs.append((x, PRINCIPAL, 'abertura'))
+            trocas([em(-TROCA * i) for i in range(int(t / u / TROCA) + 2, 0, -1) if em(-TROCA * i) > 0], fim)
+        else:
+            rap = subida(em, td[n - 1] + ENTRE_DROPS * u); fim = rap[0][0] if rap else t
+            trocas(_adiante(m, td[n - 1], fim), fim)
         if rap and rap[0][1] == cs[-1][1]:                        # nunca a mesma camera dos dois lados de um corte
             rap = [(x, MACRO if c == BAIXA else BAIXA) for x, c in rap]
-        cs += [(x, c, 'subida') for x, c in rap if x > cs[-1][0]]
-        if cs[-1][1] != PRINCIPAL:
-            cs.append((t, PRINCIPAL, 'drop'))
-        de, espera = t, P['principal_s']
-    alterna(de, m['dur'] - FIM_S, espera)
+        cs += [(x, c, 'subida') for x, c in rap]
+        if cs[-1][1] != PRINCIPAL: cs.append((t, PRINCIPAL, 'drop'))
+    trocas(_adiante(m, td[-1], m['dur']), m['dur'])
     return cs
+
+
+def _adiante(m, de, fim):
+    em, r = contagem(m, de), []
+    while em(TROCA * (len(r) + 1)) < fim: r.append(em(TROCA * (len(r) + 1)))
+    return r
 
 
 def musica(S, t0, fps, nf):

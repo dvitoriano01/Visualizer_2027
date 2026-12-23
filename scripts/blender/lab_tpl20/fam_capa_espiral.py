@@ -10,8 +10,11 @@ import numpy as np
 from mathutils import Euler, Matrix, Quaternion, Vector
 import capa_cortes as CC, capa_lib as CL, capa_pecas as E
 
-# plantas de labs/artstudio-spike/src/capa/templates/espiral.ts, em lados menores: disco (x, y, raio), topo da foto, altura maxima e largura da cabeca
-PLANTAS = {'9x16': dict(disco=(0.5, 0.795, 0.36), topo=0.525, alto=0.75, cabeca=0.328), '16x9': dict(disco=(0.6, 0.5, 0.4), topo=0.2, alto=0.84, cabeca=0.365)}
+# plantas de labs/artstudio-spike/src/capa/templates/espiral.ts, em lados menores: disco (x, y, raio), topo da foto, altura maxima e largura da cabeca.
+# E A UNICA coisa que o formato muda (dono, 23/12, E122): enquadramento. `lente` = abertura das cameras de perto no quadro deitado. Corte, plano, canal e movimento
+# nunca olham o formato: teste_um_filme.py falha se olharem.
+PLANTAS = {'9x16': dict(disco=(0.5, 0.795, 0.36), topo=0.525, alto=0.75, cabeca=0.328, lente=1.0), '16x9': dict(disco=(0.6, 0.5, 0.4), topo=0.2, alto=0.84, cabeca=0.365, lente=0.7)}
+CLOSE_AGULHA = ('toque',)     # momento obrigatorio: a agulha pousa em close (dono, 23/12)
 PASSO, AGULHA = 0.0192, 0.78
 NFI, LAD, ANTES_FIO = 300, 6, 0.7
 SEM_AGULHA = 1.0         # s, no maximo, de disco girando sem a agulha (REGRA do dono, 21/12)
@@ -630,7 +633,7 @@ def monta(ctx):
     E.poeira(130 if not HX else 200, (HX - (2.2 if not HX else 3.6), HX + (2.2 if not HX else 3.6)), (-4.5, 0.0), (-3.2, 2.8), [(1, 0.85, 0.65), AC], [0.5, 0.8], tam=0.6, livre=(-1.2, 1.2, 0.3))
 
     # ---------------- a musica ----------------
-    D = dict(cam=tuple(P.cam), d=P.d, lente=P.lente, B0=float(B0), B1=float(B1), BETAS=BETAS, R_AG=TAB[:, 0], TH_AG=TAB[:, 1], PONTA=PONTA)
+    D = dict(cam=tuple(P.cam), d=P.d, lente=P.lente, B0=float(B0), B1=float(B1), BETAS=BETAS, R_AG=TAB[:, 0], TH_AG=TAB[:, 1], PONTA=PONTA, kk=PL['lente'])
     E.botoes(E.ganhos(ctx.nivel))
     F_ = Filme(ctx, D)
     E.canais(F_.C)
@@ -651,7 +654,7 @@ class Filme:
 
     def __init__(self, ctx, D):
         S, fps, self.NF = ctx.S, ctx.fps, ctx.nf
-        self.D, self.fps, self.k169 = D, fps, 0.7 if ctx.formato == '16x9' else 1.0
+        self.D, self.fps = D, fps
         self.t, self.q, C = np.arange(self.NF) / fps, np.arange(1, self.NF + 1), S.clip
         self.quadro = lambda x: int(np.clip(round(x * fps) + 1, 1, self.NF))
         self.m = m = CC.musica(S, ctx.t0, fps, self.NF)
@@ -667,7 +670,7 @@ class Filme:
         self.dt = 1.0 / fps
         # REGRA do dono (21/12): disco sem agulha no maximo 1 s, em qualquer musica
         self.POUSA = next((x for x in m['batidas'] if 0.25 <= x <= SEM_AGULHA), 0.6)
-        self._planos(CC.plano(m, ctx.formato))
+        self._planos(CC.plano(m, abre=(CC.MACRO, self.POUSA)))
         self._corte()
         self._historia()
 
@@ -679,10 +682,10 @@ class Filme:
         pre, pos = [c for c in cs if c[0] < self.td - 1e-3], [c for c in cs if c[0] >= self.td - 1e-3]
         rap = [c for c in pre if c[2] == 'subida']; ab = [c for c in pre if c[2] != 'subida']
         fora, pr = [], 0
-        for k, (x, c, _) in enumerate(ab):
-            if c == P: tipo = 'mesa' if pr % 2 == 0 else 'alto'; pr += 1
+        for x, c, mot in ab:
+            if mot == 'momento': tipo = 'toque'                               # abre em close: a agulha desce e pousa
+            elif c == P: tipo = 'mesa' if pr % 2 == 0 else 'alto'; pr += 1
             else: tipo = 'pouso' if c == B else 'agulha'
-            if not rap and k == len(ab) - 1 and c == P: tipo = 'desce'        # sem cortes na subida (16x9): um movimento so ate a frente do disco
             fora.append((tipo, self.quadro(x), c))
         fora += [(t, self.quadro(x), c) for (x, c, _), t in zip(rap, ('agulha', 'sulco', 'chega')[-len(rap):] if rap else ())]
         fora[0] = (fora[0][0], 1, fora[0][2])
@@ -696,7 +699,7 @@ class Filme:
                 tipo = 'rosto' if c == B else 'agulha'
             else:
                 calmo = CL.TP.PARAMS['section_gain'].get(rotulo(x + 0.5), 0.85) < 0.6
-                tipo = 'rosto' if calmo or fim - x < 5.5 else ('volta', 'volta', 'rosto')[vez % 3]; vez += tipo != 'rosto' or not calmo
+                tipo = 'rosto' if calmo or fim - x < 12 * CC.tempo(self.m) else ('volta', 'volta', 'rosto')[vez % 3]; vez += tipo != 'rosto' or not calmo
                 c = X if tipo == 'volta' else B
             fora.append((tipo, self.quadro(x) + (k == 0), c))
         fins = [a for _, a, _ in fora[1:]] + [self.NF + 1]
@@ -749,7 +752,7 @@ class Filme:
             if ant is not None and f > ant and r != 'drop' and a > td + 4: golpes.append((a, 0.5))
             ant = f
         k_ = max(1, int(0.4 * self.fps))
-        c['perto'] = np.convolve(np.pad(self._em('agulha', 'sulco', 'volta').astype(float), (k_, k_), 'edge'), np.ones(2 * k_ + 1) / (2 * k_ + 1), 'same')[k_:-k_]
+        c['perto'] = np.convolve(np.pad(self._em('toque', 'agulha', 'sulco', 'volta').astype(float), (k_, k_), 'edge'), np.ones(2 * k_ + 1) / (2 * k_ + 1), 'same')[k_:-k_]
         c['clarao'], c['solta'], c['varre'] = np.zeros(self.NF), np.zeros(self.NF), np.full(self.NF, -9.0)
         for x, f in sorted(golpes):
             x = td if x == td else (self.quadro(x) - 1) / self.fps
@@ -783,7 +786,7 @@ class Filme:
 
     # ------------------------------------------------ as tres cameras
     def cameras(self):
-        D, t, q, NF, QD, PT, kk = self.D, self.t, self.q, self.NF, self.QD, self.PT, self.k169
+        D, t, q, NF, QD, PT, kk = self.D, self.t, self.q, self.NF, self.QD, self.PT, self.D['kk']
         sc, CAM = bpy.context.scene, np.array(D['cam'])
         hx, hz, d, LC = CAM[0], CAM[2], D['d'], D['lente']
         T = [dict(pos=np.full((NF, 3), np.nan), rot=np.full((NF, 3), np.nan), lente=np.full(NF, np.nan), foco=np.full(NF, np.nan), f=np.full(NF, np.nan), perto=np.full(NF, np.nan)) for _ in range(3)]
@@ -837,11 +840,11 @@ class Filme:
             guarda(c, a, z, 6.3, pos, pos + frente, cima, foco, np.full(len(s), 40.0 * kk))
 
         na = lambda k: tuple(PT[k - 1] + (-0.02, -0.07, 0.03)); FR, vez = (hx, 0, hz), 0
-        larga = kk < 1                                             # 16x9 (dono, 22/12): "testar a camera andando lentamente". Anda de lado (o relevo mostra a profundidade) e quase nada para a frente: a moldura fica no quadro
-        anda = lambda a, z: (hx - min(0.55, 0.055 * (z - a) / self.fps), CAM[1] + 0.03 * d, hz + 0.03) if larga else (hx - 0.20, -7.77, hz + 0.03)
+        # a principal anda devagar (dono, 22/12): de lado, para o relevo mostrar a profundidade, e quase nada para a frente: a moldura fica no quadro
+        anda = lambda a, z: (hx - min(0.55, 0.055 * (z - a) / self.fps), CAM[1] + 0.03 * d, hz + 0.03)
         for tipo, a, z, c in self.planos:
             if tipo == 'mesa': grua(c, a, z, 2.2, (36, 46), (-26, -10), (3.9, 3.5), (44 * kk,) * 2, ((0.10, 0, 0.16), (0.12, 0, 0.02)), np.tile((0.60, 0, -0.40), (NF, 1)), linear)
-            elif tipo == 'desce': grua(c, a, z, 2.8, (36, 90), (-26, 0), (3.9, d), (44 * kk, LC), ((0.10, 0, 0.16), FR))
+            elif tipo == 'toque': grua(c, a, z, 7.0, (25, 36), (84, 62), (0.56, 0.44), (46 * kk,) * 2, (na(a), na(z)), PT, linear)
             elif tipo == 'pouso': grua(c, a, z, 4.0, (13, 20), (104, 76), (1.45, 1.05), (46 * kk,) * 2, (na(a), na(z)), PT, linear)
             elif tipo == 'alto': grua(c, a, z, 2.8, (66, 56), (24, -14), (3.3, 2.7), (46 * kk,) * 2, ((0.22, 0, -0.10), (0.30, 0, -0.16)), None, linear)
             elif tipo == 'agulha': grua(c, a, z, 7.0, (24, 31), (70, 44), (0.70, 0.52), (40 * kk,) * 2, (na(a), na(z)), PT, linear)
@@ -907,11 +910,10 @@ class Filme:
 
     # ------------------------------------------------ para o servico
     def estados(self):
-        """Seis quadros que contam o filme (preview_stills): abertura, agulha, sulco, revelacao, capa inteira, outra camera."""
+        """Seis quadros que contam o filme (preview_stills): a agulha pousando, agulha, sulco, revelacao, capa inteira, outra camera."""
         meio = lambda tipos: next(((a + z) // 2 for t, a, z, _ in self.planos if t in tipos), None)
         cheia = next(((a + min(z, a + 4 * self.fps)) // 2 for t, a, z, _ in self.planos if t == 'capa'), self.NF)
-        a0, z0 = self.planos[0][1:3]
-        return {'1_calma': a0 + int((z0 - a0) * 0.6), '2_kick': meio(('agulha', 'pouso')) or self.quadro(self.td * 0.7), '3_caixa': meio(('sulco', 'alto')) or self.quadro(self.td * 0.9),
+        return {'1_calma': self.quadro(self.POUSA), '2_kick': meio(('agulha', 'pouso', 'toque')) or self.quadro(self.td * 0.7), '3_caixa': meio(('sulco', 'alto')) or self.quadro(self.td * 0.9),
                 '4_hat': min(self.NF, self.QD + int(0.17 * self.fps)), '5_baixo': cheia, '6_drop': meio(('volta', 'rosto')) or self.NF}
 
     def resumo(self):

@@ -23,6 +23,16 @@ for t in CM.CATALOGO:
     confere(s.count('formato') == 1 and 'PLANTAS[ctx.formato]' in s, f + ': o formato so pode aparecer em PLANTAS[ctx.formato]')
     confere(len(re.findall(r'16x9|9x16', s)) == 2, f + ': 16x9 e 9x16 so na tabela PLANTAS')
 
+# ---- 1b. nada gira e volta com a batida (dono, 23/12: "HORRIVEL!!! Nao repetir esse tipo de animacao"). O que gira so ganha impulso
+VAI_E_VOLTA = re.compile(r'\b(batida|tempo24|grave|mola|agudos|voz|clarao|solta)\b')
+giros = lambda s: re.findall(r"liga\(\w+, 'rotation_euler', (.+), \d\)", s)
+confere(VAI_E_VOLTA.search("'0.2*batida'") and giros("liga(X, 'rotation_euler', '0.2*batida', 1)"), 'o conferidor de giro nao acusa o erro')
+for t in CM.CATALOGO:
+    f = 'fam_%s.py' % t['familia']; g = giros(sem_nota(f))
+    confere(g, f + ': nenhum giro encontrado para conferir')
+    for e in g: confere(not VAI_E_VOLTA.search(e), f + ': giro que vai e volta com a batida: ' + e)
+SO_AVANCA = ('giro_vel', 'giro_imp', 'corre', 'pontos', 'giro_disco')      # canais de giro: nunca trocam de sentido
+
 # ---- 2. na pratica: a mesma musica nos dois formatos. Geometria de mentira, igual nos dois; so a planta muda
 BETAS = np.radians(np.linspace(-4, 16, 81)); r = np.interp(BETAS, (BETAS[0], BETAS[-1]), (1.05, 0.70)); th = np.interp(BETAS, (BETAS[0], BETAS[-1]), (0.6, 0.9))
 PONTA = [(a * np.cos(b), 0.0, -a * np.sin(b)) for a, b in zip(r, th)]
@@ -57,6 +67,8 @@ for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFI
         confere(set(A.C) == set(B.C) and not ruins, onde + ': canais diferentes %s' % ruins)
         confere(all(a[c].shape == b[c].shape and np.allclose(a[c][..., :-1], b[c][..., :-1], atol=1e-4) for c in a), onde + ': caminho da camera diferente')
         confere(A.POUSA <= ESP.SEM_AGULHA, onde + ': disco sem agulha por %.2f s' % A.POUSA)
+        for k in SO_AVANCA:
+            d = np.diff(np.asarray(A.C[k], float)); confere((d >= -1e-6).all() or (d <= 1e-6).all(), onde + ': o giro %s volta para tras' % k)
         # momentos obrigatorios da Espiral
         for F in (A, B):
             m, uni = F.m, CC.tempo(F.m)

@@ -6,7 +6,7 @@
 | Arquivo | Papel |
 |---|---|
 | `capa_motor.py` | Porta das famílias `capa_*`: catálogo, dados do lançamento, montagem, acabamento da capa sobre o quadro |
-| `capa_pecas.py` | Peças comuns: palco, materiais, luz, letra sólida, canais `AUDIO_BANDS`, modos Calmo, Padrão e Intenso |
+| `capa_pecas.py` | O que as capas têm a mais que `tpl_core.py`: palco, câmeras com poucas chaves e um alvo, letra sólida, medidas da foto, modos Calmo, Padrão e Intenso. Desde 23/12 luz, poeira, brilho, malha, material e canais são os do `tpl_core.py` |
 | `fam_capa_espiral.py` | A cena e o roteiro da Espiral, com três câmeras, em 9:16 e 16:9 |
 | `teste_capa_motor.py` | Testes sem render |
 

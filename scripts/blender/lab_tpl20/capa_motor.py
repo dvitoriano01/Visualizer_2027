@@ -9,8 +9,9 @@ import json, os, random, struct, zlib
 import numpy as np
 import job_params as J
 
+# batida_fraca: forca das batidas que nao sao tempo 1 (no T1, 0,55; 0,8 e o valor aprovado na prova de 21/12). bloom: o brilho de K.render_setup
 CATALOGO = [
-    dict(id='capa_espiral', familia='capa_espiral', paleta=None, semente=9, so_cycles=True, por_cima=('filme_emulsao', 'overlay_1', 'overlay_2', 'imperfeicoes', 'grao')),
+    dict(id='capa_espiral', familia='capa_espiral', paleta=None, semente=9, so_cycles=True, batida_fraca=0.8, bloom=dict(limiar=1.8, forca=0.20, tamanho=0.45), por_cima=('filme_emulsao', 'overlay_1', 'overlay_2', 'imperfeicoes', 'grao')),
 ]
 FLAGS = ('modo',)                                    # template.flags.modo = calmo | padrao | intenso
 MODOS = ('calmo', 'padrao', 'intenso')
@@ -63,8 +64,9 @@ def montar(sp, tpl, audio, analise, t0, nf, fps, pasta):
     import tpl_params as C, tpl_core as K, capa_lib as CL, capa_pecas as E
     lanc = dados(sp); fl = sp['template'].get('flags') or {}; modo = fl.get('modo', 'padrao')
     if modo not in MODOS: raise CapaErro('E_SPEC', 'template.flags.modo deve ser %s' % ', '.join(MODOS))
+    CL.TP.PARAMS['beat_weak'] = tpl['batida_fraca']
     ch, S, trechos = CL.sinais(analise, pasta, fps, t0, nf, audio=audio)
-    C.P['amostras'], C.P['fps'] = sp['amostras'], fps
+    C.P['amostras'], C.P['fps'], C.P['bloom'] = sp['amostras'], fps, tpl['bloom']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     K.render_setup(sp['formato'], 'CYCLES')
     sc = bpy.context.scene; sc.render.resolution_percentage = sp['resolucao_pct']; sc.frame_start, sc.frame_end = 1, nf

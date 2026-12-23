@@ -1,14 +1,15 @@
-# Pecas comuns das familias capa_* (templates de capa da Zentraw no motor). EXPERIMENT, 2026-12-22 (Zentraw E114/E118).
-# PORTADO de Zentraw_2027/labs/artstudio-spike/scripts/ponte (estudio.py e procedural/controle.py), congelado la: peca nova nasce AQUI.
-#   Palco          liga as medidas da planta da capa ao mundo (1 unidade = raio da peca); alinha(): peca em qualquer profundidade que, vista da camera
-#                  principal, cai no lugar dela na capa. Aqui aceita foco fora do meio (16x9: a peca fica de um lado e o texto do outro)
-#   driver/canais  AUDIO_BANDS com os canais da musica e um botao por familia de reacao (r_...)
-#   solido, volume, tinta, poeira, halo: titulo em solido, silhueta inflada, medidas da foto, pontos de luz, brilho de lente
-# Camera, corte, leitura de audio e render NAO ficam aqui (capa_cortes, capa_lib, rodar_job).
-import math, re
+# O que os templates de capa da Zentraw tem A MAIS que o motor. Luz, poeira, brilho, malha, material, canais e ligacao com a musica sao os de tpl_core.py:
+# nada daqui repete o que existe la (Zentraw E125, dono, 23/12: "simplicar com o aprendizado do Visualizer"; conferido por teste_capa_motor.py).
+#   Palco            liga as medidas da planta da capa ao mundo (1 unidade = raio da peca)
+#   cameras          as 3 cameras do motor (cam, cam_baixa, cam_macro): poucas chaves por plano e um alvo, para o dono ler e editar
+#   painel, grava    AUDIO_BANDS do motor com os canais do template e um botao por familia de reacao (r_...)
+#   solido, volume, tinta, borra, pixels: titulo da capa em solido, silhueta inflada e medidas da foto
+import math
 import bpy
 import numpy as np
+from bpy_extras import anim_utils
 from mathutils import Matrix, Vector
+import tpl_core as K, tpl_params as C
 
 
 def ciclos():
@@ -52,16 +53,8 @@ class Palco:
         return (self.d + prof) / self.d
 
 
-def novo(nome, dado=None, pai=None):
-    o = bpy.data.objects.new(nome, dado)
-    bpy.context.scene.collection.objects.link(o)
-    o.parent = pai
-    return o
-
-
-def material(nome):
-    m = bpy.data.materials.new(nome)
-    m.use_nodes = True
+def material(nome, cor=(0.8, 0.8, 0.8), rug=0.5):
+    m = K.pbr(nome, cor, rug=rug)
     return m, m.node_tree.nodes, m.node_tree.links, m.node_tree.nodes['Principled BSDF']
 
 
@@ -84,20 +77,19 @@ def conta(n, l, op, a, b=None, c=None, prende=False):
     return x.outputs[0]
 
 
-def luz(nome, tipo, cor, energia, pos, alvo=(0, 0, 0), tam=1.0, pai=None, **k):
-    d = bpy.data.lights.new(nome, tipo)
-    d.color, d.energy = cor, energia
-    if tipo == 'AREA':
-        d.shape, d.size, d.size_y = 'RECTANGLE', *(tam if isinstance(tam, tuple) else (tam, tam))
-    else:
-        d.shadow_soft_size = tam
-    for a, v in k.items():
-        setattr(d, a, v)
-    o = novo(nome, d, pai)
-    o.location = pos
-    o.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
-    o.visible_camera = o.visible_volume_scatter = False  # só o facho acende a névoa
-    return o
+def faixa(n, l, ent, de, para, macio=False):
+    x = no(n, 'MapRange', interpolation_type='SMOOTHSTEP' if macio else 'LINEAR')
+    for k, v in enumerate((*de, *para)):
+        x.inputs[k + 1].default_value = v
+    l.new(ent, x.inputs[0])
+    return x.outputs[0]
+
+
+def mancha(n, l, vetor, escala, detalhe, rug=0.5):
+    x = no(n, 'TexNoise')
+    x.inputs['Scale'].default_value, x.inputs['Detail'].default_value, x.inputs['Roughness'].default_value = escala, detalhe, rug
+    l.new(vetor, x.inputs['Vector'])
+    return x.outputs[0]
 
 
 def pixels(im):
@@ -146,41 +138,6 @@ def volume(alfa, nx, ny):
         p[-1] = p[-2]  # a foto corta o corpo embaixo: ali ele continua
         z = ((p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4 + 1.0) * m
     return np.sqrt(z)
-
-
-def poeira(n, x, y, z, cores, forcas, semente=4, tam=1.0, livre=None):
-    """Pontos de luz soltos, em nuvens que podem andar diferente. x e z são dados a 8 da câmera principal, e abrem com a distância."""
-    npr, fora = np.random.default_rng(semente), []
-    for g, (cor, forca) in enumerate(zip(cores, forcas)):
-        py = npr.uniform(*y, n)
-        c = np.column_stack([npr.uniform(*x, n), py, npr.uniform(*z, n)])
-        if livre:  # (x0, x1, y): nada flutua entre a câmera e o rosto; o ponto vai para trás de y
-            na_frente = (c[:, 0] > livre[0]) & (c[:, 0] < livre[1]) & (c[:, 1] < livre[2])
-            c[na_frente, 1] = livre[2] + (c[na_frente, 1] - y[0]) / (livre[2] - y[0]) * (y[1] - livre[2])
-        r = (0.0022 + 0.006 * npr.random(n) ** 4) * tam
-        tet = np.array([(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)]) * 0.6
-        i = np.arange(n)[:, None, None] * 4 + np.array([(0, 1, 2), (0, 3, 1), (0, 2, 3), (1, 3, 2)])[None]
-        me = bpy.data.meshes.new('POEIRA_%d' % g)
-        me.from_pydata((c[:, None, :] + tet[None] * r[:, None, None]).reshape(-1, 3).tolist(), [], i.reshape(-1, 3).tolist())
-        m, _, _, bs = material('POEIRA_%d' % g)
-        bs.inputs['Base Color'].default_value, bs.inputs['Emission Color'].default_value, bs.inputs['Emission Strength'].default_value = (0.8, 0.8, 0.8, 1), (*cor, 1), forca
-        me.materials.append(m)
-        o = novo('POEIRA_%d' % g, me)
-        o.visible_shadow = False
-        fora.append(o)
-    return fora
-
-
-def halo(forca=0.5, limiar=1.2, tam=0.5):
-    """Brilho de lente sobre o que é muito aceso, no compositor do próprio Blender (antes da curva de cor)."""
-    g = bpy.data.node_groups.new('halo', 'CompositorNodeTree')
-    g.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
-    r, b, s = g.nodes.new('CompositorNodeRLayers'), g.nodes.new('CompositorNodeGlare'), g.nodes.new('NodeGroupOutput')
-    for k, v in (('Type', 'Bloom'), ('Quality', 'High'), ('Threshold', limiar), ('Strength', forca), ('Size', tam)):
-        b.inputs[k].default_value = v
-    g.links.new(r.outputs['Image'], b.inputs['Image'])
-    g.links.new(b.outputs['Image'], s.inputs[0])
-    bpy.context.scene.compositing_node_group = g
 
 
 def contornos(al, minimo=60):
@@ -270,7 +227,7 @@ def solido(palco, arquivo, texto, prof, mat, grossura=0.2, chanfro=0.02):
         furos = [v for j, v in enumerate(lisas[1:]) if area(v) > 0.02 * area(lisas[0]) and sum(dentro(v[0], o) for m, o in enumerate(lisas) if m != j + 1) == 1]
         return [lisas[0]] + furos, area(lisas[0]) - sum(area(v) for v in furos)
 
-    def malha(linhas, ce, ch):
+    def letra(linhas, ce, ch):
         cu = bpy.data.curves.new('solido', 'CURVE')
         cu.dimensions, cu.fill_mode, cu.extrude, cu.bevel_depth, cu.offset, cu.bevel_resolution = '2D', 'BOTH', grossura / 2 - ch, ch, -ch, 3
         for v in linhas:
@@ -279,7 +236,7 @@ def solido(palco, arquivo, texto, prof, mat, grossura=0.2, chanfro=0.02):
             xy = (v - ce) * (1, -1) * e * k
             s.points.foreach_set('co', np.column_stack([xy, np.zeros(len(xy)), np.ones(len(xy))]).ravel())
             s.use_cyclic_u = True
-        o = novo('solido', cu)
+        o = K.obj('solido', cu, 'titulo')
         bpy.context.view_layer.update()
         me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
         bpy.data.objects.remove(o)
@@ -291,7 +248,7 @@ def solido(palco, arquivo, texto, prof, mat, grossura=0.2, chanfro=0.02):
         certa *= (e * k) ** 2
         volta = sum(np.linalg.norm(v - np.roll(v, -1, 0), axis=1).sum() for v in linhas) * e * k
         for ch in (chanfro, chanfro / 2, chanfro / 8):            # a face da letra tem de estar inteira: confere pela area
-            me, face = malha(linhas, ce, ch)
+            me, face = letra(linhas, ce, ch)
             if abs(face - (certa - volta * ch)) < 0.08 * certa:
                 break
         else:
@@ -303,19 +260,14 @@ def solido(palco, arquivo, texto, prof, mat, grossura=0.2, chanfro=0.02):
         me.materials.append(mat)
         pv = sum(li >= z for z in vaos)
         me.name = 'LETRA_%d_%02d' % (pv, li)
-        ob = novo(me.name, me)
+        ob = K.obj(me.name, me, 'titulo')
         ob.location = palco.ponto((ce[0] + 0.5) / W, (ce[1] + 0.5) / W, prof)
         pecas.append((ob, pv, li))
     return pecas
 
 
-# ---------------- AUDIO_BANDS: canais, botoes e ligacoes ----------------
-NOME = 'AUDIO_BANDS'
-
-
+# ---------------- a musica: AUDIO_BANDS do motor ----------------
 BOTOES = ('batida', 'caixa', 'agudos', 'baixo', 'voz', 'drop', 'camera', 'giro', 'velocidade')
-
-
 MODOS = {'calmo': 50, 'padrao': 100, 'intenso': 200}
 
 
@@ -325,88 +277,65 @@ def ganhos(nivel):
     return {f: {'drop': 0.4 + 0.6 * n, 'velocidade': 0.3 + 0.7 * n}.get(f, n) for f in BOTOES}
 
 
-def bands():
-    e = bpy.data.objects.get(NOME)
-    if not e:
-        e = bpy.data.objects.new(NOME, None)
-        bpy.context.scene.collection.objects.link(e)
-        e.empty_display_size = 0.3
-        for f in BOTOES:
-            e['r_' + f] = 1.0
-            e.id_properties_ui('r_' + f).update(min=0.0, max=2.0, soft_min=0.0, soft_max=2.0, description='Reatividade: ' + f)
-    return e
+def painel(canais, nivel):
+    """Abre o AUDIO_BANDS do motor com os canais deste template. Chamar antes das ligacoes (K.driver)."""
+    C.CANAIS = tuple(canais) + tuple('r_' + f for f in BOTOES)
+    e = K.bands()
+    for f, v in ganhos(nivel).items():
+        e['r_' + f] = v
+        e.id_properties_ui('r_' + f).update(min=0.0, max=2.0, soft_min=0.0, soft_max=2.0, description='Reatividade: ' + f)
 
 
-def botoes(valores):
-    e = bands()
-    for f, v in valores.items():
-        e['r_' + f] = float(v)
-    e.update_tag()
+def grava(valores):
+    """Um valor por quadro em cada canal, por K.estado. Chamar por ultimo: os botoes ficam sem chave, para o dono mexer."""
+    C.CANAIS = tuple(valores)
+    for i in range(len(next(iter(valores.values())))):
+        K.estado({c: v[i] for c, v in valores.items()}, i + 1)
 
 
-def anima(dono, caminho, valores, quadros=None):
-    """Uma curva por quadro. valores: lista de números, ou de vetores (um canal por componente)."""
-    v = np.asarray(valores, dtype=np.float64)
-    vetor = v.ndim > 1
-    v = v if vetor else v[:, None]
-    q = np.arange(1, len(v) + 1) if quadros is None else np.asarray(quadros)
-    ad = dono.animation_data or dono.animation_data_create()
-    if not ad.action:
-        ad.action = bpy.data.actions.new(dono.name)
-    for i in range(v.shape[1]):
-        fc = ad.action.fcurve_ensure_for_datablock(dono, caminho, index=i if vetor else 0)
-        fc.keyframe_points.clear()
-        fc.keyframe_points.add(len(q))
-        fc.keyframe_points.foreach_set('co', np.column_stack([q, v[:, i]]).ravel())
-        fc.keyframe_points.foreach_set('interpolation', np.full(len(q), 1, np.int32))
-        fc.update()
+# ---------------- as tres cameras do motor ----------------
+CAMERAS = ('cam', 'cam_baixa', 'cam_macro')               # as de job_anim.animar
 
 
-def canais(valores):
-    e = bands()
-    if e.animation_data and e.animation_data.action:
-        velha = e.animation_data.action
-        e.animation_data.action = None
-        bpy.data.actions.remove(velha)
-    for nome, v in valores.items():
-        if nome not in e:
-            e[nome] = 0.0
-        anima(e, '["%s"]' % nome, v)
-
-
-def driver(alvo, caminho, expr, idx=-1):
-    """alvo.caminho = expr, sobre os canais e os botões do AUDIO_BANDS."""
-    e = bands()
-    d = (alvo.driver_add(caminho, idx) if idx >= 0 else alvo.driver_add(caminho)).driver
-    d.type = 'SCRIPTED'
-    funcoes = {'min', 'max', 'exp', 'cos', 'sin', 'pow', 'sqrt', 'abs'}
-    for n in sorted(set(re.findall(r'[A-Za-z_]\w*', expr)) - funcoes):
-        if n not in e:
-            e[n] = 0.0
-        v = d.variables.new()
-        v.name, v.type = n, 'SINGLE_PROP'
-        v.targets[0].id = e
-        v.targets[0].data_path = '["%s"]' % n
-    if len(expr) > 255:
-        raise ValueError('conta longa demais para um driver (%d): %s' % (len(expr), caminho))
-    d.expression = expr
-    return d
-
-
-def ligacoes():
-    for col in (bpy.data.objects, bpy.data.lights, bpy.data.cameras, bpy.data.node_groups, bpy.data.materials, bpy.data.worlds):
-        for x in col:
-            for y in (x, getattr(x, 'node_tree', None)):
-                if y and y.animation_data:
-                    for d in y.animation_data.drivers:
-                        yield x.name, d
-
-
-def confere():
-    """Uma ligação criada antes do canal que ela lê fica marcada como inválida até a conta ser regravada. Regrava todas e confere."""
-    for _, d in ligacoes():
-        d.driver.expression = d.driver.expression
-    bpy.context.scene.frame_set(bpy.context.scene.frame_current)
-    ruins = ['%s %s' % (n, d.data_path) for n, d in ligacoes() if not d.driver.is_valid]
-    if ruins:
-        raise RuntimeError('ligação quebrada: ' + '; '.join(ruins[:5]))
+def cameras(planos, pose):
+    """planos = [(tipo, 1o quadro, ultimo, camera)]. pose(tipo, a, z) = (f, chaves, ritmo), com f(u de 0 a 1) -> (posicao, para onde olha, onde foca, cima, lente, abertura).
+    Cada camera segue o seu alvo, que tambem e o foco. Devolve os cortes [(quadro, camera)]."""
+    sc, cams, cortes = bpy.context.scene, [], []
+    for k, nome in enumerate(CAMERAS):
+        cd, al = bpy.data.cameras.new(nome), K.obj('alvo_' + nome, None, 'camera')
+        o = K.obj(nome, cd, 'camera')
+        cd.sensor_fit, cd.clip_start, al.rotation_mode, al.empty_display_size = 'HORIZONTAL', 0.002, 'QUATERNION', 0.1
+        K.configura_lente(cd, al, 4.0)
+        t = o.constraints.new('TRACK_TO')
+        t.target, t.track_axis, t.up_axis, t.use_target_z = al, 'TRACK_NEGATIVE_Z', 'UP_Y', True
+        K.driver(cd, 'sensor_width', '(0.008*kick+0.012*drop)*r_camera', -36.0, 36.0)     # o soco leve de lente
+        for eixo, v in (('shift_x', 31), ('shift_y', 37)):
+            K.driver(cd, eixo, 'aceso*r_camera*(0.010*drop+0.002*kick)*sin(%d*drop_t)' % v)
+        for eixo in (0, 2):                                                                # camera na mao
+            K.driver(o, 'delta_location', '0.004*sin(1.1*drop_t+%d)' % (eixo + k), idx=eixo)
+        cams.append((o, cd, al, {}))
+    for i, (tipo, a, z, c) in enumerate(planos):
+        (o, cd, al, ritmos), (f, n, ritmo) = cams[c], pose(tipo, a, z)
+        quando = [(float(round(a + (z - a) * u)), u) for u in np.linspace(0, 1, n)]
+        if i == 0 or planos[i - 1][3] != c: quando.insert(0, (a - 1.0, 0.0))              # um quadro parada antes e depois: o desfoque de movimento nao borra o corte
+        if i + 1 == len(planos) or planos[i + 1][3] != c: quando.append((z + 1.0, 1.0))
+        for q, u in quando:
+            pos, olha, foco, cima, lente, fstop = f(u)
+            eixo = (olha - pos) / np.linalg.norm(olha - pos)
+            o.location, cd.lens, cd.dof.aperture_fstop = pos, lente, fstop
+            al.location = pos + eixo * max(0.004, (foco - pos) @ eixo)                      # no eixo da lente, na distancia do foco
+            giro = Vector(cima).to_track_quat('Z', 'Y')
+            if ritmos: giro.make_compatible(al.rotation_quaternion)
+            al.rotation_quaternion, ritmos[q] = giro, ritmo
+            for dono, campo in ((o, 'location'), (al, 'location'), (al, 'rotation_quaternion'), (cd, 'lens'), (cd.dof, 'aperture_fstop')):
+                dono.keyframe_insert(campo, frame=q)
+        sc.timeline_markers.new('corte_%05d_%s' % (a, tipo), frame=a).camera = o
+        cortes.append((a, o.name))
+    for o, cd, al, ritmos in cams:
+        for x in (o, cd, al):
+            ad = x.animation_data
+            for fc in anim_utils.action_get_channelbag_for_slot(ad.action, ad.action_slot).fcurves if ad and ad.action else ():
+                for p in fc.keyframe_points:
+                    p.interpolation, p.easing = ritmos[float(round(p.co.x))], 'EASE_IN_OUT'
+    sc.camera = bpy.data.objects[cortes[0][1]]
+    return cortes

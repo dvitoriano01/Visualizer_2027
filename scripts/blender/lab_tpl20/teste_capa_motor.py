@@ -28,6 +28,16 @@ ids = [t['id'] for t in C.TEMPLATES]
 ok('nenhum id repetido com os templates TPL20', not set(ids) & {t['id'] for t in CM.CATALOGO})
 ok('templates TPL20 nao entram na porta de capas', not any(CM.eh_capa(t) or CM.acha(t['id']) for t in C.TEMPLATES))
 ok('toda familia do catalogo tem arquivo', all(os.path.isfile(AQUI + '/fam_%s.py' % t['familia']) for t in CM.CATALOGO))
+# um motor so (dono, 23/12, E125): peca que tpl_core.py ja tem nao se escreve de novo, e familia nao cria camera, luz, corte ou ligacao por conta propria
+import ast, re
+funcoes = lambda p: {f.name for f in ast.walk(ast.parse(open(AQUI + '/' + p, encoding='utf-8').read())) if isinstance(f, ast.FunctionDef)}
+DO_MOTOR = funcoes('tpl_core.py') | funcoes('job_anim.py')
+PROIBIDO = re.compile(r'cameras\.new|lights\.new|driver_add|timeline_markers|AUDIO_BANDS|librosa')
+for p in ['capa_pecas.py'] + ['fam_%s.py' % t['familia'] for t in CM.CATALOGO]:
+    repete = funcoes(p) & DO_MOTOR; ok(p + ' nao repete funcao do motor ' + str(sorted(repete) or ''), not repete)
+for p in ['fam_%s.py' % t['familia'] for t in CM.CATALOGO]:
+    s = re.sub(r'#.*', '', open(AQUI + '/' + p, encoding='utf-8').read()); achou = sorted(set(PROIBIDO.findall(s)))
+    ok(p + ' usa camera, luz, corte e canais do motor ' + str(achou or ''), not achou)
 ok('sem manifesto = E_MIDIA', codigo(CM.dados, sp()) == 'E_MIDIA')
 grava(M); ok('kit certo passa', codigo(CM.dados, sp()) is None)
 ok('sem kit = E_SPEC', codigo(CM.dados, sp(kit=None)) == 'E_SPEC')

@@ -19,7 +19,7 @@ Regra do dono: Reels e YouTube são um filme só; nada decide corte, plano ou ef
 |---|---|---|---|
 | Batida, snare, clap e canais | `capa_lib.py` (`sinais`), com `capa_batida.py` e `capa_caixa.py` | Os 21 templates, o `ico_tunel` e os de capa | Batida e snares aprovados na escuta (22/12) |
 | Quando cortar e para qual câmera | `capa_cortes.py` (`musica`, `plano`, `quadros`) | Todos, menos o `ico_tunel` (planos próprios em `07_reacoes.py`) | "16 tempos"; música rápida também (23/12) |
-| Template de capa novo no motor | `capa_motor.py` (catálogo), `capa_pecas.py` (`Palco`, materiais, foto), `fam_capa_<id>.py` | Espiral | Em avaliação |
+| Template de capa novo no motor | `capa_motor.py` (catálogo), `capa_pecas.py` (`Palco`, `cameras`, `painel`, foto, letra sólida), `fam_capa_<id>.py` (só o que é do template). Luz, poeira, brilho, malha, material e ligação com a música: `tpl_core.py`. `teste_capa_motor.py` reprova repetição | Espiral | Em avaliação |
 | O `.blend` do projeto | `projeto_lib.py` | Todo vídeo do `rodar_job.py`; um arquivo, uma cena por formato | Pedido dele (21 e 23/12) |
 | Provar que os dois formatos são um filme só | `teste_um_filme.py` (capas), `teste_formatos_tpl.py` (21 templates) | Rodar em partes | |
 

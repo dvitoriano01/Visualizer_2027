@@ -79,7 +79,7 @@ def salva(arq, formato, audio, t0, nf):
         for f in bpy.data.fonts:
             if f.filepath and f.filepath != '<builtin>' and not f.packed_file: f.pack()
         for c, v in (('resolution_percentage', 100), ('filepath', '//render/')): troca(sc.render, c, v)
-        if sc.render.engine == 'CYCLES': troca(sc.cycles, 'samples', max(64, sc.cycles.samples))
+        if sc.render.engine == 'CYCLES': troca(sc.cycles, 'samples', 32)
         for c, v in (('frame_start', 1), ('frame_end', nf), ('sync_mode', 'AUDIO_SYNC')): troca(sc, c, v)
         sc.frame_set(1)
         marcas = sorted((m for m in sc.timeline_markers if m.camera), key=lambda m: m.frame)

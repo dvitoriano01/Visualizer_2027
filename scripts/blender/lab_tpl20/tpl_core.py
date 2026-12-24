@@ -298,7 +298,7 @@ def render_setup(formato, motor='EEVEE'):
     sc.view_settings.exposure = C.P['exposicao']
     if motor == 'CYCLES':
         sc.render.engine = 'CYCLES'
-        sc.cycles.samples = C.P['amostras']
+        sc.cycles.samples = min(C.CYCLES_MAX, C.P['amostras'])
         sc.cycles.use_denoising = True
         prefs = bpy.context.preferences.addons['cycles'].preferences
         for tipo in ('OPTIX', 'CUDA'):

@@ -15,6 +15,7 @@ import faixas_lib as FX
 import longo_lib as LG
 import capa_motor as CM
 import projeto_lib as PJ
+from tpl_params import CYCLES_MAX
 
 T_INICIO = time.perf_counter()
 SHA_MOTOR = FX.sha_motor(J.ROOT, J.MOTOR_PASTAS, J.MOTOR_IGNORA)     # lido no inicio: e o codigo que este processo carrega
@@ -118,6 +119,8 @@ def validar(sp):
         err('amostras fora de 4..256')
     if sp['motor'] not in ('EEVEE', 'CYCLES'):
         err('motor invalido')
+    if sp['motor'] == 'CYCLES' and sp.get('amostras', 0) > CYCLES_MAX:
+        err('amostras %d acima do teto de %d no Cycles (dono, 24/12)' % (sp['amostras'], CYCLES_MAX))
     if 'estados' in sp:
         e = sp['estados']
         if not (isinstance(e, list) and all(x in J.ESTADOS_PADRAO for x in e) and len(set(e)) == len(e)):

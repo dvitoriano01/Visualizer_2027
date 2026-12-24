@@ -3,9 +3,11 @@
 # Referencias de terceiros = so TECNICA (CANON 12-03): mecanismo reproduzido com elementos nossos e paletas trocaveis.
 ROOT = 'F:/Projetos_2/Visualizer_2027'
 
+CYCLES_MAX = 32                     # teto de amostras do Cycles em TUDO (dono, 24/12). Nao subir sem o "ok" dele: ruido se resolve com denoise
+
 P = dict(
     formato='16x9',
-    amostras=48,
+    amostras=32,
     motor='CYCLES',                 # 'EEVEE' = previa rapida; CYCLES = qualidade (luz indireta, nevoa e LEDs iluminando o volume)
     fog_mult=1.0, fog_ruido=True,   # neblina: densidade global e ruido
     cinema=True,

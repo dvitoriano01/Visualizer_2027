@@ -1,7 +1,7 @@
 # Testes do motor (rodar_job.py) SEM GPU: validacao do spec (unitario) + codigos de saida 1/2/3/4/5 (subprocessos Blender) + result.json (contrato 3.).
 #   blender -b --factory-startup --python scripts/blender/lab_tpl20/teste_job.py
 # Os casos 4 e 1 usam injecao de falha (ZENTRAW_FALHA_SIMULADA) que dispara ANTES de qualquer render; nenhum render e feito.
-import bpy, sys, os, json, copy, subprocess, importlib.util, shutil
+import bpy, sys, os, json, copy, subprocess, importlib.util, shutil, glob, re
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import job_params as J
@@ -73,6 +73,9 @@ for k_ in ('preview_clip', 'final'):
 valido('resolucao_pct 33 so em quadros', base(kind='preview_stills', resolucao_pct=33))
 invalido('amostras 3', base(amostras=3))
 invalido('amostras 257', base(amostras=257))
+valido('CYCLES com 32 amostras', base(motor='CYCLES', amostras=32))
+invalido('CYCLES com 33 amostras', base(motor='CYCLES', amostras=33), 'teto')
+regista('nenhuma familia de capa mexe nas amostras', not [p for p in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fam_capa_*.py')) if re.search(r'\.samples\b', open(p, encoding='utf-8').read())])
 invalido('template sem id', base(template={}))
 invalido('template id maiusculo', base(template=dict(id='Lua_Agua')))
 invalido('template campo extra', base(template=dict(id='lua_agua', x=1)))

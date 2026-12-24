@@ -441,15 +441,9 @@ class Filme(E.Filme):
 
     def pose(self, tipo, a, z):
         D, kk = self.D, self.D['kk']; p, LC = lambda *x: np.array(x, float), D['lente']
-        casa, face = np.array(D['cam'], float), p(*self.FACE)
+        casa = np.array(D['cam'], float)
         lado = -1 if sum(t == 'aba' for t, x, _, _ in self.planos if x < a) % 2 else 1
-        em = lambda y, dx=0, dz=0: face + (casa - face) * ((y - face[1]) / (casa[1] - face[1])) + p(dx, 0, dz)      # na linha entre o rosto e a camera principal, com um desvio
-
-        def reta(f, p0, p1, a0, a1, f0, f1, l0, l1=None, rola=(0, 0), n=2, ritmo='LINEAR', curva=lambda u: u):
-            def onde(u):
-                u = curva(u); vai = lambda x, y: x + (y - x) * u; g = vai(*rola)
-                return vai(p0, p1), vai(a0, a1), vai(f0, f1), p(math.sin(g), 0, math.cos(g)), l0 * ((l1 or l0) / l0) ** u, f
-            return onde, n, ritmo
+        em, reta = self.linha, E.reta
         O = p(0, 0, 0); hz = p(casa[0], 0, casa[2])
         if tipo == 'ruga': N = D['nome'] - p(0.18, 0, 0); return reta(1.4, N + (0.98, -2.3, 0.96), N + (0.30, -2.7, 0.38), N + (-0.01, -0.1, 0.01), N + (-0.40, -0.1, -0.30), N + (0.35, -0.1, 0.48), N + (-0.40, -0.1, -0.30), 58 * kk, rola=(-0.10, -0.03))
         if tipo == 'selo': S = D['selo']; return reta(1.6, S + (-1.15, -2.9, -0.51), S + (-0.65, -3.2, -0.26), S + (0.08, -0.1, -0.02), S + (0.12, -0.1, -0.10), S + (-0.12, -0.1, 0.12), S + (0.08, -0.1, -0.08), 72 * kk, rola=(0.08, 0.02))

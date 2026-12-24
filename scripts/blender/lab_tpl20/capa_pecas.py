@@ -5,6 +5,8 @@
 #   painel, grava    AUDIO_BANDS do motor com os canais do template e um botao por familia de reacao (r_...)
 #   solido, busto, volume, tinta, borra, pixels: titulo da capa em solido, artista em relevo, silhueta inflada e medidas da foto
 #   imprime, vira_imagem   as camadas do kit viram uma imagem impressa na cena
+#   vidro            camadas do kit num vidro aceso, na profundidade pedida (ficha, titulo)
+#   reta             um plano de camera em linha reta
 #   Geo              o que se move na malha, em Geometry Nodes, ligado aos canais
 #   Filme            base de toda familia: tempo, planos, canais comuns e a regra do rosto
 import math, os
@@ -151,6 +153,28 @@ def imprime(folhas):
         base[..., 3:] = a_ + base[..., 3:] * (1 - a_)
     imp[..., :3] /= np.maximum(imp[..., 3:], 1e-4)
     return imp
+
+
+def vidro(palco, nome, ids, kit, prof, forca, luz='0', ver='1', pivo=None):
+    """Camadas do kit num vidro aceso, no lugar exato da capa, na profundidade pedida. forca = brilho parado; luz e ver = contas do driver (quanto brilha a mais;
+    0 apagado a 1 aceso). ORIGEM: estudio.painel da Zentraw (filmes aprovados Iris e Eclipse). Devolve o objeto, ou None se o kit nao tem as camadas."""
+    cs = [c for i in ids for c in kit['man']['camadas'] if c['id'] == i]
+    if not cs: return None
+    p = imprime((camada(kit['kit'], c), c['opacidade']) for c in cs); al = p[..., 3]; H, W = al.shape
+    ys, xs = np.where(al.max(1) > 0.02)[0], np.where(al.max(0) > 0.02)[0]
+    if not len(ys): return None
+    y0, y1, x0, x1 = max(0, ys[0] - 4), min(H, ys[-1] + 5), max(0, xs[0] - 4), min(W, xs[-1] + 5)
+    cant = [palco.ponto(x / W, y / W, prof) for x, y in ((x0, y1), (x1, y1), (x1, y0), (x0, y0))]
+    ce = sum(cant, Vector()) / 4 if pivo is None else Vector(pivo)
+    m, n, l, bs = material(nome); n.remove(bs)
+    o = K.obj(nome, K.malha(nome, [c - ce for c in cant], [(0, 1, 2, 3)], m), 'ficha', loc=ce)
+    uv = o.data.uv_layers.new(name='uv')
+    for i, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): uv.data[i].uv = c
+    t, em, tr, mx, g = no(n, 'TexImage', image=vira_imagem(nome, p[y0:y1, x0:x1]), interpolation='Cubic', extension='CLIP'), no(n, 'Emission', name='LUZ'), no(n, 'BsdfTransparent'), no(n, 'MixShader'), no(n, 'Value', name='VER')
+    K.driver(m.node_tree, 'nodes["LUZ"].inputs[1].default_value', luz, forca, forca); K.driver(m.node_tree, 'nodes["VER"].outputs[0].default_value', ver)
+    for a, z in ((t.outputs['Color'], em.inputs[0]), (conta(n, l, 'MULTIPLY', t.outputs['Alpha'], g.outputs[0]), mx.inputs[0]), (tr.outputs[0], mx.inputs[1]), (em.outputs[0], mx.inputs[2]), (mx.outputs[0], n['Material Output'].inputs[0])): l.new(a, z)
+    o.visible_shadow = o.visible_diffuse = False
+    return o
 
 
 def borra(a, r):
@@ -452,6 +476,14 @@ def grava(valores):
 CAMERAS = ('cam', 'cam_baixa', 'cam_macro')               # as de job_anim.animar
 
 
+def reta(f, p0, p1, a0, a1, f0, f1, l0, l1=None, rola=(0, 0), n=2, ritmo='LINEAR', curva=lambda u: u):
+    """Um plano em linha reta, na forma que `cameras` pede. f = abertura; p = onde esta; a = para onde olha; f0, f1 = onde foca; l = lente."""
+    def onde(u):
+        u = curva(u); vai = lambda x, y: x + (y - x) * u; g = vai(*rola)
+        return vai(p0, p1), vai(a0, a1), vai(f0, f1), np.array((math.sin(g), 0, math.cos(g))), l0 * ((l1 or l0) / l0) ** u, f
+    return onde, n, ritmo
+
+
 def cameras(planos, pose):
     """planos = [(tipo, 1o quadro, ultimo, camera)]. pose(tipo, a, z) = (f, chaves, ritmo), com f(u de 0 a 1) -> (posicao, para onde olha, onde foca, cima, lente, abertura).
     Cada camera segue o seu alvo, que tambem e o foco. Devolve os cortes [(quadro, camera)]."""
@@ -544,10 +576,15 @@ class Filme:
         c['bate_t'] = np.where(k >= 0, t - b[np.maximum(k, 0)], 99.0)
         return c
 
+    def linha(self, y, dx=0, dz=0):
+        """Um ponto na linha entre o rosto e a camera principal, na profundidade y, com um desvio."""
+        casa, face = np.array(self.D['cam'], float), np.array(self.FACE, float)
+        return face + (casa - face) * ((y - face[1]) / (casa[1] - face[1])) + np.array((dx, 0, dz), float)
+
     def cameras(self):
         """REGRA do rosto (dono, 19/12), no nosso limite mais duro: onde ele aparece, ate 6 graus da frente dele."""
         face = np.array(self.FACE, float); casa = np.array(self.D['cam'], float) - face
         angulo = lambda v: math.degrees(math.acos(min(1.0, v @ casa / np.linalg.norm(v) / np.linalg.norm(casa))))
-        self.graus = max([angulo(self.pose(t, a, z)[0](u)[0] - face) for t, a, z, _ in self.planos if t in self.DE_FRENTE for u in (0, 0.5, 1)] or [0.0])
-        if self.graus > 6.0: raise ValueError('camera a %.1f graus do rosto (limite 6)' % self.graus)
+        self.graus = max([angulo(self.pose(t, a, z)[0](u)[0] - face) for t, a, z, _ in self.planos if t in self.DE_FRENTE for u in np.linspace(0, 1, 13)] or [0.0])
+        if self.graus > 6.0: raise ValueError('camera a %.1f graus do rosto (limite 6): %s' % (self.graus, [(t, a, round(max(angulo(self.pose(t, a, z)[0](u)[0] - face) for u in np.linspace(0, 1, 13)), 1)) for t, a, z, _ in self.planos if t in self.DE_FRENTE]))
         self.cortes = cameras(self.planos, self.pose)

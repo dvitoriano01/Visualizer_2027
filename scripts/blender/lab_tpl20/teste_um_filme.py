@@ -1,11 +1,11 @@
 # UM FILME SO (dono da Zentraw, 23/12, E122): "um so e o mesmo, que so se difere pela configuracao de formato de camera [...] QUALQUER audio com a mesma precisao".
 # Toda familia capa_*: mesma musica = mesmos cortes, planos, canais e caminho de camera em 9x16 e 16x9; so a lente muda. E os momentos obrigatorios de cada template.
 #   blender -b --factory-startup --python teste_um_filme.py [-- parte=1/4]     (sem render; as partes podem rodar juntas)
-import glob, json, os, re, sys, tempfile, types
+import glob, json, math, os, re, sys, tempfile, types
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import bpy
 import numpy as np
-import capa_cortes as CC, capa_lib as CL, capa_motor as CM, capa_pecas as E, fam_capa_espiral as ESP, fam_capa_lacre as LAC
+import capa_cortes as CC, capa_lib as CL, capa_motor as CM, capa_pecas as E, fam_capa_espiral as ESP, fam_capa_iris as IRI, fam_capa_lacre as LAC
 PARTE, DE = (int(x) for x in next((a[6:] for a in sys.argv if a.startswith('parte=')), '1/1').split('/'))
 n = [0, 0]
 
@@ -40,8 +40,9 @@ PONTA = [(a * np.cos(b), 0.0, -a * np.sin(b)) for a, b in zip(r, th)]
 
 CENA = dict(cam=(0.4, -8.0, 0.2), d=8.0, lente=50.0)
 GEOMETRIA = {'capa_espiral': dict(B0=float(BETAS[10]), B1=float(BETAS[70]), BETAS=BETAS, R_AG=r, TH_AG=th, PONTA=PONTA),
-             'capa_lacre': dict(nome=np.array((1.5, 0, 1.7)), selo=np.array((-1.2, 0, 1.3)), titulo=np.array((0.0, 0, -2.0)))}
-MODULOS = {'capa_espiral': ESP, 'capa_lacre': LAC}
+             'capa_lacre': dict(nome=np.array((1.5, 0, 1.7)), selo=np.array((-1.2, 0, 1.3)), titulo=np.array((0.0, 0, -2.0))),
+             'capa_iris': dict(rosto=np.array((0.0, 4.0, 0.25)))}
+MODULOS = {'capa_espiral': ESP, 'capa_lacre': LAC, 'capa_iris': IRI}
 confere(set(MODULOS) == {t['familia'] for t in CM.CATALOGO}, 'template do catalogo sem teste de um filme so')
 
 
@@ -84,7 +85,22 @@ def momentos_lacre(F, onde, fps, deitado):
     confere(np.interp(F.FURA + 0.2, F.t, c['rasgo']) > 0.25, onde + ': o furo nao aparece')
 
 
-MOMENTOS = {'capa_espiral': momentos_espiral, 'capa_lacre': momentos_lacre}
+def momentos_iris(F, onde, fps, deitado):
+    c, d, u = F.C, F.QD - 1, CC.tempo(F.m)
+    i = next(k for k, p in enumerate(F.planos) if p[0] == 'mergulho'); a, b = F.planos[i], F.planos[i + 1]
+    confere(b[0] == 'capa' and b[1] == F.QD and a[3] == b[3] == CC.PRINCIPAL, onde + ': o mergulho aprovado e um plano so, na principal, ate depois do drop')
+    confere(i > 0 and F.planos[i - 1][3] != a[3], onde + ': corte para o mergulho na mesma camera')
+    confere(b[2] >= min(F.NF, F.quadro(F.td + 8 * u) - 1), onde + ': corta antes de a camera sair do olho')
+    o = bpy.data.objects[E.CAMERAS[a[3]]]; lugar = lambda q: (bpy.context.scene.frame_set(q), np.array(o.matrix_world.translation))[1]; cam = [lugar(q) for q in range(a[1], min(b[2], F.quadro(F.td + 6 * u)))]
+    confere(max(np.linalg.norm(y - x) for x, y in zip(cam, cam[1:])) < 1.6 * 24 / fps * max(1, 0.484 / u), onde + ': a camera pula no meio do mergulho')
+    confere(all(math.hypot(x[0], x[2]) < 0.75 * IRI.PUPILA for x in cam if -0.45 < x[1] < 0.6), onde + ': a camera encosta na iris ao passar pela pupila')
+    confere(max(x[1] for x in cam) > 0.6, onde + ': a camera nao entra no olho')
+    k = F.quadro(F.MERGULHA) - 1; confere((np.diff(c['pupila']) <= 1e-6).all() and c['pupila'][d] < 0.05, onde + ': a pupila volta com a batida ou nao abriu para a camera')
+    confere(np.abs(c['palpebra'][k:]).max() < 0.15, onde + ': olho fechado no mergulho')
+    confere(c['escada_t'][d] < 0 and F.TITULO > F.td + IRI.ESCADA * u, onde + ': escada ou titulo antes da hora')
+
+
+MOMENTOS = {'capa_espiral': momentos_espiral, 'capa_lacre': momentos_lacre, 'capa_iris': momentos_iris}
 tmp, vistos = tempfile.mkdtemp(), 0
 for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFIXO)))[PARTE - 1::DE]:
     nome = os.path.basename(arq)[:-len(CL.SUFIXO)]; j = json.load(open(arq, encoding='utf-8'))

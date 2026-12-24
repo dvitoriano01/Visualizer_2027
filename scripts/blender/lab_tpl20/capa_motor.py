@@ -15,7 +15,8 @@ CATALOGO = [
     dict(id='capa_lacre', familia='capa_lacre', paleta=None, semente=30, so_cycles=True, batida_fraca=0.8, bloom=dict(limiar=1.6, forca=0.22, tamanho=0.45), por_cima=('filme_emulsao', 'overlay_1', 'overlay_2', 'imperfeicoes', 'grao')),      # kit: a capa ainda lacrada (KIT={"lacrado":true,"lente":0}, LADO=2160)
     dict(id='capa_iris', familia='capa_iris', paleta=None, semente=5, so_cycles=True, batida_fraca=0.8, bloom=dict(limiar=1.6, forca=0.22, tamanho=0.45), por_cima=('filme_emulsao', 'overlay_1', 'overlay_2', 'imperfeicoes', 'grao')),
     dict(id='capa_eclipse', familia='capa_eclipse', paleta=None, semente=3, so_cycles=True, batida_fraca=0.8, bloom=dict(limiar=2.0, forca=0.22, tamanho=0.5), por_cima=('filme_emulsao', 'overlay_1', 'overlay_2', 'imperfeicoes', 'grao')),
-]
+    dict(id='capa_ambar', familia='capa_ambar', paleta=None, semente=33, so_cycles=True, sem_foto=True, forma=True, batida_fraca=0.8, bloom=dict(limiar=1.6, forca=0.22, tamanho=0.45), por_cima=('filme_emulsao', 'overlay_1', 'overlay_2', 'imperfeicoes', 'grao')),
+]                                                    # sem_foto: nao pede midia.foto. forma: o kit traz forma.json, a geometria que a arte usou
 FLAGS = ('modo',)                                    # template.flags.modo = calmo | padrao | intenso
 MODOS = ('calmo', 'padrao', 'intenso')
 PECAS = J.ROOT + '/assets/capas/pecas'               # .blend das pecas (so local)
@@ -34,14 +35,15 @@ def eh_capa(tpl):
     return str(tpl.get('familia', '')).startswith('capa_')
 
 
-def dados(sp):
+def dados(sp, tpl={}):
     """Confere e le o que veio do lancamento. Falta de arquivo = E_MIDIA; kit de outro formato = E_SPEC."""
-    m = sp['midia']; kit, foto = m.get('kit'), m.get('foto')
+    m = sp['midia']; kit, foto = m.get('kit'), None if tpl.get('sem_foto') else m.get('foto')
     if not kit: raise CapaErro('E_SPEC', 'template de capa pede midia.kit (pasta do kit visual da capa)')
-    if not foto: raise CapaErro('E_SPEC', 'template de capa pede midia.foto (PNG recortado, com alfa)')
+    if not foto and not tpl.get('sem_foto'): raise CapaErro('E_SPEC', 'template de capa pede midia.foto (PNG recortado, com alfa)')
     man = os.path.join(kit, 'manifesto.json')
     if not os.path.isfile(man): raise CapaErro('E_MIDIA', 'kit sem manifesto.json: %s' % kit)
-    if not os.path.isfile(foto): raise CapaErro('E_MIDIA', 'foto nao encontrada: %s' % foto)
+    if tpl.get('forma') and not os.path.isfile(os.path.join(kit, 'forma.json')): raise CapaErro('E_MIDIA', 'kit sem forma.json: %s' % kit)
+    if foto and not os.path.isfile(foto): raise CapaErro('E_MIDIA', 'foto nao encontrada: %s' % foto)
     try:
         M = json.load(open(man, encoding='utf-8')); camadas = {c['id']: c for c in M['camadas']}; larg, alt = int(M['largura']), int(M['altura'])
         for k in ('acento', 'fundo', 'contra'): M['luz'][k]
@@ -51,7 +53,7 @@ def dados(sp):
     for c in M['camadas']:
         if os.path.basename(c['arquivo']) != c['arquivo']: raise CapaErro('E_SPEC', 'camada do kit fora da pasta: %s' % c['arquivo'])
         if not os.path.isfile(os.path.join(kit, c['arquivo'])): raise CapaErro('E_MIDIA', 'camada do kit ausente: %s' % c['arquivo'])
-    return dict(foto=foto.replace('\\', '/'), kit=kit.replace('\\', '/'), man=M, camadas=camadas)
+    return dict(foto=foto and foto.replace('\\', '/'), kit=kit.replace('\\', '/'), man=M, camadas=camadas)
 
 
 class Ctx:
@@ -65,7 +67,7 @@ class Ctx:
 def montar(sp, tpl, audio, analise, t0, nf, fps, pasta):
     import bpy, importlib
     import tpl_params as C, tpl_core as K, capa_lib as CL, capa_pecas as E
-    lanc = dados(sp); fl = sp['template'].get('flags') or {}; modo = fl.get('modo', 'padrao')
+    lanc = dados(sp, tpl); fl = sp['template'].get('flags') or {}; modo = fl.get('modo', 'padrao')
     if modo not in MODOS: raise CapaErro('E_SPEC', 'template.flags.modo deve ser %s' % ', '.join(MODOS))
     CL.TP.PARAMS['beat_weak'] = tpl['batida_fraca']
     ch, S, trechos = CL.sinais(analise, pasta, fps, t0, nf, audio=audio)

@@ -5,7 +5,7 @@ import glob, json, math, os, re, sys, tempfile, types
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import bpy
 import numpy as np
-import capa_cortes as CC, capa_lib as CL, capa_motor as CM, capa_pecas as E, fam_capa_eclipse as ECL, fam_capa_espiral as ESP, fam_capa_iris as IRI, fam_capa_lacre as LAC
+import capa_cortes as CC, capa_lib as CL, capa_motor as CM, capa_pecas as E, fam_capa_ambar as AMB, fam_capa_eclipse as ECL, fam_capa_espiral as ESP, fam_capa_iris as IRI, fam_capa_lacre as LAC
 PARTE, DE = (int(x) for x in next((a[6:] for a in sys.argv if a.startswith('parte=')), '1/1').split('/'))
 n = [0, 0]
 
@@ -27,11 +27,13 @@ for t in CM.CATALOGO:
 VAI_E_VOLTA = re.compile(r'\b(kick|caixa|hat|baixo|voz|drop|secao)\b')
 giros = lambda s: re.findall(r"K\.driver\(\w+, 'rotation_euler', (.+), idx=\d\)", s)
 confere(VAI_E_VOLTA.search("'0.2*kick'") and giros("K.driver(X, 'rotation_euler', '0.2*kick', idx=1)"), 'o conferidor de giro nao acusa o erro')
+SO_AVANCA = ('gira', 'escorre', 'giro_vel', 'giro_imp', 'corre', 'pontos', 'giro_disco', 'vento')      # canais de giro: nunca trocam de sentido
+GIRA_NA_MALHA = {'capa_ambar': ('gira', 'escorre')}  # o anel e a massa giram nos nos de geometria, nao no objeto: o que se confere e o canal, na parte 2
 for t in CM.CATALOGO:
-    f = 'fam_%s.py' % t['familia']; g = giros(sem_nota(f))
-    confere(g, f + ': nenhum giro encontrado para conferir')
+    f = 'fam_%s.py' % t['familia']; g = giros(sem_nota(f)); m = GIRA_NA_MALHA.get(t['familia'], ())
+    confere(g or m, f + ': nenhum giro encontrado para conferir')
     for e in g: confere(not VAI_E_VOLTA.search(e), f + ': giro que vai e volta com a batida: ' + e)
-SO_AVANCA = ('giro_vel', 'giro_imp', 'corre', 'pontos', 'giro_disco', 'vento')      # canais de giro: nunca trocam de sentido
+    for k in m: confere(k in SO_AVANCA and "'%s'" % k in sem_nota(f), f + ': canal de giro %s fora da conferencia' % k)
 
 # ---- 2. na pratica: a mesma musica nos dois formatos. Geometria de mentira, igual nos dois; so a planta muda
 BETAS = np.radians(np.linspace(-4, 16, 81)); r = np.interp(BETAS, (BETAS[0], BETAS[-1]), (1.05, 0.70)); th = np.interp(BETAS, (BETAS[0], BETAS[-1]), (0.6, 0.9))
@@ -42,8 +44,9 @@ CENA = dict(cam=(0.4, -8.0, 0.2), d=8.0, lente=50.0)
 GEOMETRIA = {'capa_espiral': dict(B0=float(BETAS[10]), B1=float(BETAS[70]), BETAS=BETAS, R_AG=r, TH_AG=th, PONTA=PONTA, letras=np.array((0.0, -0.06, 1.2, 0.9))),
              'capa_lacre': dict(nome=np.array((1.5, 0, 1.7)), selo=np.array((-1.2, 0, 1.3)), titulo=np.array((0.0, 0, -2.0)), largo=1.3),
              'capa_iris': dict(rosto=np.array((0.0, 4.0, 0.25)), letras=np.array((0.0, -3.7, -1.2, 0.9))),
-             'capa_eclipse': dict(cam=(0.0, -6.25, 0.18), d=6.25, lente=63.0, rosto=np.array((0.0, 0.13, 0.71)), ca=np.array((0.0, 2.95, 0.97)), ra=1.56, chao=-0.84, ponta=np.array((0.0, -0.33, -0.84)), letras=np.array((0.8, -3.0, -0.7)))}
-MODULOS = {'capa_espiral': ESP, 'capa_lacre': LAC, 'capa_iris': IRI, 'capa_eclipse': ECL}
+             'capa_eclipse': dict(cam=(0.0, -6.25, 0.18), d=6.25, lente=63.0, rosto=np.array((0.0, 0.13, 0.71)), ca=np.array((0.0, 2.95, 0.97)), ra=1.56, chao=-0.84, ponta=np.array((0.0, -0.33, -0.84)), letras=np.array((0.8, -3.0, -0.7))),
+             'capa_ambar': dict(cam=(0.0, -13.4, 1.05), d=13.4, lente=135.0, nivel=100, t0=0.0, semente=33, anel=np.array((0.0, -0.26, 0.966)), nucleo=np.array((0.1, 0.0, 0.05)), papel=1.03, titulo=(np.array((-1.6, 1.03, 3.1)), np.array((1.6, 1.03, 1.7))))}
+MODULOS = {'capa_espiral': ESP, 'capa_lacre': LAC, 'capa_iris': IRI, 'capa_eclipse': ECL, 'capa_ambar': AMB}
 confere(set(MODULOS) == {t['familia'] for t in CM.CATALOGO}, 'template do catalogo sem teste de um filme so')
 
 
@@ -130,7 +133,15 @@ def pulso(F, S, onde):
         confere(len(set(o)) == len(o), onde + ': duas ondas saem do mesmo ponto')
 
 
-MOMENTOS = {'capa_espiral': momentos_espiral, 'capa_lacre': momentos_lacre, 'capa_iris': momentos_iris, 'capa_eclipse': momentos_eclipse}
+def momentos_ambar(F, onde, fps, deitado):
+    c, d = F.C, F.QD - 1
+    confere(F.planos[0][0] in ('titulo', 'passa'), onde + ': nao comeca pelo titulo')
+    confere(all(x > F.td - 0.1 for x in F.caixas), onde + ': gota antes do drop')
+    confere(c['brasa'][d] > 1.8 * c['brasa'][max(0, d - 2)], onde + ': a brasa nao acende no drop')
+    confere((np.diff(c['gira']) < 0).all() and (np.diff(c['escorre']) > 0).all(), onde + ': o anel ou a massa para ou volta')
+
+
+MOMENTOS = {'capa_espiral': momentos_espiral, 'capa_lacre': momentos_lacre, 'capa_iris': momentos_iris, 'capa_eclipse': momentos_eclipse, 'capa_ambar': momentos_ambar}
 tmp, vistos = tempfile.mkdtemp(), 0
 for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFIXO)))[PARTE - 1::DE]:
     nome = os.path.basename(arq)[:-len(CL.SUFIXO)]; j = json.load(open(arq, encoding='utf-8'))

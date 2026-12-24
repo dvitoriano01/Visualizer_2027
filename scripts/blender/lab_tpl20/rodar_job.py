@@ -757,7 +757,7 @@ def rodar(sp_bruto, caminho_spec):
     capa = CM.eh_capa(achar_template(sp['template']['id']))                     # familias capa_*: a animacao tambem nasce com a cena
     if capa:
         try:
-            CM.dados(sp)                                                         # foto e kit conferidos antes da analise
+            CM.dados(sp, achar_template(sp['template']['id']))                   # foto e kit conferidos antes da analise
         except CM.CapaErro as e:
             raise JobErro(e.codigo, e.msg, J.SAIDA['midia' if e.codigo == 'E_MIDIA' else 'validacao'])
     precisa_analise = kind != 'preview_stills' or ico or capa

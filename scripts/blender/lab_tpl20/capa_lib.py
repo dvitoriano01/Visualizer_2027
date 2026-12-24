@@ -31,6 +31,25 @@ def _ataque(j, nome, ts):
     return np.array([o[max(0, int((x - 0.05) * f) - 1):max(1, int((x + 0.05) * f) + 1)].max(initial=0) for x in ts])
 
 
+def peso_das_batidas(j, b):
+    """(forca 0..1, cauda em s) de cada batida, tiradas da musica: o bumbo cai sempre no mesmo lugar, mas nunca soa duas vezes igual (dono, 24/12: "se repete como
+    um loop"). Forca = ataque do grave e o que toca junto com ele, na altura em que a musica esta; cauda = quanto o grave se sustenta depois do golpe."""
+    b = np.asarray(b, float)
+    if not len(b): return b, b
+
+    def media(nome, de, ate):
+        f, v = TS._curve(j, nome)
+        if v is None: return np.zeros(len(b))
+        return np.array([v[max(0, int((x + de) * f)):max(0, int((x + ate) * f)) + 1].mean() if 0 <= int((x + ate) * f) and int((x + de) * f) < len(v) else 0.0 for x in b])
+    n = lambda x: x / np.percentile(x, 90) if np.percentile(x, 90) > 1e-6 else np.zeros(len(b))
+    grave, junto = n(_ataque(j, 'sub', b) + _ataque(j, 'bass', b)), n(sum(_ataque(j, k, b) for k in ('low_mid', 'mid', 'high_mid', 'high')))
+    altura = n(media('energy', 0, 0.30))
+    if not (grave.any() or junto.any()): return np.full(len(b), 0.8), np.full(len(b), 0.14)      # analise sem curvas: pulso parado no meio
+    f = np.clip(0.45 * np.minimum(grave, 1.2) + 0.55 * np.minimum(junto, 1.2), 0, 1.1) ** 1.6 * (0.3 + 0.7 * np.minimum(altura, 1.1))
+    pico = media('bass', 0, 0.10); segue = np.where(pico > 0.02, media('bass', 0.14, 0.34) / np.maximum(pico, 0.02), 0.5)
+    return np.clip(f, 0.03, 1), 0.09 + 0.12 * np.clip(segue, 0, 1)
+
+
 def confere_grade(j):
     """O rastreador pode travar no contratempo (Freaky 1, do drop em diante: meia batida). Por secao: se subgrave, grave e medios batem JUNTOS mais
     forte no meio da batida, a grade anda meia batida, para o lado em que o volume salta. Devolve (analise corrigida, trechos corrigidos).

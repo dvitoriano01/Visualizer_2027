@@ -541,6 +541,20 @@ class Filme:
         self.QD = self.quadro(CC.revelacoes(self.m)[0])
         self.td, self.depois = (self.QD - 1) / self.fps, (self.q >= self.QD).astype(float)
         self.ch = {k: np.asarray(x, float) for k, x in ctx.ch.items()}
+        self._pulso(ctx.S)
+
+    def _pulso(self, S):
+        """O pulso do bumbo, batida por batida (dono, 24/12: nao pode parecer loop). self.pulso = um valor por quadro; self.golpes = [(t, forca)]."""
+        b = np.array(self.m['batidas'], float); f, cauda = CL.peso_das_batidas(S.j, S.beats)
+        # a frase de 4 compassos cresce ate o fim dela
+        fr = np.array(sorted(self.m['frases']) or [0.0]); u = CC.tempo(self.m)
+        f = f * (0.86 + 0.14 * np.clip((b - fr[np.maximum(np.searchsorted(fr, b + 0.06) - 1, 0)]) / (16 * u), 0, 1))
+        # na subida a historia pede presenca: vale tambem o quanto a batida se destaca das vizinhas. Do drop em diante, so a musica manda
+        perto = np.array([f[max(0, i - 8):i + 9].max() for i in range(len(f))]); f = np.where(b < self.td - 0.1, np.maximum(f, 0.6 * f / np.maximum(perto, 1e-6)), f)
+        self.golpes, self.pulso = list(zip(b, f)), np.zeros(self.NF)
+        for x, k, s in zip(b, f, cauda):                              # o pico cai num quadro inteiro: sem isso a forca mudaria pelo arredondamento, e nao pela musica
+            i = int(round(x * self.fps)); d = (np.arange(max(i, 0), min(self.NF, i + int(8 * s * self.fps) + 2)) - i) / self.fps
+            if len(d): a = max(i, 0); self.pulso[a:a + len(d)] = np.maximum(self.pulso[a:a + len(d)], k * np.exp(-d / s))
 
     def partes(self, cs):
         """Os cortes da politica em tres listas: antes da subida, a subida, e da revelacao em diante."""
@@ -567,14 +581,20 @@ class Filme:
         t, on, ch = self.t, self.depois, self.ch
         cheio = lambda x: np.clip(x / max(1e-6, np.percentile(x, 95)), 0, 1)
         secao = np.where(on > 0, 0.25 + 0.75 * ch['secao'], 1.0)      # na subida os sinais valem inteiros
-        c = dict(kick=ch['kick'] * secao, caixa=ch['caixa'] * secao, **{k: cheio(ch[k]) * secao for k in ('hat', 'baixo', 'voz') if k in self.CANAIS})
+        c = dict(kick=self.pulso.copy(), caixa=ch['caixa'] * secao, **{k: cheio(ch[k]) * secao for k in ('hat', 'baixo', 'voz') if k in self.CANAIS})
         ch['drop'][self.QD - 1] = 1.0                                 # o clarao comeca no quadro da revelacao, nao no seguinte
         c['drop'], c['secao'], c['aceso'], c['drop_t'] = ch['drop'], secao, on, np.maximum(t - self.td, 0)
         c['golpe_t'] = np.where(ch['drop'] > 1e-4, -0.7 * np.log(np.maximum(ch['drop'], 1e-4)), 99.0)     # o canal drop do motor cai em exp(-t/0,7)
         b = np.array([x for x in self.m['batidas'] if x > self.td + 0.3] or [1e9])
         k = np.searchsorted(b, t + 1e-6) - 1
         c['bate_t'] = np.where(k >= 0, t - b[np.maximum(k, 0)], 99.0)
+        if 'bate_f' in self.CANAIS: c['bate_f'] = self.forca_agora()
         return c
+
+    def forca_agora(self):
+        """Em cada quadro, a forca da ultima batida."""
+        b, f = (np.array(x) for x in zip(*self.golpes)) if self.golpes else (np.array([0.0]), np.array([0.0]))
+        return f[np.maximum(np.searchsorted(b, self.t + 1e-6) - 1, 0)]
 
     def linha(self, y, dx=0, dz=0):
         """Um ponto na linha entre o rosto e a camera principal, na profundidade y, com um desvio."""

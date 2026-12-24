@@ -416,7 +416,7 @@ class Filme(E.Filme):
             return np.where(k >= 0, t - b[np.maximum(k, 0)], 99.0)
         # a onda de luz: em toda batida, cada vez mais forte ate o drop
         c['onda_t'] = desde([b for b in self.m['batidas'] if b >= 0] + [td])
-        c['onda_f'] = np.where(on > 0, 0.80 * c['secao'], 0.38 + 0.72 * np.clip(t / td, 0, 1) ** 1.5)
+        f = self.forca_agora(); c['onda_f'] = np.where(on > 0, 1.05 * f, (0.38 + 0.72 * np.clip(t / td, 0, 1) ** 1.5) * (0.45 + 0.9 * f))
         # a pupila abre um passo em cada tempo 1 e nunca volta; no mergulho dilata para a camera passar
         passos = [x for x in self.m['tempos1'] if 0.2 < x < self.MERGULHA - 0.1]
         ab = sum((solta(x, 0.12) for x in passos), 0 * t) / max(1, len(passos))

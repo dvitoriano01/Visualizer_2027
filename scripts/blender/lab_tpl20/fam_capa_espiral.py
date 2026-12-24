@@ -22,7 +22,7 @@ PERTO = (1.5, 1.0)       # quanto a crista do baixo e o salto do bumbo crescem c
 # posicao e rotacao (graus) da camera de 40 mm nos tres prints do dono (21/12, E110)
 PRINTS = (((0.98872, -0.33882, -0.78533), (148.78, -44.103, 0.086596)), ((0.98872, -1.4288, -0.80533), (118.78, -44.103, 1.0866)), ((0.058717, -1.1888, -1.1853), (118.78, -1.1035, 1.0866)))
 # os 7 canais do motor (kick, caixa, hat, baixo, drop) mais os da historia. drop_t: segundos desde a revelacao; golpe_t: desde o ultimo drop; bate_t: desde a ultima batida
-CANAIS = ('kick', 'caixa', 'hat', 'baixo', 'voz', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'perto', 'calma', 'cheia', 'corte', 'braco', 'braco_sobe',
+CANAIS = ('kick', 'caixa', 'hat', 'baixo', 'voz', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'bate_f', 'perto', 'calma', 'cheia', 'corte', 'braco', 'braco_sobe',
           'giro_disco', 'giro_vel', 'giro_imp', 'corre', 'pontos')
 # a tabela do designer (filmes.json): que sinal move o que, com dose e teto
 DOSE = {
@@ -262,7 +262,7 @@ def monta(ctx):
             rev = C('ADD', C('MULTIPLY', rosto, C('SUBTRACT', 1.0, to)), C('MULTIPLY', corta, to))
             solta = valor('SOLTA', '1.6*aceso*exp(-golpe_t/0.30)')  # a onda grande de cada drop
             mult = C('ADD', C('ADD', 1.0, C('MULTIPLY', onda(rp, valor('VARRE', '135.3*golpe_t+1.5'), 4.0), solta)),
-                     C('MULTIPLY', onda(rp, valor('BUMBO', '95*bate_t'), 4.5), valor('FORCA', '0.9*r_batida*aceso*secao*exp(-bate_t/0.22)*(1+%r*perto)' % PERTO[1])))  # cada batida: uma onda do centro para fora
+                     C('MULTIPLY', onda(rp, valor('BUMBO', '95*bate_t'), 4.5), valor('FORCA', '1.1*r_batida*aceso*bate_f*exp(-bate_t/0.22)*(1+%r*perto)' % PERTO[1])))  # cada batida: uma onda do centro para fora
             mult = C('ADD', mult, valor('BAIXO', reage('crista') + '*aceso*(1+%r*perto)' % PERTO[0]))  # o baixo levanta a crista inteira
             r_ = g.soma(r_, vezes(campo('cheio', 'FLOAT_VECTOR'), C('MULTIPLY', rev, mult)))
         g.move(o, desloca=r_)

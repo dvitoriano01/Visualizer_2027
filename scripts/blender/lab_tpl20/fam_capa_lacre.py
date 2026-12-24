@@ -3,8 +3,8 @@
 # AQUI SO FICA O QUE E DO LACRE: a folha que rasga e enrola, o adesivo, os pedacos que voam, a impressao, e onde cada camera olha. O resto e do motor
 # (tpl_core, capa_lib, capa_cortes) e das pecas comuns das capas (capa_pecas).
 # ORIGEM: filme aprovado (labs/artstudio-spike/scripts/ponte/lacre_filme.py, 21/12); o desenho do rasgo, o relevo e os materiais sao os mesmos.
-#   A folha e UMA malha com 15 abas. As formas dela (esticar, rasgar, abrir, balancar) sao 126 ESTADOS num PC2, iguais em qualquer musica; quem escolhe o estado
-#   e a musica, pelo canal `folha`. O empurrao de dentro e a onda do bumbo sao Geometry Nodes.
+#   A folha e UMA malha com 15 abas. As formas dela (esticar, rasgar, abrir) sao 101 ESTADOS num PC2, iguais em qualquer musica; quem escolhe o estado
+#   e a musica, pelo canal `folha`. O empurrao de dentro, a onda do bumbo e o balanco das abas sao Geometry Nodes.
 import math, os, random, struct
 from concurrent.futures import ThreadPoolExecutor
 import bpy
@@ -16,12 +16,14 @@ import capa_cortes as CC, capa_pecas as E, tpl_core as K
 PLANTAS = {'9x16': dict(furo=(0.5, 0.7, 0.25), nome=(0.89, 0.27), selo=(0.2, 0.36, 0.12), titulo=(0.5, 1.22), lente=1.0, liso=((0.5, 1.36, 0.46, 0.27, 8, 0.72), (0.70, 0.30, 0.25, 0.085, 6, 0.75))),
            '16x9': dict(furo=(8 / 9, 0.35, 0.2), nome=(1.658, 0.12), selo=(0.275, 0.25, 0.15), titulo=(8 / 9, 0.76), lente=0.7, liso=((8 / 9, 0.76, 0.82, 0.15, 8, 0.72), (1.41, 0.15, 0.25, 0.07, 6, 0.75)))}
 CLOSE_FURO = ('furo', 'chega')                 # momento obrigatorio: o plastico fura de perto
-N_ESTICA, N_RASGA, N_ABRE, N_VENTO, ABRE_S = 8, 32, 60, 24, 1.2     # estados de cada parte da historia; ABRE_S = segundos que o drop leva para abrir tudo
+N_ESTICA, N_RASGA, N_ABRE, ABRE_S = 8, 32, 60, 1.2     # estados de cada parte da historia; ABRE_S = segundos que o drop leva para abrir tudo
 CHEIO = N_ESTICA + N_RASGA
-CANAIS = ('kick', 'caixa', 'baixo', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'folha', 'rasgo', 'incha', 'vento', 'giro_vel', 'giro_imp')
+CANAIS = ('kick', 'caixa', 'baixo', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'folha', 'rasgo', 'incha', 'vento', 'giro_vel', 'giro_imp',
+          'a_t', 'a_f', 'a_x', 'a_z', 'b_t', 'b_f', 'b_x', 'b_z')      # a e b: as duas ondas do bumbo no plastico (ha quanto tempo, forca, de onde sai)
 # a tabela do designer: que sinal move o que, com dose e teto. Tres elementos reagem: o plastico (bumbo), os reflexos (bumbo e caixa) e o fundo aceso (baixo)
 DOSE = {
-    'onda': {'sinal': 'secao', 'familia': 'batida', 'dose': 0.060, 'teto': 0.12},
+    'onda_a': {'sinal': 'a_f', 'familia': 'batida', 'dose': 0.085, 'teto': 0.14},
+    'onda_b': {'sinal': 'b_f', 'familia': 'batida', 'dose': 0.085, 'teto': 0.14},
     'reflexo_anda': {'sinal': 'giro_imp', 'familia': 'giro', 'dose': 0.012, 'teto': 1e6},
     'reflexo_luz': {'sinal': 'caixa', 'familia': 'caixa', 'dose': 0.40, 'teto': 0.8},
     'fundo': {'sinal': 'baixo', 'familia': 'baixo', 'dose': 0.45, 'teto': 0.9},
@@ -156,18 +158,17 @@ class Folha:
         return z * self.liso(hx, hy) * U
 
     def forma(self, k):
-        """Estado k: 0 a 8 estica; ate 40 a linha rasga do meio para as pontas; ate 100 o drop abre tudo (ABRE_S segundos); ate 124 as abas balancam em roda."""
+        """Estado k: 0 a 8 estica; ate 40 a linha rasga do meio para as pontas; ate 100 o drop abre tudo (ABRE_S segundos)."""
         r = min(max(k - N_ESTICA, 0) / N_RASGA, 1.0) ** 0.7
-        tau = ABRE_S * (min(max(k - CHEIO, 0), N_ABRE) / N_ABRE) ** 2; roda = 2 * math.pi * max(k - CHEIO - N_ABRE, 0) / N_VENTO
+        tau = ABRE_S * (min(max(k - CHEIO, 0), N_ABRE) / N_ABRE) ** 2
         alto = self.grosso + self.tenso * (0.15 + 0.5 * min(k / N_ESTICA, 1) + 0.7 * float(suave(r / 0.4)) + (0.5 * math.exp(-tau / 0.4) if tau > 0 else 0))
         fora = no_palco(self.P, alto)
         for a, (v0, ao, de, H0, lado, alt) in enumerate(self.dobra):
-            dentro, atraso, tam, fase = self.curva[a]; ta = tau - atraso * 0.8
+            dentro, atraso, tam, _ = self.curva[a]; ta = tau - atraso * 0.8
             abre = min(0.6, 0.5 * r * tam) * float(suave((1.3 * r - MEIO[a]) / 0.30))
             if ta > 0: abre += (1 - abre) * (1 - math.exp(-ta / 0.055))
             if abre <= 0.002: continue
             solta = 1.0 if ta <= 0 else 1 - 0.45 * float(suave(ta / 0.03)) * math.exp(-ta / 0.20) * math.cos(ta * 19)
-            solta += 0.05 * float(suave(tau / ABRE_S)) * math.sin(roda + fase)
             d0 = (1 - abre) * H0; comp = H0 - d0 + 0.02
             sg = np.linspace(0, comp, 260); passo = sg[1]
             cur = suave(sg / 0.10) / np.sqrt(dentro ** 2 + (comp - sg) * 0.055 / math.pi) * solta
@@ -181,8 +182,16 @@ class Folha:
             fora[fatia][m] = no_palco(q, zz + base * np.cos(an))
         return fora
 
+    def balanco(self):
+        """Por ponto: (quanto a aba balanca, da dobradica para a ponta; ritmo; fase) e o mesmo para um segundo ritmo. Ritmos que nao se encaixam: o balanco nunca recomeca."""
+        A, B = np.zeros((len(self.P), 3)), np.zeros((len(self.P), 3)); rd = random.Random(24)
+        for a, (_, _, _, H0, _, alt) in enumerate(self.dobra):
+            f = slice(self.n1 + a * NP, self.n1 + (a + 1) * NP); peso = np.clip(alt / H0, 0, 1) ** 1.3
+            for M, q, r0, r1 in ((A, 0.026, 0.70, 1.30), (B, 0.015, 1.65, 2.35)): M[f, 0], M[f, 1], M[f, 2] = peso * q, rd.uniform(r0, r1) * 2 * math.pi, rd.uniform(0, 6.28)
+        return A, B
+
     def grava(self, arquivo):
-        n = CHEIO + N_ABRE + N_VENTO + 1
+        n = CHEIO + N_ABRE + 1
         with open(arquivo, 'wb') as g:
             g.write(b'POINTCACHE2\0' + struct.pack('<iiffi', 1, len(self.P), 0.0, 1.0, n))
             for k in range(n): g.write(np.asarray(self.forma(k), dtype='<f4').tobytes())
@@ -213,22 +222,33 @@ def monta(ctx):
     F.grava(arq)
     c = folha.modifiers.new('ESTADO', 'MESH_CACHE')
     c.cache_format, c.filepath, c.interpolation, c.deform_mode, c.play_mode, c.time_mode = 'PC2', arq, 'LINEAR', 'OVERWRITE', 'CUSTOM', 'FRAME'
-    K.driver(folha, 'modifiers["ESTADO"].eval_frame', '(%d+%d*sqrt(min(drop_t,%r)/%r)+%d*fmod(vento,1)) if aceso else folha' % (CHEIO, N_ABRE, ABRE_S, ABRE_S, N_VENTO))
+    K.driver(folha, 'modifiers["ESTADO"].eval_frame', '(%d+%d*sqrt(min(drop_t,%r)/%r)) if aceso else folha' % (CHEIO, N_ABRE, ABRE_S, ABRE_S))
 
-    def plastico(o, p, longe, ponta=None):
+    def plastico(o, p, longe, ponta=None, balanco=()):
         g = E.Geo('MOVE_' + o.name); C = g.conta
-        for nome, v in (('incha', incha_em(p)), ('longe', longe), ('mexe', suave(longe / 0.03))): E.atributo(o, nome, v)
+        for nome, v in (('incha', incha_em(p)), ('longe', longe), ('mexe', suave(longe / 0.03)), ('lugar', np.column_stack([p[:, 0], 0 * longe, p[:, 1]]))): E.atributo(o, nome, v)
         lg = g.campo('longe')
-        # a onda nasce na beirada do rasgo e corre para fora: a do drop, grande, e a de cada batida
+
+        def batida(x):
+            """Uma onda do bumbo: nasce num ponto da beirada do rasgo e da a volta nele enquanto corre para fora. Mais forte = mais alta, mais larga e mais rapida."""
+            de, dist = E.no(g.n, 'CombineXYZ'), E.no(g.n, 'VectorMath', operation='DISTANCE')
+            for e in 'xz': g.l.new(g.valor(x + '_' + e, x + '_' + e), de.inputs[e.upper()])
+            g.l.new(g.campo('lugar', 'FLOAT_VECTOR'), dist.inputs[0]); g.l.new(de.outputs[0], dist.inputs[1])
+            anda = C('ADD', C('MULTIPLY', dist.outputs['Value'], 0.6), C('MULTIPLY', lg, 0.4))
+            return C('MULTIPLY', g.pulso(anda, g.valor('VAI_' + x, '(0.80+0.45*%s_f)*%s_t' % (x, x)), g.valor('LARGA_' + x, '0.030+0.032*%s_f' % x)), g.valor('FORCA_' + x, reage('onda_' + x) + '*aceso*exp(-%s_t/0.30)' % x))
+        # a onda do drop, grande, em toda a volta; e as do bumbo, duas que se revezam: uma acaba de morrer enquanto a outra corre
         ondas = C('ADD', C('MULTIPLY', g.pulso(lg, g.valor('VARRE', '1.3*golpe_t'), 0.075), g.valor('SOLTA', '0.16*aceso*r_drop*exp(-golpe_t/0.35)')),
-                  C('MULTIPLY', g.pulso(lg, g.valor('BUMBO', '1.1*bate_t'), 0.045), g.valor('FORCA', reage('onda') + '*aceso*exp(-bate_t/0.30)')))
+                  C('ADD', batida('a'), batida('b')))
         alto = C('ADD', C('MULTIPLY', g.campo('incha'), g.valor('INCHA', 'incha')), C('MULTIPLY', ondas, g.campo('mexe')))
+        for i, M in enumerate(balanco):                            # as abas abertas, no vento
+            E.atributo(o, 'aba%d' % i, M); s = E.no(g.n, 'SeparateXYZ'); g.l.new(g.campo('aba%d' % i, 'FLOAT_VECTOR'), s.inputs[0])
+            alto = C('ADD', alto, C('MULTIPLY', C('MULTIPLY', s.outputs[0], g.valor('SOPRA%d' % i, 'min(1,3*vento)')), C('SINE', C('ADD', C('MULTIPLY', s.outputs[1], g.valor('VENTO%d' % i, 'vento')), s.outputs[2]))))
         if ponta is not None:                                      # a ponta do adesivo que solta, no vento
             E.atributo(o, 'ponta', ponta)
             alto = C('ADD', alto, C('MULTIPLY', g.campo('ponta'), g.valor('PONTA', '1+0.18*sin(frame/15.0)')))
         g.move(o, desloca=g.vezes((0, -1, 0), alto))
 
-    plastico(folha, F.P, F.longe)
+    plastico(folha, F.P, F.longe, balanco=F.balanco())
     s = folha.modifiers.new('GROSSURA', 'SOLIDIFY')
     s.thickness, s.offset, s.material_offset, s.material_offset_rim = 0.011, -1, 1, 2
     for onde in ('show_render', 'show_viewport'):                  # antes do furo a folha e inteira: sem a beirada dos cortes
@@ -435,6 +455,12 @@ class Filme(E.Filme):
         chega = lambda x, s: np.where(t < x, np.exp(-np.maximum(x - t, 0) / s), 0)
         antes = 0.75 * est * (1 - 0.45 * suave((t - fu) / 0.5)) + 0.55 * chega(fu, 0.16) + 0.55 * np.where(t >= fu, np.exp(-np.maximum(t - fu, 0) / 0.12), 0) + 0.8 * chega(self.td, 0.22)
         c['incha'] = np.clip(antes, 0, 1.5) * (1 - on) + on * 0.9 * np.exp(-c['drop_t'] / 0.06)
+        # as ondas do bumbo: batidas pares numa, impares na outra, cada uma com a forca que a musica deu. A origem salta pela razao aurea: nunca repete a sequencia
+        volta = np.concatenate([BORDA, BORDA[:1]]); bs = [(i, x, f) for i, (x, f) in enumerate(self.golpes) if x > self.td + 0.3]
+        for x in 'ab': c[x + '_t'], c[x + '_f'], c[x + '_x'], c[x + '_z'] = np.full(self.NF, 99.0), 0 * t, 0 * t + C0[0], 0 * t + C0[1]
+        for i, quando, f in bs:
+            x, m, s = 'ab'[i % 2], t >= quando - 1e-6, (i * 0.6180339887 % 1) * NA; k = int(s); de = volta[k] + (volta[k + 1] - volta[k]) * (s - k)
+            c[x + '_t'][m], c[x + '_f'][m], c[x + '_x'][m], c[x + '_z'][m] = t[m] - quando, f, de[0], de[1]
         # o vento e os reflexos so avancam: a batida da impulso, nunca puxa para tras (dono, 23/12)
         c['vento'] = np.cumsum((t >= self.td + ABRE_S) * (0.22 + 0.55 * c['kick'])) / self.fps
         c['giro_vel'], c['giro_imp'] = np.cumsum(np.where(on > 0, 0.0025, 0.0018)) * dt24, np.cumsum(c['kick'] * on) * dt24

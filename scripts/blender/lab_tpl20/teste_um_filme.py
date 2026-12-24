@@ -100,6 +100,21 @@ def momentos_iris(F, onde, fps, deitado):
     confere(c['escada_t'][d] < 0 and F.TITULO > F.td + IRI.ESCADA * u, onde + ': escada ou titulo antes da hora')
 
 
+def pulso(F, S, onde):
+    """Dono, 24/12: "o pulso do Kick se repete como um loop". A forca de cada batida vem da musica; compassos seguidos nao saem iguais; musica baixa, pulso baixo."""
+    g = np.array([(F.quadro(x) - 1, f) for x, f in F.golpes if 0 <= x < F.NF / F.fps - 0.1])
+    if len(g) < 16: return
+    f = g[:, 1]; confere(F.C['kick'].max() <= 1 + 1e-6 and F.C['kick'].min() >= 0, onde + ': pulso fora de 0 a 1')
+    iguais = [np.abs(f[i:i + 4] - f[i + 4:i + 8]).max() < 0.02 for i in range(0, len(f) - 8, 4)]
+    confere(np.mean(iguais) < 0.34, onde + ': %d de %d compassos repetem o pulso do anterior' % (sum(iguais), len(iguais)))
+    alto = np.array([S.j['curves']['energy'][min(len(S.j['curves']['energy']) - 1, int(b * 100)):][:30] or [0] for b in S.beats], object); alto = np.array([np.mean(x) for x in alto])
+    peso = CL.peso_das_batidas(S.j, S.beats)[0]; baixo, cheio = alto <= np.percentile(alto, 15), alto >= np.percentile(alto, 85)
+    confere(peso[baixo].mean() < 0.8 * peso[cheio].mean(), onde + ': a musica baixa e o pulso nao')
+    if 'a_x' in F.C:
+        o = [(round(float(F.C[x + '_x'][k]), 3), round(float(F.C[x + '_z'][k]), 3)) for x in 'ab' for k in np.flatnonzero(np.diff(F.C[x + '_t']) < 0) + 1]
+        confere(len(set(o)) == len(o), onde + ': duas ondas saem do mesmo ponto')
+
+
 MOMENTOS = {'capa_espiral': momentos_espiral, 'capa_lacre': momentos_lacre, 'capa_iris': momentos_iris}
 tmp, vistos = tempfile.mkdtemp(), 0
 for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFIXO)))[PARTE - 1::DE]:
@@ -127,4 +142,5 @@ for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFI
             for F in (A, B):
                 MOMENTOS[nome_f](F, onde, fps, F is B)
                 confere(any(p[0] == 'capa' and p[1] <= F.QD + 1 <= p[2] for p in F.planos), onde + ': a revelacao nao cai na capa')
+            pulso(A, S, onde)
 print('teste_um_filme %d/%d: %d musicas-trechos, %d ok, %d falhas' % (PARTE, DE, vistos, *n), flush=True); sys.stdout.flush(); os._exit(1 if n[1] or not vistos else 0)

@@ -5,7 +5,7 @@ import glob, json, math, os, re, sys, tempfile, types
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import bpy
 import numpy as np
-import capa_cortes as CC, capa_lib as CL, capa_motor as CM, capa_pecas as E, fam_capa_espiral as ESP, fam_capa_iris as IRI, fam_capa_lacre as LAC
+import capa_cortes as CC, capa_lib as CL, capa_motor as CM, capa_pecas as E, fam_capa_eclipse as ECL, fam_capa_espiral as ESP, fam_capa_iris as IRI, fam_capa_lacre as LAC
 PARTE, DE = (int(x) for x in next((a[6:] for a in sys.argv if a.startswith('parte=')), '1/1').split('/'))
 n = [0, 0]
 
@@ -41,8 +41,9 @@ PONTA = [(a * np.cos(b), 0.0, -a * np.sin(b)) for a, b in zip(r, th)]
 CENA = dict(cam=(0.4, -8.0, 0.2), d=8.0, lente=50.0)
 GEOMETRIA = {'capa_espiral': dict(B0=float(BETAS[10]), B1=float(BETAS[70]), BETAS=BETAS, R_AG=r, TH_AG=th, PONTA=PONTA),
              'capa_lacre': dict(nome=np.array((1.5, 0, 1.7)), selo=np.array((-1.2, 0, 1.3)), titulo=np.array((0.0, 0, -2.0))),
-             'capa_iris': dict(rosto=np.array((0.0, 4.0, 0.25)))}
-MODULOS = {'capa_espiral': ESP, 'capa_lacre': LAC, 'capa_iris': IRI}
+             'capa_iris': dict(rosto=np.array((0.0, 4.0, 0.25))),
+             'capa_eclipse': dict(cam=(0.0, -6.25, 0.18), d=6.25, lente=63.0, rosto=np.array((0.0, 0.13, 0.71)), ca=np.array((0.0, 2.95, 0.97)), ra=1.56, chao=-0.84, ponta=np.array((0.0, -0.33, -0.84)))}
+MODULOS = {'capa_espiral': ESP, 'capa_lacre': LAC, 'capa_iris': IRI, 'capa_eclipse': ECL}
 confere(set(MODULOS) == {t['familia'] for t in CM.CATALOGO}, 'template do catalogo sem teste de um filme so')
 
 
@@ -100,6 +101,20 @@ def momentos_iris(F, onde, fps, deitado):
     confere(c['escada_t'][d] < 0 and F.TITULO > F.td + IRI.ESCADA * u, onde + ': escada ou titulo antes da hora')
 
 
+def momentos_eclipse(F, onde, fps, deitado):
+    c, d, u = F.C, F.QD - 1, CC.tempo(F.m); k = F.quadro(F.td - u) - 1
+    confere((np.diff(c['fora']) <= 1e-6).all() and c['fora'][d] < 1e-6 and c['fora'][max(0, k - 1)] > 0.01, onde + ': o sol nao fecha a totalidade no drop')
+    confere(c['traco'][max(0, k - 1)] < 0.02 and c['traco'][d] == 1.0, onde + ': o triangulo nao se desenha no ultimo tempo antes do drop')
+    confere(c['titulo_b'][d] < 0 and F.td < F.TITULO < F.FECHA, onde + ': titulo ou ficha fora de hora')
+    for x in ('corre', 'sobe'): confere((np.diff(c[x]) > 0).all(), onde + ': o relogio %s volta' % x)
+    confere(c['onda_f'][:d].max() < 1e-6 and (np.diff(c['onda_t'][d:]) < 0).sum() >= 0.9 * sum(F.td + 0.3 * u < b < (F.NF - 2) / fps for b in F.m['batidas']), onde + ': batida sem onda na lava')
+    i = next(j for j, p in enumerate(F.planos) if p[0] == 'capa'); a, b = F.planos[i - 1], F.planos[i]
+    confere(a[0] == 'chega' and b[1] == F.QD, onde + ': o plano antes do drop nao chega na capa')
+    fim, ini = F.pose(*a[:3])[0](1.0), F.pose(*b[:3])[0](0.0)
+    confere(np.linalg.norm(np.array(fim[0]) - ini[0]) < 0.02, onde + ': a camera pula no drop')
+    confere(all(c['na_capa'][q[1] - 1:q[2]].max() == 0 for q in F.planos if q[0] in ('lava', 'rosto')), onde + ': ficha acesa em plano fechado')
+
+
 def pulso(F, S, onde):
     """Dono, 24/12: "o pulso do Kick se repete como um loop". A forca de cada batida vem da musica; compassos seguidos nao saem iguais; musica baixa, pulso baixo."""
     g = np.array([(F.quadro(x) - 1, f) for x, f in F.golpes if 0 <= x < F.NF / F.fps - 0.1])
@@ -115,7 +130,7 @@ def pulso(F, S, onde):
         confere(len(set(o)) == len(o), onde + ': duas ondas saem do mesmo ponto')
 
 
-MOMENTOS = {'capa_espiral': momentos_espiral, 'capa_lacre': momentos_lacre, 'capa_iris': momentos_iris}
+MOMENTOS = {'capa_espiral': momentos_espiral, 'capa_lacre': momentos_lacre, 'capa_iris': momentos_iris, 'capa_eclipse': momentos_eclipse}
 tmp, vistos = tempfile.mkdtemp(), 0
 for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFIXO)))[PARTE - 1::DE]:
     nome = os.path.basename(arq)[:-len(CL.SUFIXO)]; j = json.load(open(arq, encoding='utf-8'))

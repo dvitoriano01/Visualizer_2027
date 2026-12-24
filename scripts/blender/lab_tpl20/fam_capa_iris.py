@@ -17,7 +17,6 @@ PUPILA, FUNDO_Y = R * 4, 4.2                   # 4 unidades = o lado menor; o ar
 IRIS = PUPILA * 1.86
 MEIA, ALTO, BAIXO = IRIS * 1.36, IRIS * 0.74, IRIS * 0.86      # a abertura das palpebras
 DEG, DE, ATE = 17, 0.95, -4.15                 # degraus: quantos, de onde saem, ate onde vem
-CLARO = 0.48                                   # claridade do meio do rosto que uma foto comum tem (0 a 1, em sRGB)
 MERGULHO, ESCADA, FECHA = -3, 2.4, 4.7         # em tempos, contados do drop: a camera mergulha, a escada comeca a sair, o titulo fecha no 1o tempo depois disto
 CANAIS = ('kick', 'caixa', 'baixo', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'onda_t', 'onda_f', 'pupila', 'palpebra', 'vela', 'entra', 'corre', 'escada_t', 'desce_t', 'ficha_t')
 # a tabela do designer: que sinal move o que, com dose e teto. Tres elementos reagem: as fibras da iris (bumbo), a escada (caixa) e os nervos em volta do artista (baixo)
@@ -172,10 +171,7 @@ def monta(ctx):
     r = R / L; hh = min(r * 2.3 / (b['y1'] - b['y0']), r * 2.2 / (b['x1'] - b['x0']) / prop, r * 0.92 / b['cabeca'] / prop)
     ret = (cx - b['eixo'] * hh * prop, cy - r * 0.86 - b['y0'] * hh, hh * prop, hh)
     artista = E.busto(P, ctx.lanc['foto'], ret, b, 0.24, 0.0, FUNDO_Y); nt = artista.data.materials[0].node_tree; bs = nt.nodes['Principled BSDF'].inputs
-    # foto escura: a luz do rosto sobe ate a leitura de uma foto comum; foto clara fica como esta
-    y0 = int(b['y0'] * len(px)); rosto = px[y0:y0 + int(b['cabeca'] * prop * 1.2 * len(px)), int((b['eixo'] - 0.3 * b['cabeca']) * px.shape[1]):int((b['eixo'] + 0.3 * b['cabeca']) * px.shape[1])]
-    claro = float(np.median((rosto[..., :3] @ (0.21, 0.72, 0.07))[rosto[..., 3] > 0.5])); ganho = min(2.2, max(1.0, (CLARO / max(claro, 0.02)) ** 1.8))
-    next(x for x in nt.nodes if x.type == 'HUE_SAT').inputs['Value'].default_value = ganho; print('[iris] rosto da foto: mediana %.2f, ganho %.2f' % (claro, ganho), flush=True)
+    print('[iris] rosto da foto: ganho %.2f' % E.clareia(artista, ctx.lanc['foto'], b), flush=True)
     K.driver(nt, 'nodes["Principled BSDF"].inputs[%d].default_value' % list(bs).index(bs['Emission Strength']), '0.10*(%s+0.08)' % DENTRO)      # so aparece quando a camera entra
     ROSTO = np.array(P.ponto(cx, ret[1] + (b['y0'] + b['cabeca'] * prop * 0.62) * hh, FUNDO_Y - 0.2))
 
@@ -409,13 +405,8 @@ class Filme(E.Filme):
     def _historia(self):
         t, on, td, u = self.t, self.depois, self.td, self.u; c = self.C = self.comuns(); tau = (t - td) / u
         solta = lambda x, s: np.where(t < x, 0, 1 - np.exp(-np.maximum(t - x, 0) / s))
-
-        def desde(quando):
-            """Segundos desde o ultimo instante da lista; 99 antes do primeiro."""
-            b = np.array(sorted(quando) or [1e9]); k = np.searchsorted(b, t + 1e-6) - 1
-            return np.where(k >= 0, t - b[np.maximum(k, 0)], 99.0)
         # a onda de luz: em toda batida, cada vez mais forte ate o drop
-        c['onda_t'] = desde([b for b in self.m['batidas'] if b >= 0] + [td])
+        c['onda_t'] = self.desde([b for b in self.m['batidas'] if b >= 0] + [td])
         f = self.forca_agora(); c['onda_f'] = np.where(on > 0, 1.05 * f, (0.38 + 0.72 * np.clip(t / td, 0, 1) ** 1.5) * (0.45 + 0.9 * f))
         # a pupila abre um passo em cada tempo 1 e nunca volta; no mergulho dilata para a camera passar
         passos = [x for x in self.m['tempos1'] if 0.2 < x < self.MERGULHA - 0.1]
@@ -433,7 +424,7 @@ class Filme(E.Filme):
         c['corre'] = np.cumsum(3.0 + 5 * on * np.exp(-c['drop_t'] / 0.8) + 3 * c['kick']) / self.fps
         c['escada_t'], c['ficha_t'] = np.clip(t - td - ESCADA * u, -1, 99), np.clip(t - self.TITULO, -9, 99)
         x = self.ch['caixa']; bate = self.t[1:][(np.diff(x) > 0.25 * max(1e-6, x.max()))]        # onde a caixa entra
-        c['desce_t'] = desde([y for i, y in enumerate(bate) if y > td + (ESCADA + 1.5) * u and (i == 0 or y - bate[i - 1] > 0.1)])
+        c['desce_t'] = self.desde([y for i, y in enumerate(bate) if y > td + (ESCADA + 1.5) * u and (i == 0 or y - bate[i - 1] > 0.1)])
 
     def pose(self, tipo, a, z):
         D, kk = self.D, self.D['kk']; p, LC = lambda *x: np.array(x, float), D['lente']; casa, reta = np.array(D['cam'], float), E.reta

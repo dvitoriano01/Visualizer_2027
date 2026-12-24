@@ -115,6 +115,44 @@ def mancha(n, l, vetor, escala, detalhe, rug=0.5):
     return x.outputs[0]
 
 
+def canal(n, l, onde, nome, expr):
+    """Um valor do material (onde = a arvore de nos) ligado aos canais da musica."""
+    a = no(n, 'Value', name=nome); K.driver(onde, 'nodes["%s"].outputs[0].default_value' % nome, expr)
+    return a.outputs[0]
+
+
+def acesa(nome, luzes, alfa=None, soma=False):
+    """Material que so emite. luzes = [(cor, forca)]; forca e alfa sao funcoes (n, l, arvore) que devolvem a saida ligada. soma = a luz se soma ao que esta atras."""
+    m, n, l, bs = material(nome); n.remove(bs); sai, ant = n['Material Output'].inputs[0], None
+    for cor, forca in luzes:
+        em = no(n, 'Emission'); l.new(forca(n, l, m.node_tree), em.inputs[1])
+        if isinstance(cor, tuple): em.inputs[0].default_value = (*cor, 1)
+        else: l.new(cor(n, l, m.node_tree), em.inputs[0])
+        if ant: a = no(n, 'AddShader'); l.new(ant, a.inputs[0]); l.new(em.outputs[0], a.inputs[1]); ant = a.outputs[0]
+        else: ant = em.outputs[0]
+    if soma: tr, a = no(n, 'BsdfTransparent'), no(n, 'AddShader'); l.new(tr.outputs[0], a.inputs[0]); l.new(ant, a.inputs[1]); ant = a.outputs[0]
+    if alfa:
+        tr, mx = no(n, 'BsdfTransparent'), no(n, 'MixShader')
+        for a, z in ((alfa(n, l, m.node_tree), mx.inputs[0]), (tr.outputs[0], mx.inputs[1]), (ant, mx.inputs[2])): l.new(a, z)
+        ant = mx.outputs[0]
+    l.new(ant, sai)
+    return m
+
+
+def nuvem(nome, cor, larg, alt, onde, forca, relogio):
+    """Nevoa acesa num cartao macio, que muda de desenho com o relogio (canal que so avanca). ORIGEM: estudio.bruma da Zentraw (filme aprovado Eclipse)."""
+    def alfa(n, l, nt):
+        tc, mp, ln, x = no(n, 'TexCoord').outputs['Object'], no(n, 'Mapping'), no(n, 'VectorMath', operation='LENGTH'), no(n, 'TexNoise', noise_dimensions='4D')
+        mp.inputs['Scale'].default_value = (2 / larg, 1, 2 / alt); l.new(tc, mp.inputs[0]); l.new(mp.outputs[0], ln.inputs[0]); l.new(tc, x.inputs['Vector'])
+        x.inputs['Scale'].default_value, x.inputs['Detail'].default_value, x.inputs['Distortion'].default_value = 1.6, 6, 0.8
+        l.new(canal(n, l, nt, 'ANDA', '0.35*%s+%r' % (relogio, float(onde[0] * 3 + onde[1]))), x.inputs['W'])
+        return conta(n, l, 'MULTIPLY', conta(n, l, 'POWER', conta(n, l, 'SUBTRACT', 1.0, ln.outputs['Value'], prende=True), 1.5), conta(n, l, 'ADD', 0.25, x.outputs[0]), prende=True)
+    a, b = larg / 2, alt / 2
+    o = K.obj(nome, K.malha(nome, [(-a, 0, -b), (a, 0, -b), (a, 0, b), (-a, 0, b)], [(0, 1, 2, 3)], acesa(nome, [(cor, lambda n, l, nt: canal(n, l, nt, 'FORCA', forca))], alfa)), 'atmosfera', loc=onde)
+    o.visible_shadow = False
+    return o
+
+
 def pixels(im):
     w, h = im.size
     px = np.empty(w * h * 4, np.float32)
@@ -257,6 +295,18 @@ def busto(palco, arquivo, ret, b, funda=0.30, emite=0.1, prof=0.0, pe=(0.80, 0.9
                   (tr.outputs[0], mx_.inputs[1]), (bs.outputs[0], mx_.inputs[2]), (mx_.outputs[0], n['Material Output'].inputs[0])): l.new(a, z_)
     me.materials.append(m)
     return o
+
+
+CLARO = 0.48                                              # claridade do meio do rosto que uma foto comum tem (0 a 1, em sRGB)
+
+
+def clareia(o, arquivo, b):
+    """Foto escura: a luz do rosto sobe ate a leitura de uma foto comum; foto clara fica como esta. o = o busto. Devolve o ganho."""
+    im = bpy.data.images.load(arquivo.replace('\\', '/')); px = pixels(im); H, W = px.shape[:2]; y0, m = int(b['y0'] * H), 0.3 * b['cabeca']
+    r = px[y0:y0 + int(b['cabeca'] * 1.2 * W), int((b['eixo'] - m) * W):int((b['eixo'] + m) * W)]; claro = float(np.median((r[..., :3] @ (0.21, 0.72, 0.07))[r[..., 3] > 0.5]))
+    ganho = min(2.2, max(1.0, (CLARO / max(claro, 0.02)) ** 1.8))
+    next(x for x in o.data.materials[0].node_tree.nodes if x.type == 'HUE_SAT').inputs['Value'].default_value = ganho
+    return ganho
 
 
 def atributo(o, nome, valores):
@@ -595,6 +645,11 @@ class Filme:
         """Em cada quadro, a forca da ultima batida."""
         b, f = (np.array(x) for x in zip(*self.golpes)) if self.golpes else (np.array([0.0]), np.array([0.0]))
         return f[np.maximum(np.searchsorted(b, self.t + 1e-6) - 1, 0)]
+
+    def desde(self, quando):
+        """Em cada quadro, os segundos desde o ultimo instante da lista; 99 antes do primeiro."""
+        b = np.array(sorted(quando) or [1e9]); k = np.searchsorted(b, self.t + 1e-6) - 1
+        return np.where(k >= 0, self.t - b[np.maximum(k, 0)], 99.0)
 
     def linha(self, y, dx=0, dz=0):
         """Um ponto na linha entre o rosto e a camera principal, na profundidade y, com um desvio."""

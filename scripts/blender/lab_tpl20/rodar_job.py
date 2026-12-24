@@ -300,6 +300,19 @@ def escolher_drop(j):
     return cand[k], '%d drops; maior salto de energia (x%.2f) em %.2fs' % (len(cand), sc[k], cand[k])
 
 
+def comeco_relevante(j, drop):
+    """(t, descricao): onde uma parte da musica se inicia, uns 5 ou 6 s antes do drop (dono, 24/12): a voz que volta depois de um silencio; sem ela, a frase; sem frase, o compasso."""
+    a, alvo, z = J.ANTES_DO_DROP; cv, ev = j.get('curves') or {}, j.get('events') or {}; fps = float(cv.get('fps') or 100); v = cv.get('vocal_active') or []
+    q, d = lambda s: int(s * fps), lambda x: a <= drop - x <= z
+    voz = [i / fps for i in range(max(1, q(drop - z)), min(len(v), q(drop - a) + 1)) if v[i] > 0.5 >= v[i - 1] and sum(v[max(0, i - q(0.3)):i]) < 0.1 * q(0.3) and sum(v[i:i + q(0.5)]) > 0.7 * q(0.5)]
+    for nome, ts, folga in (('voz', voz, J.RESPIRO_S), ('frase', [e['t'] for e in ev.get('phrase_4') or []], 0.0), ('compasso', [e['t'] for e in ev.get('downbeat') or []], 0.0)):
+        ts = [float(x) for x in ts if d(float(x))]
+        if ts:
+            t = min(ts, key=lambda x: abs(drop - x - alvo))
+            return t - folga, '%s em %.2fs' % (nome, t)
+    return drop - alvo, '%.1f s antes' % alvo
+
+
 def escolher_janela(sp, caminho_analise, fps):
     """Retorna (t0_s, dur_s) ja ajustados ao audio e ao relogio de quadros."""
     j = json.load(open(caminho_analise, encoding='utf-8'))
@@ -320,8 +333,8 @@ def escolher_janela(sp, caminho_analise, fps):
         dur = min(dur, total)
         drop, info = escolher_drop(j)
         if drop is not None:
-            t0 = drop - J.AUTO_DROP_FRAC * dur
-            zlog('auto_drop: %s; janela %.2fs..%.2fs' % (info, max(0.0, t0), max(0.0, t0) + dur))
+            t0, onde = (drop - J.AUTO_DROP_FRAC * dur, 'drop no meio') if J.AUTO_DROP_FRAC * dur < J.ANTES_DO_DROP[2] else comeco_relevante(j, drop)
+            zlog('auto_drop: %s; comeca em: %s; janela %.2fs..%.2fs' % (info, onde, max(0.0, t0), max(0.0, t0) + dur))
         else:
             t0 = 0.0
             zlog('auto_drop: nenhum drop detectado; usando o inicio do audio', 'warn')

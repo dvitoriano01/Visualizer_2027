@@ -39,17 +39,17 @@ PONTA = [(a * np.cos(b), 0.0, -a * np.sin(b)) for a, b in zip(r, th)]
 
 
 CENA = dict(cam=(0.4, -8.0, 0.2), d=8.0, lente=50.0)
-GEOMETRIA = {'capa_espiral': dict(B0=float(BETAS[10]), B1=float(BETAS[70]), BETAS=BETAS, R_AG=r, TH_AG=th, PONTA=PONTA),
-             'capa_lacre': dict(nome=np.array((1.5, 0, 1.7)), selo=np.array((-1.2, 0, 1.3)), titulo=np.array((0.0, 0, -2.0))),
-             'capa_iris': dict(rosto=np.array((0.0, 4.0, 0.25))),
-             'capa_eclipse': dict(cam=(0.0, -6.25, 0.18), d=6.25, lente=63.0, rosto=np.array((0.0, 0.13, 0.71)), ca=np.array((0.0, 2.95, 0.97)), ra=1.56, chao=-0.84, ponta=np.array((0.0, -0.33, -0.84)))}
+GEOMETRIA = {'capa_espiral': dict(B0=float(BETAS[10]), B1=float(BETAS[70]), BETAS=BETAS, R_AG=r, TH_AG=th, PONTA=PONTA, letras=np.array((0.0, -0.06, 1.2, 0.9))),
+             'capa_lacre': dict(nome=np.array((1.5, 0, 1.7)), selo=np.array((-1.2, 0, 1.3)), titulo=np.array((0.0, 0, -2.0)), largo=1.3),
+             'capa_iris': dict(rosto=np.array((0.0, 4.0, 0.25)), letras=np.array((0.0, -3.7, -1.2, 0.9))),
+             'capa_eclipse': dict(cam=(0.0, -6.25, 0.18), d=6.25, lente=63.0, rosto=np.array((0.0, 0.13, 0.71)), ca=np.array((0.0, 2.95, 0.97)), ra=1.56, chao=-0.84, ponta=np.array((0.0, -0.33, -0.84)), letras=np.array((0.8, -3.0, -0.7)))}
 MODULOS = {'capa_espiral': ESP, 'capa_lacre': LAC, 'capa_iris': IRI, 'capa_eclipse': ECL}
 confere(set(MODULOS) == {t['familia'] for t in CM.CATALOGO}, 'template do catalogo sem teste de um filme so')
 
 
 def filme(M, formato, S, ch, fps, t0, nf):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    D = dict(CENA, **GEOMETRIA[M.__name__[4:]], kk=M.PLANTAS[formato].get('lente', 1.0))
+    D = dict(CENA, **GEOMETRIA[M.__name__[4:]], kk=M.PLANTAS[formato].get('lente', 1.0), tele=M.PLANTAS[formato].get('tele', 1.0))
     F = M.Filme(types.SimpleNamespace(S=S, ch=ch, fps=fps, t0=t0, nf=nf, formato=formato), D)
     E.painel(M.CANAIS, 100); F.cameras(); q = {}
     for c in E.CAMERAS:
@@ -79,7 +79,7 @@ def momentos_espiral(F, onde, fps, deitado):
 def momentos_lacre(F, onde, fps, deitado):
     c, k, d = F.C, F.quadro(F.FURA) - 1, F.QD - 1
     confere(plano_em(F, F.FURA)[0] in LAC.CLOSE_FURO, onde + ': o plastico fura no plano ' + plano_em(F, F.FURA)[0])
-    confere(F.planos[0][0] in ('ruga', 'furo') and F.ESTICA < F.FURA < F.td, onde + ': a historia do rasgo saiu da ordem')
+    confere(F.planos[0][0] in ('titulo', 'passa') and F.ESTICA < F.FURA < F.td, onde + ': a historia do rasgo saiu da ordem')
     confere((np.diff(c['folha']) >= -1e-6).all() and (np.diff(c['rasgo']) >= -1e-6).all(), onde + ': o rasgo fecha de novo')
     confere(c['rasgo'][:max(k - 1, 0)].max(initial=0) == 0 and c['folha'][:max(k - 1, 0)].max(initial=0) <= LAC.N_ESTICA + 1e-6, onde + ': rasga antes de furar')
     confere(abs(c['folha'][d] - LAC.CHEIO) < 1e-6 and c['aceso'][d] == 1, onde + ': o rasgo nao esta inteiro na revelacao')
@@ -88,9 +88,9 @@ def momentos_lacre(F, onde, fps, deitado):
 
 def momentos_iris(F, onde, fps, deitado):
     c, d, u = F.C, F.QD - 1, CC.tempo(F.m)
-    i = next(k for k, p in enumerate(F.planos) if p[0] == 'mergulho'); a, b = F.planos[i], F.planos[i + 1]
+    i = next(k for k, p in enumerate(F.planos) if p[0] in ('mergulho', 'passa')); a, b = F.planos[i], F.planos[i + 1]
     confere(b[0] == 'capa' and b[1] == F.QD and a[3] == b[3] == CC.PRINCIPAL, onde + ': o mergulho aprovado e um plano so, na principal, ate depois do drop')
-    confere(i > 0 and F.planos[i - 1][3] != a[3], onde + ': corte para o mergulho na mesma camera')
+    confere(i == 0 or F.planos[i - 1][3] != a[3], onde + ': corte para o mergulho na mesma camera')
     confere(b[2] >= min(F.NF, F.quadro(F.td + 8 * u) - 1), onde + ': corta antes de a camera sair do olho')
     o = bpy.data.objects[E.CAMERAS[a[3]]]; lugar = lambda q: (bpy.context.scene.frame_set(q), np.array(o.matrix_world.translation))[1]; cam = [lugar(q) for q in range(a[1], min(b[2], F.quadro(F.td + 6 * u)))]
     confere(max(np.linalg.norm(y - x) for x, y in zip(cam, cam[1:])) < 1.6 * 24 / fps * max(1, 0.484 / u), onde + ': a camera pula no meio do mergulho')
@@ -109,7 +109,7 @@ def momentos_eclipse(F, onde, fps, deitado):
     for x in ('corre', 'sobe'): confere((np.diff(c[x]) > 0).all(), onde + ': o relogio %s volta' % x)
     confere(c['onda_f'][:d].max() < 1e-6 and (np.diff(c['onda_t'][d:]) < 0).sum() >= 0.9 * sum(F.td + 0.3 * u < b < (F.NF - 2) / fps for b in F.m['batidas']), onde + ': batida sem onda na lava')
     i = next(j for j, p in enumerate(F.planos) if p[0] == 'capa'); a, b = F.planos[i - 1], F.planos[i]
-    confere(a[0] == 'chega' and b[1] == F.QD, onde + ': o plano antes do drop nao chega na capa')
+    confere(a[0] in ('chega', 'passa') and b[1] == F.QD, onde + ': o plano antes do drop nao chega na capa')
     fim, ini = F.pose(*a[:3])[0](1.0), F.pose(*b[:3])[0](0.0)
     confere(np.linalg.norm(np.array(fim[0]) - ini[0]) < 0.02, onde + ': a camera pula no drop')
     confere(all(c['na_capa'][q[1] - 1:q[2]].max() == 0 for q in F.planos if q[0] in ('lava', 'rosto')), onde + ': ficha acesa em plano fechado')
@@ -154,6 +154,8 @@ for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFI
             confere(len(bpy.data.cameras) == 3, onde + ': %d cameras; o padrao sao 3' % len(bpy.data.cameras))
             for k in SO_AVANCA:
                 if k in A.C: d = np.diff(np.asarray(A.C[k], float)); confere((d >= -1e-6).all() or (d <= 1e-6).all(), onde + ': o giro %s volta para tras' % k)
+            passo = CC.tempo(CC.musica(S, t0, fps, nf)); antes = [p for p in A.planos if p[1] < A.QD]      # dono, 24/12: sem corte rapido, e nenhum perto do drop
+            confere(antes[-1][3] == CC.PRINCIPAL and all(abs((q[1] - A.QD) / fps) >= 7.7 * passo for q in A.planos if q[1] not in (1, A.QD, A.QD + 1)), onde + ': corte rapido perto do drop %s' % [q[:3] for q in A.planos])
             for F in (A, B):
                 MOMENTOS[nome_f](F, onde, fps, F is B)
                 confere(any(p[0] == 'capa' and p[1] <= F.QD + 1 <= p[2] for p in F.planos), onde + ': a revelacao nao cai na capa')

@@ -215,6 +215,15 @@ t0, dur, tot = jan('auto_drop')
 regista('janela "auto_drop": padrao do motor (%.0f s)' % J.AUTO_DROP_DUR_S, abs(dur - J.AUTO_DROP_DUR_S) < 1e-6)
 t0, dur, tot = jan(dict(auto_drop=True, dur_s=60))
 regista('janela {auto_drop,dur_s=60} em audio de 100 s cabe (t0 ajustado)', abs(dur - 60) < 1e-6 and 0 <= t0 <= 40.0 + 0.04, '%s %s' % (t0, dur))
+t0, dur, tot = jan(dict(auto_drop=True, dur_s=30))
+regista('auto_drop, 30 s: comeca 5,5 s antes do drop, e nao com ele no meio (dono, 24/12)', abs(t0 - 44.5) < 0.04 and abs(dur - 30) < 1e-6, '%s %s' % (t0, dur))
+jc = copy.deepcopy(j3); jc['events'] = dict(downbeat=[dict(t=x / 10) for x in range(0, 1000, 18)])
+regista('comeco: sem voz nem frase, no compasso', abs(RJ.comeco_relevante(jc, 50.0)[0] - 45.0) < 1e-6, str(RJ.comeco_relevante(jc, 50.0)))
+jc['events']['phrase_4'] = [dict(t=43.0), dict(t=44.0), dict(t=50.0)]
+regista('comeco: frase ganha do compasso; fora de 4,5 a 6,5 s nao conta', RJ.comeco_relevante(jc, 50.0)[0] == 44.0, str(RJ.comeco_relevante(jc, 50.0)))
+jc['curves']['vocal_active'] = [1.0 if i < 4300 or i >= 4480 else 0.0 for i in range(10000)]
+regista('comeco: a voz que volta ganha da frase, com um sopro antes', abs(RJ.comeco_relevante(jc, 50.0)[0] - (44.8 - J.RESPIRO_S)) < 0.011, str(RJ.comeco_relevante(jc, 50.0)))
+ts = json.load(open(ANALISE, encoding='utf8')); regista('comeco: Too Sweet aos 8 s, como o dono ouviu', abs(RJ.comeco_relevante(ts, RJ.escolher_drop(ts)[0])[0] - 7.9) < 0.15, str(RJ.comeco_relevante(ts, RJ.escolher_drop(ts)[0])))
 t0, dur, tot = jan(dict(t0_s=3, dur_s=5))
 regista('janela fixa {t0_s,dur_s} inalterada', abs(t0 - 3) < 0.04 and abs(dur - 5) < 1e-6)
 

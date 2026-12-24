@@ -534,6 +534,26 @@ def reta(f, p0, p1, a0, a1, f0, f1, l0, l1=None, rola=(0, 0), n=2, ritmo='LINEAR
     return onde, n, ritmo
 
 
+def trajeto(passos, tempos, inteiro=False):
+    """Um movimento so por varios enquadramentos, sem corte. passos = [(f, de, ate)]: f como em `reta`, inteiro no quadro de `de` a `ate` (0 a 1); entre um e outro a camera viaja.
+    tempos = duracao em tempos da musica. inteiro = f recebe o u do plano todo, e nao o do seu pedaco."""
+    def onde(u):
+        r = None
+        for i, (f, de, ate) in enumerate(passos):
+            a, z = passos[i - 1][2] if i else 0.0, passos[i + 1][1] if i + 1 < len(passos) else 1.0
+            v = f(u if inteiro else min(1.0, max(0.0, (u - a) / max(1e-6, z - a))))
+            if r is None: r = v; continue
+            w = float(suave((u - a) / max(1e-6, de - a)))
+            if w > 0: r = tuple(np.asarray(x) + (np.asarray(y) - np.asarray(x)) * w for x, y in zip(r[:4], v[:4])) + tuple(float(x) * (float(y) / float(x)) ** w for x, y in zip(r[4:], v[4:]))
+        return r
+    return onde, max(9, int(round(tempos * 2.5)) + 1), 'BEZIER'
+
+
+def cedo(f, ate=0.6):
+    """O mesmo movimento, feito na 1a parte do plano e parando sem tranco: a passada pelo titulo termina antes de a camera sair dele."""
+    return lambda u: f(math.sin(math.pi / 2 * min(1.0, u / ate)))
+
+
 def cameras(planos, pose):
     """planos = [(tipo, 1o quadro, ultimo, camera)]. pose(tipo, a, z) = (f, chaves, ritmo), com f(u de 0 a 1) -> (posicao, para onde olha, onde foca, cima, lente, abertura).
     Cada camera segue o seu alvo, que tambem e o foco. Devolve os cortes [(quadro, camera)]."""
@@ -607,11 +627,11 @@ class Filme:
             if len(d): a = max(i, 0); self.pulso[a:a + len(d)] = np.maximum(self.pulso[a:a + len(d)], k * np.exp(-d / s))
 
     def partes(self, cs):
-        """Os cortes da politica em tres listas: antes da subida, a subida, e da revelacao em diante."""
+        """Os cortes da politica da revelacao em diante. Os de antes: `antes_do_drop`."""
         lim = 0.51 / self.fps                                         # td esta no quadro inteiro e o corte, no tempo exato da musica: menos de meio quadro e o mesmo instante
-        pre, pos = [c for c in cs if c[0] < self.td - lim], [c for c in cs if c[0] >= self.td - lim]
+        pos = [c for c in cs if c[0] >= self.td - lim]
         if not pos or pos[0][0] > self.td + lim: pos = [(self.td, CC.PRINCIPAL, 'drop')] + pos
-        return [c for c in pre if c[2] != 'subida'], [c for c in pre if c[2] == 'subida'], pos
+        return pos
 
     def fecha(self, fora):
         """fora = [(tipo, 1o quadro, camera)] -> self.planos = [(tipo, 1o quadro, ultimo, camera)]."""
@@ -656,10 +676,22 @@ class Filme:
         casa, face = np.array(self.D['cam'], float), np.array(self.FACE, float)
         return face + (casa - face) * ((y - face[1]) / (casa[1] - face[1])) + np.array((dx, 0, dz), float)
 
+    def antes_do_drop(self, cs, meio):
+        """Os planos ate o drop. O 1o passa pelo titulo (dono, 24/12); o ultimo CHEGA no lugar da capa e atravessa o drop; um so faz as duas coisas ('passa'). meio = {camera: tipo} dos outros."""
+        ab = [c for c in cs if c[0] < self.td - 0.51 / self.fps]
+        if len(ab) == 1: return [('passa', self.quadro(ab[0][0]), ab[0][1])]
+        return [('titulo' if i == 0 else 'chega' if i == len(ab) - 1 else meio[c], self.quadro(x), c) for i, (x, c, _) in enumerate(ab)]
+
+    CHEGAM, TERMINA = ('passa', 'chega'), 1.5                      # quem chega, e a quantos graus do rosto pode terminar
+
     def cameras(self):
-        """REGRA do rosto (dono, 19/12), no nosso limite mais duro: onde ele aparece, ate 6 graus da frente dele."""
+        """REGRA do rosto (dono, 19/12), no nosso limite mais duro: onde ele aparece, ate 6 graus da frente dele. Quem CHEGA vem do titulo ou de uma peca: na metade final, ate 18 (20% do angulo, a regra dele), e termina de frente."""
         face = np.array(self.FACE, float); casa = np.array(self.D['cam'], float) - face
         angulo = lambda v: math.degrees(math.acos(min(1.0, v @ casa / np.linalg.norm(v) / np.linalg.norm(casa))))
         self.graus = max([angulo(self.pose(t, a, z)[0](u)[0] - face) for t, a, z, _ in self.planos if t in self.DE_FRENTE for u in np.linspace(0, 1, 13)] or [0.0])
+        for t, a, z, _ in self.planos:
+            if t in self.CHEGAM and t not in self.DE_FRENTE:
+                g = [angulo(self.pose(t, a, z)[0](u)[0] - face) for u in np.linspace(0.62, 1, 9)]
+                if max(g) > 18 or g[-1] > self.TERMINA: raise ValueError('a camera que chega ao rosto passa a %.1f graus e termina a %.1f: %s' % (max(g), g[-1], t))
         if self.graus > 6.0: raise ValueError('camera a %.1f graus do rosto (limite 6): %s' % (self.graus, [(t, a, round(max(angulo(self.pose(t, a, z)[0](u)[0] - face) for u in np.linspace(0, 1, 13)), 1)) for t, a, z, _ in self.planos if t in self.DE_FRENTE]))
         self.cortes = cameras(self.planos, self.pose)

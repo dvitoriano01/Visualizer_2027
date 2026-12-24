@@ -13,13 +13,13 @@ from mathutils import Matrix, Vector, noise
 import capa_cortes as CC, capa_pecas as E, core_lua as L, tpl_core as K, tpl_params as C
 
 # plantas de labs/artstudio-spike/src/capa/templates/eclipse.ts, em lados menores: centro do triangulo e escala. E A UNICA coisa que o formato muda (dono, 23/12, E122)
-PLANTAS = {'9x16': dict(centro=(0.5, 0.8), esc=1.12, lente=1.0), '16x9': dict(centro=(8 / 9, 0.45), esc=1.0, lente=0.7)}
+PLANTAS = {'9x16': dict(centro=(0.5, 0.72), esc=1.12, lente=1.0, tele=1.6), '16x9': dict(centro=(8 / 9, 0.45), esc=1.0, lente=0.7, tele=0.7)}
 DIST = 6.25                                    # da camera principal ao plano do triangulo
 Y_ART, Y_ASTRO = 0.31, 2.95                    # profundidade do artista e do astro
 INC, DESCE = math.radians(14), 1.38            # o triangulo quase de frente; quanto a ponta desce do centro
 TUBOS = ((1.62, 1.00, 0.018, 8.0), (1.50, 0.92, 0.005, 3.5), (1.75, 1.08, 0.005, 3.5))      # meia largura, tamanho, grossura, luz: o principal e as duas linhas finas
 FICHA = 4                                      # tempos do drop ate a ficha acender
-CANAIS = ('kick', 'caixa', 'baixo', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'onda_t', 'onda_f', 'vela', 'fora', 'solar', 'traco', 'titulo_b', 'ficha_t', 'corre', 'sobe', 'empurra', 'na_capa')
+CANAIS = ('kick', 'caixa', 'baixo', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'onda_t', 'onda_f', 'vela', 'fora', 'solar', 'traco', 'titulo_b', 'ficha_t', 'corre', 'sobe', 'empurra', 'na_capa', 'pre')
 # a tabela do designer: que sinal move o que, com dose e teto. Tres elementos reagem: a onda na lava (bumbo), o triangulo (caixa), a nevoa e a brasa do chao (baixo)
 DOSE = {
     'onda': {'sinal': 'onda_f', 'familia': 'batida', 'dose': 19.0, 'teto': 26.0},
@@ -235,11 +235,11 @@ def monta(ctx):
     bp.inputs['Strength'].default_value, bp.inputs['Distance'].default_value = 0.25, 0.004; l.new(E.mancha(n, l, E.no(n, 'TexCoord').outputs['Object'], 28, 6), bp.inputs['Height']); l.new(bp.outputs[0], bs.inputs['Normal'])
     bs.inputs['Emission Color'].default_value = (*E.mistura(viva(AC, 0.10), E.lin('#ffdca6'), 0.82), 1)
     idade = E.conta(n, l, 'MAXIMUM', E.conta(n, l, 'SUBTRACT', E.canal(n, l, nt, 'SUBIU', 'titulo_b'), E.no(n, 'Attribute', attribute_name='quando').outputs['Fac']), 0.0)
-    l.new(E.conta(n, l, 'ADD', E.conta(n, l, 'MULTIPLY', E.conta(n, l, 'EXPONENT', E.conta(n, l, 'DIVIDE', idade, -0.87)), 7.0), 0.80), bs.inputs['Emission Strength'])
+    l.new(E.conta(n, l, 'MULTIPLY', E.conta(n, l, 'ADD', E.conta(n, l, 'MULTIPLY', E.conta(n, l, 'EXPONENT', E.conta(n, l, 'DIVIDE', idade, -0.87)), 7.0), 0.80), E.canal(n, l, nt, 'LUME', '1 if titulo_b>-0.3 else 0.03')), bs.inputs['Emission Strength'])
     tit = une('TITULO', [o for o, _, _ in E.solido(P, TI, 'X', Y_TIT, m, 0.076, 0.004)], m); alto = max(v.co.z for v in tit.data.vertices) - CHAO
     g = E.Geo('SOBE'); c_ = g.conta; idade = c_('SUBTRACT', g.valor('SUBIU', 'titulo_b'), g.campo('quando')); falta = c_('POWER', c_('SUBTRACT', 1.0, c_('DIVIDE', c_('ADD', idade, 0.2), 0.7, prende=True)), 3.0)
     d = c_('MAXIMUM', c_('SUBTRACT', idade, 0.41), 0.0); treme = c_('MULTIPLY', c_('MULTIPLY', c_('EXPONENT', c_('DIVIDE', d, -0.25)), c_('SINE', c_('MULTIPLY', d, 14.5))), 0.027)
-    g.move(tit, desloca=g.vezes((0.0, 0.0, 1.0), c_('SUBTRACT', treme, c_('MULTIPLY', falta, alto + 0.35))))
+    g.move(tit, desloca=g.vezes((0.0, 0.0, 1.0), c_('SUBTRACT', treme, c_('MULTIPLY', c_('MULTIPLY', falta, g.valor('PRE', '1-pre')), alto + 0.35))))
 
     # ---------------- ficha da capa: acende por partes ----------------
     kit = ctx.lanc; ids = [c['id'] for c in MAN['camadas']]
@@ -257,8 +257,8 @@ def monta(ctx):
         o = K.luz(nome, 'AREA', tuple(pos), tuple(alvo), cor, f, w, tam); o.visible_glossy = nome != 'CHAVE'
         if nome == 'QUENTE': o.light_linking.receiver_collection = K.colecao('heroi')      # no deitado ela manchava o chao de vermelho
     aceso = 'aceso*min(1,max(0,1.6*titulo_b+0.4))'
-    o = K.luz('CHAVE_TITULO', 'AREA', (-0.55, Y_TIT - 2.1, 0.8), (0, Y_TIT, CHAO + 0.1), (1.0, 0.90, 0.74), aceso + '-0.08', 260, (3.0, 0.45)); o.light_linking.receiver_collection = K.colecao('titulo')      # so as letras: nao clareia o chao
-    K.luz('BRASA_TITULO', 'AREA', (0, Y_TIT - 0.4, CHAO + 0.03), (0, Y_TIT + 0.1, CHAO + 0.2), viva(AC, 0.10), aceso + '*(0.8+%s)-0.08' % reage('nevoa'), 5, (2.9, 0.11))
+    o = K.luz('CHAVE_TITULO', 'AREA', (-0.55, Y_TIT - 2.1, 0.8), (0, Y_TIT, CHAO + 0.1), (1.0, 0.90, 0.74), aceso + '+0.10*pre-0.08', 260, (3.0, 0.45)); o.light_linking.receiver_collection = K.colecao('titulo')      # so as letras: nao clareia o chao
+    K.luz('BRASA_TITULO', 'AREA', (0, Y_TIT - 0.4, CHAO + 0.03), (0, Y_TIT + 0.1, CHAO + 0.2), viva(AC, 0.10), aceso + '*(0.8+%s)+1.6*pre-0.08' % reage('nevoa'), 5, (2.9, 0.11))
     o = K.luz('LUZ_DO_SOL', 'SPOT', tuple(CA + a_(0, 5.2, 0.9)), (-0.4, -2.7, -0.7), OURO, fase('solar', '0.20+0.10*secao+0.5*drop*r_drop', 0.08), 2070); o.data.spot_size, o.data.spot_blend, o.data.shadow_soft_size = math.radians(74), 0.7, 0.2      # na totalidade, o que sobra e a coroa
     for i, k in ((0, 2.32), (2, 1.96)): K.driver(o, 'location', '%.4f*fora' % k, piso=o.location[i], idx=i)
     for x in K.colecao('luzes').objects: x.visible_camera = False; x.visible_volume_scatter = x == o      # so o sol acende a nevoa
@@ -279,7 +279,7 @@ def monta(ctx):
     K.driver(w.node_tree, 'nodes["Background"].inputs[1].default_value', fase('0.10+0.5*vela*(1-solar)', '1.0'))
 
     # ---------------- a musica ----------------
-    F_ = Filme(ctx, dict(cam=tuple(P.cam), d=P.d, lente=P.lente, kk=PL['lente'], rosto=ROSTO, ca=CA, ra=RA, chao=CHAO, ponta=np.array(PONTA)))
+    F_ = Filme(ctx, dict(cam=tuple(P.cam), d=P.d, lente=P.lente, kk=PL['lente'], tele=PL['tele'], rosto=ROSTO, ca=CA, ra=RA, chao=CHAO, ponta=np.array(PONTA), letras=np.array((max(v.co.x for v in tit.data.vertices), Y_TIT, CHAO + alto / 2))))
     F_.cameras()
     E.grava(F_.C)
     for o in (pedras, tit, sol): o.cycles.use_deform_motion = False      # o sol pula a cada corte: com borrao, saia esticado
@@ -290,7 +290,7 @@ def monta(ctx):
 
 # ================================================================ a musica: a historia do eclipse e onde cada camera olha ================================================================
 class Filme(E.Filme):
-    CANAIS, DE_FRENTE = CANAIS, ('longe', 'chao', 'lua', 'chega', 'capa', 'lava', 'rosto')
+    CANAIS, DE_FRENTE = CANAIS, ('longe', 'chao', 'lua', 'capa', 'lava', 'rosto')
 
     def __init__(self, ctx, D):
         super().__init__(ctx, D)
@@ -302,14 +302,8 @@ class Filme(E.Filme):
         self._historia()
 
     def _planos(self, cs):
-        """A politica diz quando e qual camera; aqui se diz o que ela ve. O ultimo plano antes do drop sempre CHEGA ao lugar da capa: o triangulo se desenha de frente e o corte nao aparece."""
-        X, B = CC.MACRO, CC.BAIXA; ab, rap, pos = self.partes(cs)
-        fora = [('sol' if i == 0 else {CC.PRINCIPAL: 'longe', B: 'chao', X: 'lua'}[c], self.quadro(x), c) for i, (x, c, _) in enumerate(ab)]
-        if rap: fora += [(t, self.quadro(x), c) for (x, c, _), t in zip(rap, ('chao', 'lua', 'chega')[-len(rap):])]
-        else:
-            x = self.quadro(self.em(-3))
-            if x > fora[-1][1] + self.fps: fora.append(('chega', x, X if fora[-1][2] == B else B))
-            else: fora[-1] = ('chega', *fora[-1][1:])
+        """A politica diz quando e qual camera; aqui se diz o que ela ve."""
+        X, B = CC.MACRO, CC.BAIXA; pos = self.partes(cs); fora = self.antes_do_drop(cs, {CC.PRINCIPAL: 'longe', B: 'chao', X: 'lua'})
         fora += [({CC.PRINCIPAL: 'capa', B: 'lava', X: 'rosto'}[c], self.quadro(x), c) for x, c, _ in pos]
         self.fecha(fora)
 
@@ -324,6 +318,9 @@ class Filme(E.Filme):
         # relogios que so avancam: a batida da impulso, nunca puxa para tras (dono, 23/12)
         c['corre'], c['sobe'] = np.cumsum(1 + 1.4 * c['kick']) / self.fps, np.cumsum(0.10 + on * (0.20 + 1.1 * np.exp(-solta / 0.7) + 0.15 * c['kick'])) / self.fps
         c['empurra'] = 0.86 + 0.14 * np.where(on > 0, 1 - 0.8 * np.exp(-solta / 0.35), 0.2 * t / td) + 0.05 * (1 - np.exp(-solta / 20))      # o drop empurra as pedras
+        # o titulo esta de pe, frio, no 1o plano; afunda na brasa quando a camera o deixa, e volta incandescente depois do drop
+        tipo, a, z, _ = self.planos[0]; ini, fim = (z - 1.8 * u * self.fps, z) if tipo == 'titulo' else (a + 0.46 * (z - a), a + 0.72 * (z - a))
+        c['pre'] = 1 - suave((np.arange(self.NF) + 1 - ini) / (fim - ini))
         c['na_capa'] = np.zeros(self.NF)
         for tipo, a, z, _ in self.planos:
             if tipo == 'capa': c['na_capa'][a - 1:z] = 1.0           # nos planos fechados a ficha sairia cortada
@@ -331,11 +328,15 @@ class Filme(E.Filme):
     def pose(self, tipo, a, z):
         D, kk, LC = self.D, self.D['kk'], self.D['lente']; p, casa, face, ca, reta, li = lambda *x: np.array(x, float), np.array(self.D['cam'], float), np.array(self.FACE, float), np.array(self.D['ca'], float), E.reta, self.linha
         reto = casa + (0, 9, 0)                                    # a principal olha reto, como na capa
-        if tipo == 'sol': q = ca + D['ra'] * p(0.55, -0.35, 0.62); return reta(2.0, p(-1.56, 0.67, 1.83), p(-1.30, 0.52, 2.03), q + (-0.13, 0, 0.04), q + (0.09, 0, 0.13), q, q, 46 * kk, rola=(0.12, 0.03))
+        q = ca + D['ra'] * p(0.55, -0.35, 0.62); sol = reta(2.0, p(-1.56, 0.67, 1.83), p(-1.30, 0.52, 2.03), q + (-0.13, 0, 0.04), q + (0.09, 0, 0.13), q, q, 46 * kk, rola=(0.12, 0.03))
+        w, y, h = D['letras']; tl = D['tele']; tit = reta(2.8, p(-0.72 * w, y - 1.15, h - 0.03), p(0.34 * w, y - 1.35, h + 0.05), p(-0.50 * w, y, h + 0.20), p(0.46 * w, y, h + 0.24), p(-0.50 * w, y, h), p(0.46 * w, y, h), 38 * tl, rola=(0.03, 0), ritmo='SINE')      # rente as letras, com o eclipse atras
+        fim, tempos = reta(6.0, casa, casa, reto, reto, face, face, LC), (z - a) / self.fps / self.u
+        if tipo == 'titulo': return tit
+        if tipo == 'passa': return E.trajeto([(E.cedo(tit[0]), 0, 0.42), (fim[0], 0.96, 1)], tempos)
+        if tipo == 'chega': return E.trajeto([(sol[0], 0, 0.26), (fim[0], 0.90, 1)], tempos)      # da beirada do sol ate o quadro da capa
         if tipo == 'longe': return reta(3.2, casa + (0.42, 0.5, 0.34), casa + (0.10, 0.1, 0.08), reto + (-0.3, 0, 0.5), reto + (-0.05, 0, 0.1), face, face, LC, rola=(-0.03, 0), ritmo='SINE')
         if tipo == 'chao': return reta(2.4, li(-4.7, 0.36, -0.34), li(-4.1, 0.16, -0.34), p(0.05, 0, 0.36), p(0, 0, 0.52), p(0.4, -2.7, D['chao']), face, 40 * kk, rola=(-0.05, 0))
         if tipo == 'lua': return reta(2.8, li(-5.6, 0.42, -0.30), li(-5.35, 0.22, -0.24), ca + (0.05, 0, 0.08), ca, ca, ca, 100 * kk, rola=(0.04, 0))
-        if tipo == 'chega': return reta(3.2, li(-4.4, -0.36, 0.20), casa, p(0, 2.75, 0.75), reto, face, face, LC, rola=(0.05, 0), n=7, ritmo='BEZIER', curva=lambda u: suave(u) ** 1.3)
         if tipo == 'capa' and a <= self.QD: return reta(6.0, casa, casa + (0.04, 0.14, 0.01), reto, reto + (0, 0, 0.02), face, p(0, -1.7, 0), LC, ritmo='SINE')
         if tipo == 'capa': return reta(7.0, casa + (0.08, -0.12, 0.06), casa, reto + (0, 0, -0.05), reto, p(0, -1.7, 0), p(0, -1.7, 0), LC, rola=(0.02, 0), ritmo='SINE')
         if tipo == 'lava': return reta(2.6, li(-3.0, 0.24, -0.22), li(-2.55, -0.12, -0.19), p(0, 0.2, 0.05), p(0, 0.2, 0.22), D['ponta'], D['ponta'] + (0, 0.3, 0.3), 30 * kk, rola=(-0.05, 0.01), ritmo='SINE')      # rente a lava, com as ondas vindo
@@ -346,7 +347,7 @@ class Filme(E.Filme):
         """Seis quadros que contam o filme (preview_stills)."""
         meio = lambda tipos: next(((a + z) // 2 for t, a, z, _ in self.planos if t in tipos), None); no = lambda b: self.quadro(self.td + b * self.u)
         fim = next(z for t, a, z, _ in self.planos if t == 'capa')
-        return {'1_calma': self.quadro(self.ACORDA + 0.2), '2_kick': meio(('chao', 'longe')) or self.quadro(self.td * 0.5), '3_caixa': no(-0.4), '4_hat': no(1.5), '5_baixo': min(fim, no(9)), '6_drop': meio(('lava', 'rosto')) or self.NF}
+        return {'1_calma': self.quadro(self.ACORDA + 0.2), '2_kick': meio(('chega', 'passa')) or self.quadro(self.td * 0.5), '3_caixa': no(-0.4), '4_hat': no(1.5), '5_baixo': min(fim, no(9)), '6_drop': meio(('lava', 'rosto')) or self.NF}
 
     def resumo(self):
         return 'totalidade em %.2f s; titulo sobe em %.2f s; ficha em %.2f s; planos %s; rosto a no maximo %.1f graus' % (

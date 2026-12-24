@@ -14,7 +14,7 @@ import capa_cortes as CC, capa_pecas as E, tpl_core as K
 # E A UNICA coisa que o formato muda (dono, 23/12, E122): enquadramento. `lente` = abertura das cameras de perto no quadro deitado. Corte, plano, canal e movimento
 # nunca olham o formato: teste_um_filme.py falha se olharem.
 PLANTAS = {'9x16': dict(disco=(0.5, 0.795, 0.36), topo=0.525, alto=0.75, cabeca=0.328, lente=1.0), '16x9': dict(disco=(1.09, 0.5, 0.4), topo=0.2, alto=0.84, cabeca=0.365, lente=0.7)}
-CLOSE_AGULHA = ('toque',)     # momento obrigatorio: a agulha pousa em close (dono, 23/12)
+CLOSE_AGULHA = ('toque', 'passa')     # momento obrigatorio: a agulha pousa em close (dono, 23/12)
 PASSO, AGULHA = 0.0192, 0.78
 NFI, LAD, ANTES_FIO = 300, 6, 0.7
 SEM_AGULHA = 1.0         # s, no maximo, de disco girando sem a agulha (REGRA do dono, 21/12)
@@ -22,7 +22,7 @@ PERTO = (1.5, 1.0)       # quanto a crista do baixo e o salto do bumbo crescem c
 # posicao e rotacao (graus) da camera de 40 mm nos tres prints do dono (21/12, E110)
 PRINTS = (((0.98872, -0.33882, -0.78533), (148.78, -44.103, 0.086596)), ((0.98872, -1.4288, -0.80533), (118.78, -44.103, 1.0866)), ((0.058717, -1.1888, -1.1853), (118.78, -1.1035, 1.0866)))
 # os 7 canais do motor (kick, caixa, hat, baixo, drop) mais os da historia. drop_t: segundos desde a revelacao; golpe_t: desde o ultimo drop; bate_t: desde a ultima batida
-CANAIS = ('kick', 'caixa', 'hat', 'baixo', 'voz', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'bate_f', 'perto', 'calma', 'cheia', 'corte', 'braco', 'braco_sobe',
+CANAIS = ('pre', 'kick', 'caixa', 'hat', 'baixo', 'voz', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'bate_f', 'perto', 'calma', 'cheia', 'corte', 'braco', 'braco_sobe',
           'giro_disco', 'giro_vel', 'giro_imp', 'corre', 'pontos')
 # a tabela do designer (filmes.json): que sinal move o que, com dose e teto
 DOSE = {
@@ -448,9 +448,10 @@ def monta(ctx):
     l.new(E.faixa(n, l, gasto, (1.065, 1.11), (0.0, 0.8)), mx.inputs[0])
     l.new(mx.outputs[2], bs.inputs['Base Color'])
     LETRAS = sorted(E.solido(P, ctx.camada('titulo_material'), 'X', PAP - 0.035, m, 0.07, 0.008), key=lambda o: (-round(o[0].location.z * 2), o[0].location.x))
+    cantos = [o.matrix_basis @ Vector(c) for o, _, _ in LETRAS for c in o.bound_box]; TI = sum((Vector(f(c[i] for c in cantos) for i in range(3)) for f in (min, max)), Vector()) / 2; LARGO = max(c.x for c in cantos) - min(c.x for c in cantos)
     for k, (o, pv, li_) in enumerate(LETRAS):
         a = 0.035 * k  # cada letra sai um pouco depois da outra e balança até parar
-        K.driver(o, 'location', '%.5f+0.12*exp(-max(drop_t-%.3f,0)/0.10)*cos(17*max(drop_t-%.3f,0))-0.018*kick*r_batida*(drop_t>%.3f)' % (o.location.y, a, a, a + 0.5), idx=1)
+        K.driver(o, 'location', '%.5f+0.12*(1-pre)*exp(-max(drop_t-%.3f,0)/0.10)*cos(17*max(drop_t-%.3f,0))-0.018*kick*r_batida*(drop_t>%.3f)' % (o.location.y, a, a, a + 0.5), idx=1)
 
     # botão do andamento: sobe até os 124 BPM
     if 'pitch_botao' in CAM_:
@@ -514,7 +515,7 @@ def monta(ctx):
         o.parent = pai if o != pai else None
 
     # ---------------- a musica ----------------
-    F_ = Filme(ctx, dict(cam=tuple(P.cam), d=P.d, lente=P.lente, B0=float(B0), B1=float(B1), BETAS=BETAS, R_AG=TAB[:, 0], TH_AG=TAB[:, 1], PONTA=PONTA, kk=PL['lente']))
+    F_ = Filme(ctx, dict(cam=tuple(P.cam), d=P.d, lente=P.lente, B0=float(B0), B1=float(B1), BETAS=BETAS, R_AG=TAB[:, 0], TH_AG=TAB[:, 1], PONTA=PONTA, kk=PL['lente'], letras=np.array((TI.x, TI.y, TI.z, LARGO / 2))))
     cache.frame_start = F_.fio(arq_)
     F_.cameras()
     E.grava(F_.C)
@@ -527,7 +528,7 @@ def monta(ctx):
 # ================================================================ a musica: agulha, canais e onde cada camera olha ================================================================
 class Filme(E.Filme):
     """Da musica (sinais do motor) aos canais, aos planos e ao fio. Os cortes sao os de capa_cortes. Excecao dele (21/12) a regra do rosto: os planos da agulha."""
-    CANAIS, DE_FRENTE = CANAIS, ('capa', 'rosto')
+    CANAIS, DE_FRENTE, CHEGAM = CANAIS, ('capa', 'rosto'), ()      # quem chega aqui vem da agulha: e a excecao
 
     def __init__(self, ctx, D):
         super().__init__(ctx, D)
@@ -541,21 +542,12 @@ class Filme(E.Filme):
     def _planos(self, cs):
         """planos = [(tipo, quadro inicial, quadro final, camera)]. A politica diz quando e principal ou nao; aqui se diz o que a camera ve na Espiral."""
         P, B, X = CC.PRINCIPAL, CC.BAIXA, CC.MACRO
-        ab, rap, pos = self.partes(cs)
-        fora, pr = [], 0
-        for x, c, mot in ab:
-            if mot == 'momento': tipo = 'toque'                               # abre em close: a agulha desce e pousa
-            elif c == P: tipo = 'mesa' if pr % 2 == 0 else 'alto'; pr += 1
-            else: tipo = 'pouso' if c == B else 'agulha'
-            fora.append((tipo, self.quadro(x), c))
-        fora += [(t, self.quadro(x), c) for (x, c, _), t in zip(rap, ('agulha', 'sulco', 'chega')[-len(rap):] if rap else ())]
+        pos = self.partes(cs)
+        fora = [('toque' if t == 'titulo' else t, a, c) for t, a, c in self.antes_do_drop(cs, {P: 'mesa', B: 'pouso', X: 'agulha'})]      # abre em close: a agulha desce e pousa, e so entao a camera passa pelo titulo
         vez = 0
         for k, (x, c, mot) in enumerate(pos):
             fim = pos[k + 1][0] if k + 1 < len(pos) else self.NF / self.fps
             if c == P: tipo = 'capa'
-            elif mot == 'subida':
-                if fora[-1][2] == c: c = X if c == B else B
-                tipo = 'rosto' if c == B else 'agulha'
             else:
                 calmo = self.calmo(x + 0.5)
                 tipo = 'rosto' if calmo or fim - x < 12 * CC.tempo(self.m) else ('volta', 'volta', 'rosto')[vez % 3]; vez += tipo != 'rosto' or not calmo
@@ -596,7 +588,10 @@ class Filme(E.Filme):
         t, td, on, dt24, ch = self.t, self.td, self.depois, 24 / self.fps, self.ch
         c = self.C = self.comuns()
         k_ = max(1, int(0.4 * self.fps))
-        c['perto'] = np.convolve(np.pad(self._em('toque', 'agulha', 'sulco', 'volta').astype(float), (k_, k_), 'edge'), np.ones(2 * k_ + 1) / (2 * k_ + 1), 'same')[k_:-k_]
+        # as letras saem do papel quando a camera passa por elas, voltam para dentro, e no drop saem de vez
+        _, a, z, _ = self.planos[0]; so = self.planos[0][0] == 'passa'; n0, i_ = self.POUSA * self.fps + 1, np.arange(self.NF) + 1; f0, f1 = (a + 0.62 * (z - a), a + 0.80 * (z - a)) if so else (z - 1.2 * self.fps, z)
+        c['pre'] = suave((i_ - n0) / (0.7 * self.fps)) * (1 - suave((i_ - f0) / (f1 - f0)))
+        c['perto'] = np.convolve(np.pad((self._em('agulha', 'sulco', 'volta') | (t < self.POUSA + 0.9)).astype(float), (k_, k_), 'edge'), np.ones(2 * k_ + 1) / (2 * k_ + 1), 'same')[k_:-k_]
         c['calma'], c['corte'], c['braco'], c['giro_disco'] = self.no_sulco, self.RC, self.BETA, self.gira
         c['cheia'] = np.where(on > 0, 0.62 + 0.38 * np.clip(ch['secao'] / 0.85, 0, 1), 0.34 + 0.14 * suave((t - td + 1.4) / 1.3))
         c['braco_sobe'] = -0.085 * (1 - suave((t - self.POUSA + 0.75) / 0.75)) + 0.0012 * np.sin(t * 190) * ((t > self.POUSA) & (t < td))
@@ -622,6 +617,8 @@ class Filme(E.Filme):
                 return al + vai(dist) * (math.cos(ps) * lado + math.sin(ps) * FORA), al, (foco or olha)(u), math.cos(ps) * FORA - math.sin(ps) * lado, lente[0] * (lente[1] / lente[0]) ** u, f
             return em, n, 'LINEAR'
 
+        _reta = E.reta
+
         def reta(f, p0, p1, a0, a1, foco):
             return lambda u: (p0 + (p1 - p0) * u, a0 + (a1 - a0) * u, foco, p(0, 0, 1), LC, f), 2, 'SINE'
 
@@ -640,7 +637,11 @@ class Filme(E.Filme):
             return pos, pos - passa([p(*g.col[2]) for g in giros]), PT[self.QD - 1] * (1 - k) + p(0, -0.10, 0) * k, passa([p(*g.col[1]) for g in giros]), 40.0 * kk, 6.3
 
         entre = lambda x, y: lambda u: p(*x) + (p(*y) - p(*x)) * u
-        if tipo == 'toque': return grua(7.0, (46 * kk,) * 2, (25, 36), (84, 62), (0.56, 0.44), perto, ponta)
+        # a agulha pousa em close (dono, 23/12) e, no mesmo movimento, a camera passa pelo titulo (dono, 24/12)
+        T, w = D['letras'][:3], D['letras'][3]; toque = grua(7.0, (46 * kk,) * 2, (25, 36), (84, 62), (0.56, 0.44), perto, ponta)[0]
+        u0 = min(0.40, (self.POUSA + 0.6) * self.fps / (z - a)); tit = lambda ate: lambda u: _reta(2.4, T + (-0.62 * w, -1.35, -0.42), T + (0.50 * w, -1.45, -0.30), T + (-0.46 * w, 0, 0), T + (0.50 * w, 0, 0.02), T + (-0.46 * w, 0, 0), T + (0.50 * w, 0, 0), 42 * kk)[0](min(1.0, max(0.0, (u - u0) / (ate - u0))))
+        if tipo == 'toque': return E.trajeto([(toque, 0, u0), (tit(1.0), u0 + 0.30 * (1 - u0), 1)], (z - a) / self.fps / CC.tempo(self.m), inteiro=True)
+        if tipo == 'passa': return E.trajeto([(toque, 0, u0), (tit(0.72), u0 + 0.24, 0.62), (reta(4.0, casa, casa, p(hx, 0, hz), p(hx, 0, hz), p(0, -0.08, 0))[0], 0.96, 1)], (z - a) / self.fps / CC.tempo(self.m), inteiro=True)
         if tipo == 'pouso': return grua(4.0, (46 * kk,) * 2, (13, 20), (104, 76), (1.45, 1.05), perto, ponta)
         if tipo == 'agulha': return grua(7.0, (40 * kk,) * 2, (24, 31), (70, 44), (0.70, 0.52), perto, ponta)
         if tipo == 'mesa': return grua(2.2, (44 * kk,) * 2, (36, 46), (-26, -10), (3.9, 3.5), entre((0.10, 0, 0.16), (0.12, 0, 0.02)), lambda u: p(0.60, 0, -0.40))

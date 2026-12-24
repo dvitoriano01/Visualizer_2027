@@ -30,7 +30,9 @@ ANALISE_SUFIXO = '.full.v02.json'      # nome que o leitor de sinais (t1_signals
 ANALISE_PARAMS = ROOT + '/assets/audio/bench/tuned4.json'   # parametros do analisador (mesmos de scripts/audio/run_export.py)
 
 # janela 'auto_drop': o drop cai nesta fracao da janela (0 = no inicio, 0.5 = centro). Contrato diz "centra no drop".
-AUTO_DROP_FRAC = 0.5
+AUTO_DROP_FRAC = 0.5                   # so em trecho curto demais para a regra de baixo: o drop fica no meio
+ANTES_DO_DROP = (4.5, 5.5, 6.5)        # o trecho comeca de 4,5 a 6,5 s antes do drop, o mais perto de 5,5 (dono, 24/12: "5 ou 6 segundos antes")
+RESPIRO_S = 0.12                       # e um sopro antes de a voz entrar, para nao cortar a primeira silaba
 DROP_JANELA_S = 4.0                    # janela (antes/depois) para medir o salto de energia ao escolher entre varios drops
 AUTO_DROP_DUR_S = 15.0                 # duracao usada quando a janela e 'auto_drop' (o schema nao traz duracao)
 JANELA_PADRAO = dict(t0_s=0.0, dur_s=15.0)     # sem 'janela' no spec

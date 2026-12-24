@@ -18,7 +18,7 @@ IRIS = PUPILA * 1.86
 MEIA, ALTO, BAIXO = IRIS * 1.36, IRIS * 0.74, IRIS * 0.86      # a abertura das palpebras
 DEG, DE, ATE = 17, 0.95, -4.15                 # degraus: quantos, de onde saem, ate onde vem
 MERGULHO, ESCADA, FECHA = -3, 2.4, 4.7         # em tempos, contados do drop: a camera mergulha, a escada comeca a sair, o titulo fecha no 1o tempo depois disto
-CANAIS = ('kick', 'caixa', 'baixo', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'onda_t', 'onda_f', 'pupila', 'palpebra', 'vela', 'entra', 'corre', 'escada_t', 'desce_t', 'ficha_t')
+CANAIS = ('kick', 'caixa', 'baixo', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'onda_t', 'onda_f', 'pupila', 'palpebra', 'vela', 'entra', 'corre', 'escada_t', 'desce_t', 'ficha_t', 'pre')
 # a tabela do designer: que sinal move o que, com dose e teto. Tres elementos reagem: as fibras da iris (bumbo), a escada (caixa) e os nervos em volta do artista (baixo)
 DOSE = {
     'onda': {'sinal': 'onda_f', 'familia': 'batida', 'dose': 5.0, 'teto': 11.0},
@@ -322,7 +322,7 @@ def monta(ctx):
     me = K.malha('TITULO_TIRAS', V, [(k, k + 1, k + 2, k + 3) for k in range(0, len(V), 4)], tit.data.materials[0]); me.uv_layers.new(name='uv').data.foreach_set('uv', np.array(uv, np.float32).ravel()); tit.data = me
     for x, y in at.items(): E.atributo(tit, x, y)
     g = E.Geo('TIRAS'); c_ = g.conta; ft, ini = g.valor('FICHA', 'max(-9,ficha_t)'), g.campo('ini')
-    k = c_('DIVIDE', c_('ADD', ft, ini), ini, prende=True)
+    k = c_('MAXIMUM', c_('DIVIDE', c_('ADD', ft, ini), ini, prende=True), g.valor('PRE', 'pre'))       # inteiro no 1o plano, para a camera passar por ele; sai em tiras e volta no lugar da capa
     treme = c_('MULTIPLY', c_('SINE', c_('ADD', c_('MULTIPLY', ft, 55.0), g.campo('fase'))), g.valor('TREME', '0.03*exp(-max(0,ficha_t)/0.09)*(ficha_t>0)'))
     anda = c_('ADD', c_('MULTIPLY', c_('MULTIPLY', c_('SUBTRACT', 1.0, c_('POWER', k, 0.45)), g.campo('lado')), 3.2), treme)
     g.move(tit, posicao=nasce(g, c_('GREATER_THAN', k, 0.0), g.vezes((1, 0, 0), anda)))
@@ -344,7 +344,7 @@ def monta(ctx):
     K.mundo([x * 0.03 for x in viva(AC, 0.1)])
 
     # ---------------- a musica ----------------
-    F_ = Filme(ctx, dict(cam=tuple(P.cam), d=P.d, lente=P.lente, kk=PL['lente'], rosto=ROSTO))
+    F_ = Filme(ctx, dict(cam=tuple(P.cam), d=P.d, lente=P.lente, kk=PL['lente'], rosto=ROSTO, letras=np.array((*tit.location, max(v.co.x for v in me.vertices)))))
     F_.cameras()
     E.grava(F_.C)
     for o in (escada, tit): o.cycles.use_motion_blur, o.cycles.motion_steps = True, 3
@@ -376,7 +376,7 @@ ALINHA = trilho({97: 0, 148: 0, 182: 1, 240: 1}, 5)                             
 
 
 class Filme(E.Filme):
-    CANAIS, DE_FRENTE = CANAIS, ('mergulho', 'capa', 'degraus')
+    CANAIS, DE_FRENTE, TERMINA = CANAIS, ('mergulho', 'capa', 'degraus'), 6.0      # aqui o drop acontece dentro do mergulho
 
     def __init__(self, ctx, D):
         super().__init__(ctx, D)
@@ -390,15 +390,9 @@ class Filme(E.Filme):
 
     def _planos(self, cs):
         """A politica diz quando e principal ou nao; aqui se diz o que a camera ve na Iris. O mergulho e a volta sao UM plano so, na principal, sem corte (aprovado)."""
-        X, B = CC.MACRO, CC.BAIXA; ab, rap, pos = self.partes(cs); fora, lim = [], 0.51 / self.fps
-        for x, c, mot in ab:
-            fora.append(({CC.PRINCIPAL: 'vivo', B: 'cilios', X: 'fibra'}[c], self.quadro(x), c))
-        rap = [c for c in rap if c[0] < self.MERGULHA - lim]
-        fora += [(t, self.quadro(x), c) for (x, c, _), t in zip(rap, ('cornea', 'olho')[-len(rap):] if rap else ())]
-        fora = [f for f in fora if f[1] < self.quadro(self.MERGULHA)]
-        if fora[-1][2] == CC.PRINCIPAL:                            # sem cortes rapidos, quem vem antes do mergulho passa para outra camera: o corte nunca pula na mesma
-            fora[-1] = ('olho', fora[-1][1], X if len(fora) > 1 and fora[-2][2] == B else B)
-        fora += [('mergulho', self.quadro(self.MERGULHA), CC.PRINCIPAL), ('capa', self.QD, CC.PRINCIPAL)]
+        X, B = CC.MACRO, CC.BAIXA; pos = self.partes(cs)
+        fora = [('mergulho' if t == 'chega' else t, a, c) for t, a, c in self.antes_do_drop(cs, {CC.PRINCIPAL: 'vivo', B: 'cilios', X: 'cornea'})]
+        fora.append(('capa', self.QD, CC.PRINCIPAL))
         fora += [({CC.PRINCIPAL: 'capa', B: 'degraus', X: 'onda'}[c], self.quadro(x), c) for x, c, _ in pos[1:]]
         self.fecha(fora)
 
@@ -419,6 +413,8 @@ class Filme(E.Filme):
         antes = np.maximum(0.10 + 0.03 * np.sin(t * 1.7), pisca); antes = antes + (0.93 - antes) * suave((t - fe + 0.25) / 0.25)
         p = np.where(t < x, antes, 0.93 * (1 - suave((t - x) / 0.34)) + 0.10 * np.exp(-abre / 0.25) * (abre > 0) * np.sin((t - x) * 14))
         c['palpebra'] = np.where(on > 0, 0.015 * np.sin(t * 1.3), p)
+        tipo, a, z, _ = self.planos[0]; ini, fim = (z - 1.8 * u * self.fps, z) if tipo == 'titulo' else (a + 0.34 * (z - a), a + 0.56 * (z - a))
+        c['pre'] = 1 - suave((np.arange(self.NF) + 1 - ini) / (fim - ini))
         c['vela'], c['entra'] = suave(t / td), suave((tau + 2.75) / 2.75)
         # os pulsos dos nervos so avancam: a batida da impulso, nunca puxa para tras (dono, 23/12)
         c['corre'] = np.cumsum(3.0 + 5 * on * np.exp(-c['drop_t'] / 0.8) + 3 * c['kick']) / self.fps
@@ -429,14 +425,17 @@ class Filme(E.Filme):
     def pose(self, tipo, a, z):
         D, kk = self.D, self.D['kk']; p, LC = lambda *x: np.array(x, float), D['lente']; casa, reta = np.array(D['cam'], float), E.reta
         lado = -1 if sum(t == 'onda' for t, x, _, _ in self.planos if x < a) % 2 else 1
-        if tipo in ('mergulho', 'capa') and a <= self.QD:           # o plano unico: um caminho so, dividido no drop
+        T, w = D['letras'][:3], D['letras'][3]; tit = reta(2.4, T + (-0.70 * w, -1.75, -0.22), T + (0.42 * w, -1.95, -0.12), T + (-0.52 * w, 0, 0.14), T + (0.52 * w, 0, 0.16), T + (-0.52 * w, 0, 0), T + (0.52 * w, 0, 0), 40 * kk, rola=(0.04, 0), ritmo='SINE')      # a passada pelo titulo, com o olho piscando atras (dono, 24/12)
+        if tipo == 'titulo': return tit
+        if tipo in ('mergulho', 'capa', 'passa') and a <= self.QD:           # o plano unico: um caminho so, dividido no drop
             def caminho(k):
                 b = ((a - self.QD) + (z - a) * k) / self.fps / self.u; al = ALINHA(b); vai = min(0.08, 0.012 * max(0.0, b - 9))      # depois, anda devagar (dono, 22/12)
-                pos = p(CAM_X(b) + casa[0] * al - vai, CAM_Y(b), CAM_Z(b) + casa[2] * al)
+                b0 = (a - self.QD) / self.fps / self.u; falta = 1 - float(suave((b - b0) / (MERGULHO - 0.5 - b0))) if b0 < MERGULHO - 1 else 0.0      # antes do mergulho a camera ja vem vindo, sem corte
+                pos = falta * p(0.15, -1.2, 0.10) + p(CAM_X(b) + casa[0] * al - vai, CAM_Y(b), CAM_Z(b) + casa[2] * al)
                 return pos, p(casa[0] * al, FUNDO_Y, OLHA_Z(b) * self.FACE[2] + casa[2] * al), p(0, FOCO_Y(b), 0), p(math.sin(ROLA(b)), 0, math.cos(ROLA(b))), LC, ABRE(b)
+            if tipo == 'passa': c0 = E.cedo(tit[0], 0.40); return E.trajeto([(c0, 0, 0.32), (caminho, 0.66, 1)], (z - a) / self.fps / self.u, inteiro=True)
             return caminho, max(3, int(round((z - a) / self.fps / self.u * 2.5)) + 1), 'BEZIER'
         if tipo == 'capa': return reta(9.0, casa + (0.05, -0.16, 0), casa + (-0.05, 0, 0.01), p(casa[0], 0, casa[2]), p(casa[0], 0, casa[2] + 0.02), p(0, 0, 0), p(0, 0, 0), LC, ritmo='SINE')
-        if tipo == 'fibra': return reta(1.6, p(2.15, -2.0, 0.62), p(1.75, -2.05, 0.42), p(0.92, 0.2, 0.22), p(0.55, 0.25, 0.06), p(1.15, 0.2, 0.3), p(0.62, 0.3, 0.1), 105 * kk, rola=(0.16, 0.05))
         if tipo == 'cornea': return reta(2.0, p(-2.6, -2.5, 0.95), p(-2.3, -2.7, 0.75), p(-0.35, 0.1, 0.25), p(-0.15, 0.1, 0.15), p(-0.5, -0.2, 0.3), p(-0.3, -0.2, 0.2), 80 * kk, rola=(-0.14, -0.06))
         if tipo == 'olho': return reta(1.8, p(-2.0, -5.5, 0.75), p(-1.25, -5.0, 0.40), p(0.05, 0, 0.05), p(0, 0, 0), p(0, -0.1, 0), p(0, 0.2, 0), 60 * kk, rola=(-0.07, 0))
         if tipo == 'vivo': return reta(2.0, p(0.9, -6.3, 0.35), p(0.35, -5.6, 0.15), p(0.05, 0, 0), p(0, 0, 0), p(0, 0.1, 0), p(0, 0.1, 0), LC, rola=(0.04, 0), ritmo='SINE')

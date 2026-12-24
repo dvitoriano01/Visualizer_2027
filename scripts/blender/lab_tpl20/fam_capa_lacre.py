@@ -15,7 +15,7 @@ import capa_cortes as CC, capa_pecas as E, tpl_core as K
 # `liso` = onde o plastico fica esticado para a leitura (x, y, meia largura, meia altura, potencia, quanto). E A UNICA coisa que o formato muda (dono, 23/12, E122)
 PLANTAS = {'9x16': dict(furo=(0.5, 0.7, 0.25), nome=(0.89, 0.27), selo=(0.2, 0.36, 0.12), titulo=(0.5, 1.22), lente=1.0, liso=((0.5, 1.36, 0.46, 0.27, 8, 0.72), (0.70, 0.30, 0.25, 0.085, 6, 0.75))),
            '16x9': dict(furo=(8 / 9, 0.35, 0.2), nome=(1.658, 0.12), selo=(0.275, 0.25, 0.15), titulo=(8 / 9, 0.76), lente=0.7, liso=((8 / 9, 0.76, 0.82, 0.15, 8, 0.72), (1.41, 0.15, 0.25, 0.07, 6, 0.75)))}
-CLOSE_FURO = ('furo', 'chega')                 # momento obrigatorio: o plastico fura de perto
+CLOSE_FURO = ('passa', 'chega')                 # momento obrigatorio: o plastico fura de perto
 N_ESTICA, N_RASGA, N_ABRE, ABRE_S = 8, 32, 60, 1.2     # estados de cada parte da historia; ABRE_S = segundos que o drop leva para abrir tudo
 CHEIO = N_ESTICA + N_RASGA
 CANAIS = ('kick', 'caixa', 'baixo', 'drop', 'secao', 'aceso', 'drop_t', 'golpe_t', 'bate_t', 'folha', 'rasgo', 'incha', 'vento', 'giro_vel', 'giro_imp',
@@ -397,7 +397,7 @@ def monta(ctx):
     for o in K.colecao('poeira').objects: o.parent = pai if o != pai else None
 
     # ---------------- a musica ----------------
-    F_ = Filme(ctx, dict(cam=tuple(P.cam), d=P.d, lente=P.lente, kk=PL['lente'], **{x: no_palco(q(*PL[x][:2])) for x in ('nome', 'selo', 'titulo')}))
+    F_ = Filme(ctx, dict(cam=tuple(P.cam), d=P.d, lente=P.lente, kk=PL['lente'], largo=float((no_palco(q(PL['titulo'][0] + 0.9 * PL['liso'][0][2], PL['titulo'][1])) - no_palco(q(*PL['titulo'])))[0]), **{x: no_palco(q(*PL[x][:2])) for x in ('nome', 'selo', 'titulo')}))
     F_.cameras(); F_.saem = saem
     E.grava(F_.C)
     for o in (folha, peds, RODA): o.cycles.use_motion_blur, o.cycles.motion_steps = True, 3
@@ -407,7 +407,7 @@ def monta(ctx):
 
 # ================================================================ a musica: a historia do rasgo e onde cada camera olha ================================================================
 class Filme(E.Filme):
-    CANAIS, DE_FRENTE, FACE = CANAIS, ('furo', 'chega', 'capa', 'rosto', 'aba'), (0, 0.75, 0)
+    CANAIS, DE_FRENTE, FACE = CANAIS, ('capa', 'rosto', 'aba'), (0, 0.75, 0)
     saem = 0
 
     def __init__(self, ctx, D):
@@ -420,24 +420,9 @@ class Filme(E.Filme):
 
     def _planos(self, cs):
         """A politica diz quando e principal ou nao; aqui se diz o que a camera ve no Lacre."""
-        ab, rap, pos = self.partes(cs); fora, vez = [], 0
-        for x, c, mot in ab:
-            if mot == 'momento': tipo = 'ruga'                      # abre rente ao plastico, que estica
-            elif c == CC.PRINCIPAL: tipo = 'lacrada'
-            elif c == CC.BAIXA: tipo = 'titulo'
-            else: tipo = ('selo', 'ruga')[vez % 2]; vez += 1
-            fora.append((tipo, self.quadro(x), c))
-        fora += [(t, self.quadro(x), c) for (x, c, _), t in zip(rap, ('selo', 'furo', 'chega')[-len(rap):] if rap else ())]
+        pos = self.partes(cs); fora = self.antes_do_drop(cs, {CC.PRINCIPAL: 'lacrada', CC.BAIXA: 'selo', CC.MACRO: 'ruga'})
         fora += [({CC.PRINCIPAL: 'capa', CC.BAIXA: 'rosto', CC.MACRO: 'aba'}[c], self.quadro(x) + (k == 0), c) for k, (x, c, _) in enumerate(pos)]
         self.fecha(fora)
-        # sem cortes rapidos na subida, quem estiver no ar quando o plastico fura vai para o close; plano comprido se divide 2 tempos antes do furo
-        f, antes = self.quadro(self.FURA), self.quadro(self.FURA - 2 * CC.tempo(self.m)); novos = []
-        for t, a, z, c in self.planos:
-            if a <= f <= z and t in ('ruga', 'selo', 'titulo', 'lacrada'):
-                if antes - a >= 1.2 * self.fps: novos.append((t, a, antes - 1, c)); a, c = antes, CC.BAIXA if c != CC.BAIXA else CC.MACRO
-                t = 'furo'
-            novos.append((t, a, z, c))
-        self.planos = novos
 
     def _historia(self):
         t, on, dt24 = self.t, self.depois, 24 / self.fps
@@ -472,10 +457,14 @@ class Filme(E.Filme):
         em, reta = self.linha, E.reta
         O = p(0, 0, 0); hz = p(casa[0], 0, casa[2])
         if tipo == 'ruga': N = D['nome'] - p(0.18, 0, 0); return reta(1.4, N + (0.98, -2.3, 0.96), N + (0.30, -2.7, 0.38), N + (-0.01, -0.1, 0.01), N + (-0.40, -0.1, -0.30), N + (0.35, -0.1, 0.48), N + (-0.40, -0.1, -0.30), 58 * kk, rola=(-0.10, -0.03))
-        if tipo == 'selo': S = D['selo']; return reta(1.6, S + (-1.15, -2.9, -0.51), S + (-0.65, -3.2, -0.26), S + (0.08, -0.1, -0.02), S + (0.12, -0.1, -0.10), S + (-0.12, -0.1, 0.12), S + (0.08, -0.1, -0.08), 72 * kk, rola=(0.08, 0.02))
-        if tipo == 'titulo': T = D['titulo']; return reta(2.0, T + (-1.7, -2.2, -0.9), T + (-0.8, -2.7, -0.6), T + (-0.55, 0, 0), T + (0.35, 0, 0.05), T + (-0.6, 0, 0), T + (0.3, 0, 0), 50 * kk, rola=(0.05, 0))
-        if tipo == 'furo': return reta(1.6, em(-4.3, 0.38, 0.10), em(-4.0, 0.20, 0.05), no_palco(C0), no_palco(C0), no_palco(C0, 0.2), em(0.6), 88 * kk, rola=(0.06, 0))
-        if tipo == 'chega': return reta(2.6, em(-4.7, 0.35, 0.08), casa, p(0, 0, -0.05), hz, no_palco(C0, 0.2), O, LC * 1.15, LC, (0.05, 0), 9, curva=lambda u: u ** 2.2)
+        S = D['selo']; selo = reta(1.6, S + (-1.15, -2.9, -0.51), S + (-0.65, -3.2, -0.26), S + (0.08, -0.1, -0.02), S + (0.12, -0.1, -0.10), S + (-0.12, -0.1, 0.12), S + (0.08, -0.1, -0.08), 72 * kk, rola=(0.08, 0.02))
+        if tipo == 'selo': return selo
+        T, w = D['titulo'], D['largo']; tit = reta(2.4, T + (-0.95 * w, -2.1, -0.75), T + (0.45 * w, -2.4, -0.45), T + (-0.62 * w, 0, 0), T + (0.62 * w, 0, 0.03), T + (-0.62 * w, 0, 0), T + (0.62 * w, 0, 0), 46 * kk, rola=(0.04, 0), ritmo='SINE')      # a passada pelo titulo (dono, 24/12)
+        if tipo == 'titulo': return tit
+        furo = reta(1.6, em(-4.3, 0.38, 0.10), em(-4.0, 0.20, 0.05), no_palco(C0), no_palco(C0), no_palco(C0, 0.2), em(0.6), 88 * kk, rola=(0.06, 0))
+        if tipo in ('chega', 'passa'):                             # um movimento so: titulo ou adesivo, o plastico que fura, a capa inteira
+            f = (self.quadro(self.FURA) - a) / max(1, z - a); parte = tit if tipo == 'passa' else selo
+            return E.trajeto([(E.cedo(parte[0]) if tipo == 'passa' else parte[0], 0, 0.40 * f), (furo[0], 0.90 * f, f + 0.18 * (1 - f)), (reta(4.5, casa, casa, hz, hz, O, O, LC)[0], 1 - 0.08 * (1 - f), 1)], (z - a) / self.fps / CC.tempo(self.m))
         if tipo == 'lacrada': return reta(4.5, casa, casa + (0.06, 0.04 * D['d'], 0.03), hz, hz + (0, 0, 0.03), O, O, LC, ritmo='SINE')
         # a principal anda devagar (dono, 22/12): quase nada para a frente, a moldura fica no quadro
         if tipo == 'capa': return reta(4.5, casa, casa + (-min(0.40, 0.045 * (z - a) / self.fps), 0.03 * D['d'], 0.03), hz, hz + (0, 0, 0.02), p(0, 0.3, 0), p(0, 0.3, 0), LC, ritmo='SINE')
@@ -486,7 +475,7 @@ class Filme(E.Filme):
         """Seis quadros que contam o filme (preview_stills)."""
         meio = lambda tipos: next(((a + z) // 2 for t, a, z, _ in self.planos if t in tipos), None)
         cheia = next(((a + min(z, a + 4 * self.fps)) // 2 for t, a, z, _ in self.planos if t == 'capa'), self.NF)
-        return {'1_calma': self.quadro(self.ESTICA + 0.3), '2_kick': meio(('lacrada', 'selo')) or self.quadro(self.td * 0.5), '3_caixa': self.quadro(self.FURA + 0.25),
+        return {'1_calma': self.quadro(self.ESTICA + 0.3), '2_kick': meio(('lacrada', 'titulo', 'chega', 'passa')) or self.quadro(self.td * 0.5), '3_caixa': self.quadro(self.FURA + 0.25),
                 '4_hat': min(self.NF, self.QD + max(2, int(0.12 * self.fps))), '5_baixo': cheia, '6_drop': meio(('rosto', 'aba')) or self.NF}
 
     def resumo(self):

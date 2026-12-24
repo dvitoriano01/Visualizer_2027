@@ -18,24 +18,26 @@ def politica(m, abre, onde):
     """As regras dos cortes, contadas em tempos da musica (dono, 23/12: 16 tempos)."""
     cs, u, td, dur = CC.plano(m, abre), CC.tempo(m), CC.revelacoes(m), m['dur']
     ts = [c[0] for c in cs]; fim = dict(zip(ts, ts[1:] + [dur])); onde += ' abre=%s' % bool(abre)
-    confere(cs[0][:2] == (0.0, abre[0] if abre else 0), onde + ': abertura %s' % (cs[0],))
+    antes = [c for c in cs if c[0] < td[0] - 1e-3]
+    confere(cs[0][0] == 0.0 and antes[-1][1] == 0 and not any(abs(c[0] - td[0]) < CC.SOBRA * u * 0.97 for c in cs if c[0] > 0), onde + ': corte perto do 1o drop, ou a principal nao atravessa o drop: %s' % (cs[:5],))
+    if len(ts) > 1: confere(ts[1] >= (CC.TROCA - 0.2) * u or (ts[1] in td and len(td) > 1), onde + ': a 1a troca vem com %.1f tempos' % (ts[1] / u))      # dono, 24/12
+    confere(all(z - a >= CC.SOBRA * u * 0.97 for a, z in zip(ts, ts[1:])), onde + ': corte rapido %s' % [round(x, 2) for x in ts])
+    if abre and len(antes) > 1: confere(cs[0][1] == abre[0], onde + ': abertura %s' % (cs[0],))
     confere(all(b > a for a, b in zip(ts, ts[1:])) and ts[-1] < dur, onde + ': ordem %s' % ts)
     confere(all(a[1] != b[1] for a, b in zip(cs, cs[1:])), onde + ': corte para a mesma camera')
     confere(CC.TROCA * u <= 12.1 and (60 / m['passo'] < CC.LENTA or abs(u - m['passo']) < 1e-9), onde + ': 16 tempos = %.1f s' % (CC.TROCA * u))      # rapida conta 16 de verdade (dono, 23/12)
     for x in td:
         viva = [c for c in cs if c[0] <= x + 1e-6][-1]; prox = next((c[0] for c in cs if c[0] > x + 1e-6), dur)
         em = CC.contagem(m, x)
-        confere(viva[1] == 0 and (prox >= em(CC.TROCA) - 0.06 * u or prox == dur or (prox >= em(CC.ENTRE_DROPS) - 0.06 * u and any(c[0] == prox and c[2] == 'subida' for c in cs))), onde + ': principal depois do drop %.2f, proximo %.2f' % (x, prox))
-        rap = [c for c in cs if c[2] == 'subida' and em(-8) <= c[0] < x]
-        confere(len(rap) in (0, 2, 3), onde + ': %d cortes rapidos' % len(rap))
-    marcas = sorted(set(ts) | ({td[0]} if not abre else set())) + [dur]      # sem momento de abertura, a 1a revelacao pode seguir na mesma principal
+        confere(viva[1] == 0 and (prox >= em(CC.TROCA) - 0.06 * u or prox == dur or prox in td), onde + ': principal depois do drop %.2f, proximo %.2f' % (x, prox))
+    marcas = sorted(set(ts) | set(td)) + [dur]                    # a principal atravessa o 1o drop, e os outros quando ha menos de 24 tempos entre eles
     maior = max(z - a for a, z in zip(marcas, marcas[1:]))
     confere(maior <= (CC.TROCA + CC.SOBRA + 1) * u * 1.05, onde + ': plano de %.1f tempos' % (maior / u))
     n = max(60, int(1.5 * dur / (CC.TROCA * u)) + 2)              # alcanca a musica inteira, tambem a rapida (177 BPM) e a tocada, com batida irregular
-    pontos = np.array([em(CC.TROCA * i) for em in [CC.contagem(m, t) for t in td] for i in range(-n, n + 1)])
+    pontos = np.array([em(CC.TROCA * i) for em in [CC.contagem(m, t) for t in td] for i in range(-n, n + 1)]); compassos = np.array([em(-4 * i) for em in [CC.contagem(m, td[0])] for i in range(n * 4)])
     for x, _, mot in cs:                                          # toda troca cai a 16, 32, 48... tempos de um drop
         if mot == 'troca':
-            erro = float(np.abs(pontos - x).min())
+            erro = float(np.abs((compassos if x == ts[1] and x < td[0] else pontos) - x).min())
             confere(erro < 0.02, onde + ': troca em %.2f fora dos 16 tempos (%.2f s)' % (x, erro)); confere(fim[x] - x >= CC.SOBRA * u * 0.97, onde + ': plano curto em %.2f' % x)
     return cs
 

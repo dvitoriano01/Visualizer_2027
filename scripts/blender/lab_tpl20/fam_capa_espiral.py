@@ -8,7 +8,7 @@ import math, os, struct
 import bpy
 import numpy as np
 from mathutils import Euler, Vector
-import capa_cortes as CC, capa_lib as CL, capa_pecas as E, tpl_core as K
+import capa_cortes as CC, capa_pecas as E, tpl_core as K
 
 # plantas de labs/artstudio-spike/src/capa/templates/espiral.ts, em lados menores: disco (x, y, raio), topo da foto, altura maxima e largura da cabeca.
 # E A UNICA coisa que o formato muda (dono, 23/12, E122): enquadramento. `lente` = abertura das cameras de perto no quadro deitado. Corte, plano, canal e movimento
@@ -37,30 +37,14 @@ DOSE = {
 }
 
 
-def suave(x):
-    return np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
-
-
-_tab = np.random.default_rng(9).random((512, 512))
-
-
-def ruido(x, y):
-    x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
-    xi, yi = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64)
-    fx, fy = x - xi, y - yi
-    fx, fy = fx * fx * fx * (fx * (fx * 6 - 15) + 10), fy * fy * fy * (fy * (fy * 6 - 15) + 10)
-    a, b, c, d = (_tab[(yi + j) % 512, (xi + i) % 512] for j, i in ((0, 0), (0, 1), (1, 0), (1, 1)))
-    return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+suave, ruido = E.suave, E.ruido_de(9)
 
 
 def fbm(x, y):
     return sum(0.5 ** (k + 1) * ruido(x * 2.03 ** k + 17.3 * k, y * 2.03 ** k + 9.1 * k) for k in range(5))
 
 
-def reage(nome):
-    """Conta do driver para um elemento da tabela: sinal x dose x botao da familia, com teto."""
-    e = DOSE[nome]
-    return 'min(%s*%r*r_%s,%r)' % (e['sinal'], e['dose'], e['familia'], e['teto'])
+reage = lambda nome: E.reage(DOSE, nome)
 
 
 def monta(ctx):
@@ -173,12 +157,6 @@ def monta(ctx):
         return o
 
 
-    def atributo(o, nome, valores):
-        v = np.asarray(valores, np.float32)
-        a = o.data.attributes.new(nome, 'FLOAT' if v.ndim == 1 else 'FLOAT_VECTOR', 'POINT')
-        a.data.foreach_set('value' if v.ndim == 1 else 'vector', v.ravel())
-
-
     def de_frente(v, f):  # a frente olha para a câmera (-Y)
         n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])[:, 1]
         return f[:, ::-1] if np.median(n) > 0 else f
@@ -188,7 +166,7 @@ def monta(ctx):
     sulco = peca('SULCO', pts, de_frente(pts + cheio, F), GIRO)
     rep = lambda a: np.repeat(a, NPF)
     for nome, v in (('cheio', cheio), ('rel', rel), ('rp', rep(RP)), ('toca', rep(toca)), ('dentro', rep(al)), ('claro', rep(li)), ('topo', np.tile([x[2] for x in PERFIL], NS))):
-        atributo(sulco, nome, v)
+        E.atributo(sulco, nome, v)
 
     # o vinil por baixo: acompanha o relevo
     NR_, NT = 300, 900
@@ -201,7 +179,7 @@ def monta(ctx):
     j = np.roll(i, -1, 1)
     f = np.stack([i[:-1], i[1:], j[1:], j[:-1]], -1).reshape(-1, 4)
     disco = peca('DISCO', v, de_frente(v, f), GIRO)
-    atributo(disco, 'rel', rumo(v) * sobe(v[:, 0], v[:, 2])[:, None] * (v[:, 1:2] <= 0))
+    E.atributo(disco, 'rel', rumo(v) * sobe(v[:, 0], v[:, 2])[:, None] * (v[:, 1:2] <= 0))
 
     # ---------------- o braço, do Blender da capa ----------------
     BRACO_ARQ = ctx.pecas + '/braco.blend'
@@ -272,31 +250,9 @@ def monta(ctx):
     K.driver(BRACO, 'rotation_euler', 'braco', idx=2)
 
     # ---------------- o que sobe quando: geometry nodes ----------------
-    def nos(nome, com_fita):
-        ng = bpy.data.node_groups.new(nome, 'GeometryNodeTree')
-        ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
-        ng.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
-        n, l = ng.nodes, ng.links
-        ent, sai, sp = n.new('NodeGroupInput'), n.new('NodeGroupOutput'), n.new('GeometryNodeSetPosition')
-
-        def campo(nome_, tipo='FLOAT'):
-            a = n.new('GeometryNodeInputNamedAttribute')
-            a.data_type = tipo
-            a.inputs['Name'].default_value = nome_
-            return a.outputs['Attribute']
-
-        def valor(nome_, expr):
-            a = E.no(n, 'Value', name=nome_)
-            K.driver(ng, 'nodes["%s"].outputs[0].default_value' % nome_, expr)
-            return a.outputs[0]
-
-        def vezes(vetor, f_):
-            a = E.no(n, 'VectorMath', operation='SCALE')
-            l.new(vetor, a.inputs[0])
-            l.new(f_, a.inputs['Scale'])
-            return a.outputs['Vector']
-        C = lambda op, a, b=None, c=None, prende=False: E.conta(n, l, op, a, b, c, prende)
-        onda = lambda rp, frente, w: C('EXPONENT', C('MULTIPLY', C('POWER', C('ABSOLUTE', C('DIVIDE', C('SUBTRACT', rp, frente), w)), 2.0), -1.0))
+    def nos(o, com_fita):
+        g = E.Geo('MOVE_' + o.name)
+        campo, valor, vezes, C, onda = g.campo, g.valor, g.vezes, g.conta, g.pulso
         r_ = vezes(campo('rel', 'FLOAT_VECTOR'), valor('RELEVO', '1-exp(-drop_t/0.11)*cos(15*drop_t)+0.05*kick*r_batida*aceso'))
         if com_fita:
             rp, to = campo('rp'), campo('toca')
@@ -308,18 +264,12 @@ def monta(ctx):
             mult = C('ADD', C('ADD', 1.0, C('MULTIPLY', onda(rp, valor('VARRE', '135.3*golpe_t+1.5'), 4.0), solta)),
                      C('MULTIPLY', onda(rp, valor('BUMBO', '95*bate_t'), 4.5), valor('FORCA', '0.9*r_batida*aceso*secao*exp(-bate_t/0.22)*(1+%r*perto)' % PERTO[1])))  # cada batida: uma onda do centro para fora
             mult = C('ADD', mult, valor('BAIXO', reage('crista') + '*aceso*(1+%r*perto)' % PERTO[0]))  # o baixo levanta a crista inteira
-            soma = E.no(n, 'VectorMath', operation='ADD')
-            l.new(r_, soma.inputs[0])
-            l.new(vezes(campo('cheio', 'FLOAT_VECTOR'), C('MULTIPLY', rev, mult)), soma.inputs[1])
-            r_ = soma.outputs['Vector']
-        l.new(ent.outputs[0], sp.inputs['Geometry'])
-        l.new(r_, sp.inputs['Offset'])
-        l.new(sp.outputs[0], sai.inputs[0])
-        return ng
+            r_ = g.soma(r_, vezes(campo('cheio', 'FLOAT_VECTOR'), C('MULTIPLY', rev, mult)))
+        g.move(o, desloca=r_)
 
 
     for o, fita in ((sulco, True), (disco, False)):
-        o.modifiers.new('MOVE', 'NODES').node_group = nos('MOVE_' + o.name, fita)
+        nos(o, fita)
 
     # ---------------- materiais do disco ----------------
     m, n, l, bs = E.material('VINIL', (0.0045, 0.0043, 0.005))
@@ -386,29 +336,10 @@ def monta(ctx):
     CAM_ = {c['id']: c for c in MAN['camadas']}
 
 
-    def le_img(nome):
-        im_ = bpy.data.images.load(os.path.join(ctx.lanc['kit'], nome).replace('\\', '/'))
-        p = E.pixels(im_).copy()
-        bpy.data.images.remove(im_)
-        return p
-
-
-    def vira_imagem(nome, p, dados=False):
-        h, w = p.shape[:2]
-        im_ = bpy.data.images.new(nome, w, h, alpha=True, is_data=dados)
-        im_.alpha_mode = 'CHANNEL_PACKED'
-        im_.pixels.foreach_set(np.clip(p[::-1], 0, 1).astype(np.float32).ravel())
-        im_.pack()
-        return im_
-
-
-    imp = None
+    le_img, vira_imagem = lambda nome: E.camada(ctx.lanc['kit'], CAM_[nome]), E.vira_imagem
     EM_PECA = ('disco', 'braco_sombra', 'braco', 'titulo_material', 'pitch_botao')          # estas viram objeto 3D; o resto da arte e impresso no papel
-    for nome in (c['id'] for c in MAN['camadas'] if c['papel'] in ('forma', 'texto_miudo') and c['id'] not in EM_PECA):  # le o kit: dado que falta ou sobra no lancamento se resolve sozinho
-        p, op = le_img(CAM_[nome]['arquivo']), CAM_[nome]['opacidade']
-        a_ = p[..., 3:] * op
-        imp = np.concatenate([p[..., :3] * a_, a_], -1) if imp is None else np.concatenate([p[..., :3] * a_ + imp[..., :3] * (1 - a_), a_ + imp[..., 3:] * (1 - a_)], -1)
-    imp[..., :3] /= np.maximum(imp[..., 3:], 1e-4)
+    # le o kit: dado que falta ou sobra no lancamento se resolve sozinho
+    imp = E.imprime((le_img(c['id']), c['opacidade']) for c in MAN['camadas'] if c['papel'] in ('forma', 'texto_miudo') and c['id'] not in EM_PECA)
     IMP = vira_imagem('IMPRESSO', imp)
     MARG = 12
     CANTOS = ((-MARG, PROP + MARG), (1 + MARG, PROP + MARG), (1 + MARG, -MARG), (-MARG, -MARG))
@@ -495,7 +426,7 @@ def monta(ctx):
     po.data.materials.append(m)
     LISO = m.copy()  # o botão do andamento usa a mesma borracha, sem luz
     # os pontos andam no máximo meio vão por quadro (mais que isso parecem voltar); a luz corre por eles com o giro do disco
-    atributo(po, 'volta', np.concatenate([np.repeat((np.arange(c_) + 0.5) / c_, LADOS * 3) for c_ in (150, 120)]))
+    E.atributo(po, 'volta', np.concatenate([np.repeat((np.arange(c_) + 0.5) / c_, LADOS * 3) for c_ in (150, 120)]))
     ac, lz, rt = E.no(n, 'Attribute'), E.no(n, 'Value', name='LUZ'), E.no(n, 'Value', name='ROTA')
     ac.attribute_name = 'volta'
     cauda = E.conta(n, l, 'POWER', E.conta(n, l, 'FRACT', E.conta(n, l, 'MULTIPLY', E.conta(n, l, 'SUBTRACT', ac.outputs['Fac'], rt.outputs[0]), 3.0)), 3.0)
@@ -523,7 +454,7 @@ def monta(ctx):
 
     # botão do andamento: sobe até os 124 BPM
     if 'pitch_botao' in CAM_:
-        al_ = le_img(CAM_['pitch_botao']['arquivo'])[..., 3] > 0.5
+        al_ = le_img('pitch_botao')[..., 3] > 0.5
         ys, xs = np.where(al_.any(1))[0][[0, -1]] / al_.shape[1], np.where(al_.any(0))[0][[0, -1]] / al_.shape[1]
         a_, z_ = P.ponto(xs[0], ys[1], PAP - 0.02), P.ponto(xs[1], ys[0], PAP - 0.02)
         bpy.ops.mesh.primitive_cube_add(size=1)
@@ -594,20 +525,15 @@ def monta(ctx):
 
 
 # ================================================================ a musica: agulha, canais e onde cada camera olha ================================================================
-class Filme:
-    """Da musica (sinais do motor) aos canais, aos planos e ao fio. Os cortes sao os de capa_cortes."""
+class Filme(E.Filme):
+    """Da musica (sinais do motor) aos canais, aos planos e ao fio. Os cortes sao os de capa_cortes. Excecao dele (21/12) a regra do rosto: os planos da agulha."""
+    CANAIS, DE_FRENTE = CANAIS, ('capa', 'rosto')
 
     def __init__(self, ctx, D):
-        self.D, self.fps, self.NF = D, ctx.fps, ctx.nf
-        self.t, self.q = np.arange(self.NF) / self.fps, np.arange(1, self.NF + 1)
-        self.quadro = lambda x: int(np.clip(round(x * self.fps) + 1, 1, self.NF))
-        self.m = m = CC.musica(ctx.S, ctx.t0, self.fps, self.NF)
-        self.QD = self.quadro(CC.revelacoes(m)[0])
-        self.td, self.depois = (self.QD - 1) / self.fps, (self.q >= self.QD).astype(float)
-        self.ch = {k: np.asarray(x, float) for k, x in ctx.ch.items()}
+        super().__init__(ctx, D)
         # REGRA do dono (21/12): disco sem agulha no maximo 1 s, em qualquer musica
-        self.POUSA = next((x for x in m['batidas'] if 0.25 <= x <= SEM_AGULHA), 0.6)
-        self._planos(CC.plano(m, abre=(CC.MACRO, self.POUSA)))
+        self.POUSA = next((x for x in self.m['batidas'] if 0.25 <= x <= SEM_AGULHA), 0.6)
+        self._planos(CC.plano(self.m, abre=(CC.MACRO, self.POUSA)))
         self._corte()
         self._historia()
 
@@ -615,9 +541,7 @@ class Filme:
     def _planos(self, cs):
         """planos = [(tipo, quadro inicial, quadro final, camera)]. A politica diz quando e principal ou nao; aqui se diz o que a camera ve na Espiral."""
         P, B, X = CC.PRINCIPAL, CC.BAIXA, CC.MACRO
-        rotulo = lambda x: next((r for a, z, r in self.m['secoes'] if a <= x < z), 'main')
-        pre, pos = [c for c in cs if c[0] < self.td - 1e-3], [c for c in cs if c[0] >= self.td - 1e-3]
-        rap = [c for c in pre if c[2] == 'subida']; ab = [c for c in pre if c[2] != 'subida']
+        ab, rap, pos = self.partes(cs)
         fora, pr = [], 0
         for x, c, mot in ab:
             if mot == 'momento': tipo = 'toque'                               # abre em close: a agulha desce e pousa
@@ -625,8 +549,6 @@ class Filme:
             else: tipo = 'pouso' if c == B else 'agulha'
             fora.append((tipo, self.quadro(x), c))
         fora += [(t, self.quadro(x), c) for (x, c, _), t in zip(rap, ('agulha', 'sulco', 'chega')[-len(rap):] if rap else ())]
-        fora[0] = (fora[0][0], 1, fora[0][2])
-        if not pos or pos[0][0] > self.td + 1e-3: pos = [(self.td, P, 'drop')] + pos
         vez = 0
         for k, (x, c, mot) in enumerate(pos):
             fim = pos[k + 1][0] if k + 1 < len(pos) else self.NF / self.fps
@@ -635,14 +557,11 @@ class Filme:
                 if fora[-1][2] == c: c = X if c == B else B
                 tipo = 'rosto' if c == B else 'agulha'
             else:
-                calmo = CL.TP.PARAMS['section_gain'].get(rotulo(x + 0.5), 0.85) < 0.6
+                calmo = self.calmo(x + 0.5)
                 tipo = 'rosto' if calmo or fim - x < 12 * CC.tempo(self.m) else ('volta', 'volta', 'rosto')[vez % 3]; vez += tipo != 'rosto' or not calmo
                 c = X if tipo == 'volta' else B
             fora.append((tipo, self.quadro(x) + (k == 0), c))
-        fins = [a for _, a, _ in fora[1:]] + [self.NF + 1]
-        self.planos = [(t, a, z - 1, c) for (t, a, c), z in zip(fora, fins) if z - 1 >= a]
-        for (_, _, _, a), (_, _, _, b) in zip(self.planos, self.planos[1:]):
-            assert a != b or a == P, 'mesma camera dos dois lados de um corte'
+        self.fecha(fora)
 
     def _em(self, *tipos):
         v = np.zeros(self.NF, bool)
@@ -675,15 +594,7 @@ class Filme:
     # ------------------------------------------------ canais
     def _historia(self):
         t, td, on, dt24, ch = self.t, self.td, self.depois, 24 / self.fps, self.ch
-        cheio = lambda x: np.clip(x / max(1e-6, np.percentile(x, 95)), 0, 1)
-        secao = np.where(on > 0, 0.25 + 0.75 * ch['secao'], 1.0)      # na subida os sinais valem inteiros: a gravacao nao apaga
-        c = self.C = dict(kick=ch['kick'] * secao, caixa=ch['caixa'] * secao, **{k: cheio(ch[k]) * secao for k in ('hat', 'baixo', 'voz')})
-        ch['drop'][self.QD - 1] = 1.0                                 # o clarao comeca no quadro da revelacao, nao no seguinte
-        c['drop'], c['secao'], c['aceso'], c['drop_t'] = ch['drop'], secao, on, np.maximum(t - td, 0)
-        c['golpe_t'] = np.where(ch['drop'] > 1e-4, -0.7 * np.log(np.maximum(ch['drop'], 1e-4)), 99.0)     # o canal drop do motor cai em exp(-t/0,7)
-        b = np.array([x for x in self.m['batidas'] if x > td + 0.3] or [1e9])
-        k = np.searchsorted(b, t + 1e-6) - 1
-        c['bate_t'] = np.where(k >= 0, t - b[np.maximum(k, 0)], 99.0)
+        c = self.C = self.comuns()
         k_ = max(1, int(0.4 * self.fps))
         c['perto'] = np.convolve(np.pad(self._em('toque', 'agulha', 'sulco', 'volta').astype(float), (k_, k_), 'edge'), np.ones(2 * k_ + 1) / (2 * k_ + 1), 'same')[k_:-k_]
         c['calma'], c['corte'], c['braco'], c['giro_disco'] = self.no_sulco, self.RC, self.BETA, self.gira
@@ -740,14 +651,6 @@ class Filme:
         # a principal anda devagar (dono, 22/12): de lado, para o relevo mostrar a profundidade, e quase nada para a frente: a moldura fica no quadro
         if tipo == 'capa': return reta(4.0, casa, casa + (-min(0.55, 0.055 * (z - a) / self.fps), 0.03 * D['d'], 0.03), p(hx, 0, hz), p(hx, 0, hz + 0.02), p(0, -0.08, 0))
         return reta(3.2, p(hx * 0.45 - 0.16, -5.2, hz * 0.45), p(0.10, -4.2, 0.03), p(hx * 0.45, 0, hz * 0.45), p(0, 0, 0.05), p(0, -0.12, 0))
-
-    def cameras(self):
-        """REGRA do rosto (dono, 19/12), no nosso limite mais duro: na principal e no rosto, ate 6 graus da frente dele. Excecao dele (21/12): os planos da agulha."""
-        face, casa = np.array((0, -0.1, 0)), np.array(self.D['cam'], float) - (0, -0.1, 0)
-        angulo = lambda v: math.degrees(math.acos(min(1.0, v @ casa / np.linalg.norm(v) / np.linalg.norm(casa))))
-        self.graus = max([angulo(self.pose(t, a, z)[0](u)[0] - face) for t, a, z, _ in self.planos if t in ('capa', 'rosto') for u in (0, 0.5, 1)] or [0.0])
-        if self.graus > 6.0: raise ValueError('camera a %.1f graus do rosto (limite 6)' % self.graus)
-        self.cortes = E.cameras(self.planos, self.pose)
 
     # ------------------------------------------------ o fio de vinil que a agulha levanta
     def _fio(self, k):

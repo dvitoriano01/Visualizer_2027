@@ -35,7 +35,10 @@ DO_MOTOR = funcoes('tpl_core.py') | funcoes('job_anim.py')
 PROIBIDO = re.compile(r'cameras\.new|lights\.new|driver_add|timeline_markers|AUDIO_BANDS|librosa')
 for p in ['capa_pecas.py'] + ['fam_%s.py' % t['familia'] for t in CM.CATALOGO]:
     repete = funcoes(p) & DO_MOTOR; ok(p + ' nao repete funcao do motor ' + str(sorted(repete) or ''), not repete)
+soltas = {f.name for f in ast.parse(open(AQUI + '/capa_pecas.py', encoding='utf-8').read()).body if isinstance(f, ast.FunctionDef)}
 for p in ['fam_%s.py' % t['familia'] for t in CM.CATALOGO]:
+    repete = {f.name for f in ast.parse(open(AQUI + '/' + p, encoding='utf-8').read()).body if isinstance(f, ast.FunctionDef)} & soltas
+    ok(p + ' nao repete peca comum das capas ' + str(sorted(repete) or ''), not repete)
     s = re.sub(r'#.*', '', open(AQUI + '/' + p, encoding='utf-8').read()); achou = sorted(set(PROIBIDO.findall(s)))
     ok(p + ' usa camera, luz, corte e canais do motor ' + str(achou or ''), not achou)
 ok('sem manifesto = E_MIDIA', codigo(CM.dados, sp()) == 'E_MIDIA')

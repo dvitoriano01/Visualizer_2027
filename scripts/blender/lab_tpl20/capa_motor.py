@@ -12,6 +12,7 @@ import job_params as J
 # batida_fraca: forca das batidas que nao sao tempo 1 (no T1, 0,55; 0,8 e o valor aprovado na prova de 21/12). bloom: o brilho de K.render_setup
 CATALOGO = [
     dict(id='capa_espiral', familia='capa_espiral', paleta=None, semente=9, so_cycles=True, batida_fraca=0.8, bloom=dict(limiar=1.8, forca=0.20, tamanho=0.45), por_cima=('filme_emulsao', 'overlay_1', 'overlay_2', 'imperfeicoes', 'grao')),
+    dict(id='capa_lacre', familia='capa_lacre', paleta=None, semente=30, so_cycles=True, batida_fraca=0.8, bloom=dict(limiar=1.6, forca=0.22, tamanho=0.45), por_cima=('filme_emulsao', 'overlay_1', 'overlay_2', 'imperfeicoes', 'grao')),      # kit: a capa ainda lacrada (KIT={"lacrado":true,"lente":0}, LADO=2160)
 ]
 FLAGS = ('modo',)                                    # template.flags.modo = calmo | padrao | intenso
 MODOS = ('calmo', 'padrao', 'intenso')

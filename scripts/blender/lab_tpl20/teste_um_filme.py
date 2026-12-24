@@ -5,7 +5,7 @@ import glob, json, os, re, sys, tempfile, types
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import bpy
 import numpy as np
-import capa_cortes as CC, capa_lib as CL, capa_motor as CM, fam_capa_espiral as ESP
+import capa_cortes as CC, capa_lib as CL, capa_motor as CM, capa_pecas as E, fam_capa_espiral as ESP, fam_capa_lacre as LAC
 PARTE, DE = (int(x) for x in next((a[6:] for a in sys.argv if a.startswith('parte=')), '1/1').split('/'))
 n = [0, 0]
 
@@ -31,27 +31,60 @@ for t in CM.CATALOGO:
     f = 'fam_%s.py' % t['familia']; g = giros(sem_nota(f))
     confere(g, f + ': nenhum giro encontrado para conferir')
     for e in g: confere(not VAI_E_VOLTA.search(e), f + ': giro que vai e volta com a batida: ' + e)
-SO_AVANCA = ('giro_vel', 'giro_imp', 'corre', 'pontos', 'giro_disco')      # canais de giro: nunca trocam de sentido
+SO_AVANCA = ('giro_vel', 'giro_imp', 'corre', 'pontos', 'giro_disco', 'vento')      # canais de giro: nunca trocam de sentido
 
 # ---- 2. na pratica: a mesma musica nos dois formatos. Geometria de mentira, igual nos dois; so a planta muda
 BETAS = np.radians(np.linspace(-4, 16, 81)); r = np.interp(BETAS, (BETAS[0], BETAS[-1]), (1.05, 0.70)); th = np.interp(BETAS, (BETAS[0], BETAS[-1]), (0.6, 0.9))
 PONTA = [(a * np.cos(b), 0.0, -a * np.sin(b)) for a, b in zip(r, th)]
 
 
-def filme(formato, S, ch, fps, t0, nf):
+CENA = dict(cam=(0.4, -8.0, 0.2), d=8.0, lente=50.0)
+GEOMETRIA = {'capa_espiral': dict(B0=float(BETAS[10]), B1=float(BETAS[70]), BETAS=BETAS, R_AG=r, TH_AG=th, PONTA=PONTA),
+             'capa_lacre': dict(nome=np.array((1.5, 0, 1.7)), selo=np.array((-1.2, 0, 1.3)), titulo=np.array((0.0, 0, -2.0)))}
+MODULOS = {'capa_espiral': ESP, 'capa_lacre': LAC}
+confere(set(MODULOS) == {t['familia'] for t in CM.CATALOGO}, 'template do catalogo sem teste de um filme so')
+
+
+def filme(M, formato, S, ch, fps, t0, nf):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    D = dict(cam=(0.4, -8.0, 0.2), d=8.0, lente=50.0, B0=float(BETAS[10]), B1=float(BETAS[70]), BETAS=BETAS, R_AG=r, TH_AG=th, PONTA=PONTA, kk=ESP.PLANTAS[formato].get('lente', 1.0))
-    F = ESP.Filme(types.SimpleNamespace(S=S, ch=ch, fps=fps, t0=t0, nf=nf, formato=formato), D)
-    ESP.E.painel(ESP.CANAIS, 100); F.cameras(); q = {}
-    for c in ESP.E.CAMERAS:
+    D = dict(CENA, **GEOMETRIA[M.__name__[4:]], kk=M.PLANTAS[formato].get('lente', 1.0))
+    F = M.Filme(types.SimpleNamespace(S=S, ch=ch, fps=fps, t0=t0, nf=nf, formato=formato), D)
+    E.painel(M.CANAIS, 100); F.cameras(); q = {}
+    for c in E.CAMERAS:
         o = bpy.data.objects.get(c); v = []
-        for a, z in [(a, z) for _, a, z, k in F.planos if o and F.cortes and k == ESP.E.CAMERAS.index(c)]:
+        for a, z in [(a, z) for _, a, z, k in F.planos if o and F.cortes and k == E.CAMERAS.index(c)]:
             for k in sorted({a, (a + z) // 2, z, min(z, a + 12)}):
                 bpy.context.scene.frame_set(k); v.append((*(x for l in o.matrix_world for x in l), *o.data.dof.focus_object.matrix_world.translation, o.data.dof.aperture_fstop, o.data.lens))
         q[c] = np.array(v)
     return F, q
 
 
+def plano_em(F, x):
+    return next(p for p in F.planos if p[1] <= F.quadro(x) <= p[2])
+
+
+def momentos_espiral(F, onde, fps, deitado):
+    confere(F.POUSA <= ESP.SEM_AGULHA, onde + ': disco sem agulha por %.2f s' % F.POUSA)
+    tipo, a0, z0, cam = plano_em(F, F.POUSA)
+    confere(tipo in ESP.CLOSE_AGULHA, onde + ': a agulha pousa no plano %s, sem close (dono, 23/12)' % tipo)
+    confere(a0 == 1 and z0 / fps >= F.POUSA + 2 * CC.tempo(F.m) - 0.05, onde + ': o close do pouso acaba cedo')
+    if deitado:
+        o = bpy.data.objects[E.CAMERAS[cam]]
+        bpy.context.scene.frame_set(F.quadro(F.POUSA)); dist = float(np.linalg.norm(np.array(o.matrix_world.translation) - F.PT[F.quadro(F.POUSA) - 1]))
+        confere(dist < 0.62, onde + ': camera a %.2f da agulha no pouso' % dist)
+
+
+def momentos_lacre(F, onde, fps, deitado):
+    c, k, d = F.C, F.quadro(F.FURA) - 1, F.QD - 1
+    confere(plano_em(F, F.FURA)[0] in LAC.CLOSE_FURO, onde + ': o plastico fura no plano ' + plano_em(F, F.FURA)[0])
+    confere(F.planos[0][0] in ('ruga', 'furo') and F.ESTICA < F.FURA < F.td, onde + ': a historia do rasgo saiu da ordem')
+    confere((np.diff(c['folha']) >= -1e-6).all() and (np.diff(c['rasgo']) >= -1e-6).all(), onde + ': o rasgo fecha de novo')
+    confere(c['rasgo'][:max(k - 1, 0)].max(initial=0) == 0 and c['folha'][:max(k - 1, 0)].max(initial=0) <= LAC.N_ESTICA + 1e-6, onde + ': rasga antes de furar')
+    confere(abs(c['folha'][d] - LAC.CHEIO) < 1e-6 and c['aceso'][d] == 1, onde + ': o rasgo nao esta inteiro na revelacao')
+    confere(np.interp(F.FURA + 0.2, F.t, c['rasgo']) > 0.25, onde + ': o furo nao aparece')
+
+
+MOMENTOS = {'capa_espiral': momentos_espiral, 'capa_lacre': momentos_lacre}
 tmp, vistos = tempfile.mkdtemp(), 0
 for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFIXO)))[PARTE - 1::DE]:
     nome = os.path.basename(arq)[:-len(CL.SUFIXO)]; j = json.load(open(arq, encoding='utf-8'))
@@ -60,26 +93,22 @@ for arq in sorted(glob.glob(os.path.join(AQUI, '../../../lab/export/*' + CL.SUFI
     for t0, dur in ((max(0.0, drop - 5), 17.0), (max(0.0, drop - 25), 60.0), (0.0, 60.0)):
         fps = 24; dur = min(dur, total - t0); nf = int(round(dur * fps)); onde = '%s t0=%.1f dur=%.1f' % (nome, t0, dur)
         ch, S, _ = CL.sinais(arq, tmp, fps, t0, nf)
-        (A, a), (B, b) = (filme(f, S, ch, fps, t0, nf) for f in ('9x16', '16x9')); vistos += 1
-        confere(A.planos == B.planos, onde + ': planos diferentes')
-        confere(A.cortes == B.cortes, onde + ': cortes diferentes')
-        ruins = [k for k in A.C if not np.array_equal(A.C[k], B.C[k])]
-        confere(set(A.C) == set(B.C) and not ruins, onde + ': canais diferentes %s' % ruins)
-        confere(all(a[c].shape == b[c].shape and np.allclose(a[c][..., :-1], b[c][..., :-1], atol=1e-4) for c in a), onde + ': caminho da camera diferente')
-        confere(set(A.C) == set(ESP.CANAIS), onde + ': canal declarado e nao escrito, ou o contrario')
-        confere(len(bpy.data.cameras) == 3, onde + ': %d cameras; o padrao sao 3' % len(bpy.data.cameras))
-        confere(A.POUSA <= ESP.SEM_AGULHA, onde + ': disco sem agulha por %.2f s' % A.POUSA)
-        for k in SO_AVANCA:
-            d = np.diff(np.asarray(A.C[k], float)); confere((d >= -1e-6).all() or (d <= 1e-6).all(), onde + ': o giro %s volta para tras' % k)
-        # momentos obrigatorios da Espiral
-        for F in (A, B):
-            m, uni = F.m, CC.tempo(F.m)
-            tipo, a0, z0, cam = next(p for p in F.planos if p[1] <= F.quadro(F.POUSA) <= p[2])
-            confere(tipo in ESP.CLOSE_AGULHA, onde + ': a agulha pousa no plano %s, sem close (dono, 23/12)' % tipo)
-            confere(a0 == 1 and z0 / fps >= F.POUSA + 2 * uni - 0.05, onde + ': o close do pouso acaba cedo')
-            o = bpy.data.objects[ESP.E.CAMERAS[cam]]
-            if F is B:
-                bpy.context.scene.frame_set(F.quadro(F.POUSA)); dist = float(np.linalg.norm(np.array(o.matrix_world.translation) - F.PT[F.quadro(F.POUSA) - 1]))
-                confere(dist < 0.62, onde + ': camera a %.2f da agulha no pouso' % dist)
-            confere(any(p[0] == 'capa' and p[1] <= F.QD + 1 <= p[2] for p in F.planos), onde + ': a revelacao nao cai na capa')
+        vistos += 1
+        for nome_f, M in MODULOS.items():
+            onde = '%s %s t0=%.1f dur=%.1f' % (nome_f, nome, t0, dur)
+            (A, a), (B, b) = (filme(M, f, S, ch, fps, t0, nf) for f in ('9x16', '16x9'))
+            confere(A.planos == B.planos, onde + ': planos diferentes')
+            confere(A.planos[0][1] == 1 and A.planos[-1][2] == nf and all(x[2] + 1 == y[1] for x, y in zip(A.planos, A.planos[1:])), onde + ': planos com buraco ou um por cima do outro')
+            confere(A.cortes == B.cortes, onde + ': cortes diferentes')
+            ruins = [k for k in A.C if not np.array_equal(A.C[k], B.C[k])]
+            confere(set(A.C) == set(B.C) and not ruins, onde + ': canais diferentes %s' % ruins)
+            confere(all(a[c].shape == b[c].shape and np.allclose(a[c][..., :-1], b[c][..., :-1], atol=1e-4) for c in a), onde + ': caminho da camera diferente')
+            confere(set(A.C) == set(M.CANAIS), onde + ': canal declarado e nao escrito, ou o contrario')
+            confere(all(np.isfinite(v).all() for v in A.C.values()), onde + ': canal com conta quebrada')
+            confere(len(bpy.data.cameras) == 3, onde + ': %d cameras; o padrao sao 3' % len(bpy.data.cameras))
+            for k in SO_AVANCA:
+                if k in A.C: d = np.diff(np.asarray(A.C[k], float)); confere((d >= -1e-6).all() or (d <= 1e-6).all(), onde + ': o giro %s volta para tras' % k)
+            for F in (A, B):
+                MOMENTOS[nome_f](F, onde, fps, F is B)
+                confere(any(p[0] == 'capa' and p[1] <= F.QD + 1 <= p[2] for p in F.planos), onde + ': a revelacao nao cai na capa')
 print('teste_um_filme %d/%d: %d musicas-trechos, %d ok, %d falhas' % (PARTE, DE, vistos, *n), flush=True); sys.stdout.flush(); os._exit(1 if n[1] or not vistos else 0)

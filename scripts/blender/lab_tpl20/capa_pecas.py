@@ -3,13 +3,16 @@
 #   Palco            liga as medidas da planta da capa ao mundo (1 unidade = raio da peca)
 #   cameras          as 3 cameras do motor (cam, cam_baixa, cam_macro): poucas chaves por plano e um alvo, para o dono ler e editar
 #   painel, grava    AUDIO_BANDS do motor com os canais do template e um botao por familia de reacao (r_...)
-#   solido, volume, tinta, borra, pixels: titulo da capa em solido, silhueta inflada e medidas da foto
-import math
+#   solido, busto, volume, tinta, borra, pixels: titulo da capa em solido, artista em relevo, silhueta inflada e medidas da foto
+#   imprime, vira_imagem   as camadas do kit viram uma imagem impressa na cena
+#   Geo              o que se move na malha, em Geometry Nodes, ligado aos canais
+#   Filme            base de toda familia: tempo, planos, canais comuns e a regra do rosto
+import math, os
 import bpy
 import numpy as np
 from bpy_extras import anim_utils
 from mathutils import Matrix, Vector
-import tpl_core as K, tpl_params as C
+import capa_cortes as CC, capa_lib as CL, tpl_core as K, tpl_params as C
 
 
 def ciclos():
@@ -29,6 +32,24 @@ def lin(h):
 
 def mistura(a, b, t):
     return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+def suave(x):
+    return np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+
+
+def ruido_de(semente):
+    """Ruido liso de 0 a 1, em duas dimensoes, igual em toda maquina."""
+    tab = np.random.default_rng(semente).random((512, 512))
+
+    def ruido(x, y):
+        x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
+        xi, yi = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64)
+        fx, fy = x - xi, y - yi
+        fx, fy = fx * fx * fx * (fx * (fx * 6 - 15) + 10), fy * fy * fy * (fy * (fy * 6 - 15) + 10)
+        a, b, c, d = (tab[(yi + j) % 512, (xi + i) % 512] for j, i in ((0, 0), (0, 1), (1, 0), (1, 1)))
+        return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+    return ruido
 
 
 class Palco:
@@ -99,6 +120,39 @@ def pixels(im):
     return px.reshape(h, w, 4)[::-1]
 
 
+def vira_imagem(nome, p, dados=False):
+    """Matriz RGBA (linha 0 em cima) -> imagem guardada dentro do .blend."""
+    h, w = p.shape[:2]
+    im = bpy.data.images.new(nome, w, h, alpha=True, is_data=dados)
+    im.alpha_mode = 'CHANNEL_PACKED'
+    im.pixels.foreach_set(np.clip(p[::-1], 0, 1).astype(np.float32).ravel())
+    im.pack()
+    return im
+
+
+def camada(kit, c):
+    """Pixels de uma camada do kit visual."""
+    im = bpy.data.images.load(os.path.join(kit, c['arquivo']).replace('\\', '/'))
+    p = pixels(im).copy()
+    bpy.data.images.remove(im)
+    return p
+
+
+def imprime(folhas):
+    """Empilha [(pixels RGBA, opacidade)] como a impressao faz. Devolve RGBA com a cor inteira."""
+    imp = None
+    for p, op in folhas:
+        if imp is None: imp = np.zeros_like(p)
+        ys, xs = np.where(p[..., 3].any(1))[0], np.where(p[..., 3].any(0))[0]
+        if not len(ys): continue
+        onde = np.s_[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]          # so onde a camada tem tinta
+        p, base = p[onde], imp[onde]; a_ = p[..., 3:] * op
+        base[..., :3] = p[..., :3] * a_ + base[..., :3] * (1 - a_)
+        base[..., 3:] = a_ + base[..., 3:] * (1 - a_)
+    imp[..., :3] /= np.maximum(imp[..., 3:], 1e-4)
+    return imp
+
+
 def borra(a, r):
     """Média em caixa, três vezes: perto de um desfoque gaussiano."""
     for _ in range(3):
@@ -138,6 +192,101 @@ def volume(alfa, nx, ny):
         p[-1] = p[-2]  # a foto corta o corpo embaixo: ali ele continua
         z = ((p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4 + 1.0) * m
     return np.sqrt(z)
+
+
+def busto(palco, arquivo, ret, b, funda=0.30, emite=0.1, prof=0.0, pe=(0.80, 0.985)):
+    """O artista em relevo, com a foto. ret = (x, y, w, h) da imagem, em fracoes da largura da capa. Cada ponto anda na linha ate a camera principal: de frente
+    a foto fica identica. ORIGEM: estudio.busto da Zentraw (filmes aprovados Iris, Eclipse, Lacre e Orbita)."""
+    im = bpy.data.images.load(arquivo.replace('\\', '/')); im.alpha_mode = 'CHANNEL_PACKED'
+    px = pixels(im); H, W = px.shape[:2]; X, Y, w, h = ret; nx = 110; ny = int(nx * H / W)
+    z = volume(px[..., 3], nx, ny)
+    cab = z[int(b['y0'] * ny):int((b['y0'] + b['cabeca'] * W / H * 1.3) * ny)].max()
+    z = funda * 1.5 * np.tanh(z / cab / 1.5) / math.tanh(1 / 1.5)
+    mx, my = nx * 3, ny * 3                                       # malha mais fina que a conta
+    gx, gy = np.linspace(0, nx - 1, mx), np.linspace(0, ny - 1, my)
+    zi = np.array([np.interp(gx, range(nx), l) for l in z])
+    zi = borra(np.array([np.interp(gy, range(ny), c) for c in zi.T]).T, 2)
+    u, v = np.meshgrid((gx + 0.5) / nx, (gy + 0.5) / ny)
+    P = np.stack([(X + u * w - palco.foco[0]) * palco.s, np.zeros_like(u), (palco.foco[1] - Y - v * h) * palco.s], -1).reshape(-1, 3)
+    c, f = np.array(palco.cam), ((palco.d - zi.reshape(-1) + funda * 0.35) / palco.d * palco.escala(prof))[:, None]
+    i = np.arange(mx * my).reshape(my, mx)
+    F = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1).reshape(-1, 4)
+    me = K.malha('ARTISTA', (c + (P - c) * f).tolist(), F.tolist())
+    uv, idx = me.uv_layers.new(name='foto'), np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get('vertex_index', idx)
+    uv.data.foreach_set('uv', np.stack([u.ravel()[idx], 1 - v.ravel()[idx]], -1).ravel().astype(np.float32))
+    o = K.obj('ARTISTA', me, 'heroi', suave=True)
+    # dissolve onde a foto corta o corpo; o recorte vem com 99,6% de opacidade e peca acesa atras aparecia atraves dele
+    vv, uu = np.mgrid[0:H, 0:W]; vv, uu = vv / H, uu / W; entre = lambda a, p, q: suave((a - p) / (q - p)); alt = b['y1'] - b['y0']
+    al = np.clip((px[..., 3] - 0.02) / 0.94, 0, 1) * (1 - entre(vv, b['y0'] + alt * pe[0], b['y0'] + alt * pe[1]))
+    if b['x0'] < 0.015: al = al * entre(uu, 0.0, 0.16)
+    if b['x1'] > 0.985: al = al * (1 - entre(uu, 0.84, 1.0))
+    m, n, l, bs = material('ARTISTA', rug=0.52)
+    t, ta, ht = no(n, 'TexImage', image=im, interpolation='Cubic'), no(n, 'TexImage', image=vira_imagem('ARTISTA_ALFA', np.repeat(al[..., None], 4, 2), True)), no(n, 'HueSaturation')
+    ht.inputs['Saturation'].default_value = 0.92
+    l.new(t.outputs['Color'], ht.inputs['Color'])
+    for x in ('Base Color', 'Emission Color'): l.new(ht.outputs[0], bs.inputs[x])
+    bs.inputs['Specular IOR Level'].default_value, bs.inputs['Emission Strength'].default_value = 0.35, emite
+    cz, bp, tr, mx_ = no(n, 'RGBToBW'), no(n, 'Bump'), no(n, 'BsdfTransparent'), no(n, 'MixShader')
+    bp.inputs['Strength'].default_value, bp.inputs['Distance'].default_value = 0.22, 0.012
+    for a, z_ in ((t.outputs['Color'], cz.inputs[0]), (cz.outputs[0], bp.inputs['Height']), (bp.outputs[0], bs.inputs['Normal']), (ta.outputs['Color'], mx_.inputs[0]),
+                  (tr.outputs[0], mx_.inputs[1]), (bs.outputs[0], mx_.inputs[2]), (mx_.outputs[0], n['Material Output'].inputs[0])): l.new(a, z_)
+    me.materials.append(m)
+    return o
+
+
+def atributo(o, nome, valores):
+    v = np.asarray(valores, np.float32)
+    a = o.data.attributes.new(nome, 'FLOAT' if v.ndim == 1 else 'FLOAT_VECTOR', 'POINT')
+    a.data.foreach_set('value' if v.ndim == 1 else 'vector', v.ravel())
+
+
+class Geo:
+    """O que se move numa malha, em Geometry Nodes: campos da malha (atributos) e valores ligados aos canais da musica."""
+
+    def __init__(self, nome):
+        self.ng = bpy.data.node_groups.new(nome, 'GeometryNodeTree')
+        for e in ('INPUT', 'OUTPUT'): self.ng.interface.new_socket('Geometry', in_out=e, socket_type='NodeSocketGeometry')
+        self.n, self.l = self.ng.nodes, self.ng.links
+
+    def campo(self, nome, tipo='FLOAT'):
+        a = self.n.new('GeometryNodeInputNamedAttribute')
+        a.data_type = tipo
+        a.inputs['Name'].default_value = nome
+        return a.outputs['Attribute']
+
+    def valor(self, nome, expr):
+        a = no(self.n, 'Value', name=nome)
+        K.driver(self.ng, 'nodes["%s"].outputs[0].default_value' % nome, expr)
+        return a.outputs[0]
+
+    def conta(self, op, a, b=None, c=None, prende=False):
+        return conta(self.n, self.l, op, a, b, c, prende)
+
+    def vezes(self, vetor, f):
+        a = no(self.n, 'VectorMath', operation='SCALE')
+        if isinstance(vetor, tuple): a.inputs[0].default_value = vetor
+        else: self.l.new(vetor, a.inputs[0])
+        self.l.new(f, a.inputs['Scale'])
+        return a.outputs['Vector']
+
+    def soma(self, a, b):
+        x = no(self.n, 'VectorMath', operation='ADD')
+        self.l.new(a, x.inputs[0]); self.l.new(b, x.inputs[1])
+        return x.outputs['Vector']
+
+    def pulso(self, onde, frente, largura):
+        """1 na frente da onda, 0 longe dela."""
+        c = self.conta
+        return c('EXPONENT', c('MULTIPLY', c('POWER', c('ABSOLUTE', c('DIVIDE', c('SUBTRACT', onde, frente), largura)), 2.0), -1.0))
+
+    def move(self, o, desloca=None, posicao=None):
+        """Liga na malha: desloca (soma) ou posicao (no lugar da atual)."""
+        ent, sai, sp = self.n.new('NodeGroupInput'), self.n.new('NodeGroupOutput'), self.n.new('GeometryNodeSetPosition')
+        self.l.new(ent.outputs[0], sp.inputs['Geometry'])
+        self.l.new(desloca if posicao is None else posicao, sp.inputs['Offset' if posicao is None else 'Position'])
+        self.l.new(sp.outputs[0], sai.inputs[0])
+        o.modifiers.new('MOVE', 'NODES').node_group = self.ng
 
 
 def contornos(al, minimo=60):
@@ -286,6 +435,12 @@ def painel(canais, nivel):
         e.id_properties_ui('r_' + f).update(min=0.0, max=2.0, soft_min=0.0, soft_max=2.0, description='Reatividade: ' + f)
 
 
+def reage(tabela, nome):
+    """Conta do driver para um elemento da tabela do designer: sinal x dose x botao da familia, com teto."""
+    e = tabela[nome]
+    return 'min(%s*%r*r_%s,%r)' % (e['sinal'], e['dose'], e['familia'], e['teto'])
+
+
 def grava(valores):
     """Um valor por quadro em cada canal, por K.estado. Chamar por ultimo: os botoes ficam sem chave, para o dono mexer."""
     C.CANAIS = tuple(valores)
@@ -339,3 +494,60 @@ def cameras(planos, pose):
                     p.interpolation, p.easing = ritmos[float(round(p.co.x))], 'EASE_IN_OUT'
     sc.camera = bpy.data.objects[cortes[0][1]]
     return cortes
+
+
+# ---------------- base de toda familia ----------------
+class Filme:
+    """O que todo filme de capa tem igual. A familia escreve: os planos dela, a historia (canais proprios) e pose(tipo, a, z)."""
+    CANAIS, DE_FRENTE, FACE = (), (), (0, -0.1, 0)           # DE_FRENTE: planos em que o rosto aparece; FACE: onde ele esta
+
+    def __init__(self, ctx, D):
+        self.D, self.fps, self.NF = D, ctx.fps, ctx.nf
+        self.t, self.q = np.arange(self.NF) / self.fps, np.arange(1, self.NF + 1)
+        self.quadro = lambda x: int(np.clip(round(x * self.fps) + 1, 1, self.NF))
+        self.m = CC.musica(ctx.S, ctx.t0, self.fps, self.NF)
+        self.QD = self.quadro(CC.revelacoes(self.m)[0])
+        self.td, self.depois = (self.QD - 1) / self.fps, (self.q >= self.QD).astype(float)
+        self.ch = {k: np.asarray(x, float) for k, x in ctx.ch.items()}
+
+    def partes(self, cs):
+        """Os cortes da politica em tres listas: antes da subida, a subida, e da revelacao em diante."""
+        lim = 0.51 / self.fps                                         # td esta no quadro inteiro e o corte, no tempo exato da musica: menos de meio quadro e o mesmo instante
+        pre, pos = [c for c in cs if c[0] < self.td - lim], [c for c in cs if c[0] >= self.td - lim]
+        if not pos or pos[0][0] > self.td + lim: pos = [(self.td, CC.PRINCIPAL, 'drop')] + pos
+        return [c for c in pre if c[2] != 'subida'], [c for c in pre if c[2] == 'subida'], pos
+
+    def fecha(self, fora):
+        """fora = [(tipo, 1o quadro, camera)] -> self.planos = [(tipo, 1o quadro, ultimo, camera)]."""
+        fora[0] = (fora[0][0], 1, fora[0][2])
+        fins = [a for _, a, _ in fora[1:]] + [self.NF + 1]
+        self.planos = [(t, a, z - 1, c) for (t, a, c), z in zip(fora, fins) if z - 1 >= a]
+        assert self.planos[-1][2] == self.NF and all(z + 1 == a for (_, _, z, _), (_, a, _, _) in zip(self.planos, self.planos[1:])), 'planos fora de ordem ou um por cima do outro'
+        for (_, _, _, a), (_, _, _, b) in zip(self.planos, self.planos[1:]):
+            assert a != b or a == CC.PRINCIPAL, 'mesma camera dos dois lados de um corte'
+
+    def calmo(self, x):
+        """A secao da musica em x e calma?"""
+        return CL.TP.PARAMS['section_gain'].get(next((r for a, z, r in self.m['secoes'] if a <= x < z), 'main'), 0.85) < 0.6
+
+    def comuns(self):
+        """Os canais que valem para qualquer template, na forma que os drivers usam."""
+        t, on, ch = self.t, self.depois, self.ch
+        cheio = lambda x: np.clip(x / max(1e-6, np.percentile(x, 95)), 0, 1)
+        secao = np.where(on > 0, 0.25 + 0.75 * ch['secao'], 1.0)      # na subida os sinais valem inteiros
+        c = dict(kick=ch['kick'] * secao, caixa=ch['caixa'] * secao, **{k: cheio(ch[k]) * secao for k in ('hat', 'baixo', 'voz') if k in self.CANAIS})
+        ch['drop'][self.QD - 1] = 1.0                                 # o clarao comeca no quadro da revelacao, nao no seguinte
+        c['drop'], c['secao'], c['aceso'], c['drop_t'] = ch['drop'], secao, on, np.maximum(t - self.td, 0)
+        c['golpe_t'] = np.where(ch['drop'] > 1e-4, -0.7 * np.log(np.maximum(ch['drop'], 1e-4)), 99.0)     # o canal drop do motor cai em exp(-t/0,7)
+        b = np.array([x for x in self.m['batidas'] if x > self.td + 0.3] or [1e9])
+        k = np.searchsorted(b, t + 1e-6) - 1
+        c['bate_t'] = np.where(k >= 0, t - b[np.maximum(k, 0)], 99.0)
+        return c
+
+    def cameras(self):
+        """REGRA do rosto (dono, 19/12), no nosso limite mais duro: onde ele aparece, ate 6 graus da frente dele."""
+        face = np.array(self.FACE, float); casa = np.array(self.D['cam'], float) - face
+        angulo = lambda v: math.degrees(math.acos(min(1.0, v @ casa / np.linalg.norm(v) / np.linalg.norm(casa))))
+        self.graus = max([angulo(self.pose(t, a, z)[0](u)[0] - face) for t, a, z, _ in self.planos if t in self.DE_FRENTE for u in (0, 0.5, 1)] or [0.0])
+        if self.graus > 6.0: raise ValueError('camera a %.1f graus do rosto (limite 6)' % self.graus)
+        self.cortes = cameras(self.planos, self.pose)
